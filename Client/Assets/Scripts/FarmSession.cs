@@ -66,6 +66,13 @@ namespace StorybookFarm.Client
         private bool retryOnFailure;
 
         public Vector2 InputAxes { get; set; }
+        // The push channel. It replaces GET /api/farm, not the command wire: moves and actions
+        // still go over POST, and polling stays the fallback whenever the socket is not open.
+        private readonly FarmStream stream = new FarmStream();
+        public StreamPhase PushPhase => stream.Phase;
+        private int streamAttempt;
+        private double nextStreamOpen;
+        private double lastMoveSentAt;
         private string token;
         private double nextSend;
         private UnityWebRequest currentRequest;
@@ -98,13 +105,69 @@ namespace StorybookFarm.Client
 
         private void Update()
         {
-            if (!Connected || Busy || paused || Time.realtimeSinceStartupAsDouble < nextSend) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            PumpStream(now);
+            if (!Connected || Busy || paused || now < nextSend) return;
             if (pendingAction != null)
             {
                 var action = pendingAction; pendingAction = null;
                 StartCoroutine(SendAction(action));
+                return;
             }
-            else StartCoroutine(Move()); // Including zero axes: presence and crop-growth heartbeat.
+            // With the stream open the world arrives on its own, so a post carries input or
+            // nothing at all. Without it the old cadence stands, because then the move reply is
+            // the only world state this client would ever see.
+            if (StreamPolicy.ShouldSendMove(stream.Phase == StreamPhase.Open,
+                InputAxes != Vector2.zero, now - lastMoveSentAt))
+                StartCoroutine(Move());
+            else nextSend = now + SendInterval;
+        }
+
+        // The push channel, drained on the main thread: open it when there is a session and none
+        // is open, apply the newest world it carries, and decide what a closed socket means.
+        // A dead stream never fails the session — polling is still there, so the worst it costs
+        // is the request rate this client used to pay all the time.
+        private void PumpStream(double now)
+        {
+            if (!Connected || paused || string.IsNullOrEmpty(token)) return;
+            if (stream.Phase == StreamPhase.Idle)
+            {
+                if (now >= nextStreamOpen) stream.Start(Endpoint, token);
+                return;
+            }
+            if (stream.TryTake(out var json))
+            {
+                var snapshot = Decode<FarmSnapshot>(json);
+                // A rejoined world can be older than the one this client last saw (a fresh save
+                // after a restart, or the backup a corrupt save recovered from). Rebase here for
+                // the same reason the resume path does, or the stale-revision gate refuses every
+                // frame the new world is able to send.
+                if (snapshot != null && Store.NeedsRebase(snapshot.revision))
+                {
+                    Debug.Log("[StorybookFarm.Session] the stream met a world that moved back (revision " +
+                        snapshot.revision + " after " + Store.Current.revision + "); rebasing the snapshot gate");
+                    Store.Reset();
+                }
+                if (snapshot == null) Debug.LogWarning("[StorybookFarm.Session] a stream frame was not a snapshot; ignoring it");
+                else if (Accept(snapshot, now, false)) streamAttempt = 0;
+            }
+            if (stream.Phase != StreamPhase.Closed) return;
+            int code = stream.CloseCode;
+            string reason = stream.CloseReason;
+            stream.Stop();
+            if (StreamPolicy.MustRejoin(code))
+            {
+                Debug.LogWarning("[StorybookFarm.Session] the stream says this session is gone (" +
+                    code + " " + reason + ")");
+                token = null;
+                BeginReconnect("Your seat in the valley expired. Rejoining…");
+                return;
+            }
+            streamAttempt++;
+            float gap = StreamPolicy.ReopenDelay(streamAttempt);
+            nextStreamOpen = now + gap;
+            Debug.Log("[StorybookFarm.Session] stream closed (" + code + " " + reason +
+                "); polling meanwhile, reopening in " + gap + "s");
         }
 
         // Every world interaction (gather, craft, trade, fight, drive) travels the same wire as
@@ -256,6 +319,7 @@ namespace StorybookFarm.Client
         {
             Busy = true;
             double sent = Time.realtimeSinceStartupAsDouble;
+            lastMoveSentAt = sent;
             double retryDelay = SendInterval;
             using (var request = Request("/api/move", "POST", ClientWire.MoveJson(InputAxes), token))
             {
@@ -525,6 +589,8 @@ namespace StorybookFarm.Client
         private void CancelWire()
         {
             if (actionInFlight) uncertain = true;
+            stream.Stop();
+            streamAttempt = 0; nextStreamOpen = 0;
             StopAllCoroutines();
             currentRequest?.Abort(); currentRequest?.Dispose(); currentRequest = null;
             reconnectRunning = false;
