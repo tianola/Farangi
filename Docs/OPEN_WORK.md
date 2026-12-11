@@ -52,13 +52,17 @@ Open, in order:
 
 ## 1. Highest-value next steps
 
-### Profile tail — full gate still fails intermittently
-`Artifacts/scenarios/run-20261205-005956/` passes nine functional scenarios but profile fails
-worst p99 112.401 ms against 75 ms. Separate profile repeat passes at 72.037 ms, near the limit.
-Detailed samples are now persisted before assertions, verified on an intentional short failure.
-The percentile ring includes startup requests; skipping the first sample does not remove them
-from later percentiles. Isolate cold-start versus steady-load observations without relaxing the
-budget or dropping the failed run. Root cause remains open; see `PERFORMANCE.md`.
+### ~~Profile tail — full gate still fails intermittently~~ DONE 2026-12-11
+`Artifacts/scenarios/run-20261205-005956/` passed nine functional scenarios but profile failed
+worst p99 112.401 ms against 75 ms; a separate repeat passed at 72.037 ms, near the limit.
+Cause: the cumulative percentile. `/diagnostics` now reports a per-read window alongside the
+lifetime rings, and the tail check reads that window against the same 75 ms budget. Shown in
+`Artifacts/scenarios/run-20261212-010643/profile/profile.json`: one 65.332 ms cold-start
+observation reappears unchanged in the next two samples, while every window from 8 s on costs
+8.3–10.0 ms p99 against a save p99 of 7.8–9.4 ms in the same interval — the tail is the save
+under the world lock. Budgets, rings and the failed run are unchanged; the cold-start interval is
+kept as `tails.coldStartWindow`. A loaded machine can still trip the check (2026-12-03: 84 and
+152 ms at 79% CPU); see `PERFORMANCE.md`.
 
 ### Camera visibility at the market — demonstrated obstruction
 `Artifacts/farm-client-loop-20261204/4-sell.png` shows a foreground cottage roof covering the

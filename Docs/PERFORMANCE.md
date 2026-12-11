@@ -6,8 +6,68 @@ user closed (check `\GPU Engine(*)\Utilization Percentage` first); the numbers b
 a shared GPU or reconstructed after the fact. (2) Read the 4-hour soak at
 `Artifacts/soak/run-20261205-164525/summary.json` (started 16:45 Athens, `Tools/soak-4h.ps1`,
 heap capped at 100 MB). Short soaks: `run-20261205-163949` passed (memory slope 41.7 MB/h);
-`run-20261205-163517` failed only the memory check (1284 MB/h, no heap cap). (3) The scenario
-`profile` p99 tail (§ "Server profile gate" below).
+`run-20261205-163517` failed only the memory check (1284 MB/h, no heap cap). (3) ~~The scenario
+`profile` p99 tail~~ — answered on 2026-12-11, see the section immediately below.
+
+## The profile tail was the cumulative ring, not a slow server — 2026-12-11
+
+`/diagnostics` now reports a **window** beside the lifetime counters: the same four measures
+(request, snapshot, save, tick) over the samples added since the previous read of `/diagnostics`.
+Reading the endpoint closes the window and opens the next, so a sampler that reads every two
+seconds gets fifteen separate two-second observations instead of fifteen views of one growing ring.
+Nothing was relaxed or thrown away to get there: the rings, the lifetime percentiles and every
+budget number are unchanged, the failed 2026-12-05 run stays in the record below, and the
+cold-start interval is now written to the artifact as `tails.coldStartWindow` instead of being
+skipped. `Summary(rollWindow: true)` is used only by the `/diagnostics` GET; the shutdown summary
+line and the tests read the counters without disturbing whoever is sampling.
+
+Profile run `Artifacts/scenarios/run-20261212-010643/profile/profile.json` (dev box, Windows,
+`net8.0`, Debug, four players, 30 s, 15 samples, 580 requests, 28 saves, zero failures/5xx),
+request p99 per sample:
+
+| Sample at (s) | Cumulative p99 (ms) | Window p99 (ms) | Window requests | Window save p99 (ms) |
+| --- | --- | --- | --- | --- |
+| 1.156 | 65.332 | 65.332 | 14 | 20.626 |
+| 3.504 | **65.332** | 22.132 | 42 | 9.436 |
+| 5.795 | **65.332** | 11.140 | 41 | 10.468 |
+| 8.025 | 22.132 | 9.878 | 42 | 9.213 |
+| 10.271 | 22.132 | 9.570 | 42 | 8.840 |
+| 12.352 | 15.124 | 9.951 | 41 | 9.420 |
+| … | … | 8.787–10.014 | 41–42 | 8.0–9.4 |
+| 30.891 | 10.472 | 8.342 | 41 | 7.840 |
+
+What this establishes:
+
+- **The worst cumulative p99 was the cold start, read three times.** The 65.332 ms observation
+  happens once, inside the first 1.2 s, and then appears unchanged in the next two samples —
+  four and six seconds after the request it describes. The cumulative column is a staircase of
+  stale maxima decaying as the ring fills (65.3 → 22.1 → 15.1 → 11.1 → 10.5), not a tail the
+  server keeps producing. That is the mechanism the 2026-12-05 run suspected, now shown directly:
+  excluding the first *sample* could never work, because the cold requests live in every later
+  percentile until 1024 more arrive.
+- **Steady state is the save, as section 6 said.** Every window from 8 s on has a request p99 of
+  8.3–10.0 ms and a save p99 of 7.8–9.4 ms in the same interval, while the window's request p50 is
+  0.362 ms and p95 0.412 ms. The tail is one persist-before-publish write holding the world lock,
+  and nothing else.
+- **The second window, 22.132 ms, is still warm-up, not load.** It is the first interval that
+  contains an `/api/action` commit, so it pays that path's JIT once; by the third window the same
+  traffic costs 11.1 ms and then settles.
+- **What is not established:** this is one 30-second run on one quiet dev box in a Debug build.
+  It does not show server capacity (19.3 req/s is the sequential harness), nor that a loaded
+  machine stays inside the budget — the 2026-12-03 note below still stands, where a box at 79% CPU
+  tripped the p99 check at 84 and 152 ms. A window makes the measure honest about *when* a cost
+  happened; it does not make a busy machine fast.
+
+The gate's tail check now reads `windowRequestP99Ms` against the same 75 ms budget, and prints both
+numbers: `worst p99 across samples: window=22.132ms cumulative=65.332ms (cold-start window
+max=65.332ms)`. Worst windowed snapshot p99 0.339 ms, worst windowed save p99 10.468 ms.
+
+Confirmed inside a full gate run, `Artifacts/scenarios/run-20261212-010856/` — all ten scenarios
+pass (farm, pond, trade, interior, combat, reconnect, ping, hunt, 40 s soak, profile), 121 checks.
+Its profile sampled 14 windows and shows the same shape: cumulative worst p99 **61.480 ms**, which
+is exactly its cold-start window's maximum, against a worst windowed p99 of **23.189 ms** and a
+worst windowed save p99 of 9.274 ms. This is the first full gate whose tail check measures an
+interval rather than a prefix of the run.
 
 ## Pinewood slow-frame investigation: display, VSync, caps and background load — 2026-12-05
 
@@ -284,7 +344,9 @@ each baseline carries both.
 `scenario profile` (`Tools/scenarios.ps1 -Scenario profile`) applies the same load as `scenario soak`
 — four clients moving and polling at ~10 Hz plus a committed command every third tick — and reads
 `/diagnostics` every two seconds while it runs. `/diagnostics` excludes itself from the request
-percentiles, so sampling does not flatter the numbers it reads.
+percentiles, so sampling does not flatter the numbers it reads. Each read also closes the
+measurement window and opens the next, so every sample carries both the run's cumulative
+percentiles and the cost of its own two seconds (`window*` fields).
 
 The scenario asserts budgets (below) and writes the full sample series plus the final summary to
 `Artifacts/scenarios/run-<timestamp>/profile/profile.json`. Nothing else about the run is
@@ -302,7 +364,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1 -Sce
 | Measure | Budget | Why that number |
 | --- | --- | --- |
 | request p95 | < 25 ms | ~25× the warm p95 on the dev box; catches a rebuild-the-world regression, not a slow machine |
-| worst request p99 across samples | < 75 ms | a single bad *sustained* window fails the run; one cold first request does not |
+| worst request p99 in any sampled window | < 75 ms | a single bad *sustained* window fails the run; one cold first request does not. Judged on each sample's own interval since 2026-12-11 — the cumulative percentile cannot separate the two |
 | snapshot p95 | < 8 ms | a four-player snapshot is built in ~0.1 ms; 8 ms means it is being rebuilt per poll |
 | snapshot max bytes | < 200 KB | the poll is the wire cost; a four-player valley is ~19 KB |
 | save p95 | < 80 ms | generous, but a save that doubles is visible |

@@ -131,7 +131,9 @@ public static class AppHost
                 await HttpJson.WriteErrorAsync(context, 401, "A diagnostics bearer token is required.");
                 return;
             }
-            await HttpJson.WriteAsync(context, 200, diagnostics.Summary());
+            // Reading the counters also closes the window: the next reader gets the interval
+            // between the two reads, not the whole run with this one's startup still inside it.
+            await HttpJson.WriteAsync(context, 200, diagnostics.Summary(rollWindow: true));
         });
 
         app.MapMethods("/health", EveryMethod, async (HttpContext context, FarmService service) =>

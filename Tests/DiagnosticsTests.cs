@@ -218,4 +218,93 @@ public sealed class DiagnosticsTests : IAsyncLifetime
         Assert.Equal(original, total);
         Assert.False(document.RootElement.GetProperty("status").TryGetProperty("405", out _));
     }
+
+    [Fact]
+    public void A_cold_first_request_belongs_to_its_own_window_and_to_the_whole_run()
+    {
+        // The reason the profile gate could read a 112 ms p99 three samples apart: a lifetime ring
+        // keeps the startup request inside every percentile until 1024 more arrive. The window
+        // reports one interval, so the cold start is visible exactly once — and it is still in the
+        // lifetime numbers, because the evidence must not be thrown away to get a green run.
+        var diagnostics = new ServerDiagnostics();
+        diagnostics.ObserveRequest(112, 200);
+        for (var i = 0; i < 20; i++) diagnostics.ObserveRequest(1, 200);
+
+        var cold = diagnostics.Summary(rollWindow: true);
+        Assert.Equal(112, cold.window.request.maxMs);
+        Assert.Equal(21, cold.window.request.samples);
+        Assert.Equal(112, cold.latency.maxMs);
+
+        for (var i = 0; i < 20; i++) diagnostics.ObserveRequest(1, 200);
+        var steady = diagnostics.Summary(rollWindow: true);
+        Assert.Equal(20, steady.window.request.samples);
+        Assert.Equal(1, steady.window.request.p99Ms);
+        Assert.Equal(1, steady.window.request.maxMs);
+        // Dropped from this window, kept in the run: 41 requests, the 112 ms one among them.
+        Assert.Equal(112, steady.latency.maxMs);
+        Assert.Equal(41, steady.requests);
+
+        // An empty window is empty, not the last one over again.
+        Assert.Equal(0, diagnostics.Summary(rollWindow: true).window.request.samples);
+    }
+
+    [Fact]
+    public void Reading_the_counters_without_rolling_leaves_the_window_for_whoever_is_sampling()
+    {
+        // The shutdown summary line and the tests read the same counters. If either closed the
+        // window, a profile run's next sample would describe an interval it never asked for.
+        var diagnostics = new ServerDiagnostics();
+        for (var i = 1; i <= 10; i++)
+        {
+            diagnostics.ObserveSnapshot(i);
+            diagnostics.ObserveSave(i);
+            diagnostics.ObserveTick(i);
+        }
+
+        Assert.Equal(10, diagnostics.Summary().window.snapshot.samples);
+        Assert.Equal(10, diagnostics.Summary().window.save.samples);
+        Assert.Equal(10, diagnostics.Summary(rollWindow: true).window.tick.samples);
+        Assert.Equal(0, diagnostics.Summary().window.snapshot.samples);
+    }
+
+    [Fact]
+    public void A_window_longer_than_the_ring_reports_the_ring_it_has()
+    {
+        // 2000 samples in one window cannot be held by a 1024-sample ring. The window then means
+        // "the most recent 1024", and says so in its sample count rather than inventing values.
+        var diagnostics = new ServerDiagnostics();
+        for (var i = 1; i <= 2000; i++) diagnostics.ObserveRequest(i, 200);
+
+        var summary = diagnostics.Summary(rollWindow: true);
+        Assert.Equal(1024, summary.window.request.samples);
+        Assert.Equal(2000, summary.window.request.maxMs);
+        // The oldest sample still in the ring is 977, so no window percentile may sit below it.
+        Assert.True(summary.window.request.p50Ms >= 977);
+    }
+
+    [Fact]
+    public async Task Each_diagnostics_read_reports_the_interval_since_the_previous_one()
+    {
+        // What the profile scenario depends on: sampling every two seconds gives twelve windows,
+        // not twelve views of the same cumulative ring.
+        await client.GetStringAsync("/diagnostics");
+        var join = await client.PostAsJsonAsync("/api/join", new JoinRequest { name = "Wren" }, Json);
+        var reply = await join.Content.ReadFromJsonAsync<JoinReply>(Json);
+        Assert.NotNull(reply);
+        client.DefaultRequestHeaders.Authorization = new("Bearer", reply!.token);
+        for (var i = 0; i < 5; i++) await client.GetAsync("/api/farm");
+
+        using var first = JsonDocument.Parse(await client.GetStringAsync("/diagnostics"));
+        var window = first.RootElement.GetProperty("window");
+        // The join and the five polls, and nothing from before the first read.
+        Assert.Equal(6, window.GetProperty("request").GetProperty("samples").GetInt32());
+        Assert.True(window.GetProperty("seconds").GetDouble() > 0);
+
+        using var second = JsonDocument.Parse(await client.GetStringAsync("/diagnostics"));
+        // Nothing but the two /diagnostics reads happened in between, and those do not measure
+        // themselves, so the window is empty while the run's own total keeps climbing.
+        Assert.Equal(0, second.RootElement.GetProperty("window").GetProperty("request")
+            .GetProperty("samples").GetInt32());
+        Assert.True(second.RootElement.GetProperty("requests").GetInt64() >= 6);
+    }
 }

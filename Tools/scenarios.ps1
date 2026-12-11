@@ -800,6 +800,18 @@ function Scenario-Profile {
                     saveP50Ms = [double]$diag.save.p50Ms
                     saveP95Ms = [double]$diag.save.p95Ms
                     saveP99Ms = [double]$diag.save.p99Ms
+                    # The same measures over this sample's own interval. The p99Ms fields above are
+                    # cumulative: until the 1024-sample ring rolls over they still contain the
+                    # server's first, cold requests, which is why a single 112 ms startup
+                    # observation could fail the tail budget minutes after it happened.
+                    sinceLastReadSeconds = [double]$diag.window.seconds
+                    windowRequestSamples = [int]$diag.window.request.samples
+                    windowRequestP50Ms = [double]$diag.window.request.p50Ms
+                    windowRequestP95Ms = [double]$diag.window.request.p95Ms
+                    windowRequestP99Ms = [double]$diag.window.request.p99Ms
+                    windowRequestMaxMs = [double]$diag.window.request.maxMs
+                    windowSnapshotP99Ms = [double]$diag.window.snapshot.p99Ms
+                    windowSaveP99Ms = [double]$diag.window.save.p99Ms
                 })
             }
             $nextSample = (Get-Date).AddSeconds(2)
@@ -807,6 +819,33 @@ function Scenario-Profile {
         Start-Sleep -Milliseconds 90
     }
     if (-not $lastDiag) { $lastDiag = (Invoke-SoakRequest 'Get' '/diagnostics').Body }
+
+    # Keep the samples even when a budget assertion fails: that is when they are needed most.
+    $profile = [ordered]@{
+        windowSeconds = $ProfileSeconds
+        players = 4
+        ticks = $tick
+        moves = $moves
+        polls = $polls
+        actions = $actions
+        budgets = [ordered]@{
+            requestP95Ms = 25
+            requestWorstWindowP99Ms = 75
+            snapshotP95Ms = 8
+            snapshotMaxBytes = 200000
+            saveP95Ms = 80
+        }
+        summary = $lastDiag
+        samples = @($samples)
+        ranAtUtc = [DateTime]::UtcNow.ToString('o')
+    }
+    $profilePath = Join-Path $script:serverDir 'profile.json'
+    [IO.File]::WriteAllText($profilePath, ($profile | ConvertTo-Json -Depth 8), [Text.Encoding]::UTF8)
+    $script:profilePath = $profilePath
+    Write-Host ('[profile] p50=' + $lastDiag.latency.p50Ms + 'ms p95=' + $lastDiag.latency.p95Ms +
+        'ms p99=' + $lastDiag.latency.p99Ms + 'ms snapshotP95=' + $lastDiag.snapshot.p95Ms +
+        'ms saveP95=' + $lastDiag.save.p95Ms + 'ms rps=' + $lastDiag.requestsPerSecond +
+        ' samples=' + $samples.Count + ' -> ' + $profilePath)
 
     Check 'the profile load actually reached the server' `
         (($moves -gt 40) -and ($polls -gt 40) -and ($actions -gt 5)) `
@@ -817,15 +856,41 @@ function Scenario-Profile {
 
     # The first sample is warm-up (JIT, first world/content build) and is deliberately excluded
     # from the tail budgets: they are about a sustained bad window, not one cold request.
+    # Skipping that sample is not enough on its own, because the cumulative percentiles keep the
+    # cold requests until the ring rolls over. The tail budget is therefore judged on each
+    # sample's own interval (`windowRequestP99Ms`), which is what "a sustained bad window" means;
+    # the cumulative worst is still computed and recorded next to it, and the cold-start interval
+    # is kept as its own entry instead of being discarded.
     $worstRequestP99 = 0.0
     $worstSnapshotP99 = 0.0
     $worstSaveP99 = 0.0
+    $worstWindowRequestP99 = 0.0
+    $worstWindowSnapshotP99 = 0.0
+    $worstWindowSaveP99 = 0.0
     for ($s = 1; $s -lt $samples.Count; $s++) {
         $sample = $samples[$s]
         if ($sample.requestP99Ms -gt $worstRequestP99) { $worstRequestP99 = $sample.requestP99Ms }
         if ($sample.snapshotP99Ms -gt $worstSnapshotP99) { $worstSnapshotP99 = $sample.snapshotP99Ms }
         if ($sample.saveP99Ms -gt $worstSaveP99) { $worstSaveP99 = $sample.saveP99Ms }
+        if ($sample.windowRequestP99Ms -gt $worstWindowRequestP99) { $worstWindowRequestP99 = $sample.windowRequestP99Ms }
+        if ($sample.windowSnapshotP99Ms -gt $worstWindowSnapshotP99) { $worstWindowSnapshotP99 = $sample.windowSnapshotP99Ms }
+        if ($sample.windowSaveP99Ms -gt $worstWindowSaveP99) { $worstWindowSaveP99 = $sample.windowSaveP99Ms }
     }
+    $coldStart = if ($samples.Count -gt 0) { $samples[0] } else { $null }
+    $tails = [ordered]@{
+        worstRequestP99Ms = $worstRequestP99
+        worstWindowRequestP99Ms = $worstWindowRequestP99
+        worstSnapshotP99Ms = $worstSnapshotP99
+        worstWindowSnapshotP99Ms = $worstWindowSnapshotP99
+        worstSaveP99Ms = $worstSaveP99
+        worstWindowSaveP99Ms = $worstWindowSaveP99
+        coldStartWindow = $coldStart
+    }
+    $profile['tails'] = $tails
+    [IO.File]::WriteAllText($profilePath, ($profile | ConvertTo-Json -Depth 8), [Text.Encoding]::UTF8)
+    $coldStartMax = if ($coldStart) { $coldStart.windowRequestMaxMs } else { 'n/a' }
+    Write-Host ('[profile] worst p99 across samples: window=' + $worstWindowRequestP99 +
+        'ms cumulative=' + $worstRequestP99 + 'ms (cold-start window max=' + $coldStartMax + 'ms)')
 
     $serverErrors = 0
     foreach ($property in $lastDiag.status.PSObject.Properties) {
@@ -836,8 +901,8 @@ function Scenario-Profile {
     # in well under a millisecond, 80 ms for a save that normally takes single-digit milliseconds.
     Check 'request latency stayed inside the profile budget' ([double]$lastDiag.latency.p95Ms -lt 25) `
         "p50=$($lastDiag.latency.p50Ms)ms p95=$($lastDiag.latency.p95Ms)ms p99=$($lastDiag.latency.p99Ms)ms worstP99=$worstRequestP99`ms"
-    Check 'the request tail stayed bounded across the window' ($worstRequestP99 -lt 75) `
-        "worstP99=$worstRequestP99`ms"
+    Check 'the request tail stayed bounded in every sampled window' ($worstWindowRequestP99 -lt 75) `
+        "worstWindowP99=$worstWindowRequestP99`ms cumulativeWorstP99=$worstRequestP99`ms coldStartMax=$coldStartMax`ms"
     Check 'snapshot build stayed inside the poll budget' ([double]$lastDiag.snapshot.p95Ms -lt 8) `
         "p50=$($lastDiag.snapshot.p50Ms)ms p95=$($lastDiag.snapshot.p95Ms)ms p99=$($lastDiag.snapshot.p99Ms)ms worstP99=$worstSnapshotP99`ms"
     Check 'snapshots stayed inside the wire budget' ([int]$lastDiag.snapshot.maxBytes -lt 200000) `

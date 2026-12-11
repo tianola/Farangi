@@ -7,6 +7,30 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-11 - the profile tail, measured in windows
+
+- `Server/Diagnostics.cs`: `/diagnostics` reports a `window` beside the lifetime counters —
+  request, snapshot, save and tick percentiles over the samples added since the previous read.
+  The window is the tail of the same ring, so it costs no extra memory per sample.
+  `Summary(rollWindow: true)` closes the window; only the HTTP GET passes it, so the shutdown
+  summary line and the tests read without disturbing a sampler.
+- `Server/AppHost.cs`: the `/diagnostics` GET rolls the window.
+- `Tools/scenarios.ps1`: the profile scenario records each sample's own interval and judges the
+  tail budget on it, against the unchanged 75 ms. It keeps the cumulative worst next to it and
+  writes the cold-start interval to `tails.coldStartWindow` instead of skipping it.
+- `Tests/DiagnosticsTests.cs`: four new tests — a cold request belongs to its own window and to
+  the whole run, a read without rolling leaves the window alone, a window longer than the ring
+  reports the ring it has, and over HTTP each read covers the interval since the previous one.
+- Docs: `PERFORMANCE.md` (new top section with the per-sample table), `OPEN_WORK.md` §1 closed,
+  `HANDOFF.md` §2. Server suite 497 passed; scenario gate 10/10, 121 checks
+  (`Artifacts/scenarios/run-20261212-010856/`).
+
+Why: the gate's worst p99 (112 ms on 2026-12-05) was one cold-start request being re-reported for
+minutes, because a cumulative percentile keeps every early sample until the 1024-entry ring rolls
+over. Steady-state windows cost 8.3–10.0 ms p99 against a save p99 of 7.8–9.4 ms in the same
+interval: the tail is the persist-before-publish write holding the world lock, as section 6 of
+`PERFORMANCE.md` said in November.
+
 ## 2026-12-05 (late) - played-week balance by a bot
 
 - `Tests/PlayedWeekTests.cs` (e056f77): a 7-day bot that farms, takes shifts, gathers, runs village
