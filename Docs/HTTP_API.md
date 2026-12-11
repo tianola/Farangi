@@ -20,7 +20,7 @@ All bodies are JSON, camelCase (Unity `JsonUtility` field names). Error bodies a
 | POST | `/api/new-farm` | – | 200 `SaveSummary` | start a fresh farm; refused while anyone is connected; the old save is archived first and its path returned |
 | POST | `/api/join` | – | 200 `JoinReply` | claim a name, get a token and the first snapshot |
 | GET | `/api/farm` | Bearer | 200 `FarmSnapshot` | poll the world view (steps the simulation only when the world tick is off) |
-| GET (WebSocket) | `/api/stream` | Bearer | 101, then text frames | pushes this session's `FarmSnapshot` `Farm:StreamHz` times a second (default 10). A plain GET gets 400; a bad token gets the normal 401 before the upgrade; an expired session is closed with status 4401. Frames are the same JSON as `/api/farm`. |
+| GET (WebSocket) | `/api/stream` | Bearer | 101, then text frames | pushes this session's `FarmSnapshot` `Farm:StreamHz` times a second (default 10). A plain GET gets 400; a bad token gets the normal 401 before the upgrade; an expired session is closed with status 4401. Frames are the same JSON as `/api/farm`. An open stream counts as presence: every frame reads the session, which is what the idle prune looks at, so a standing player needs no heartbeat. The stream is not rate-limited as a request and is not measured as one. |
 | POST | `/api/move` | Bearer | 200 `FarmSnapshot` | server-validated movement step |
 | POST | `/api/action` | Bearer | 200 `ActionReply` | every interaction (rule denial is still 200) |
 | POST | `/api/leave` | Bearer | 200 `{message}` | graceful disconnect |

@@ -122,7 +122,8 @@ Boot / orchestration:
 | --- | --- |
 | `FarmBootstrap.cs` | single scene entry: shader check, stage, world, session, HUD, camera, per-frame game, sample tour |
 | `FarmGame.cs` | per-frame input → session axes, prediction vs server correction, camera, prompts |
-| `FarmSession.cs` | the only coroutine that talks HTTP; beacon-style polling, reconnect, join, actions |
+| `FarmSession.cs` | the only coroutine that talks HTTP; join, actions, reconnect, and the poll that stands in when the stream is down |
+| `FarmStream.cs` | the `/api/stream` socket and its policy: world state arrives pushed, so a standing player posts nothing |
 | `FarmFocus.cs` | coarse connection state driving UI affordances |
 | `MainMenu.cs` | title menu: Continue, New game, Quit (reads `/api/save`) |
 | `HomeFocus.cs` | in-world offers: buy the cabin, improve the cottage |

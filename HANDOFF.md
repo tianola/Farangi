@@ -21,8 +21,9 @@ published, and observable through the wire snapshot.
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| Server tests | **497 passed, 0 failed** | `dotnet test Tests/StorybookFarm.Tests.csproj`, run 2026-12-11 ~01:05 Athens on the working tree (480 on 2026-12-05) |
-| Unity EditMode | **172/172** on 2026-12-05 (batch, editor closed) | `Artifacts/editmode-20261205b.xml`. The first run (`editmode-20261205.xml`) was 161/162 (the first run, before other threads added tests): `FarmFocusTests.ClockLineNamesTheSeasonAndHowItTreatsTheBeds` still expected the old one-line clock; the working-tree `FarmFocus.cs` now writes two lines, so the test was updated to match. Commit that test together with `FarmFocus.cs`. |
+| Server tests | **502 passed, 0 failed** | `dotnet test Tests/StorybookFarm.Tests.csproj`, run 2026-12-11 on a copy of the working tree (497 earlier the same day, 480 on 2026-12-05) |
+| Unity EditMode | **184/184** on 2026-12-11 (batch, editor closed) | temp copy of `Client`+`Shared`, `-runTests -testPlatform EditMode`. Includes `FarmStreamTests` (8). |
+| Unity EditMode (earlier) | **172/172** on 2026-12-05 (batch, editor closed) | `Artifacts/editmode-20261205b.xml`. The first run (`editmode-20261205.xml`) was 161/162 (the first run, before other threads added tests): `FarmFocusTests.ClockLineNamesTheSeasonAndHowItTreatsTheBeds` still expected the old one-line clock; the working-tree `FarmFocus.cs` now writes two lines, so the test was updated to match. Commit that test together with `FarmFocus.cs`. |
 | Scenario harness | **10/10 on 2026-12-11**, 121 checks, profile included | `Artifacts/scenarios/run-20261212-010856/`. The old `profile` failure (p99 112 ms against 75 ms, `run-20261205-005956/`) was the cumulative percentile carrying the cold start forward; the tail check now reads each sample's own window against the same budget. `Docs/PERFORMANCE.md` top section. |
 | Short soak (4 game hours) | 1 pass, 1 memory-slope fail, 1 short run with no rest cycle | `Artifacts/soak/run-20261205-163949` (pass, 41.7 MB/h), `run-20261205-163517` (fail, 1284 MB/h, no heap cap) |
 | 4-hour soak | **passed** (14401 s, 12 rest cycles, 0 failures, 0 5xx) | `Artifacts/soak/soak-4h.out.log`, `run-20261205-164525/samples.csv`. Working set 64 to 92 MB (slope 0.8 MB/h), request p95 0.47 ms at the end, save 10.5 KB flat, threads 26 to 22, handles 413 to 560. |
@@ -52,6 +53,8 @@ published, and observable through the wire snapshot.
 | Pond collision | 9032edc | `SessionMovementTests`, `scenario pond` | — |
 | Load and soak harness | 56f32b9 | short runs above | 4-hour result |
 | Client perf probe and Pinewood findings | 2618256, 4f4737c, 8d4def9 | probe runs in `Docs/PERFORMANCE.md` | measurement with other GPU users closed, after this pass |
+| Diagnostics measured per read, so a cold start stops failing a warm run | 86db392 | `DiagnosticsTests`, `scenario profile` | — |
+| Client takes snapshots from `/api/stream`; five reconnect paths pinned | 30cb571 | `FarmStreamTests` (Unity), `StreamTests`, `ReconnectTests` | the socket in a running player: no live client has yet opened it on hardware |
 
 Rule notes for each are in `Docs/GAMEPLAY_SYSTEMS.md`, `Docs/HOME.md`, `Docs/PROPERTY.md` and
 `Docs/OPEN_WORK.md` §1 G (combat).

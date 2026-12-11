@@ -401,7 +401,7 @@ played build, and the homestead cottage still has the kit door panel 1.4 m in fr
 | ~~Save migration + backup on boot~~ **DONE 2026-12-05** (`50d714f`) | version stamp with forward steps; 5 dated boot copies | `SaveMigrationTests` |
 | Four-hour soak | harness done (`56f32b9`); first 4-hour run in progress | `Artifacts/soak/run-20261205-164525/summary.json` |
 | PlayMode smoke test | none; connection/HUD/pause/shutdown only verified by hand | Unity PlayMode test or a scripted player launch with log assertions |
-| Client reconnect edge cases | `DEBUG_AND_POLISH_PLAN.md` P0 item still open | tests/scenario for 429 during reconnect, stale snapshot, pending command retry |
+| ~~Client reconnect edge cases~~ **DONE 2026-12-11** | All five paths pinned. 429 with a live stream and the 4401 close: `Tests/StreamTests.cs`. 429 at the door during a rejoin, and a command replayed after a lost reply: `Tests/ReconnectTests.cs`. Stale snapshot: `ClientLogicTests.SnapshotGateRejectsOldRevisionAndOldSameRevisionTime` and `RejoinRebasesTheGateWhenTheWorldRolledBack`. The client side is `Client/Assets/Scripts/FarmStream.cs` with `Client/Assets/Tests/EditMode/FarmStreamTests.cs`. | `dotnet test`, Unity EditMode |
 | ~~Performance profile~~ **DONE 2026-11-28** | `scenario profile` runs four clients for `-ProfileSeconds` (default 30 s), samples `/diagnostics` every 2 s and enforces budgets (request p95 < 25 ms, worst p99 < 75 ms, snapshot p95 < 8 ms / < 200 KB, save p95 < 80 ms). `/diagnostics` now reports p50/p95/p99 for snapshot and save as well as requests. Baseline recorded in `Docs/PERFORMANCE.md`; artifact `run-20261128-183534/profile/profile.json`. | `scenario profile` |
 | Save cost dominates the request tail | baseline save p50 **9.5 ms** for an 8 KB file, and request p95 (9.0 ms) is a save, not a poll; snapshot assembly is 0.09 ms | rotate the backup with one `File.Replace(temp, save, backup)` instead of copy + replace, then re-profile against `Docs/PERFORMANCE.md`; `PersistenceTests` already pin the semantics |
 | Mobile layout | HUD adapts but is untested at 4:3/phone/notch sizes | Editor device previews, screenshots |
@@ -409,8 +409,8 @@ played build, and the homestead cottage still has the kit door panel 1.4 m in fr
 
 ## 3. Documentation debt
 
-- `Docs/DEBUG_AND_POLISH_PLAN.md` contains older test counts. Latest verified on 2026-12-05 is
-  **479 passing xUnit tests**; treat counts in older notes as historical.
+- `Docs/DEBUG_AND_POLISH_PLAN.md` contains older test counts. Latest verified is
+  **502 passing xUnit tests** (2026-12-11); treat counts in older notes as historical.
 - `Docs/FULL_GAME_PLAN.md` and the two GDDs describe ambition, not implementation. Do not plan work
   from them without checking `GAMEPLAY_SYSTEMS.md` first.
 - `HANDOVER_2026-10-23.md` is a stale snapshot; keep it for history, not as truth.

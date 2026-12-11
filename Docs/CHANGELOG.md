@@ -7,6 +7,41 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-11 - the client stops asking, and reconnect gets tests (30cb571)
+
+- `Client/Assets/Scripts/FarmStream.cs`: new. A `ClientWebSocket` on `/api/stream` with a
+  newest-frame slot, a generation counter so a late receive loop cannot speak for a newer
+  channel, `StreamUri` (http to ws, https to wss, credentials and query refused), and
+  `StreamPolicy` - when a move post is still owed, and the 1/2/4/8/15 s reopen ladder.
+- `Client/Assets/Scripts/FarmSession.cs`: snapshots come from the stream when it is open and
+  from the poll when it is not. A move is posted on input, or every 20 s as a slow keep-alive
+  for the clock sample and to prove the command wire; close 4401 means rejoin, any other close
+  means reopen with backoff.
+- `Tests/ReconnectTests.cs`: new. A rejoin refused by the entry throttle leaves the old seat
+  whole, and a command replayed after a lost reply answers with the remembered receipt and
+  applies once (three retries, then a different id to show real input still lands).
+- `Tests/StreamTests.cs`: a session that ends closes its stream with 4401, a throttled command
+  flood does not interrupt the stream, and an open stream is presence enough to outlive twice
+  the idle window with no request from the client.
+- `Client/Assets/Tests/EditMode/FarmStreamTests.cs`: new, eight tests - URI mapping and refusals,
+  newest frame taken once, empty frames ignored, `Stop` drops the pending frame, the move-owed
+  truth table, the backoff ladder, and only 4401 meaning rejoin.
+- Docs: `HTTP_API.md` (the stream row says it counts as presence and is neither throttled nor
+  measured as a request), `OPEN_WORK.md` §2 reconnect row closed, `HANDOFF.md` §2 and §3,
+  `CODEBASE_MAP.md`.
+
+Why: the client polled ten times a second whether or not anything moved, and the only reason it
+could not stop was presence - the idle prune reads `LastActivity`, which only a request touched.
+It turned out the stream already touches it, because every frame calls `GetFarm`, so no server
+change was needed; the test that proves it drives a fake clock through twice the idle window
+while the client sends nothing. The reconnect edge cases were a P0 item with no tests at all,
+which is how a flapping connection quietly eats a seat or plants twice.
+
+Verified: server suite **502 passed**; Unity EditMode **184 passed** on a temp copy of
+`Client`+`Shared`.
+
+---
+
 ## 2026-12-11 - the profile tail, measured in windows
 
 - `Server/Diagnostics.cs`: `/diagnostics` reports a `window` beside the lifetime counters —
