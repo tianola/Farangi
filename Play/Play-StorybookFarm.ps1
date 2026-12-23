@@ -12,10 +12,10 @@ $ErrorActionPreference = 'Stop'
 $playDir    = $PSScriptRoot
 $root       = Split-Path -Parent $playDir
 $player     = Join-Path $playDir 'StorybookFarm.exe'
-$unityExe   = 'C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe'
+$unityExe   = & (Join-Path $root 'Tools\Find-Unity.ps1')
 $clientDir  = Join-Path $root 'Client'
 $serverDir  = Join-Path $root 'Server'
-$serverDll  = Join-Path $root 'Server\bin\Release\net8.0\StorybookFarm.Server.dll'
+$serverDll  = Join-Path $root 'Server\bin\Release\net10.0\StorybookFarm.Server.dll'
 $localData  = Join-Path $root 'LocalData'
 $savePath   = Join-Path $localData 'farm.json'
 $logDir     = Join-Path $localData 'play'
@@ -41,7 +41,7 @@ function Build-Player {
     if (Get-Process -Name 'Unity' -ErrorAction SilentlyContinue) {
         throw 'The Unity editor is open. Close it, then double-click again: the game is rebuilt from the current code on every launch.'
     }
-    if (-not (Test-Path -LiteralPath $unityExe)) { throw "Unity 6000.6.7f1 not found at $unityExe." }
+    if (-not $unityExe) { throw 'The Unity version in Client\ProjectSettings\ProjectVersion.txt is not installed.' }
     if (Get-Process -Name 'StorybookFarm' -ErrorAction SilentlyContinue) {
         throw 'Storybook Farm is already open. Close it first; the new build cannot replace a running player.'
     }

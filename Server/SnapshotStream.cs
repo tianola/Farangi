@@ -13,17 +13,20 @@ public static class SnapshotStream
 {
     public const int DefaultHz = 10;
     public const WebSocketCloseStatus SessionExpired = (WebSocketCloseStatus)4401;
+    private static readonly TimeSpan CloseReplyWait = TimeSpan.FromSeconds(2);
 
     public static async Task RunAsync(WebSocket socket, FarmService service, ServerDiagnostics diagnostics,
         string token, FarmSnapshot first, TimeSpan period, CancellationToken stopping)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(stopping);
         var cancel = linked.Token;
+        // Cancelling a send aborts the connection, so a client that closes mid-frame gets time to be answered.
+        using var sending = CancellationTokenSource.CreateLinkedTokenSource(stopping);
         // The client sends nothing but close frames; reading them is how a closed tab is noticed.
-        var reader = DrainAsync(socket, linked);
+        var reader = DrainAsync(socket, linked, sending);
         try
         {
-            await SendAsync(socket, first, diagnostics, cancel);
+            await SendAsync(socket, first, diagnostics, sending.Token);
             using var timer = new PeriodicTimer(period);
             while (socket.State == WebSocketState.Open && await timer.WaitForNextTickAsync(cancel))
             {
@@ -31,9 +34,11 @@ public static class SnapshotStream
                 if (next.StatusCode != 200 || next.Value is null)
                 {
                     await socket.CloseOutputAsync(SessionExpired, "Session expired. Join again.", CancellationToken.None);
+                    // Cancelling the pending read aborts the connection too, and the client would miss the 4401.
+                    await Task.WhenAny(reader, Task.Delay(CloseReplyWait, cancel));
                     break;
                 }
-                await SendAsync(socket, next.Value, diagnostics, cancel);
+                await SendAsync(socket, next.Value, diagnostics, sending.Token);
             }
         }
         catch (OperationCanceledException) { }
@@ -62,7 +67,8 @@ public static class SnapshotStream
         await socket.SendAsync(bytes, WebSocketMessageType.Text, true, cancel);
     }
 
-    private static async Task DrainAsync(WebSocket socket, CancellationTokenSource linked)
+    private static async Task DrainAsync(WebSocket socket, CancellationTokenSource linked,
+        CancellationTokenSource sending)
     {
         var buffer = new byte[256];
         try
@@ -77,6 +83,7 @@ public static class SnapshotStream
         catch (WebSocketException) { }
         finally
         {
+            sending.CancelAfter(CloseReplyWait);
             linked.Cancel();
         }
     }
