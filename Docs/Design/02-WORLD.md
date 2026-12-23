@@ -1,0 +1,63 @@
+# World of the sample
+
+![Map of the sample](images/map-sample.png)
+![Map of the district](images/map-district.png)
+
+`tools/layout.py` is the source. It writes [sample-layout.json](sample-layout.json) and refuses to stay quiet about overlaps, buildings on roads, unreachable doors, dead ends, or a road that a seeded region could grow over. Today it reports no problems. Change the script, never the JSON.
+
+## Where it goes and why
+
+The valley stays where it is. The world grows from a 600 m square to a rectangle: x from -900 to 300, z from -300 to 300. The final 1.5 km world can grow around it without moving anything.
+
+West is the only free side: between the Wood and the Meadow there is a gap that no seed closes. It also puts the water and the evening sun behind the city when the chase starts; `Atmosphere` must let the sun go down in the west. Rooms are built far to the east (positive x), so they are not in the way.
+
+The small cluster at (52..68, -62..-55) with forge, office, pumps, dealer and police stays and keeps its rules. In the sample its signs call it the valley workshops, so there is only one place called city.
+
+## The road
+
+| Part | Length | Purpose |
+| --- | --- | --- |
+| Farm gate to city gate | 606 m, and 763 m from the farm to the restaurant door | Learn to steer on wide bends before the first corner |
+| River bridge, x -300 | one narrow landmark | "Halfway". A roadblock spot for later stars |
+| Canteen, x -404 | rush delivery | A reason to leave the city again |
+| Ford track, x -128 to -404 | 4 m wide, rough | Slower than the highway by design. It avoids the bridge, and patrol cars do not take it |
+
+## The district: Old Market
+
+Three by three blocks, 210 × 180 m between street centres, 31 buildings. Streets are 11 m wide with 7 m of carriageway, alleys 3.6 m. The pickup is 1.8 m wide.
+
+- **Landmarks seen from every side:** the terracotta market hall in the middle, the water to the west, the bank's flat roof to the north. A player can say "left at the hall".
+- **Loops, no dead ends:** a chase never ends because the map did.
+- **Hiding places:** market hall, behind the car wash, container yard, north court, under the bridge.
+- **Drops A to D** lie on four different streets, so the courier job teaches the chase without saying so.
+
+## Collisions
+
+Server and client use the same shared shapes, built from the layout file and from `WorldGen` for trees: axis-aligned boxes for buildings, circles for trees and posts, capsules for fences. A grid of 12 m cells finds neighbours. People are circles of 0.35 m. This also closes the open item that players walk through buildings and trees.
+
+Three rules keep it safe with old saves: a player who starts inside a shape is pushed to the nearest free point, a push never crosses another shape, and beds, animals and the farm yard keep today's behaviour until they are listed one by one.
+
+## Life in the streets
+
+| | How many | Who computes it |
+| --- | --- | --- |
+| Traffic cars | 8 in the district, 3 on the highway | Server, on loops of the road graph; they brake for anything in front |
+| Patrol cars | 1 on its round, 1 more in reserve | Server |
+| Bystanders who can witness | 6 | Same function of time and seed on both sides, nothing on the wire |
+| Other walkers | up to 14, fewer on phones | Client only, for looks |
+
+Movers farther than 150 m from the viewer are not sent. By estimate 13 movers of about 90 bytes add 1.2 KB. The most recent figure in `Docs/PERFORMANCE.md` and the 40 KB test limit leave room, and the budget test has to prove it.
+
+Shops: restaurant 11:00 to 22:00, depot 08:00 to 20:00, bank counter 08:00 to 16:00, bank machine and pumps always.
+
+## What the camera behind the player costs
+
+Today the client builds 5 × 5 chunks of 12 m around the player, because the camera looks down. A camera behind the player sees the horizon.
+
+| Distance | Shown |
+| --- | --- |
+| 0 to 80 m | Full models, shadows to 60 m on PC and 35 m on phones |
+| 80 to 260 m | Buildings as one merged mesh per block, trees as crossed cards |
+| beyond | Painted hills and haze |
+
+First limits, to be corrected by the first phone run: 60 frames a second on the PC at 1080p; 30 on a mid-range Android phone with at most 150 draw calls, 250,000 triangles in view, and no frame above 50 ms while driving through the gate.
