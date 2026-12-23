@@ -16,10 +16,11 @@
               ├── 5 Money, jobs, debt, story ─┤
               ├── 6 HUD ──────────────────────┤
               ├── 7 Look and people ──────────┤
-              └── 8 Sound ────────────────────┘
+              ├── 8 Sound ────────────────────┤
+              └── 10 Things to do ────────────┘
 ```
 
-Tasks 1 to 8 do not wait for each other: each works against the stand-ins of task 0. Checks that need two real parts are in task 9. With fewer threads, the order of value is 1, 2, 3, 5, 6, 4, 7, 8.
+Tasks 1 to 8 and 10 do not wait for each other: each works against the stand-ins of task 0. Checks that need two real parts are in task 9. With fewer threads, the order of value is 1, 2, 3, 7 (its first corner), 5, 6, 4, 10, 8. Task 10 came last and keeps its number so that the others do not move.
 
 **One rule prevents conflicts:** after task 0, these existing files belong to nobody until task 9. A thread that needs a line there writes it in its hand-over note, and task 9 adds it.
 
@@ -37,10 +38,12 @@ The only task that edits the shared files. Everything it adds is off unless `Far
 | Type | New fields |
 | --- | --- |
 | Join reply | `sample`, `minX`, `maxX`, `minZ`, `maxZ` |
-| Move request | `drive[]`, up to 6 of `{int seq; float throttle, steer, brake; bool hand}` |
+| Move request | `yaw` (looks only), `drive[]`, up to 6 of `{int seq; float throttle, steer, brake; bool hand}` |
 | Vehicle | `yaw`, `velocity`, `ackSeq`, `crates`, `farmOwned`, `driverId` |
 | `FarmSnapshot` | `farmName`, `movers[]` `{id, kind, x, z, yaw, speed, mode}`, `bags[]` `{id, x, z, coins, goneAtUnixMs}`, `debt`, `story`, `offers[]` `{id, kind, pay, seconds, untilHour}` |
 | Player | `cash`, `fineOwed`, `canUnstick`, `chase {mode, seen, searchLeft, arrest}`, `jobs[]` `{id, kind, parcels[]}` with parcels `{id, x, z, pay, secondsLeft, hits, done}`, `messages[]` `{id, textId, read}` (last 5) |
+| Player, for 07 | `run {id, startedUnixMs, next, points}`, `medals[]` `{id, level, bestMs}`, `work {id, step, bandAt}` |
+| `FarmSnapshot`, for 07 | `places[]` (found ids), `parts[]`, `dog {day, home}`, `stall {crates, coins}`, `records[]` `{id, name, ms}` |
 | `debt` | `total`, `due`, `paid`, `dueDay`, `dueHour`, `extended`, `taggedPlots[]` |
 | `story` | `beat`, `nowId`, `nowCount`, `nowGoal`, `todayId`, `dreamId`, `lineId`, `clockHeld` |
 
@@ -56,11 +59,14 @@ New actions, with the existing `FarmAction` field each one uses:
 | `readMessage` | `target` = message id |
 | `pickDream` | `target` = dream id |
 | `nameFarm` | `item` = name, 1 to 24 characters, cleaned like player names |
-| `openLetter`, `takeBox`, `askExtension`, `unstick` | none |
+| `findPlace`, `startRun`, `workStep` | `target` = place id |
+| `fillStall`, `emptyStall` | `amount`, none |
+| `feedDog` | `item` |
+| `leaveRun`, `openLetter`, `takeBox`, `askExtension`, `unstick` | none |
 
-`mount` and `dismount` take `vehicle` = `farmPickup` for the pickup.
+`mount` and `dismount` take `vehicle` = `farmPickup` for the pickup and `farmMotorcycle` for the finished motorcycle.
 
-**Save.** `FarmData.CurrentVersion` 9 with `Debt`, `Story`, `FarmName`, `Bags`, `Pickup`, `HeldSinceUnixMs`, `LastPlayedUnixMs`, `WildStartUnixMs`; `ProfileData` with `Cash`, `FineOwed` and `Jobs`. `FarmData.Normalize` builds its result from `this`, so every field a migration sets must also be copied there, with a test. Old saves get no debt until the story starts.
+**Save.** `FarmData.CurrentVersion` 9 with `Debt`, `Story`, `FarmName`, `Bags`, `Pickup`, `HeldSinceUnixMs`, `LastPlayedUnixMs`, `WildStartUnixMs`, `Places`, `Parts`, `Dog`, `Stall`, `Records`; `ProfileData` with `Cash`, `FineOwed`, `Jobs` and `Medals`. `FarmData.Normalize` builds its result from `this`, so every field a migration sets must also be copied there, with a test. Old saves get no debt until the story starts.
 
 **Hooks in existing code.**
 
@@ -69,6 +75,7 @@ New actions, with the existing `FarmAction` field each one uses:
 - `GameRules.Apply` asks `SampleRules.Before` first, for known actions too (`refuel`, `repair`, `payFine`, `buyItem`, `plant`), and hands it unknown ones. City pumps, cash before account, and tagged beds live there.
 - One `OnKnockedOut` is called from every place where a player goes down: the collapse in `GameRules.Apply`, `Strike`, and `FarmService.ApplyBites`.
 - Bounds come from the server's settings, not from a constant. `WorldBounds.Half` stays 300 for the valley and for the game without the sample, so the existing movement, fuzz and client tests stay as they are.
+- `Ground.At(x, z)` in Shared is the C# version of `ground` in `layout.py`, read from a 2 m grid built at load. The client asks it for the height of everything it places.
 - The scenery generator moves to `Shared/Runtime/Sample/Scenery.cs`, as 02 explains.
 - `FarmWorld` leaves a gap in the west fence, `Atmosphere` takes the sun's path from a setting, `FarmGame` asks an `ICameraRig`, `IDriver` and `IInputMap`, and `FarmBootstrap` builds `SampleClient`.
 
@@ -76,18 +83,19 @@ New actions, with the existing `FarmAction` field each one uses:
 
 | Interface | Stand-in |
 | --- | --- |
-| `ISolidWorld` (shared) | Buildings as boxes, no trees |
+| `ISolidWorld` (shared) | Buildings as boxes, steep ground, no trees |
 | `IVehicleSim` (server), `IDriver` (client) | Straight line, turns on the spot |
 | `IPursuit` (server) | A test can set seen, lost, searched, arrested |
 | `ITraffic` (server) | One car on the highway |
-| `IPurse`, `IJobs`, `IDebt`, `IStory` (server) | Fixed values, accept every action |
+| `IPurse`, `IJobs`, `IDebt`, `IStory`, `IPlaces` (server) | Fixed values, accept every action |
 | `ICameraRig`, `IInputMap` (client) | Camera and keys of today |
-| `ICityView`, `IHud`, `ILook`, `ISounds` (client) | Grey boxes, text lines, no change, silence |
+| `IHands` (client) | Two grey boxes that move with each action |
+| `ICityView`, `IHud`, `ILook`, `ISounds`, `IPlacesView` (client) | Grey boxes, text lines, no change, silence |
 | `Texts.Get(id, args)` (client) | Returns the id |
 
-**Owns:** the files listed above for its turn, `Shared/Runtime/Sample/Layout.cs`, `LayoutData.g.cs` (generated from `sample-layout.json`), `SampleContracts.cs` and `Scenery.cs`, `Server/Sample/SampleSim.cs`, `SampleRules.cs` and `StandIns/*`, `Client/Assets/Scripts/Sample/*`, `Tests/Sample/Contract*.cs`.
+**Owns:** the files listed above for its turn, `Shared/Runtime/Sample/Layout.cs`, `LayoutData.g.cs` (generated from `sample-layout.json`), `SampleContracts.cs`, `Ground.cs` and `Scenery.cs`, `Server/Sample/SampleSim.cs`, `SampleRules.cs` and `StandIns/*`, `Client/Assets/Scripts/Sample/*`, `Tests/Sample/Contract*.cs`.
 
-**Done when:** all existing tests pass with the sample off, and a named list of them with it on; a version 8 save loads and keeps everything; the snapshot budget test passes with 13 movers and four players; 100 seeds put no tree on a road; the sample starts with stand-ins and shows grey boxes at the right places.
+**Done when:** all existing tests pass with the sample off, and a named list of them with it on; a version 8 save loads and keeps everything; the snapshot budget test passes with 13 movers and four players; 100 seeds put no tree on a road; `Ground.At` matches every `groundSamples` value of the layout within 0.05 m, and loads in under 2 s on the test phone; the sample starts with stand-ins and shows grey boxes at the right places.
 
 ## Task 1. Driving and collisions
 
@@ -96,25 +104,26 @@ New actions, with the existing `FarmAction` field each one uses:
 - The server runs one input per tick at 20 Hz from a queue of at most 6. If the queue is empty it repeats the last input for 250 ms, then rolls out. More than 20 inputs a second are dropped, so sending faster does not mean driving faster.
 - The client predicts with the same code, keeps unanswered inputs and replays them from `ackSeq`. Corrections below 0.5 m are smoothed over 150 ms.
 - Other cars are drawn 150 ms in the past between two snapshots.
+- Slope changes speed, steep ground is solid, and the quarry ramps use the short "air" state of 07, all in the same shared code.
 - Walking uses `SolidWorld` as well. The pickup has one driver; a second player who tries gets a plain refusal.
 
-**Done when:** a scripted driver finishes the farm to restaurant route and the district loop on the server with no wall crossed at 100 random seeds; prediction and server differ by less than 0.5 m with 100 ms delay and 5% lost requests; one tick with four cars stays below 1 ms on the development PC.
+**Done when:** a scripted driver finishes the farm to restaurant route, the district loop and the mountain in both directions on the server with no wall crossed at 100 random seeds; prediction and server differ by less than 0.5 m with 100 ms delay and 5% lost requests; one tick with four cars stays below 1 ms on the development PC.
 
 ## Task 2. City and road view
 
 **Owns:** `Client/Assets/Scripts/World/City/*`, `Client/Assets/Resources/City/*`, `Client/Assets/Editor/City/*`, `Client/Assets/Tests/EditMode/City*.cs`.
 
-Streets, buildings, props, river, bridge, ford, far view and distance steps, all from `Layout`. Plain boxes first, models after, with boxes as the fallback as `ModelLibrary` does now. Opens the farm fence at the gate.
+Terrain in three grids, sea, beach, cliffs, streets, buildings, props, river, bridge, ford, far view, landmarks and distance steps, all from `Layout` and `Ground`. Plain boxes first, models after, with boxes as the fallback as `ModelLibrary` does now. Opens the farm fence at the gate.
 
-**Done when:** every building and door in the layout is where the data says (test), the limits in 02 hold on the PC, and a picture from each of the 17 points has been looked at.
+**Done when:** every building and door in the layout is where the data says (test), the limits in 02 hold on the PC, and a picture from each of the 17 points and each of the 17 activities has been looked at, in first person height.
 
 ## Task 3. Camera and input
 
 **Owns:** `Client/Assets/Scripts/CameraRig/*`, `Client/Assets/Scripts/Input/*`, `Client/Assets/Tests/EditMode/CameraRig*.cs`, `Client/Assets/Tests/EditMode/Input*.cs`.
 
-The camera in 03, one input map for touch, keyboard and gamepad, last-device detection, movement relative to the camera, rebinding data.
+The three cameras in 03 on foot and in the car, switching, mirror, look-back, the choice at the farm door, comfort settings, one input map for touch, keyboard and gamepad, last-device detection, movement relative to the camera, rebinding data.
 
-**Done when:** the camera probe reports no spikes on foot, along a wall and in the straight-line car of task 0, and every action in 05 is reachable on all three devices (test over the map).
+**Done when:** in each of the three cameras the probe reports no spikes on foot, along a wall, through a door, on a slope and in the straight-line car of task 0; no picture is taken from inside a wall; the choice survives a restart; the mirror stays within 1.5 ms on the PC; and every action in 05 is reachable on all three devices (test over the map).
 
 ## Task 4. Traffic, police and chase
 
@@ -142,9 +151,9 @@ Everything in 05, driven by one `HudState` object so it can be built and photogr
 
 **Owns:** `Client/Assets/Scripts/Look/*`, `Client/Assets/Shaders/Sample/*`, `Client/Assets/Resources/People/*`, `Client/Assets/Resources/Cars/*`, `Client/Assets/Editor/People/*`, `Client/Assets/Tests/EditMode/Look*.cs`, `Art/provenance-people.json`. Tasks 2 and 8 write `Art/provenance-city.json` and `Art/provenance-sound.json`; task 9 joins them.
 
-Looks A and B behind one setting that changes at once, evening light with the sun going down in the west, adult characters with walk, run, carry, harvest, sit and hands-up, cars with turning wheels. The owner must approve the downloads first; until then capsules and boxes stand in.
+The direction the owner chose in 03. **First one corner:** street corner, farmhouse front, pickup with dashboard, one pair of hands, four lights, on PC and phone. Then a stop: the owner compares it with the target picture. After the yes: adult characters with walk, run, carry, harvest, sit and hands-up, first-person arms for each action listed in 03, dashboards, cars with turning wheels, the motorcycle and the dog. The owner approves each purchase or download first; until then capsules and boxes stand in, and stand-ins are never shown as the look of the game.
 
-**Done when:** both looks are photographed at 09:00, 18:30 and 22:00 at the farm and in the city, no old chibi figure is in the frame, and every asset has its licence recorded.
+**Done when:** the corner has the owner's yes; farm, city, summit and beach are photographed at 09:00, 13:00, 18:30 and 22:00 in all three cameras; every action has its hands; no old chibi figure is in the frame; and every asset has its licence recorded.
 
 ## Task 8. Sound
 
@@ -154,9 +163,17 @@ Engine by speed, tyres, bumps, siren with distance, city bed, chase music that s
 
 **Done when:** no sound is needed to understand a state, and voices never exceed 16 on a phone.
 
+## Task 10. Things to do
+
+**Owns:** `Server/Sample/Places/*`, `Shared/Runtime/Sample/Places/*`, `Client/Assets/Scripts/Places/*`, `Tests/Sample/Places*.cs`, `Client/Assets/Tests/EditMode/Places*.cs`.
+
+The four kits of 07 and the twelve places marked for the sample, the motorcycle parts, dog and stall. Built kit by kit in the order find, race, work, deal, so a late task still leaves whole kits. Places come from the layout file.
+
+**Done when:** a scripted player finds all five parts and rides the motorcycle; a run cannot be won by skipping a checkpoint or by a false time from the client; medals and the wreck pay once, also with a repeated `commandId`; the stall sells nothing on an empty farm; a second test place can be added with one row of data.
+
 ## Task 9. Joining and proof (one thread, last)
 
-**Owns:** everything during its turn. Merges in the order 1, 3, 2, 5, 4, 6, 7, 8, running all tests after each merge.
+**Owns:** everything during its turn. Merges in the order 1, 3, 2, 5, 4, 6, 10, 7, 8, running all tests after each merge.
 
 **Done when:** a scripted player completes the sample against the real server and client, with real driving, police and money, by both ways and through an arrest; the camera probe passes in the real car; the whole existing test suite passes; a PC build and an Android build run; the first phone measurement is in `Docs/PERFORMANCE.md`; the Greek and English play-through lists for the five testers are written.
 
@@ -168,5 +185,8 @@ Engine by speed, tyres, bumps, siren with distance, city bed, chase music that s
 | The far view is too heavy for phones | First Android build | Do it as soon as task 2 has boxes, not at the end; shorten the view to 160 m |
 | Command journal cannot replay what the tick does (car position, clock release) | Journal replay test | Write the car's position with each accepted command, and the clock release as an entry of its own |
 | The car is saved too often | Save count during a drive | Position is saved on getting out, on leaving and with money changes only |
-| Two looks double the work | Task 7 falls behind | Finish A, leave B at flat colours and outline |
+| The game does not reach the target picture | The first corner beside the target | Stop there, choose fewer and better models or direction 2 before anything else is bought |
+| No fitting pickup with a dashboard | Search in week one of task 7 | Have this one car modelled; it is the car the player sees most |
+| First person makes people sick | Two testers in the first camera build | Level horizon, wider view, no head movement; the close camera stays one press away |
+| Too many places | Task 10 falls behind | Ship whole kits, find first; the rest stays grey on the map |
 | Existing prices differ between screens | Menu shows 900 for the compact car, the server takes 1400 (`FarmFocus.cs:461`, `GameWorld.cs:170`) | Base thread fixes it, prices come from the server |

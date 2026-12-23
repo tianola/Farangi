@@ -8,9 +8,9 @@ One game hour lasts one real minute (`WorldClock.DaySeconds` = 1440), so 15 minu
 
 | Real time | Clock | Place | What the player does | What they should feel |
 | --- | --- | --- | --- | --- |
-| 0:00 | 08:00 | Farm | Wakes. A bank letter is on the table: 240 today by 22:00. Names the farm. | "This is mine, and somebody wants it." |
+| 0:00 | 08:00 | Farm | Wakes in first person. A bank letter is on the table: 240 today by 22:00. Names the farm, picks a camera at the door. | "This is mine, and somebody wants it." |
 | 0:45 | 08:45 | Farm | Harvests three ripe beds, replants, waters. Carries those three crates and the one waiting by the door to the old pickup. | Calm. Hands learn the action button. |
-| 3:00 | 11:00 | Highway | First drive. 50 s to the city by the paper estimate. | Freedom, the view opens. |
+| 3:00 | 11:00 | Highway | First drive. 50 s to the city by the paper estimate, over the bridge and down to the sea. Side roads to the mountain and the river are open. | Freedom, the view opens. |
 | 4:15 | 12:15 | The Blue Table | Unloads the crates. The city pays half as much again as the village: 81 for the four instead of 54. | "The city is worth the trip." |
 | 5:15 | 13:15 | Parcel depot | Nella gives three parcels with a timer each. | Rhythm, small pressure, small wins. |
 | 9:00 | 17:00 | Depot | About 200 of 240. The instalment meter shows the gap. | "So close." |
@@ -48,6 +48,8 @@ Nothing locks. A player who drives straight to the city meets the beats there, a
 | Rook | Owns a dock and never says what is in a box. | Friendly, which is the worrying part. "It's a box. You like boxes." |
 | Ms. Varga | Bank clerk. Follows rules, not cruel. | Exact. "Ten tonight, or we talk about the beds." |
 | Sergeant Doyle | Police. Tired, dry. | "You drove past me twice. I noticed the second time." |
+
+Places off the road, and what the player finds there, are in [07-THINGS-TO-DO.md](07-THINGS-TO-DO.md).
 
 Texts live in the client as Greek and English tables. The server sends a text id and arguments, never a sentence.
 
@@ -147,6 +149,8 @@ Five people who have not seen the game, at least two of them on a phone, without
 | Can they drive? | Fewer than 5 hard hits to the city | Median above 8 |
 | Is the chase exciting? | 4 of 5 describe it without being asked | Median length under 40 s or over 200 s |
 | Is the choice real? | Both jobs are taken at least once | All five take the same one |
+| Do they look around? | 3 of 5 leave the road for a place nobody mentioned | All five follow only the goal line |
+| Is first person real? | 3 of 5 play a part of it in first person by choice, nobody reports sickness that a setting does not cure | Everyone leaves it within a minute |
 | Do they want more? | 4 of 5 ask what comes next or keep playing | 2 or fewer |
 | Does it run? | See the performance limits in 02 | Below them on the test phone |
 

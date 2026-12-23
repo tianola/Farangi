@@ -63,9 +63,26 @@ Hits, all **T**:
 | Speed lost in a graze | 30% of the part going into the wall is kept as sliding, the rest is gone |
 | Damage from a hit | 1 point of 100 for each m/s above 6 going straight in, at most 12 |
 | Parcel is shaken | a hit above 8 m/s going straight in |
-| Top speed on grass, on the track, in the ford | 60%, 50%, 25% |
+| Top speed on grass, on the track, in the ford | 60%, 50%, 25%; quarry floor and airstrip count as road |
 | At zero health | 40% |
 | At zero fuel | 1.5 m/s |
+
+## Mountain, motorcycle and side activities
+
+| Value | Start | Range to try | Why |
+| --- | --- | --- | --- |
+| Motorcycle top speed, acceleration | 19 m/s, 6.0 m/s² **T** | 17 to 21 | Fastest of the farm's vehicles: five finds must be felt |
+| Speed on foot uphill | -10% at 15°, -30% at 30° **T** | half to double | Felt, not a punishment |
+| Too steep | 40° | 35 to 45 | `layout.py` proves that all places stay reachable at 40 |
+| Steepest road | highway 8%, lane 15%, track 20% | | Checked by `layout.py` |
+| Estate round | 10 for about 60 s, three a game day **T** | 6 to 14 | Below the office, which pays 22 and more for two minutes |
+| Medals, once each | 10, 15, 25 **T** | ±50% | Together about one rush delivery |
+| Crate in the wreck | 20, once **T** | 10 to 30 | Pays for the detour |
+| Stall price | 1.2 × the village value **T** | 1.1 to 1.3 | Must stay below the city's 1.5 |
+| Stall sells | one crate every 2 real minutes of play, at most 4 a game day **T** | 1 to 4 minutes | Never more than one bed row a day |
+| Jump needs | 9 m/s at the ramp **T** | 8 to 11 | The pickup reaches it after about 10 m on the hard quarry floor |
+
+The steepest lane allowed, 15%, costs the pickup about 1.5 of its 4.2 m/s². It still climbs every road.
 
 ## Chase
 
