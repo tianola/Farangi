@@ -28,12 +28,14 @@ Three by three blocks, 210 × 180 m between street centres, 31 buildings. Street
 
 - **Landmarks seen from every side:** the terracotta market hall in the middle, the water to the west, the bank's flat roof to the north. A player can say "left at the hall".
 - **Loops, no dead ends:** a chase never ends because the map did.
-- **Hiding places:** market hall, behind the car wash, container yard, north court, under the bridge.
+- **Hiding places:** market hall, behind the car wash, container yard, north court, behind the canteen. The lock-up is deliberately 40 m from the nearest one.
 - **Drops A to D** lie on four different streets, so the courier job teaches the chase without saying so.
 
 ## Collisions
 
-Server and client use the same shared shapes, built from the layout file and from `WorldGen` for trees: axis-aligned boxes for buildings, circles for trees and posts, capsules for fences. A grid of 12 m cells finds neighbours. People are circles of 0.35 m. This also closes the open item that players walk through buildings and trees.
+Server and client use the same shared shapes, built from the layout file and from the scenery generator for trees: axis-aligned boxes for buildings, circles for trees and posts, capsules for fences. A grid of 12 m cells finds neighbours. People are circles of 0.35 m. This also closes the open item that players walk through buildings and trees.
+
+**Trees first need two changes.** `WorldGen.Props` is client code that uses Unity types, so the server cannot know where a tree stands. And it scatters scenery over every chunk outside farm and village, which would put trees on the highway and inside houses. Task 0 moves the generator to `Shared/Runtime` without Unity types, with the same result for the old valley, and makes it skip roads (half width plus 3 m), the district, points and hiding places. A test checks it for 100 seeds.
 
 Three rules keep it safe with old saves: a player who starts inside a shape is pushed to the nearest free point, a push never crosses another shape, and beds, animals and the farm yard keep today's behaviour until they are listed one by one.
 

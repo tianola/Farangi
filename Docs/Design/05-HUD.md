@@ -68,6 +68,8 @@ An "automatic throttle" setting leaves one thumb for steering and one for the br
 | Connection lost | Existing overlay; the car brakes by itself |
 | Nothing in reach, no job, no cash | No button; the phone says where to find work |
 | Pay-in refused, purchase refused | The reason and the missing amount, next to the button |
+| Lock-up shut during a chase | "Πρώτα ξέφυγε" / "Lose them first" |
+| Car stuck | "Πίσω στον δρόμο" / "Back to the road" replaces the handbrake |
 
 The minimap turns with the car, shows streets, own arrow, target, patrol cars that can currently be seen, and hiding places within 80 m during a chase.
 

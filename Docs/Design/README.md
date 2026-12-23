@@ -27,7 +27,7 @@ python Docs/Design/tools/render.py    # the block-out pictures in both looks
 
 A change that weakens one of these is refused, however good it looks.
 
-1. **The farm is home, the city is the reason to leave.** What you grow sells for more in the city.
+1. **The farm is home, the city is the reason to leave.** What you grow sells for half as much again in the city.
 2. **Money in your pocket is not safe yet.** The way back to the bank is part of the job.
 3. **You choose the risk.** Trouble always starts with something the player did.
 4. **A bad day costs something and never ends the game.**

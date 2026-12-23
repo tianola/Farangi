@@ -9,13 +9,15 @@ Every value is a first guess with a reason, marked **T** until a person has play
 | Value | Start | Range to try | Why |
 | --- | --- | --- | --- |
 | Farm account at the start | 30 | 0 to 60 | Unchanged from today (`FarmData`) |
-| Crates ripe at the start | 6 | 4 to 8 | Six short carries from bed to pickup, about 40 s |
-| Crate price, city | 14 **T** | 11 to 16 | Village pays 8. 75% more has to cover fuel and the drive |
+| Crates at the start | 4: three ripe beds and one by the door | 4 to 6 | A spring bed gives one crate. Four short carries, about 30 s |
+| City price | 1.5 × the village value **T** | 1.3 to 1.8 | At the start the village stall pays 54 for four crates (8 each plus soil quality), the city 81. Half more has to cover fuel and the drive |
 | Parcels, base pay | 20, 24, 26 **T** | 15 to 35 | A shift at the office pays 22 plus 3 a level every 2 minutes; driving should beat standing |
 | On time, undamaged | +25%, +15% **T** | 10 to 40% | Bonus is felt, base pay still counts |
 | Rush delivery | 42, +14 on time **T** | 35 to 70 | Closes the gap for most, not for everyone |
 | Rook's box | 130 **T** | 90 to 160 | More than twice the rush delivery. Has to tempt |
 | Fine | 40 per star | | Unchanged from `PayFine` |
+| Parcel timers from the depot | A 34 s, D 69 s, C 114 s **T** | ±30% | Route at 80% of the pickup's normal pace, plus 20 s for each stop |
+| Rush delivery timer | 40 s **T** | 35 to 55 | Same rule |
 | First instalment | 240 **T** | 200 to 300 | About 40 above what farm and three parcels bring |
 | Instalments after it | 300, then +30 a week, twelve of them **T** | +0 to +60 | See below |
 | Extension, late fee | 10% | 5 to 15% | Noticed, not feared |
@@ -24,9 +26,9 @@ Result for the first instalment, 4,000 runs per type:
 
 | Player type (assumed) | After farm and three parcels | Reaches 240 with the rush delivery | With the box and a clean escape | After an arrest |
 | --- | --- | --- | --- | --- |
-| Careful, often late | 200 | 76% | 100% | 160, enough for the extension |
-| Average | 202 | 90% | 100% | 162, enough |
-| Good | 206 | 100% | 100% | 166, enough |
+| Careful, often late | 197 | 68% | 100% | 157, enough for the extension |
+| Average | 199 | 85% | 100% | 159, enough |
+| Good | 203 | 99% | 100% | 163, enough |
 
 So the gap is real for everybody, both ways can close it, and the worst case still leads to the extension (120), never to a dead end.
 
@@ -36,9 +38,9 @@ Result for the whole debt of 5,820 over 13 instalments, a game week being 144 pl
 | --- | --- | --- |
 | Slow | 720 | 42%, 46%, 49% |
 | Ordinary | 1,296 | 23%, 25%, 26% |
-| As efficient as the test bot | 3,168 | 9%, 10%, 10% |
+| As efficient as the test bot | 3,240 | 9%, 10%, 10% |
 
-The bot earned 22.5 coins a minute in spring (`HANDOFF.md`), so 3,168 is its real figure and the others are guesses below it. A first draft that rose by 60 a week took 75% from slow players at the end and was dropped. An efficient player will barely feel the debt; the answer is optional early repayment and bigger dreams, not a harsher bank.
+The bot earned 22.5 coins a minute in spring (`HANDOFF.md`), so 3,240 is its measured rate over a week of 144 minutes and the others are guesses below it. A first draft that rose by 60 a week took 75% from slow players at the end and was dropped. An efficient player will barely feel the debt; the answer is optional early repayment and bigger dreams, not a harsher bank.
 
 ## Vehicles
 
@@ -53,6 +55,17 @@ All **T**. The patrol car is faster on a straight and worse in a corner, so turn
 Fuel: the pickup burns 0.015 per metre from a tank of 100, so a tank lasts about 6.7 km, or four return trips to the city. A refill stays 12 coins.
 
 Steering: the front wheels turn up to 34° at walking speed and 9° at top speed, on a wheelbase of 2.7 m. Handbrake halves grip for as long as it is held.
+
+Hits, all **T**:
+
+| | |
+| --- | --- |
+| Speed lost in a graze | 30% of the part going into the wall is kept as sliding, the rest is gone |
+| Damage from a hit | 1 point of 100 for each m/s above 6 going straight in, at most 12 |
+| Parcel is shaken | a hit above 8 m/s going straight in |
+| Top speed on grass, on the track, in the ford | 60%, 50%, 25% |
+| At zero health | 40% |
+| At zero fuel | 1.5 m/s |
 
 ## Chase
 

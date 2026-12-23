@@ -164,7 +164,10 @@ def chase_table():
 
 
 # ---- the first instalment --------------------------------------------------------------------
-INSTALMENT, FARM_COINS, CRATES, CITY_PRICE = 240, 30, 6, 14
+INSTALMENT, FARM_COINS = 240, 30
+# Four spring crates at the starting soil: the village stall pays 4 * 8 + 4 * 55 / 10 = 54, the city half as much again.
+CRATES = 4
+CITY_SALE = int((CRATES * 8 + CRATES * 55 // 10) * 1.5)
 PARCEL = (20, 24, 26)     # base pay for the three drops
 FAST, CARE = .25, .15     # bonus on top of base for time and for an undamaged parcel
 RUSH, RUSH_FAST, ROOK, FINE = 42, 14, 130, 40
@@ -177,7 +180,7 @@ def money_table():
         rng = random.Random(11)
         legal = []
         for _ in range(4000):
-            legal.append(FARM_COINS + CRATES * CITY_PRICE + sum(
+            legal.append(FARM_COINS + CITY_SALE + sum(
                 round(p * (1 + FAST * (rng.random() < fast) + CARE * (rng.random() < care))) for p in PARCEL))
         base = st.mean(legal)
         rush = st.mean(x + RUSH + RUSH_FAST * (rng.random() < fast) >= INSTALMENT for x in legal)
@@ -190,7 +193,7 @@ def money_table():
 # ---- the whole debt --------------------------------------------------------------------------
 WEEK_MIN = 6 * 24
 SCHEDULE = [240] + [300 + 30 * i for i in range(12)]
-INCOME = {"slow": (5.0, .35), "ordinary": (9.0, .7), "played-week bot": (22.0, 2.0)}   # coins a minute, growth a week
+INCOME = {"slow": (5.0, .35), "ordinary": (9.0, .7), "played-week bot": (22.5, 2.0)}   # coins a minute, growth a week
 
 
 def debt_table():

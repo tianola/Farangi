@@ -115,12 +115,12 @@ POI = [
     ("policedoor", "Police post", -747, 60.8, 3.5), ("generaldoor", "General shop", -710, -10.8, 3.5),
     ("dropA", "Flat 3, North Street", -608, 60.8, 3.0), ("dropB", "Shop Row", -680, -64.2, 3.0),
     ("dropC", "Harbour flats", -781, 0.8, 3.0), ("dropD", "Office stair", -680, 104.2, 3.0),
-    ("dock", "Rook's dock", -770, -23, 4.0), ("lockup", "Lock-up", -642, 83, 3.0),
+    ("dock", "Rook's dock", -770, -23, 4.0), ("lockup", "Lock-up", -608, 104.2, 3.0),
     ("home", "Cottage strongbox", -7, 3, 3.0),
 ]
 HIDES = [("hall", "Covered market hall", -695, 25, 6.0), ("washbay", "Behind the car wash", -641, 44.5, 4.0),
          ("yard", "Container yard", -785, -23, 6.0), ("court", "North court", -641, 83, 4.0),
-         ("bridge", "Under the river bridge", -300, 74, 6.0)]
+         ("canteenyard", "Behind the canteen", -404, 45, 5.0)]
 RIVER = [(-300, 300), (-306, 170), (-300, 88), (-308, 40), (-303, 0), (-318, -120), (-330, -300)]
 
 
@@ -336,7 +336,7 @@ def main():
         ("w", "Δάσος", -173, -92, 12, -8), ("m", "Λιβάδι", -90, 170, 12, -8)],
         "Ο κόσμος του δείγματος: φάρμα, δρόμος, μία γειτονιά", False)
     p = {i: (x, z) for i, _, x, z, _ in POI}
-    lab = [("dock", "Αποβάθρα", 12, -9), ("lockup", "Αποθήκη", -28, 26), ("dropA", "Α", -5, 10), ("dropB", "Β", -5, 10),
+    lab = [("dock", "Αποβάθρα", 12, -9), ("lockup", "Αποθήκη", -30, -32), ("dropA", "Α", -5, 10), ("dropB", "Β", -5, 10),
            ("dropC", "Γ", -5, 10), ("dropD", "Δ", -5, -32)]
     draw(os.path.join(img, "map-district.png"), -850, -100, -540, 135, 4.6,
          [(i, t, *p[i], dx, dz) for i, t, dx, dz in lab],
