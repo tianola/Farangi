@@ -120,7 +120,7 @@ public static class AppHost
                 await HttpJson.WriteErrorAsync(context, 405, "Use GET for /diagnostics.");
                 return;
             }
-            if (context.Connection.RemoteIpAddress is { } address && !IPAddress.IsLoopback(address))
+            if (!IsHostCall(context))
             {
                 await HttpJson.WriteErrorAsync(context, 404, "Unknown endpoint.");
                 return;
@@ -176,14 +176,18 @@ public static class AppHost
             }, HttpJson.Replies, context.RequestAborted);
         });
 
-        // The title menu reads the save before anyone joins, so these two need no session. Both
-        // are loopback-only like every other route; a new farm is also refused while anyone is
-        // connected and archives the old file first (FarmService.StartNewFarm).
+        // The title menu calls these two before anyone joins, so there is no session to check:
+        // they answer only the computer that hosts the farm.
         app.MapMethods("/api/save", EveryMethod, async (HttpContext context, FarmService service) =>
         {
             if (context.Request.Method != HttpMethod.Get.Method)
             {
                 await HttpJson.WriteErrorAsync(context, 405, "Use GET for /api/save.");
+                return;
+            }
+            if (!IsHostCall(context))
+            {
+                await HttpJson.WriteErrorAsync(context, 404, "Unknown endpoint.");
                 return;
             }
             await HttpJson.WriteAsync(context, 200, service.Summary());
@@ -194,6 +198,11 @@ public static class AppHost
             if (context.Request.Method != HttpMethod.Post.Method)
             {
                 await HttpJson.WriteErrorAsync(context, 405, "Use POST for /api/new-farm.");
+                return;
+            }
+            if (!IsHostCall(context))
+            {
+                await HttpJson.WriteErrorAsync(context, 404, "Unknown endpoint.");
                 return;
             }
             var (status, message, body) = await HttpJson.ReadNewFarmAsync(context.Request, bodyReadSeconds);
@@ -393,6 +402,15 @@ public static class AppHost
                 key.EndsWith(":Url", StringComparison.OrdinalIgnoreCase))
                 EnsureLoopback(value, key);
         }
+    }
+
+    // A tunnel on this computer also connects from loopback, but it names the real caller in a header.
+    public static bool IsHostCall(HttpContext context)
+    {
+        if (context.Connection.RemoteIpAddress is { } address && !IPAddress.IsLoopback(address)) return false;
+        var headers = context.Request.Headers;
+        return !headers.ContainsKey("X-Forwarded-For") && !headers.ContainsKey("Forwarded") &&
+               !headers.ContainsKey("CF-Connecting-IP");
     }
 
     private static void EnsureLoopback(string value, string setting)

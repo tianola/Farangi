@@ -341,6 +341,7 @@ public sealed class CombatFuzzTests
             for (var step = 0; step < Steps; step++)
             {
                 var where = $"seed {seed} step {step}";
+                world.Clock.Advance(CombatRules.SwingMs / 1000.0);
                 var before = world.Snapshot(token);
                 FuzzAssert.SnapshotIsLegal(before, where);
                 var victim = before.players.Single(player => player.name == Rival);
@@ -568,7 +569,7 @@ public sealed class ConsumablesFuzzTests
             world.Walk(token, FarmRules.MarketX, FarmRules.MarketZ);
             Assert.True(world.Act(token, Opening(rng, "eat", "bread")).ok);
             Assert.True(world.Act(token, Opening(rng, "eatBest", string.Empty)).ok);
-            Assert.True(world.Act(token, Opening(rng, "buyItem", "fiber", 1)).ok);
+            Assert.True(world.Act(token, Opening(rng, "buyItem", "bandage", 1)).ok);
             Assert.True(world.Act(token, Opening(rng, "sellItem", "fiber", 1)).ok);
             Assert.True(world.Act(token, Opening(rng, "equip", "axe")).ok);
             var meals = 1; var bestMeals = 1; var treatments = 0; var buys = 1; var sells = 1; var equips = 1; var refusals = 0;
@@ -755,7 +756,8 @@ public sealed class ConsumablesFuzzTests
                 request.emote = Fuzz.Pick(rng, new[] { "wave", "moonwalk", "bogus" });
                 break;
             case "buyItem":
-                request.item = Fuzz.Pick(rng, new[] { "bread", "fiber", "stone", "unobtainium" });
+                // Fibre is real but not on the shelf, so it stands in for the refused sale.
+                request.item = Fuzz.Pick(rng, new[] { "bread", "bandage", "fiber", "unobtainium" });
                 request.amount = rng.Next(0, 4);
                 break;
             case "sellItem":

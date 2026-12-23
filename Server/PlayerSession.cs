@@ -8,7 +8,7 @@ public sealed class PlayerSession
     public sealed record MutableState(float X, float Z, float Yaw, long LastActivity, long LastMove,
         string? InteriorId, bool TransportMounted, string? VehicleType, float VehicleSpeed,
         float Fuel, float VehicleHealth, string? Emote, long EmoteAtUnixMs,
-        float PingX, float PingZ, long PingAtUnixMs, TradeOffer[] Offers);
+        float PingX, float PingZ, long PingAtUnixMs, long LastSwingUnixMs, TradeOffer[] Offers);
     public const int CommandCapacity = 64;
     // Two minutes of silence is a doze, not a goodbye: the client heartbeat runs every 0.1 s
     // while the game runs, so only a killed process or a real quit goes quiet this long.
@@ -60,7 +60,7 @@ public sealed class PlayerSession
     // rules can read, not a guess from the input axes.
     public long MovedAtUnixMs { get; set; }
     public long HurtAtUnixMs { get; set; }
-    // The last swing that reached a beast. A swing takes time, so the next one waits for it.
+    // The last swing that landed, on a beast or a player. The next one waits for it.
     public long LastSwingUnixMs { get; set; }
     public string HurtBy { get; set; } = string.Empty;
     public int HurtAmount { get; set; }
@@ -90,7 +90,7 @@ public sealed class PlayerSession
     // keeps this before-image so a failed save cannot publish half of an action to live sessions.
     public MutableState CaptureMutableState() => new(X, Z, Yaw, LastActivity, lastMove,
         InteriorId, TransportMounted, VehicleType, VehicleSpeed, Fuel, VehicleHealth,
-        Emote, EmoteAtUnixMs, PingX, PingZ, PingAtUnixMs, Offers.Select(offer => new TradeOffer
+        Emote, EmoteAtUnixMs, PingX, PingZ, PingAtUnixMs, LastSwingUnixMs, Offers.Select(offer => new TradeOffer
         {
             FromId = offer.FromId, FromName = offer.FromName, GiveItem = offer.GiveItem,
             GiveCount = offer.GiveCount, WantItem = offer.WantItem, WantCount = offer.WantCount,
@@ -105,6 +105,7 @@ public sealed class PlayerSession
         VehicleSpeed = state.VehicleSpeed; Fuel = state.Fuel; VehicleHealth = state.VehicleHealth;
         Emote = state.Emote; EmoteAtUnixMs = state.EmoteAtUnixMs;
         PingX = state.PingX; PingZ = state.PingZ; PingAtUnixMs = state.PingAtUnixMs;
+        LastSwingUnixMs = state.LastSwingUnixMs;
         Offers.Clear(); Offers.AddRange(state.Offers);
     }
 

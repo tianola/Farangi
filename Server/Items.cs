@@ -112,6 +112,8 @@ public static class ItemCatalog
 
         // The shelf never lists a good nobody can define: an unknown id is dropped at boot.
         public static string[] Stocked() => All.Where(Index.ContainsKey).ToArray();
+
+        public static bool Stocks(string id) => Array.IndexOf(All, id) >= 0 && Exists(id);
     }
 }
 

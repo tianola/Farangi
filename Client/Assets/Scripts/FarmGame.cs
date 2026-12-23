@@ -538,20 +538,7 @@ namespace StorybookFarm.Client
             }
             if (keyboard.bKey.wasPressedThisFrame && !ui.IsTyping && !ui.PanelsOpen) ToggleBuildMode();
             if (keyboard.uKey.wasPressedThisFrame && !ui.IsTyping) ui.ToggleProperty();
-            if (keyboard.nKey.wasPressedThisFrame && !ui.IsTyping)
-            {
-                atmosphere.ToggleNight();
-                Hint("[QA] sky: " + atmosphere.Describe());
-            }
-            if (keyboard.mKey.wasPressedThisFrame && !ui.IsTyping)
-            {
-                if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed)
-                {
-                    atmosphere.CycleSeason();
-                    Hint("[QA] sky: " + atmosphere.Describe());
-                }
-                else ui.ToggleMap();
-            }
+            if (keyboard.mKey.wasPressedThisFrame && !ui.IsTyping) ui.ToggleMap();
             if (keyboard.cKey.wasPressedThisFrame && !ui.IsTyping) ui.ToggleCraft();
             if (keyboard.yKey.wasPressedThisFrame && !ui.IsTyping)
             {

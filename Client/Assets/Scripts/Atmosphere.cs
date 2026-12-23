@@ -66,9 +66,8 @@ namespace StorybookFarm.Client
         // painted from this frame; the clock watcher and the HUD can read the phase in numbers.
         public float NightFactor { get; private set; }
 
-        // Debug overrides (the QA keys): null / -1 means run the server's own time and season.
+        // Set only by the scripted tours (ForceNight): null runs the server's own time.
         public bool? NightOverride { get; private set; }
-        public int SeasonOverride { get; private set; } = -1;
 
         public Atmosphere(Transform cameraTransform)
         {
@@ -106,12 +105,7 @@ namespace StorybookFarm.Client
             // hour itself drives the palette; clamp the virtual hour into the working daylight
             // band so a review capture never lands in dusk, dawn or night.
             else if (!forcedNight && (hour < 8.5f || hour > 17f)) hour = 11.5f;
-            // The QA season key owns the tint when it is set: before this, CycleSeason changed
-            // the label but the sky kept reading the server's season, so M did nothing.
-            var seasonName = SeasonOverride < 0
-                ? world?.seasonName
-                : new[] { "spring", "summer", "autumn", "winter" }[SeasonOverride];
-            Apply(Blend(hour), Season(seasonName), dt);
+            Apply(Blend(hour), Season(world?.seasonName), dt);
         }
 
         private static Color Season(string seasonName) => (seasonName ?? "").ToLowerInvariant() switch
@@ -323,23 +317,9 @@ namespace StorybookFarm.Client
             gradient.Apply(false);
         }
 
-        public void ToggleNight()
-        {
-            NightOverride = NightOverride == null ? (bool?)true
-                : NightOverride == true ? (bool?)false : (bool?)null;
-        }
-
         // Tour and screenshot review run under their own lighting so the art reads in every
         // world hour without touching the shared clock: true night, false daylight, null follow.
         public void ForceNight(bool night) => NightOverride = night;
-
-        public void CycleSeason()
-        {
-            SeasonOverride = SeasonOverride + 1 >= 4 ? -1 : SeasonOverride + 1;
-        }
-
-        public string Describe() => "night=" + (NightOverride?.ToString() ?? "auto") + " season=" +
-            (SeasonOverride < 0 ? "auto" : new[] { "spring", "summer", "autumn", "winter" }[SeasonOverride]);
 
         // ---- geometry ----
 

@@ -176,11 +176,23 @@ public sealed class PlayedWeekTests
             {
                 L.Shifts++;
                 lastShift = Now();
+                ForgeSword();
             }
             else Wait(5);
         }
 
-        // Sell what the pack holds at the stall, keep a few things to eat, tools and medicine.
+        // No shop stocks a sword: the forge beside the office makes one from 3 ore and 1 timber.
+        private void ForgeSword()
+        {
+            if (Count(Snap(), "sword") > 0 || Count(Snap(), "ironOre") < 3 || Count(Snap(), "wood") < 1) return;
+            var forge = GameWorld.Point("forge");
+            Go(forge.X, forge.Z);
+            if (Do("gear", new FarmAction { action = "craft", recipe = "sword", precision = .6f }).ok)
+                Do("gear", "equip", item: "sword");
+        }
+
+        // Sell what the pack holds at the stall, keep a few things to eat, tools and medicine, and
+        // the makings of a sword until there is one.
         public void Sell()
         {
             var snap = Snap();
@@ -191,7 +203,8 @@ public sealed class PlayedWeekTests
                 if (!ItemCatalog.Exists(id)) continue;
                 var def = ItemCatalog.Get(id);
                 if (def.Category is "tool" or "weapon" or "armor" or "medical" or "part" || def.Value == 0) continue;
-                var keep = def.Category == "food" ? 3 : 0;
+                var keep = def.Category == "food" ? 3 :
+                    Count(Snap(), "sword") > 0 ? 0 : id == "ironOre" ? 3 : id == "wood" ? 1 : 0;
                 var count = Count(Snap(), id) - keep;
                 if (count <= 0) continue;
                 var source = Loot.Contains(id) ? "combat" : Gathered.Contains(id) ? "gathering" : "quests";
@@ -203,14 +216,13 @@ public sealed class PlayedWeekTests
         // The tools a week needs, bought only with a cushion left for seeds.
         private void Gear()
         {
-            void Buy(string id, bool equip = false)
+            void Buy(string id)
             {
                 if (Count(Snap(), id) > 0) return;
                 if (Snap().coins < ItemCatalog.Get(id).Value + 40) return;
-                if (Do("gear", "buyItem", item: id).ok && equip) Do("gear", "equip", item: id);
+                Do("gear", "buyItem", item: id);
             }
             Buy("axe");
-            Buy("sword", equip: true);
             if (done.Contains("clearTheMarshChannel")) Buy("pickaxe");
             if (Count(Snap(), "sword") > 0)
                 while (Count(Snap(), "bandage") < 4 && Snap().coins >= 5 + 40)
@@ -333,6 +345,8 @@ public sealed class PlayedWeekTests
 
         private void Expedition((string Quest, int Node, string? Tool) e)
         {
+            // The trip ends at home, so it is timed from home: a start beside the giver reads as better pay.
+            Go(0f, 0f);
             var start = Now();
             var me = Me(Snap());
             double meters = 0;

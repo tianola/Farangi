@@ -754,12 +754,7 @@ public static class GameRules
             message = def.Name + " is already down.";
             return false;
         }
-        if (now - session.LastSwingUnixMs < CombatRules.SwingMs)
-        {
-            message = "Not yet: recover from the last swing.";
-            return false;
-        }
-        session.LastSwingUnixMs = now;
+        if (!TrySwing(session, now, out message)) return false;
         // Being struck always turns a beast onto its attacker, even from outside its sight cone.
         enemies?.Alert(def.Id, session, now);
         // A cleared spawn comes back at full health once its timer elapses.
@@ -770,13 +765,12 @@ public static class GameRules
         if (health <= 0)
         {
             next.Enemies[index] = enemy with { Health = 0, RespawnAtUnixMs = now + def.RespawnMs };
-            if (ProfileRules.CanCarry(profile, def.Loot, def.LootCount))
-                profile = profile with { Items = Inventory.Add(profile.Items, def.Loot, def.LootCount) };
+            var loot = KeepLoot(ref profile, next, def.Loot, def.LootCount);
             profile = QuestRules.Advance(profile, "defeat", def.Kind, 1);
             coinGain = def.Coins;
             xpGain = def.Xp;
             message = (def.Boss ? "You felled " + def.Name + "!" : "Defeated " + def.Name + ".") +
-                      " Loot: " + def.LootCount + " " + ItemCatalog.Get(def.Loot).Name + ", " + def.Coins + " coins.";
+                      loot + " " + def.Coins + " coins.";
             return true;
         }
 
@@ -787,6 +781,43 @@ public static class GameRules
         message = "Hit " + def.Name + " for " + damage + ". It strikes back for " + retaliation +
                   " (" + health + " HP left).";
         return true;
+    }
+
+    // One swing timer for beasts and players, so switching targets cannot skip the recovery.
+    private static bool TrySwing(PlayerSession session, long now, out string message)
+    {
+        message = string.Empty;
+        if (now - session.LastSwingUnixMs < CombatRules.SwingMs)
+        {
+            message = "Not yet: recover from the last swing.";
+            return false;
+        }
+        session.LastSwingUnixMs = now;
+        return true;
+    }
+
+    // What the pack cannot hold goes to the cottage chest, so a full pack does not cost a boss key.
+    private static string KeepLoot(ref ProfileData profile, FarmData next, string item, int count)
+    {
+        var def = ItemCatalog.Get(item);
+        var packed = count;
+        while (packed > 0 && !ProfileRules.CanCarry(profile, item, packed)) packed--;
+        if (packed > 0) profile = profile with { Items = Inventory.Add(profile.Items, item, packed) };
+
+        var stored = 0;
+        if (packed < count && next.Containers.TryGetValue(HomeRules.ChestId, out var chest))
+        {
+            stored = count - packed;
+            while (stored > 0 && ContainerRules.Weight(chest.Items) + def.Weight * stored > chest.CapacityKg + .001f) stored--;
+            if (stored > 0)
+                next.Containers[HomeRules.ChestId] = chest with { Items = Inventory.Add(chest.Items, item, stored) };
+        }
+
+        var left = count - packed - stored;
+        var text = packed > 0 ? " Loot: " + packed + " " + def.Name + "." : string.Empty;
+        if (stored > 0) text += " Pack full: " + stored + " " + def.Name + " sent to the cottage chest.";
+        if (left > 0) text += " No room anywhere: " + left + " " + def.Name + " left behind.";
+        return text;
     }
 
     private static bool Strike(ref ProfileData profile, FarmAction request, FarmData next, PlayerSession attacker,
@@ -830,6 +861,7 @@ public static class GameRules
             message = "Move closer to " + victim.Name + ".";
             return false;
         }
+        if (!TrySwing(attacker, now, out message)) return false;
         var damage = ProfileRules.AttackPower(profile);
         victimProfile = ProfileRules.Damage(victimProfile, damage, "bleeding");
         var downed = victimProfile.Health <= 0;
@@ -1126,8 +1158,7 @@ public static class GameRules
             var id = request.item;
             if (id is null || !Inventory.Has(items, id)) { message = "You have none to sell."; return false; }
             var count = request.amount > 0 ? Math.Min(request.amount, Inventory.Count(items, id)) : Inventory.Count(items, id);
-            total = FarmRules.ApplyDemand(
-                (int)Math.Round(ItemCatalog.Get(id).Value * count * ProfileRules.StatFor(profile, id, "value")), season, id);
+            total = ResaleValue(profile, id, count, season);
             items = Inventory.Add(items, id, -count);
             sold = count;
             message = "Sold " + count + " " + ItemCatalog.Get(id).Name + " for " + total + " coins.";
@@ -1140,9 +1171,7 @@ public static class GameRules
             {
                 if (keep.Contains(pair.Key) || !ItemCatalog.IsSellable(pair.Key)) continue;
                 var count = pair.Value;
-                total += FarmRules.ApplyDemand(
-                    (int)Math.Round(ItemCatalog.Get(pair.Key).Value * count * ProfileRules.StatFor(profile, pair.Key, "value")),
-                    season, pair.Key);
+                total += ResaleValue(profile, pair.Key, count, season);
                 sold += count;
                 items.Remove(pair.Key);
             }
@@ -1153,6 +1182,15 @@ public static class GameRules
         profile = profile with { Items = items };
         profile = ProfileRules.AddXp(profile, "labor", 3);
         return true;
+    }
+
+    // A shelf good never resells above its shelf price: quality is kept per item kind, not per
+    // copy, so a bought copy would otherwise sell at the player's own crafted grade.
+    private static int ResaleValue(ProfileData profile, string id, int count, int season)
+    {
+        var list = ItemCatalog.Get(id).Value * count;
+        var worth = FarmRules.ApplyDemand((int)Math.Round(list * ProfileRules.StatFor(profile, id, "value")), season, id);
+        return ItemCatalog.ShopCatalog.Stocks(id) ? Math.Min(worth, list) : worth;
     }
 
     // The rhythm owns the trade windows: the market stall keeps farmer hours, and the store
@@ -1187,7 +1225,7 @@ public static class GameRules
         var id = request.item;
         if (id is null || !ItemCatalog.Exists(id)) { message = "Unknown item."; return false; }
         var def = ItemCatalog.Get(id);
-        if (profile.Vehicle == id) { message = "Buy vehicles at the dealership."; return false; }
+        if (!ItemCatalog.ShopCatalog.Stocks(id)) { message = "The stall does not stock " + def.Name + "."; return false; }
         var count = request.amount > 0 ? Math.Min(request.amount, 10) : 1;
         var cost = def.Value * count;
         if (coins < cost) { message = def.Name + " costs " + cost + " coins."; return false; }

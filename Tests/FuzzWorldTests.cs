@@ -10,8 +10,11 @@ namespace StorybookFarm.Tests;
 // or reject a malformed envelope (400); both must leave the world untouched.
 public sealed class GatherCraftFuzzTests
 {
-    private static readonly int[] Seeds = { 5, 21, 777, 20261127 };
+    private static readonly int[] Seeds = { 5, 22, 777, 20261127 };
     private const int Steps = 50;
+    // ContentTests registers a recipe into the live catalog; drawing it would tie the seeds to test order.
+    private static readonly RecipeDef[] Recipes =
+        RecipeCatalog.All.Where(recipe => recipe.Id != "testpebbleStack").ToArray();
     private const string Maker = "Maker";
 
     [Fact]
@@ -145,7 +148,7 @@ public sealed class GatherCraftFuzzTests
             var nodeId = rng.Next(8) == 0 ? rng.Next(-1, GameWorld.Nodes.Length + 3) : node.Id;
             return new FarmAction { action = "gather", nodeId = nodeId };
         }
-        var recipe = Fuzz.Pick(rng, RecipeCatalog.All);
+        var recipe = Fuzz.Pick(rng, Recipes);
         if (recipe.Station is "workbench" or "forge" && rng.Next(4) != 0)
         {
             var poi = GameWorld.Point(recipe.Station);

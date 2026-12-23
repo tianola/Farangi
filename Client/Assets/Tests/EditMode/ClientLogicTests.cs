@@ -226,6 +226,15 @@ namespace StorybookFarm.Client.Tests
                 Is.GreaterThanOrEqualTo(WorldCollision.PondWalkRadius - .01f));
         }
 
+        // N and Shift+M used to repaint the sky for whoever pressed them.
+        [Test] public void NoReviewKeyIsLeftInThePlayersControls()
+        {
+            var source = System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Scripts", "FarmGame.cs"));
+            Assert.That(source, Does.Not.Contain("[QA]"));
+            Assert.That(source, Does.Not.Contain("nKey"));
+            Assert.That(source, Does.Contain("mKey.wasPressedThisFrame && !ui.IsTyping) ui.ToggleMap()"));
+        }
+
         [Test] public void ReconciliationConvergesWithoutOvershoot()
         {
             var position = PlayerMotion.Reconcile(new Vector2(2, 0), Vector2.zero, 0.05f);
