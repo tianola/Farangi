@@ -43,7 +43,8 @@ Coverage: `SeasonTests`, `WorldTests`.
   `EconomyTuningTests`).
 - Seasonal demand (023be7c): `FarmRules.DemandPercent(season, item)` scales sale prices per item
   kind, for example winter crops 150 %, autumn crops 75 %, spring eggs 125 %, summer berries 75 %;
-  unlisted pairs pay 100 %. `CropQuality` shifts a harvested crate's quality by the season.
+  unlisted pairs pay 100 %. A good on the shop shelf (`ShopCatalog.Stocked`) never resells above its shelf
+  price, and the shop sells only what is on that shelf. `CropQuality` shifts a harvested crate's quality by the season.
   Hens can be fed with `feed` (`Server/Wildlife.cs`). Coverage: `Tests/SeasonMarketTests.cs`.
 - Verbs: `plant`, `water`, `harvest`, `tend`, `sell`, `buySeeds`, `buildPlot`.
 - Property upgrades and decorations (`upgrade`, `placeDecor`, `removeDecor`) are in `Docs/PROPERTY.md`.
@@ -141,7 +142,8 @@ Two distinct verbs:
 - A blow always wakes the beast (`Alert`), even from behind.
 - Non-lethal hit: retaliation damage scales 75–125 % with how wounded the beast is; heavy beasts
   cause bleeding.
-- Lethal hit: enemy health 0, respawn timer = `RespawnMs`, loot added if it fits, quest progress
+- Lethal hit: enemy health 0, respawn timer = `RespawnMs`, loot to the pack, what does not fit
+  to the cottage chest (the message says so, and names anything left behind), quest progress
   `defeat:<kind>`, coins and xp awarded. Non-boss beasts pay double since e056f77 (wolf 12,
   highland wolf 16, bandit 36, golem 60, boar 20, rams 18-20, toads 20, brutes 32-40, shades 50);
   bosses are unchanged. See "What a played week pays" above.
@@ -150,6 +152,7 @@ Two distinct verbs:
 ### `strike` (player vs player)
 - Requires both players PvP-flagged, both outdoors, attacker not in the village safe zone
   (`SafeZoneRadius = 18` from `(0, 34)`), and within `EnemyRadius = 4.5`.
+- Shares the swing timer with `attack` (`CombatRules.SwingMs`, 600 ms).
 - A downed victim respawns at the homestead with 50 health; the attacker does not loot them.
 
 ### Law

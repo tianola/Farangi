@@ -2,12 +2,13 @@
 
 > **Start here.** Read this page, then `Docs/OPEN_WORK.md` (what is open, in order) and
 > `Docs/CHANGELOG.md` (what changed, newest first). Run `git status` before you touch anything:
-> the working tree can hold another agent's uncommitted work (see §4). Updated 2026-12-05 evening.
+> the working tree can hold another agent's uncommitted work (see §4). Updated 2026-12-24.
 > The long body this file used to carry is kept word for word in `Docs/HANDOFF_HISTORY.md`.
 
 ## 1. What this project is
 
-A four-player, server-authoritative co-op storybook life-sim, local git only (`main`, no remote).
+A four-player, server-authoritative co-op storybook life-sim. Git branch `main`; the remote `origin` exists, but
+work is committed locally and pushed only when the owner says so.
 
 - **Unity 6 client** (`Client/`, 6000.6.7f1, URP): a view. It reads snapshots and sends commands.
 - **ASP.NET Core 8 server** (`Server/`): the whole game, loopback-only, 20 Hz world tick.
@@ -17,14 +18,15 @@ A four-player, server-authoritative co-op storybook life-sim, local git only (`m
 Every world mutation is a validated command applied to an immutable copy, persisted before it is
 published, and observable through the wire snapshot.
 
-## 2. State on 2026-12-11 (each row carries the date it was measured)
+## 2. State on 2026-12-24 (each row carries the date it was measured)
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| Server tests | **502 passed, 0 failed** | `dotnet test Tests/StorybookFarm.Tests.csproj`, run 2026-12-11 on a copy of the working tree (497 earlier the same day, 480 on 2026-12-05) |
-| Unity EditMode | **184/184** on 2026-12-11 (batch, editor closed) | temp copy of `Client`+`Shared`, `-runTests -testPlatform EditMode`. Includes `FarmStreamTests` (8). |
+| Server tests | **518 passed, 0 failed** on 2026-12-24 | `dotnet test Tests/StorybookFarm.Tests.csproj` (502 before `Tests/BaseFixTests.cs`) |
+| Unity EditMode | **185/185** on 2026-12-24 (batch, editor closed) | main checkout, `-runTests -testPlatform EditMode` |
+| `Play-Fresh.cmd` | **runs end to end** on 2026-12-24, twice, the second time over a leftover server | `LocalData/fresh-build.log`; server and player rebuilt, menu up, farm joined, save file unchanged |
 | Unity EditMode (earlier) | **172/172** on 2026-12-05 (batch, editor closed) | `Artifacts/editmode-20261205b.xml`. The first run (`editmode-20261205.xml`) was 161/162 (the first run, before other threads added tests): `FarmFocusTests.ClockLineNamesTheSeasonAndHowItTreatsTheBeds` still expected the old one-line clock; the working-tree `FarmFocus.cs` now writes two lines, so the test was updated to match. Commit that test together with `FarmFocus.cs`. |
-| Scenario harness | **10/10 on 2026-12-11**, 121 checks, profile included | `Artifacts/scenarios/run-20261212-010856/`. The old `profile` failure (p99 112 ms against 75 ms, `run-20261205-005956/`) was the cumulative percentile carrying the cold start forward; the tail check now reads each sample's own window against the same budget. `Docs/PERFORMANCE.md` top section. |
+| Scenario harness | **10/10 on 2026-12-24**, profile included | 10/10 on 2026-12-11 is `Artifacts/scenarios/run-20261212-010856/`. The old `profile` failure (p99 112 ms against 75 ms, `run-20261205-005956/`) was the cumulative percentile carrying the cold start forward; the tail check now reads each sample's own window against the same budget. `Docs/PERFORMANCE.md` top section. |
 | Short soak (4 game hours) | 1 pass, 1 memory-slope fail, 1 short run with no rest cycle | `Artifacts/soak/run-20261205-163949` (pass, 41.7 MB/h), `run-20261205-163517` (fail, 1284 MB/h, no heap cap) |
 | 4-hour soak | **passed** (14401 s, 12 rest cycles, 0 failures, 0 5xx) | `Artifacts/soak/soak-4h.out.log`, `run-20261205-164525/samples.csv`. Working set 64 to 92 MB (slope 0.8 MB/h), request p95 0.47 ms at the end, save 10.5 KB flat, threads 26 to 22, handles 413 to 560. |
 | Week economy bot | 7 days, no collapse; spring 22.5, summer 44.5 coins/min | `Tests/WeekEconomyTests.cs` |
@@ -55,6 +57,8 @@ published, and observable through the wire snapshot.
 | Client perf probe and Pinewood findings | 2618256, 4f4737c, 8d4def9 | probe runs in `Docs/PERFORMANCE.md` | measurement with other GPU users closed, after this pass |
 | Diagnostics measured per read, so a cold start stops failing a warm run | 86db392 | `DiagnosticsTests`, `scenario profile` | — |
 | Client takes snapshots from `/api/stream`; five reconnect paths pinned | 30cb571 | `FarmStreamTests` (Unity), `StreamTests`, `ReconnectTests` | the socket in a running player: no live client has yet opened it on hardware |
+| Audit bugs: shop money loop, shelf enforced on the server, swing timer on `strike`, loot overflow to the cottage chest, no sky keys, host-only save routes | 7729d97 | `BaseFixTests`, `ClientLogicTests` | in a running player |
+| `Play-Fresh` rebuilds the server too and stops its own leftover server | dbe67e1 | two full runs | — |
 
 Rule notes for each are in `Docs/GAMEPLAY_SYSTEMS.md`, `Docs/HOME.md`, `Docs/PROPERTY.md` and
 `Docs/OPEN_WORK.md` §1 G (combat).
@@ -66,7 +70,7 @@ Rule notes for each are in `Docs/GAMEPLAY_SYSTEMS.md`, `Docs/HOME.md`, `Docs/PRO
    clock HUD at three aspects, all 15 beast kinds with telegraphs; details and the fixes in
    `Docs/OPEN_WORK.md` item 2). Cottage hearth upgrade seen working; the interior camera no longer
    looks at a ceiling slab. Beasts in motion seen with `-highlandsPlaytest`; cottage south wall knee-high. Left: a gamepad on the menus. Committed fix: boot auto-join in `FarmSession.cs`, Mire colour in
-   `GameplayView.cs`. **Uncommitted, sitting in other agents' files:** `-server <url>` in
+   `GameplayView.cs`. Committed since in `20f31e1`: `-server <url>` in
    `FarmBootstrap.cs` (point a player at a scratch server), the two-scene `CombatReview.cs`, the
    Act-label fit in `FarmUiHud.cs`, the taller property card in `FarmUiProperty.cs`, the centred
    Quit in `FarmUi.cs`. Review build: `Artifacts/Windows-review` (method
@@ -78,16 +82,13 @@ Rule notes for each are in `Docs/GAMEPLAY_SYSTEMS.md`, `Docs/HOME.md`, `Docs/PRO
 6. Profile p99 tail, Highlands camera sight lines, HUD clock overflow, controller menus: see
    `Docs/OPEN_WORK.md` §1.
 
-**Uncommitted in the working tree (not part of any commit above).** Camera obstacle and combat
-review work from another agent. New files: `CameraObstacles.cs`, `CombatReview.cs`,
-`ControlFocus.cs`, `ModalNavigation.cs`, `FarmPlaytest.cs`, `HighlandsPlaytest.cs` (all in
-`Client/Assets/Scripts/`), EditMode tests `CameraObstaclesTests`, `EnemyViewTests`,
-`JoystickZoneTests`, `ModalNavigationTests`, and `Shared/Runtime/WorldCollision.cs.meta`. Edits to `ClientLogic`, `FarmBootstrap`, `FarmFocus`, `FarmGame`, `FarmShapes`, `FarmUi`,
-`FarmWorld`, `InteriorView`, `SampleTour`, `TouchControls`, `OpenWorldView`, `WorldGen`,
-`WorldMarker`, three EditMode test files, `Server/Content/ContentLoader.cs`, `Tools/scenarios.ps1`
-and `Docs/PROGRESS_2026-12-03.md`. The Unity 141/141 run and the real-client drivers ran against
-this uncommitted code. The docs describe its evidence (camera, Highlands, HUD) but the code is not
-committed. Whoever owns it should commit it with its tests; do not discard it.
+**Nothing is uncommitted.** The camera, combat review, joystick and modal work that used to wait in the
+tree went in unchanged as `20f31e1`. Still untracked on purpose: `.agents/`, `.claude/`, `.sbf-qa/` (a 441 MB
+build copy, screenshots and a QA save), `.sbf-tmp/`, `Server/Artifacts/overhaul/`, `Tests/Artifacts/`.
+
+Found on 2026-12-24 and left open (`Docs/OPEN_WORK.md` §0): needs fall while the game is closed, and a
+`NullReferenceException` when the player quits.
+A copy of the owner's save from before this work is in `LocalData/Backups/manual-20261224-before-step1/`.
 
 ## Double-click player
 
@@ -110,7 +111,7 @@ the Release server is missing, and never builds anything itself.
 ```powershell
 # from C:\DATA\Games\StorybookFarm
 dotnet build Server -v q --nologo
-cd Tests; dotnet test -v q --nologo; cd ..        # 479 on 2026-12-05
+cd Tests; dotnet test -v q --nologo; cd ..        # 518 on 2026-12-24
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1            # 10 scenarios
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1 -Scenario hunt
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/soak.ps1                 # ~4 min soak
@@ -239,6 +240,7 @@ editor holds the project lock, so rerun it before merging.
 Pixel frames (`UiArt.PixelFrame`), pixel hearts and icons, dark see-through HUD plates (`HudPlate`). Layout follows other games:
 bottom-centre = Minecraft (status log, action bar, hearts with the four needs as icon + bar above it); top-right = Stardew
 (clock, purse, tiles, then the quest tracker and mode hint); top-centre = place name only; bottom corners = thumbs.
-`Play-Fresh.cmd` rebuilds the Windows player (Unity batchmode, only when no editor is open) and launches via
-`Play-StorybookFarm.cmd`; a desktop shortcut "Storybook Farm (fresh)" points at it. Not run end to end yet.
+`Play-Fresh.cmd` rebuilds the Release server and the Windows player (Unity batchmode, only when no editor is open) and
+launches via `Play-StorybookFarm.cmd`; a desktop shortcut "Storybook Farm (fresh)" points at it. The server outlives the
+game window, so it first stops the server it recorded itself, unless a game window is open. Run end to end 2026-12-24.
 Verify csproj was regenerated by hand (`Client/Verify.Client.csproj`, Compile items replaced by `Assets\Scripts\**\*.cs`).

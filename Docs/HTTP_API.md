@@ -16,8 +16,8 @@ All bodies are JSON, camelCase (Unity `JsonUtility` field names). Error bodies a
 | GET | `/health` | – | 200 `ok` (text) | readiness probe used by the launcher and harness |
 | GET | `/diagnostics` | optional token | 200 counters | loopback-only percentiles, status counts, session summary |
 | GET | `/api/content` | – | 200 manifest | item shop, item catalog, recipe catalog + content hash |
-| GET | `/api/save` | – | 200 `SaveSummary` | title-menu summary of the save before anyone joins: started, day, season, coins, harvest, plots, farmers, online |
-| POST | `/api/new-farm` | – | 200 `SaveSummary` | start a fresh farm; refused while anyone is connected; the old save is archived first and its path returned |
+| GET | `/api/save` | – | 200 `SaveSummary` | host computer only; title-menu summary of the save before anyone joins: started, day, season, coins, harvest, plots, farmers, online |
+| POST | `/api/new-farm` | – | 200 `SaveSummary` | host computer only; start a fresh farm; refused while anyone is connected; the old save is archived first and its path returned |
 | POST | `/api/join` | – | 200 `JoinReply` | claim a name, get a token and the first snapshot |
 | GET | `/api/farm` | Bearer | 200 `FarmSnapshot` | poll the world view (steps the simulation only when the world tick is off) |
 | GET (WebSocket) | `/api/stream` | Bearer | 101, then text frames | pushes this session's `FarmSnapshot` `Farm:StreamHz` times a second (default 10). A plain GET gets 400; a bad token gets the normal 401 before the upgrade; an expired session is closed with status 4401. Frames are the same JSON as `/api/farm`. An open stream counts as presence: every frame reads the session, which is what the idle prune looks at, so a standing player needs no heartbeat. The stream is not rate-limited as a request and is not measured as one. |
@@ -49,7 +49,7 @@ been quiet for 10 s; inside that window it gets 409 "That name is already playin
 | 200 | success — including rule denials on `/api/action` (`ok=false`) |
 | 400 | malformed envelope / invalid field (name, finite axes, unknown plot, bad `commandId`) |
 | 401 | missing/expired bearer token |
-| 404 | unknown path (also used to hide `/diagnostics` from non-loopback callers) |
+| 404 | unknown path (also hides `/diagnostics`, `/api/save` and `/api/new-farm` from any caller that is not on this computer or carries `Forwarded`, `X-Forwarded-For` or `CF-Connecting-IP`) |
 | 405 | wrong HTTP method for a known path |
 | 409 | name busy / claimed by another install / content hash mismatch / valley full |
 | 429 | rate limited; `Retry-After` is integer seconds |

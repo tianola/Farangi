@@ -7,6 +7,24 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-24 - the audit's bugs, and a launcher that ships the server (20f31e1, 7729d97, dbe67e1)
+
+- `20f31e1`: the camera, combat review, joystick and modal work from earlier sessions, committed as it was.
+- `Server/GameRules.cs`: `ResaleValue` caps the sale of a shelf good at its shelf price, so buying stew or bread
+  and selling it back at a high grade no longer makes coins. Goods the shop does not stock keep the whole
+  quality and season bonus. `BuyItem` refuses anything off the shelf (quest keys used to cost 0 coins).
+- `Server/GameRules.cs`: `TrySwing` is one 600 ms timer for `attack` and `strike`. `KeepLoot` sends what the
+  pack cannot hold to the cottage chest and names what was left behind.
+- `Server/PlayerSession.cs`: the swing timer is part of the state a failed save restores.
+- `Server/AppHost.cs`: `/api/save`, `/api/new-farm` and `/diagnostics` answer 404 unless the caller is this
+  computer and no forwarding header is present (`IsHostCall`).
+- `Client/Assets/Scripts/FarmGame.cs`, `Atmosphere.cs`: the N and Shift+M review keys are gone.
+- `Play-Fresh.ps1`: builds `Server` in Release. The launcher runs that DLL and nothing rebuilt it, so the
+  game had been running the server of 5 December.
+- Tests: `BaseFixTests.cs` is new (16 cases). `PlayedWeekTests` forges its sword, because no shop sells one,
+  and times each trip from home. `GatherCraftFuzzTests` ignores the recipe `ContentTests` registers: its result
+  depended on which tests had run before it.
+
 ## 2026-12-11 - the client stops asking, and reconnect gets tests (30cb571)
 
 - `Client/Assets/Scripts/FarmStream.cs`: new. A `ClientWebSocket` on `/api/stream` with a

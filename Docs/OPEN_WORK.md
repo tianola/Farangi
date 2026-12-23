@@ -15,6 +15,16 @@ screen, hearth cooking, cottage tier and hillside cabin, combat beasts and bosse
 economy tuning, the collapse-on-refusal fix, the soak harness and the Pinewood perf findings.
 Sections H to P below record each one; `HANDOFF.md` §3 has the commit table.
 
+Found 2026-12-24, open:
+
+- **Needs fall while the game is closed.** Survival runs on real time from `survivalAtUnixMs`, so a farmer
+  who returns after weeks joins with 0 health and 0 needs and collapses on the first command. Decide what
+  time away should cost before friends play on a server that stays up.
+- **`NullReferenceException` on quit** in `GameplayView.Dispose` (line 338, called from
+  `FarmBootstrap.OnDestroy`): a view is already destroyed. Seen in `Player.log`; nothing is lost.
+- **Real host authentication.** `IsHostCall` only hides the save routes from forwarded callers. It trusts
+  every program on this computer, and a tunnel that adds no forwarding header would pass.
+
 Open, in order:
 
 1. **4-hour soak result: passed 2026-12-05** (memory slope 0.8 MB/h, 0 errors, 12 rest cycles). Original note: `Tools/soak-4h.ps1` started 16:45 Athens; read
