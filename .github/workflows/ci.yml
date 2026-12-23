@@ -16,5 +16,7 @@ jobs:
         run: dotnet build Server/StorybookFarm.Server.csproj -c Release -v q --nologo
       - name: Test rules, persistence, HTTP and content packs
         run: dotnet test Tests/StorybookFarm.Tests.csproj --nologo -v q
-      # The Unity player is built on a licensed machine; this job only proves the server, the
-      # shared contracts and the rule tests are green for every push.
+      - name: Check client asset identities and package paths
+        shell: powershell
+        run: ./Tools/Check-Client.ps1
+      # The Unity player and its EditMode tests need a licensed machine, so they are not run here.
