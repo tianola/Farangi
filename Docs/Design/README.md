@@ -9,7 +9,7 @@ The sample proves one sentence: *you wake on an indebted farm, and by nightfall 
 | [SUMMARY_EL.md](SUMMARY_EL.md) | One page in Greek for the owner |
 | [01-SAMPLE.md](01-SAMPLE.md) | The 15 minutes beat by beat, and the rules of each mechanic |
 | [02-WORLD.md](02-WORLD.md) | Map, mountain, coast, roads, district, collisions, traffic |
-| [03-LOOK-AND-CAMERA.md](03-LOOK-AND-CAMERA.md) | Three art directions, what they need in Unity, first person and the two other cameras |
+| [03-LOOK-AND-CAMERA.md](03-LOOK-AND-CAMERA.md) | The chosen realistic look and what it needs in Unity, first person and the two other cameras |
 | [04-NUMBERS.md](04-NUMBERS.md) | Every tuning number with its reason, and what the paper checks showed |
 | [05-HUD.md](05-HUD.md) | Touch, keyboard and gamepad |
 | [06-BUILD-PLAN.md](06-BUILD-PLAN.md) | Tasks for parallel threads, with the files each one owns |
@@ -46,6 +46,11 @@ These follow from the approved plan or can be undone in one file, so the build m
 - One illegal choice, and an honest way to reach the same instalment.
 - All names of people, city and district are working titles.
 
-## For the owner to choose
+## Decided by the owner
 
-The look: 1 realistic (recommended), 2 living painting, 3 cartoon, see 03. After that, a yes before each purchase or download.
+- 2026-12-24: the look is **1, realistic** (03).
+
+## Still for the owner
+
+- The first finished corner, beside its target picture, before more models are made or bought.
+- A yes before each purchase or download.

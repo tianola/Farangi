@@ -1,6 +1,6 @@
 # Look and camera
 
-The first two looks, a warm painted block-out and a comic, were shown to the owner on 2026-12-24 and rejected. This is the new start. The owner is asked to choose between three directions; everything else in the design works with any of them.
+The first two looks, a warm painted block-out and a comic, were shown to the owner on 2026-12-24 and rejected. This is the new start. Of three new directions the owner chose **1, realistic**, the same day. The other two stay here as a record.
 
 **The pictures are targets, made with an image generator.** They are not screenshots, and nothing in the game looks like this yet. They say where we want to arrive.
 
@@ -10,7 +10,7 @@ The first two looks, a warm painted block-out and a comic, were shown to the own
 ![Living painting](images/targets/sheet-2-paint.jpg)
 ![Cartoon](images/targets/sheet-3-cartoon.jpg)
 
-| | 1. Realistic (recommended) | 2. Living painting | 3. Cartoon |
+| | 1. Realistic (chosen) | 2. Living painting | 3. Cartoon |
 | --- | --- | --- | --- |
 | Says | "This could be a real place, and I live in it" | "A story somebody is telling" | "Fun, light, for everyone" |
 | Fits the wish for a GTA kind of game | Best | Well at night | Least, reads as a game for children |
@@ -19,7 +19,7 @@ The first two looks, a warm painted block-out and a comic, were shown to the own
 | Phones | Needs its own lighter version | Middle, the full-screen brush pass costs | Easiest |
 | Main risk | One weak model breaks the whole picture | Our own shader work, nothing to buy | Close to what was rejected |
 
-**Recommendation: 1.** It is what the owner described, it carries first person best, and shops sell matching sets. Direction 2 can still be reached from it, because it uses the same models with other textures and one more pass. Direction 3 cannot.
+**Why 1.** It is what the owner described, it carries first person best, and shops sell matching sets. Direction 2 can still be reached from it, because it uses the same models with other textures and one more pass. Direction 3 cannot.
 
 ## Common to all three
 
