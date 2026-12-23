@@ -14,12 +14,16 @@ namespace StorybookFarm.EditorBuild
     //   -executeMethod StorybookFarm.EditorBuild.StorybookBuild.BuildAndroid
     public static class StorybookBuild
     {
-        private const string WindowsPath = "C:/DATA/Games/StorybookFarm/Artifacts/Windows/StorybookFarm.exe";
-        private const string WindowsPlayPath = "C:/DATA/Games/StorybookFarm/Play/StorybookFarm.exe";
-        private const string WindowsReviewPath ="C:/DATA/Games/StorybookFarm/Artifacts/Windows-review/StorybookFarm.exe";
-        private const string AndroidPath = "C:/DATA/Games/StorybookFarm/Artifacts/Android/StorybookFarm.apk";
+        private static string WindowsPath => Output("Artifacts/Windows/StorybookFarm.exe");
+        private static string WindowsPlayPath => Output("Play/StorybookFarm.exe");
+        private static string WindowsReviewPath => Output("Artifacts/Windows-review/StorybookFarm.exe");
+        private static string AndroidPath => Output("Artifacts/Android/StorybookFarm.apk");
         private const string LitShaderPath = "Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader";
         private const string PipelinesPath = "Assets/Settings/PC_RPAsset.asset";
+
+        // Builds land beside the Unity project, wherever the repository was checked out.
+        private static string Output(string relative) =>
+            Path.GetFullPath(Path.Combine(Application.dataPath, "../..", relative));
 
         public static void Prepare()
         {

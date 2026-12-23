@@ -39,6 +39,17 @@ namespace StorybookFarm.Client.Tests
         }
 
         [Test]
+        public void DealerOffersEveryVehicleAtTheServersPrice()
+        {
+            Assert.That(ClientContent.Apply("{\"hash\":\"dealer-test\",\"items\":[],\"recipes\":[]," +
+                "\"vehicles\":[{\"id\":\"car\",\"name\":\"Compact car\",\"price\":1400}," +
+                "{\"id\":\"truck\",\"name\":\"Pick-up truck\",\"price\":3000}]}"), Is.True);
+            var focus = FocusResolver.Resolve(Farm(), new Vector2(68, -60), true);
+            Assert.That(focus.actions.ConvertAll(action => action.vehicle + " " + action.label),
+                Is.EqualTo(new[] { "car Compact car (1400)", "truck Pick-up truck (3000)" }));
+        }
+
+        [Test]
         public void ResolvePrefersMarketWhenMarketIsCloser()
         {
             var focus = FocusResolver.Resolve(Farm(), new Vector2(6, -2), true);

@@ -7,7 +7,7 @@ the repository root (`C:\DATA\Games\StorybookFarm`).
 
 ## 1. Prerequisites
 
-- .NET 8 SDK (server + tests).
+- .NET SDK 10 or newer (server + tests, target `net10.0`).
 - Windows PowerShell 5.1 (launcher and harness; the scripts are written for it).
 - Unity 6 (`6000.6.7f1` installed here) for client builds, capture tours and EditMode tests.
   Nothing in `Server/`, `Tests/`, `Tools/` needs Unity.

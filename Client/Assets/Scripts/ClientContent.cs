@@ -36,6 +36,14 @@ namespace StorybookFarm.Client
     }
 
     [Serializable]
+    public sealed class ContentVehicle
+    {
+        public string id;
+        public string name;
+        public int price;
+    }
+
+    [Serializable]
     public sealed class ContentPayload
     {
         public string hash;
@@ -43,10 +51,11 @@ namespace StorybookFarm.Client
         public string[] shop;
         public ContentItem[] items;
         public ContentRecipe[] recipes;
+        public ContentVehicle[] vehicles;
     }
 
-    // The resolved catalogs, cached by content hash. Until a payload arrives the client falls back
-    // to its built-in list, so a hand-started server still gives a complete shop and recipe book.
+    // The resolved catalogs, cached by content hash. They are empty until the server has sent them:
+    // a second list kept here once showed prices and recipes the server no longer honoured.
     public static class ClientContent
     {
         public const int ShopSlots = 8;
@@ -56,8 +65,9 @@ namespace StorybookFarm.Client
         public static int Version { get; private set; }
         public static string[] Packs { get; private set; } = new string[0];
         public static bool Loaded { get; private set; }
-        public static RecipeView[] Recipes { get; private set; } = ClientCatalog.Recipes;
-        public static string[][] Shop { get; private set; } = ClientCatalog.Shop;
+        public static RecipeView[] Recipes { get; private set; } = new RecipeView[0];
+        public static string[][] Shop { get; private set; } = new string[0][];
+        public static ContentVehicle[] Vehicles { get; private set; } = new ContentVehicle[0];
         private static Dictionary<string, string> itemNames = new Dictionary<string, string>(StringComparer.Ordinal);
 
         // What to call an item the player is not carrying, so snapshots can speak in ids.
@@ -111,8 +121,9 @@ namespace StorybookFarm.Client
             Hash = payload.hash;
             Packs = payload.packs ?? new string[0];
             itemNames = names;
-            Recipes = recipes.Count > 0 ? recipes.ToArray() : ClientCatalog.Recipes;
-            Shop = shop.Count > 0 ? shop.ToArray() : ClientCatalog.Shop;
+            Recipes = recipes.ToArray();
+            Shop = shop.ToArray();
+            Vehicles = payload.vehicles ?? new ContentVehicle[0];
             Loaded = true;
             Version++;
             Debug.Log("[StorybookFarm.Content] hash=" + Hash + " recipes=" + Recipes.Length +

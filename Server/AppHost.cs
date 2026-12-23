@@ -172,6 +172,10 @@ public static class AppHost
                     // An array of pairs, not an object: the Unity client's JsonUtility cannot read
                     // a dictionary, and the client is not allowed to guess the vocabulary.
                     cost = recipe.Cost.Select(pair => new { item = pair.Key, count = pair.Value })
+                }),
+                vehicles = GameWorld.Vehicles.Select(vehicle => new
+                {
+                    id = vehicle.Id, name = vehicle.Name, price = vehicle.Price
                 })
             }, HttpJson.Replies, context.RequestAborted);
         });

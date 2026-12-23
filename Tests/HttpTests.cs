@@ -34,6 +34,15 @@ public sealed class HttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Content_quotes_the_dealer_price_the_server_charges()
+    {
+        using var content = JsonDocument.Parse(await client.GetStringAsync("/api/content"));
+        var offers = content.RootElement.GetProperty("vehicles").EnumerateArray()
+            .Select(offer => (offer.GetProperty("id").GetString(), offer.GetProperty("price").GetInt32()));
+        Assert.Equal(GameWorld.Vehicles.Select(vehicle => ((string?)vehicle.Id, vehicle.Price)), offers);
+    }
+
+    [Fact]
     public async Task Health_join_and_snapshot_use_Unity_lowercase_fields_without_tokens()
     {
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/health")).StatusCode);

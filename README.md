@@ -63,7 +63,7 @@ launcher logs are in `LocalData/`.
 
 `Play\` holds a standalone Windows build. Double-click **Storybook Farm** on the Desktop (made by
 `Play\Create-Desktop-Shortcut.ps1`) or `Play\Play-StorybookFarm.cmd`. The launcher starts
-`Server\bin\Release\net8.0\StorybookFarm.Server.dll` on `127.0.0.1:5274` if nothing healthy is
+`Server\bin\Release\net10.0\StorybookFarm.Server.dll` on `127.0.0.1:5274` if nothing healthy is
 listening, opens the player at the main menu, and stops only the server it started when the game
 closes. A server already running is reused and left running. Rebuild steps are in HANDOFF.md under
 "Double-click player".

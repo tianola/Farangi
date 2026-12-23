@@ -194,7 +194,6 @@ namespace StorybookFarm.Client
             var bottomRight = new Vector2(1f, 0f);
             actButton = Button("Act", parent, bottomRight, new Vector2(150, 56), Edge(bottomRight, new Vector2(150, 56), 14, 16),
                 Apricot, 18, out actLabel, out actImage);
-            actButton.onClick.AddListener(() => RaisePrimary());
             FitLabel(actLabel, 18);
             for (int i = 0; i < 4; i++)
             {

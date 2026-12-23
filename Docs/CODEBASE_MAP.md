@@ -122,6 +122,7 @@ Boot / orchestration:
 | --- | --- |
 | `FarmBootstrap.cs` | single scene entry: shader check, stage, world, session, HUD, camera, per-frame game, sample tour |
 | `FarmGame.cs` | per-frame input → session axes, prediction vs server correction, camera, prompts |
+| `FarmGameProbe.cs` | the `-cameraProbe` review tool, a partial of `FarmGame`; inert without the flag |
 | `FarmSession.cs` | the only coroutine that talks HTTP; join, actions, reconnect, and the poll that stands in when the stream is down |
 | `FarmStream.cs` | the `/api/stream` socket and its policy: world state arrives pushed, so a standing player posts nothing |
 | `FarmFocus.cs` | coarse connection state driving UI affordances |
@@ -134,7 +135,8 @@ Presentation:
 
 | File | Responsibility |
 | --- | --- |
-| `FarmUi.cs` | runtime UGUI: survival HUD, context actions, journal, shop/craft/trade/map/NPC panels |
+| `FarmUi.cs` | runtime UGUI: canvas, panel state, journal and per-frame refresh |
+| `FarmUiMap.cs`, `FarmUiTrade.cs`, `FarmUiMenu.cs`, `FarmUiKit.cs` | partials of `FarmUi`: valley map, chests and barter, title card, shared builders |
 | `GameplayView.cs` | renders interactables: nodes, wilderness enemies, drops, pings, prompts |
 | `InteriorView.cs` | instantiates only the room the local player is in; draws fixtures |
 | `FarmWorld.cs`, `FarmerView.cs` | homestead crops and the farmer avatar |
