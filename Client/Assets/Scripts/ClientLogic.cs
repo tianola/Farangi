@@ -255,11 +255,25 @@ namespace StorybookFarm.Client
         public const float MinX = -WorldBounds.Half, MaxX = WorldBounds.Half,
             MinZ = -WorldBounds.Half, MaxZ = WorldBounds.Half;
         private const float ReconciliationRate = 9f;
-        public static Vector2 Predict(Vector2 position, Vector2 input, float dt, bool enabled)
+        public static Vector2 Predict(Vector2 position, Vector2 input, float dt, bool enabled,
+            InteriorSnapshot room = null)
         {
             if (!enabled) return position;
-            position += Vector2.ClampMagnitude(input, 1) * (Speed * Mathf.Max(0, dt));
-            return new Vector2(Mathf.Clamp(position.x, MinX, MaxX), Mathf.Clamp(position.y, MinZ, MaxZ));
+            var delta = Vector2.ClampMagnitude(input, 1) * (Speed * Mathf.Max(0, dt));
+            if (room != null)
+                return new Vector2(
+                    Mathf.Clamp(position.x + delta.x, room.baseX - room.halfWidth, room.baseX + room.halfWidth),
+                    Mathf.Clamp(position.y + delta.y, room.baseZ - room.halfDepth, room.baseZ + room.halfDepth));
+            WorldCollision.WalkAroundPond(position.x, position.y, delta.x, delta.y,
+                out var nextX, out var nextZ);
+            return new Vector2(Mathf.Clamp(nextX, MinX, MaxX), Mathf.Clamp(nextZ, MinZ, MaxZ));
+        }
+
+        public static Vector2 AtPlace(Vector2 prediction, PlayerSnapshot player, string previousInterior)
+        {
+            if (player != null && (player.interiorId ?? string.Empty) != (previousInterior ?? string.Empty))
+                return new Vector2(player.x, player.z);
+            return prediction;
         }
         public static Vector2 Reconcile(Vector2 position, Vector2 authority, float dt) =>
             Vector2.Lerp(position, authority, 1f - Mathf.Exp(-ReconciliationRate * Mathf.Max(0, dt)));
@@ -277,14 +291,16 @@ namespace StorybookFarm.Client
         public const float CatchUpSpeed = 7f;
 
         public static float MaxStep(float playerSpeed, float dt) =>
-            (Mathf.Max(0f, playerSpeed) + CatchUpSpeed) * Mathf.Max(0f, dt);
+            Mathf.Min(Mathf.Max(0f, playerSpeed) + CatchUpSpeed,
+                Mathf.Max(9f, Mathf.Max(0f, playerSpeed) * 1.75f)) * Mathf.Max(0f, dt);
 
         public static Vector3 Step(Vector3 current, Vector3 wanted, float rate, float playerSpeed, float dt)
         {
             dt = Mathf.Max(0f, dt);
             var next = Vector3.Lerp(current, wanted, 1f - Mathf.Exp(-rate * dt));
             var delta = next - current;
-            var limit = MaxStep(playerSpeed, dt);
+            // Leave room for float rounding when a small step is added to a distant world position.
+            var limit = Mathf.Max(0f, MaxStep(playerSpeed, dt) - .00005f);
             return delta.magnitude > limit ? current + delta.normalized * limit : next;
         }
     }
@@ -310,11 +326,18 @@ namespace StorybookFarm.Client
             if (owner.HasValue) return false;
             owner = id; return true;
         }
-        public void Drag(int id, Vector2 normalizedOffset)
+        public bool Drag(int id, Vector2 normalizedOffset)
         {
-            if (owner == id) Axes = Vector2.ClampMagnitude(normalizedOffset, 1);
+            if (owner != id) return false;
+            Axes = Vector2.ClampMagnitude(normalizedOffset, 1);
+            return true;
         }
-        public void End(int id) { if (owner == id) Reset(); }
+        public bool End(int id)
+        {
+            if (owner != id) return false;
+            Reset();
+            return true;
+        }
         public void Reset() { owner = null; Axes = Vector2.zero; }
     }
 }

@@ -25,7 +25,7 @@ public static class ContentLoader
     public const int MaxEntriesPerPack = 200;
     private static readonly string[] Categories =
         { "material", "food", "tool", "weapon", "armor", "medical", "part", "vehicle" };
-    private static readonly string[] Stations = { "hand", "workbench", "forge" };
+    private static readonly string[] Stations = { "hand", "workbench", "forge", "hearth" };
     // Catalog ids are camelCase (leatherVest, ironOre), so packs may use the same shape.
     private static readonly Regex IdPattern = new("^[A-Za-z][A-Za-z0-9_.-]{1,48}$", RegexOptions.CultureInvariant);
     private static readonly JsonSerializerOptions Json = new()

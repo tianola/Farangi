@@ -83,6 +83,7 @@ namespace StorybookFarm.Client
             Pond();
             Stream(Vector2.zero);
             s.UseParent(null);
+            CameraObstacles.Register(root);
         }
 
         public BiomeId BiomeAt(Vector2 point) => WorldGen.BiomeAt(Seed, point);
@@ -143,6 +144,7 @@ namespace StorybookFarm.Client
             // One mesh per material for the whole chunk: the biggest single draw-call win in the
             // open world, since every tree otherwise submits ten clump renderers of its own.
             if (!PerformanceProfile.Baseline) s.CombineBranch(group.transform);
+            CameraObstacles.Register(group.transform);
             return group;
         }
 
@@ -587,6 +589,37 @@ namespace StorybookFarm.Client
 
         private void Ruins(Vector3 center, float radius)
         {
+            // The old arch at the centre is a destination. A broken gate on the approach
+            // makes the ruins legible while travelling in from the village.
+            var towardHub = -new Vector3(center.x, 0, center.z).normalized;
+            var across = new Vector3(-towardHub.z, 0, towardHub.x);
+            var gate = center + towardHub * (radius * .55f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var foot = gate + across * (side * 3.1f);
+                s.Box("Ruined gate plinth", foot + Vector3.up * .32f,
+                    new Vector3(1.7f, .64f, 1.7f), p.Rock, cluster);
+                s.Box("Ruined gate pier", foot + Vector3.up * 2.45f,
+                    new Vector3(1.12f, 3.6f, 1.12f), p.Ivory, cluster);
+                s.Box("Ruined gate capital", foot + Vector3.up * 4.35f,
+                    new Vector3(1.55f, .35f, 1.55f), p.Rock, cluster);
+                var shoulder = foot + across * (side * 1.45f);
+                s.Box("Fallen wall footing", shoulder + Vector3.up * .38f,
+                    new Vector3(2.15f, .76f, 1.2f), p.Rock, cluster);
+                s.Box("Fallen wall remnant", shoulder + Vector3.up * 1.18f,
+                    new Vector3(1.3f, .9f, .95f), p.Ivory, cluster);
+            }
+            s.Beam("Broken gate lintel", gate + across * -3.1f + Vector3.up * 4.65f,
+                gate + across * 1.15f + Vector3.up * 4.65f, .58f, p.Ivory, cluster);
+            s.Box("Lintel keystone", gate + across * .35f + Vector3.up * 4.68f,
+                new Vector3(.9f, .78f, .9f), p.Rock, cluster);
+            for (int i = 0; i < 6; i++)
+            {
+                var stone = gate + towardHub * (2.1f + i * 2.3f)
+                            + across * ((i % 2 == 0 ? 1f : -1f) * .28f);
+                s.Box("Ruins approach stone", stone + Vector3.up * .045f,
+                    new Vector3(2.7f, .09f, 1.6f), i % 3 == 0 ? p.Rock : p.Ivory, cluster);
+            }
             for (int i = 0; i < 18; i++)
             {
                 float angle = i * 2.4f;

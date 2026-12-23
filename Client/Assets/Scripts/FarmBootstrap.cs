@@ -22,6 +22,20 @@ namespace StorybookFarm.Client
         private FarmGame game;
         private OpenWorldView world;
         private SampleTour tour;
+        private CombatReview combatReview;
+        // Review runs can point a player at a scratch server (-server http://127.0.0.1:5399) so a
+        // visual check never touches the farm a real player or another test is using.
+        private static string ServerUrl
+        {
+            get
+            {
+                var args = Environment.GetCommandLineArgs();
+                var at = Array.IndexOf(args, "-server");
+                return at >= 0 && at + 1 < args.Length && args[at + 1].StartsWith("http") ? args[at + 1] : "http://127.0.0.1:5274";
+            }
+        }
+        private FarmPlaytest farmPlaytest;
+        private HighlandsPlaytest highlandsPlaytest;
         private FarmerCrowd crowd;
         private GameplayView gameplay;
         private FarmUi ui;
@@ -52,7 +66,7 @@ namespace StorybookFarm.Client
             gameplay = new GameplayView(shapes, palette, root, models, markers);
             var session = new GameObject("Farm Session").AddComponent<FarmSession>();
             ui = new FarmUi();
-            ui.Build("Farmer", "http://127.0.0.1:5274", WorldSeed);
+            ui.Build("Farmer", ServerUrl, WorldSeed);
             session.SnapshotReceived += (_, _) =>
             {
                 int seed = session.Store.Current?.world?.seed ?? WorldSeed;
@@ -65,6 +79,16 @@ namespace StorybookFarm.Client
             var camera = EnsureCamera();
             PerformanceProbe.Attach(PerformanceProfile.ProbeSeconds);
             game = new FarmGame(session, farm, crowd, ui, camera, gameplay);
+            farmPlaytest = FarmPlaytest.Create(session, game);
+            highlandsPlaytest = HighlandsPlaytest.Create(session, game);
+            combatReview = CombatReview.Create(gameplay, camera);
+            if (combatReview != null)
+            {
+                ui.SetCinematic(true);
+                ui.SetPhase(ConnectionPhase.Connected, null);
+                game.ForceTourLighting();
+                return;
+            }
             tour = SampleTour.Create(world, farm, crowd, ui, camera, game);
             if (tour != null)
             {
@@ -78,7 +102,7 @@ namespace StorybookFarm.Client
                 // each other's refused joins; the process tick count cannot repeat that way.
                 string visitorName = "Visitor " + (100 + Math.Abs(Environment.TickCount) % 900);
                 Debug.Log("[StorybookFarm.Tour] joining as " + visitorName);
-                session.Connect("http://127.0.0.1:5274", visitorName);
+                session.Connect(ServerUrl, visitorName);
             }
             // The scripted camera probe is a gameplay run without a server: the cinematic flag
             // keeps the welcome card and HUD off the captured frames, and FarmGame feeds the
@@ -88,20 +112,31 @@ namespace StorybookFarm.Client
                 // Networked probe: a real join against the local server, cinematic so no HUD
                 // lands in the frames, and a unique name so repeat runs never collide.
                 ui.SetCinematic(true);
-                session.Connect("http://127.0.0.1:5274",
+                session.Connect(ServerUrl,
                     "Probe " + (100 + System.Math.Abs(System.Environment.TickCount) % 900));
             }
             else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cameraProbe") >= 0)
             {
                 ui.SetCinematic(true);
                 ui.HideOverlayAndStartPlaying();
+                var args = Environment.GetCommandLineArgs();
+                var at = Array.IndexOf(args, "-cameraProbeRegion");
+                if (at >= 0 && at + 1 < args.Length && Enum.TryParse<BiomeId>(args[at + 1], true, out var region) &&
+                    region != BiomeId.Homestead && region != BiomeId.Village && Enum.IsDefined(typeof(BiomeId), region))
+                {
+                    var point = WorldGen.Site(WorldSeed, region).Center;
+                    game.StartCameraProbeAt(point);
+                    world.Tick(point, 0);
+                    Debug.Log("[StorybookFarm.CameraProbeStart] offline region=" + region + " seed=" + WorldSeed + " position=" + point);
+                }
             }
             // Joining at boot means the welcome card only lingers while the join is in flight;
             // if the server is down it stays up with the failure text and a Retry button.
-            // A player gets the title menu, which reads the save and offers Continue, New game and Quit
-            // (MainMenu); -autoJoin keeps the old join-at-boot behaviour for scripted runs.
-            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-autoJoin") >= 0)
-                session.Connect("http://127.0.0.1:5274", "Farmer");
+            // The automated playtests join at boot as before; a player gets the title menu, which
+            // reads the save and offers Continue, New game and Quit (MainMenu).
+            else if (farmPlaytest != null || highlandsPlaytest != null ||
+                     Array.IndexOf(Environment.GetCommandLineArgs(), "-autoJoin") >= 0)
+                session.Connect(ServerUrl, "Farmer");
             else MainMenu.Create(session, ui);
         }
 
@@ -110,6 +145,13 @@ namespace StorybookFarm.Client
         private void Update()
         {
             var dt = Time.deltaTime;
+            farmPlaytest?.Tick(dt);
+            highlandsPlaytest?.Tick(dt);
+            if (combatReview != null)
+            {
+                combatReview.Tick(dt);
+                return;
+            }
             game?.Tick(dt);
             var focus = tour != null && tour.Active ? tour.Focus : game?.Position ?? Vector2.zero;
             // A room is not a place in the landscape: keep streaming where the player came from.

@@ -45,6 +45,7 @@ namespace StorybookFarm.Client
             HomesteadLife();
             s.CombineScenery();
             if (!PerformanceProfile.Baseline) s.CombineBranch(props);
+            CameraObstacles.Register(root);
             // The hens are the only homestead props that move, so they are built after the
             // scenery has been batched and ticked on their own.
             Livestock(root);
@@ -666,6 +667,7 @@ namespace StorybookFarm.Client
                 new Vector3(.9f, .55f, .9f), Quaternion.identity, p.Roof, pen);
             s.Box("Coop door", new Vector3(0, .38f, -.72f), new Vector3(.5f, .5f, .05f), p.Dark, pen);
             s.Beam("Coop ramp", new Vector3(0, .05f, -.7f), new Vector3(0, .34f, -1.3f), .28f, p.Wood, pen);
+            CameraObstacles.Register(pen);
             for (int i = 0; i < 5; i++)
             {
                 var hen = new GameObject("Hen " + i).transform;

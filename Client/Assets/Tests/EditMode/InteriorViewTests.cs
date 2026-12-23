@@ -48,6 +48,9 @@ namespace StorybookFarm.Client.Tests
             Assert.That(view.Active, Is.True);
             var built = GameObject.Find("Interior cottage");
             Assert.That(built, Is.Not.Null);
+            foreach (var marker in built.GetComponentsInChildren<Transform>(true))
+                if (marker.name == "Halo")
+                    Assert.That(marker.position.y, Is.GreaterThan(.16f), "Fixture halos must clear the floor planks.");
             var renderers = built.GetComponentsInChildren<MeshRenderer>();
             Assert.That(renderers.Length, Is.GreaterThan(40), "the shell, floor, beams and fixtures should be built");
             for (int i = 0; i < renderers.Length; i++)

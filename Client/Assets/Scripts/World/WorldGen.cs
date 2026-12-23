@@ -72,8 +72,8 @@ namespace StorybookFarm.Client.World
         public const float HubHalfX = 17f, HubHalfZ = 16f;
         // The authored pond sits east of the homestead near the village bounds; seeded
         // scenery keeps off the water (PondRadius) and off the bank sand ring (PondRadius + 2).
-        public static readonly Vector2 PondCenter = new Vector2(29f, 28f);
-        public const float PondRadius = 7.5f;
+        public static readonly Vector2 PondCenter = new Vector2(WorldCollision.PondX, WorldCollision.PondZ);
+        public const float PondRadius = WorldCollision.PondRadius;
 
         public static uint Hash(int seed, int x, int y)
         {

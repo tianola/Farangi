@@ -243,6 +243,8 @@ namespace StorybookFarm.Client
 
         public void Begin()
         {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-gamepadReview") >= 0)
+                UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
             Active = true;
             index = 0;
             Show();
@@ -258,7 +260,8 @@ namespace StorybookFarm.Client
                 reportPending = true;
                 if (captureFrames) ScreenCapture.CaptureScreenshot(Path.Combine(directory, stops[index].File + ".png"));
             }
-            else if (shot && timer >= SettleSeconds + HoldSeconds)
+            else if (shot && timer >= SettleSeconds + HoldSeconds &&
+                     (captureFrames || stops.Count > 1))
             {
                 index++;
                 if (index >= stops.Count)

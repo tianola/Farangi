@@ -14,6 +14,17 @@ namespace StorybookFarm.Client.Tests
         // Follow lag built at car speed: v / rate.
         private const float CarLag = CarSpeed / CameraRate;
 
+        [TestCase(3.5f, 9f)]
+        [TestCase(6.65f, 11.6375f)]
+        public void SceneryAvoidanceCannotAcceleratePastTheWalkOrBicycleComfortLimit(float speed, float limit)
+        {
+            foreach (var dt in new[] { 1f / 60f, 1f / 240f })
+            {
+                var next = CameraFollow.Step(Vector3.zero, new Vector3(20, 10, 0), 5f, speed, dt);
+                Assert.That(next.magnitude / dt, Is.LessThanOrEqualTo(limit + .001f));
+            }
+        }
+
         [Test]
         public void Braking_from_car_speed_never_moves_the_camera_faster_than_the_ceiling()
         {

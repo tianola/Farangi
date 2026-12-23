@@ -79,8 +79,8 @@ namespace StorybookFarm.Client
             for (int i = 0; i < segments; i++)
             {
                 int v = i * 2, t = i * 6;
-                triangles[t] = v; triangles[t + 1] = v + 1; triangles[t + 2] = v + 3;
-                triangles[t + 3] = v; triangles[t + 4] = v + 3; triangles[t + 5] = v + 2;
+                triangles[t] = v; triangles[t + 1] = v + 3; triangles[t + 2] = v + 1;
+                triangles[t + 3] = v; triangles[t + 4] = v + 2; triangles[t + 5] = v + 3;
             }
             var mesh = new Mesh { name = "Marker ring" };
             mesh.SetVertices(vertices);
@@ -107,7 +107,8 @@ namespace StorybookFarm.Client
             var go = new GameObject("Halo", typeof(MeshFilter), typeof(MeshRenderer));
             at = go.transform;
             at.SetParent(parent, false);
-            at.localPosition = new Vector3(0f, .035f, 0f); // just clear of the ground mesh
+            // Clears raised region plates even while an unrigged creature bobs down by .04 m.
+            at.localPosition = new Vector3(0f, OpenWorldView.RegionTop + .05f, 0f);
             at.localScale = Vector3.one * radius;
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var meshRenderer = go.GetComponent<MeshRenderer>();

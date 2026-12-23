@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using StorybookFarm.Protocol;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 namespace StorybookFarm.Client
 {
@@ -64,6 +65,13 @@ namespace StorybookFarm.Client
         // tour's: the capture run only says which hour it wants to look at.
         public void SetTourNight(bool night) => atmosphere.ForceNight(night);
         public Vector2 Exterior => exterior;
+        public Vector2? PlaytestAxes { get; set; }
+        public void StartCameraProbeAt(Vector2 point)
+        {
+            if (!cameraProbe || cameraProbeNet) return;
+            predicted = exterior = lastAudioPosition = point;
+            SnapCamera();
+        }
 
         public FarmGame(FarmSession session, FarmWorld world, FarmerCrowd crowd, FarmUi ui, Camera cam,
             GameplayView gameplay)
@@ -189,10 +197,17 @@ namespace StorybookFarm.Client
             // confirms the join, then the HUD takes over for the rest of the session.
             ui.SetPhase(phase, session);
             var axes = cameraProbe ? ProbeAxes() : ReadAxes(typing: ui.IsTyping, phase);
+            if (PlaytestAxes.HasValue && InputGate.AllowsMovement(ui.IsTyping, phase) && !ui.PanelsOpen)
+                axes = Vector2.ClampMagnitude(PlaytestAxes.Value, 1f);
             session.InputAxes = axes;
             // Prediction must mirror the authoritative speed, otherwise mounting a car would
             // rubber-band the player forward as reconciliation catches up every frame.
             var localPlayer = session.Store.LocalPlayer;
+            predicted = PlayerMotion.AtPlace(predicted, localPlayer, insideShown);
+            InteriorSnapshot predictionRoom = null;
+            if (!string.IsNullOrEmpty(localPlayer?.interiorId) && session.Store.Current?.interiors != null)
+                foreach (var candidate in session.Store.Current.interiors)
+                    if (candidate.id == localPlayer.interiorId) { predictionRoom = candidate; break; }
             // The networked run walks at the server's authority speed: the client cannot sprint
             // without a mount the server knows about, and a deliberate speed mismatch would
             // measure the harness, not the camera.
@@ -200,7 +215,8 @@ namespace StorybookFarm.Client
                 ? ProbeScript[probePhase].speed
                 : 1f;
             predicted = PlayerMotion.Predict(predicted, axes, dt * SpeedFactor(localPlayer) * probeSpeed,
-                (session.Connected && !ui.IsTyping) || cameraProbe);
+                ((session.Connected && !ui.IsTyping) || cameraProbe) &&
+                (string.IsNullOrEmpty(localPlayer?.interiorId) || predictionRoom != null), predictionRoom);
             ui.SetPlayerPosition(predicted);
 
             var farm = session.Store.Current;
@@ -361,6 +377,7 @@ namespace StorybookFarm.Client
 
         private void CaptureProbe(string phase)
         {
+            if (PerformanceProfile.ProbeSeconds > 0f) return;
             var args = System.Environment.GetCommandLineArgs();
             int at = System.Array.IndexOf(args, "-cameraProbeDir");
             string dir = at >= 0 && at + 1 < args.Length ? args[at + 1] : "camera-probe";
@@ -493,6 +510,24 @@ namespace StorybookFarm.Client
 
         private void ReadKeys()
         {
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                if (pad.buttonEast.wasPressedThisFrame) ClosePanels();
+                if (!ui.IsTyping && session.Connected)
+                {
+                    if (pad.buttonNorth.wasPressedThisFrame) ui.ToggleBag();
+                    if (pad.selectButton.wasPressedThisFrame) ui.ToggleMap();
+                    var selected = EventSystem.current?.currentSelectedGameObject;
+                    if (pad.buttonSouth.wasPressedThisFrame && !ui.PanelsOpen &&
+                        (selected == null || !selected.activeInHierarchy))
+                    {
+                        var primary = buildMode ? BuildFocus().Primary : focus?.Primary;
+                        if (primary != null) Send(primary);
+                        else Hint("Nothing in reach - walk closer to a bed, node or villager.");
+                    }
+                }
+            }
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.eKey.wasPressedThisFrame && !ui.IsTyping && !ui.PanelsOpen)
@@ -532,11 +567,7 @@ namespace StorybookFarm.Client
             if (keyboard.iKey.wasPressedThisFrame && !ui.IsTyping) ui.ToggleBag();
             if (keyboard.jKey.wasPressedThisFrame && !ui.IsTyping) ui.ToggleBag();
             if (keyboard.escapeKey.wasPressedThisFrame)
-            {
-                if (buildMode) ToggleBuildMode();
-                ui.ToggleCraft(false); ui.ToggleShop(false); ui.ToggleBag(false); ui.HideNpc();
-                ui.HideContainer(); ui.CloseTrade(); ui.ToggleMap(false); ui.ToggleProperty(false);
-            }
+                ClosePanels();
             if (!ui.IsTyping && !ui.PanelsOpen && session.Connected)
             {
                 if (keyboard.digit1Key.wasPressedThisFrame) Emote("wave");
@@ -545,6 +576,13 @@ namespace StorybookFarm.Client
                 else if (keyboard.digit4Key.wasPressedThisFrame) Emote("dance");
                 if (keyboard.pKey.wasPressedThisFrame) Ping();
             }
+        }
+
+        private void ClosePanels()
+        {
+            if (buildMode) ToggleBuildMode();
+            ui.ToggleCraft(false); ui.ToggleShop(false); ui.ToggleBag(false); ui.HideNpc();
+            ui.HideContainer(); ui.CloseTrade(); ui.ToggleMap(false); ui.ToggleProperty(false);
         }
 
         private void ToggleBuildMode()
@@ -690,7 +728,10 @@ namespace StorybookFarm.Client
                 if (key.dKey.isPressed || key.rightArrowKey.isPressed) kb.x += 1f;
                 if (key.aKey.isPressed || key.leftArrowKey.isPressed) kb.x -= 1f;
             }
-            return Vector2.ClampMagnitude(kb + ui.TouchAxes, 1f);
+            var pad = Gamepad.current;
+            var controller = pad == null ? Vector2.zero :
+                pad.leftStick.ReadValue() + pad.dpad.ReadValue();
+            return Vector2.ClampMagnitude(kb + ui.TouchAxes + controller, 1f);
         }
 
         private void TickRemotes(float dt)
@@ -793,6 +834,8 @@ namespace StorybookFarm.Client
             lookAhead = Vector2.ClampMagnitude(lookAhead + (lean - lookAhead) * (1f - Mathf.Exp(-2.6f * dt)), 3.2f);
             var look = new Vector3(predicted.x + lookAhead.x, 1.1f, predicted.y + lookAhead.y);
             var wanted = look + new Vector3(0, FollowHeight, -FollowBack);
+            if (!Inside)
+                wanted = CameraObstacles.ClearView(new Vector3(predicted.x, 1.8f, predicted.y), wanted);
             // Position and aim are both damped. Setting the rotation straight from a lagging
             // position each frame is what made the old camera jitter: every position step
             // produced a matching aim step, and the two feedback loops doubled the wobble.

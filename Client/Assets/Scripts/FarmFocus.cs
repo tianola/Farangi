@@ -520,9 +520,9 @@ namespace StorybookFarm.Client
             // Seasons change growth and yield on the server, so the clock line says which way the
             // beds are running instead of leaving the player to notice a 40 s vs 109 s timer.
             if (world.harvestYield > 0)
-                line += "  ·  growth " +
+                line += "\nGrowth " +
                         world.growthRate.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture) +
-                        "x, yield " + world.harvestYield;
+                        "x · Yield " + world.harvestYield;
             return line;
         }
 

@@ -198,7 +198,7 @@ namespace StorybookFarm.Client.Tests
                 hour = 9.5f, day = 7, season = 2, seasonName = "Autumn",
                 growthRate = 1.5f, harvestYield = 3, seasonFarming = "summer sun"
             };
-            Assert.That(HudText.Clock(autumn), Is.EqualTo("Day 09:30  ·  Autumn 8  ·  growth 1.5x, yield 3"));
+            Assert.That(HudText.Clock(autumn), Is.EqualTo("Day 09:30  ·  Autumn 8\nGrowth 1.5x · Yield 3"));
             // A server without the farming profile (or a missing world) must not grow a stray suffix.
             Assert.That(HudText.Clock(new WorldSnapshot { hour = 9, seasonName = "Spring" }),
                 Is.EqualTo("Day 09:00  ·  Spring 1"));

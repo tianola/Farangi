@@ -258,7 +258,12 @@ namespace StorybookFarm.Client
                 ownedMeshes.Add(mesh);
                 MeshObject(mesh.name, mesh, Vector3.zero, Vector3.one, Quaternion.identity, batch.Key, group);
             }
-            foreach (var go in originals) { go.SetActive(false); StorybookPalette.DestroyNow(go); }
+            foreach (var go in originals)
+            {
+                if (go == null) continue;
+                go.SetActive(false);
+                StorybookPalette.DestroyNow(go);
+            }
         }
 
         // Animated props (pond foam, floating pads) carry their motion on the transform, so they

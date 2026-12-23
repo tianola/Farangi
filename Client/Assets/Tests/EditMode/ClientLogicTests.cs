@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using StorybookFarm.Protocol;
+using StorybookFarm.Client.World;
 using UnityEngine;
 
 namespace StorybookFarm.Client.Tests
@@ -188,6 +189,41 @@ namespace StorybookFarm.Client.Tests
         [Test] public void DisabledInputCannotPredictMovement()
         {
             Assert.That(PlayerMotion.Predict(new Vector2(0, -8), Vector2.up, 1, false), Is.EqualTo(new Vector2(0, -8)));
+        }
+
+        [Test] public void IndoorPredictionUsesRoomWallsBeyondTheOutdoorMap()
+        {
+            var room = new InteriorSnapshot { baseX = 400, baseZ = 0, halfWidth = 6, halfDepth = 5 };
+            var position = PlayerMotion.Predict(new Vector2(400, 0), Vector2.right, .1f, true, room);
+            Assert.That(position.x, Is.EqualTo(400.35f).Within(.001f));
+            position = PlayerMotion.Predict(position, Vector2.one, 10, true, room);
+            Assert.That(position, Is.EqualTo(new Vector2(406, 5)));
+            position = PlayerMotion.Predict(position, -Vector2.one, 10, true, room);
+            Assert.That(position, Is.EqualTo(new Vector2(394, -5)));
+        }
+
+        [Test] public void DoorTransitionsSnapBothWaysButOrdinarySnapshotsKeepPrediction()
+        {
+            var player = new PlayerSnapshot { interiorId = "cottage", x = 400, z = -3 };
+            Assert.That(PlayerMotion.AtPlace(new Vector2(-7, 3), player, ""),
+                Is.EqualTo(new Vector2(400, -3)));
+            Assert.That(PlayerMotion.AtPlace(new Vector2(401, -3), player, "cottage"),
+                Is.EqualTo(new Vector2(401, -3)));
+            player.interiorId = null; player.x = -7; player.z = 3;
+            Assert.That(PlayerMotion.AtPlace(new Vector2(400, -3), player, "cottage"),
+                Is.EqualTo(new Vector2(-7, 3)));
+        }
+
+        [Test] public void PondPredictionStaysOnTheBankAndSlidesAlongIt()
+        {
+            var position = new Vector2(21f, 28f);
+            position = PlayerMotion.Predict(position, Vector2.right, .25f, true);
+            Assert.That(position.x, Is.InRange(21f, 21.17f));
+            for (int i = 0; i < 8; i++)
+                position = PlayerMotion.Predict(position, Vector2.one, .25f, true);
+            Assert.That(position.y, Is.GreaterThan(30f));
+            Assert.That(Vector2.Distance(position, WorldGen.PondCenter),
+                Is.GreaterThanOrEqualTo(WorldCollision.PondWalkRadius - .01f));
         }
 
         [Test] public void ReconciliationConvergesWithoutOvershoot()

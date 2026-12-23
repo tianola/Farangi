@@ -32,15 +32,25 @@ namespace StorybookFarm.Client
             Vector2 center = RectTransformUtility.WorldToScreenPoint(null, pad.position);
             Vector2 offset = ev.position - center;
             // Overlay canvas: screen pixels / scaleFactor = canvas units used by the pad rect.
-            Stick.Drag(ev.pointerId, offset / (radius * canvas.scaleFactor));
+            if (!Stick.Drag(ev.pointerId, offset / (radius * canvas.scaleFactor))) return;
             if (Handle != null)
                 Handle.anchoredPosition = Vector2.ClampMagnitude(offset / canvas.scaleFactor, radius * .8f);
         }
 
         public void OnPointerUp(PointerEventData ev)
         {
-            Stick?.End(ev.pointerId);
+            if (Stick == null || !Stick.End(ev.pointerId)) return;
             if (Handle != null) Handle.anchoredPosition = Vector2.zero;
         }
+
+        public void Cancel()
+        {
+            Stick?.Reset();
+            if (Handle != null) Handle.anchoredPosition = Vector2.zero;
+        }
+
+        private void OnDisable() => Cancel();
+        private void OnApplicationFocus(bool focused) { if (!focused) Cancel(); }
+        private void OnApplicationPause(bool paused) { if (paused) Cancel(); }
     }
 }

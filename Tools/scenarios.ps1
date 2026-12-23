@@ -9,7 +9,7 @@
 #   powershell -NoProfile -File Tools/scenarios.ps1
 #   powershell -NoProfile -File Tools/scenarios.ps1 -Scenario ping
 param(
-    [ValidateSet('all', 'farm', 'trade', 'interior', 'combat', 'reconnect', 'ping', 'hunt', 'soak', 'profile')]
+    [ValidateSet('all', 'farm', 'pond', 'trade', 'interior', 'combat', 'reconnect', 'ping', 'hunt', 'soak', 'profile')]
     [string]$Scenario = 'all',
     [string]$Url = 'http://127.0.0.1:5299',
     [int]$MaxLogBytes = 4000000,
@@ -297,6 +297,40 @@ function Scenario-Farm {
     Check 'market sale pays the exact quality adjusted value' `
         (($sale.ok -eq $true) -and ($sale.farm.harvest -eq 0) -and ($sale.farm.coins -eq (30 + $saleExpected))) `
         "ok=$($sale.ok) coins=$($sale.farm.coins)"
+}
+
+function Scenario-Pond {
+    Start-ScenarioServer 'pond' | Out-Null
+    $token = Join-Farmer 'Pond Ada' 'scenario-pond'
+    Move-To $token 'Pond Ada' 21 28
+    for ($i = 0; $i -lt 12; $i++) {
+        $move = Invoke-Api 'Post' '/api/move' $token ([ordered]@{ x = 1; z = 0 })
+        if ($move.Status -ne 200) { throw "pond move failed with $($move.Status)" }
+        $player = Player-Of $move.Body 'Pond Ada'
+        $distance = [Math]::Sqrt([Math]::Pow([double]$player.x - 29, 2) +
+            [Math]::Pow([double]$player.z - 28, 2))
+        Check 'the pond keeps the player on the bank' ($distance -ge 7.84) `
+            "position=$($player.x),$($player.z) distance=$distance"
+        Start-Sleep -Milliseconds 110
+    }
+    $bank = Player-Of (Get-Farm $token) 'Pond Ada'
+    $bankDistance = [Math]::Sqrt([Math]::Pow([double]$bank.x - 29, 2) +
+        [Math]::Pow([double]$bank.z - 28, 2))
+    Check 'walking straight into the pond stops at its edge' `
+        (([double]$bank.x -lt 29) -and ([Math]::Abs($bankDistance - 7.85) -lt .02)) `
+        "position=$($bank.x),$($bank.z) distance=$bankDistance"
+    for ($i = 0; $i -lt 12; $i++) {
+        $move = Invoke-Api 'Post' '/api/move' $token ([ordered]@{ x = 1; z = 1 })
+        if ($move.Status -ne 200) { throw "pond shoreline move failed with $($move.Status)" }
+        Start-Sleep -Milliseconds 110
+    }
+    $shore = Player-Of (Get-Farm $token) 'Pond Ada'
+    $shoreDistance = [Math]::Sqrt([Math]::Pow([double]$shore.x - 29, 2) +
+        [Math]::Pow([double]$shore.z - 28, 2))
+    Check 'diagonal input slides along the shoreline' ([double]$shore.z -gt [double]$bank.z + 1.5) `
+        "beforeZ=$($bank.z) afterZ=$($shore.z)"
+    Check 'shoreline travel stays out of the pond' ($shoreDistance -ge 7.84) `
+        "position=$($shore.x),$($shore.z) distance=$shoreDistance"
 }
 
 function Scenario-Trade {
@@ -912,37 +946,13 @@ function Scenario-Profile {
     Check 'the save path was exercised often enough to measure' ([int]$lastDiag.save.samples -ge 5) `
         "samples=$($lastDiag.save.samples)"
 
-    $profile = [ordered]@{
-        windowSeconds = $ProfileSeconds
-        players = 4
-        ticks = $tick
-        moves = $moves
-        polls = $polls
-        actions = $actions
-        budgets = [ordered]@{
-            requestP95Ms = 25
-            requestWorstP99Ms = 75
-            snapshotP95Ms = 8
-            snapshotMaxBytes = 200000
-            saveP95Ms = 80
-        }
-        summary = $lastDiag
-        samples = @($samples)
-        ranAtUtc = [DateTime]::UtcNow.ToString('o')
-    }
-    $profilePath = Join-Path $script:serverDir 'profile.json'
-    [IO.File]::WriteAllText($profilePath, ($profile | ConvertTo-Json -Depth 8), [Text.Encoding]::UTF8)
-    $script:profilePath = $profilePath
-    Write-Host ('[profile] p50=' + $lastDiag.latency.p50Ms + 'ms p95=' + $lastDiag.latency.p95Ms +
-        'ms p99=' + $lastDiag.latency.p99Ms + 'ms snapshotP95=' + $lastDiag.snapshot.p95Ms +
-        'ms saveP95=' + $lastDiag.save.p95Ms + 'ms rps=' + $lastDiag.requestsPerSecond +
-        ' samples=' + $samples.Count + ' -> ' + $profilePath)
 }
 
 # ---- runner ---------------------------------------------------------------------------------
 
 $all = @(
     @{ name = 'farm'; run = { Scenario-Farm } },
+    @{ name = 'pond'; run = { Scenario-Pond } },
     @{ name = 'trade'; run = { Scenario-Trade } },
     @{ name = 'interior'; run = { Scenario-Interior } },
     @{ name = 'combat'; run = { Scenario-Combat } },

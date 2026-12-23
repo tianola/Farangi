@@ -9,6 +9,7 @@ namespace StorybookFarm.Client
     // coordinates the server uses, so the camera simply follows the player inside.
     public sealed class InteriorView
     {
+        public const float FloorTop = .16f;
         private readonly FarmShapes s;
         private readonly StorybookPalette p;
         private readonly ModelLibrary models;
@@ -74,7 +75,7 @@ namespace StorybookFarm.Client
             for (int i = 0; i < 10; i++)
             {
                 var z = -d + .4f + i * (d * 2f - .8f) / 9f;
-                s.Box("Floor plank", baseAt + new Vector3(0, .05f, z),
+                s.Box("Floor plank", baseAt + new Vector3(0, FloorTop - .11f, z),
                     new Vector3(w * 2f, .22f, (d * 2f - .8f) / 9f * .94f),
                     i % 2 == 0 ? p.Wood : p.Bark, holder);
             }
@@ -126,7 +127,7 @@ namespace StorybookFarm.Client
         private void Halo(Transform holder, Vector3 at, Color color, float radius)
         {
             var halo = markers.Halo(holder, color, radius);
-            halo.Root.localPosition = new Vector3(at.x, .035f, at.z);
+            halo.Root.localPosition = new Vector3(at.x, FloorTop + .035f, at.z);
             halo.Visible = true;
             halos.Add(halo);
         }
