@@ -7,6 +7,17 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-24 - the farmer stays in sight under trees (d4ecbb7)
+
+- `Client/Assets/Resources/Storybook/SeeThrough.shader`: new. URP Lit for `Leaf`, `LeafDeep`, `LeafLight` and `Bark`;
+  pixels nearer than the farmer dither away in a disc around them, shadows stay whole.
+- `Client/Assets/Scripts/CameraObstacles.cs`: `SightLine` aims the disc. Trees are no longer camera obstacles.
+  `ClearView` searches again for the head alone when no pose sees the legs.
+- Measured, old build against new: camera jerks in `-cameraProbe` 190 to 1 in Pinewood and 43 to 0 in Highlands;
+  GPU time at the Pinewood stop about 0.1 ms higher (2.7 to 2.8 ms mean over three runs each, 1080p, RX 580).
+- Unity 6.7: its Lit shader has new keywords (`_LIGHT_FALLOFF_QUADRATIC`, `_EXPOSURE`, volumetric fog) that this
+  one does not list. Compare leaf lighting there before merging the 6.7 branch.
+
 ## 2026-12-24 - time away, the season day, and small client faults (4b6efe1 to 8446409)
 
 - `Server/FarmService.cs`: joining restarts the needs clock and every way out saves needs up to the last sign of

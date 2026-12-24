@@ -29,14 +29,16 @@ namespace StorybookFarm.Client
             // sheet of lime with tree shapes cut out of it.
             Grass = Painted(shader, SurfaceKind.Meadow, "Storybook meadow", new Color(.66f, .74f, .45f), 7f);
             GrassLight = Painted(shader, SurfaceKind.Meadow, "Sunlit meadow", new Color(.76f, .81f, .50f), 6f);
-            Leaf = Painted(shader, SurfaceKind.Foliage, "Leaf mid", new Color(.94f, .98f, .88f), 1.1f);
-            LeafDeep = Painted(shader, SurfaceKind.Foliage, "Leaf shade", new Color(.68f, .75f, .60f), 1f);
-            LeafLight = Painted(shader, SurfaceKind.Foliage, "Leaf sunlit", new Color(.96f, 1.0f, .84f), 1.2f);
+            // Trees thin out in front of the farmer instead of hiding them (SightLine).
+            var foliage = SightLine.Shader ?? shader;
+            Leaf = Painted(foliage, SurfaceKind.Foliage, "Leaf mid", new Color(.94f, .98f, .88f), 1.1f);
+            LeafDeep = Painted(foliage, SurfaceKind.Foliage, "Leaf shade", new Color(.68f, .75f, .60f), 1f);
+            LeafLight = Painted(foliage, SurfaceKind.Foliage, "Leaf sunlit", new Color(.96f, 1.0f, .84f), 1.2f);
             LightLeaf = LeafLight;
             Moss = Painted(shader, SurfaceKind.Foliage, "Moss", new Color(.42f, .50f, .30f), 2.4f);
             // Light enough to stay brown in shade: at the old value every kit trunk went to
             // near-black against the canopy and the wood lost its verticals.
-            Bark = Painted(shader, SurfaceKind.Stone, "Bark", new Color(.72f, .54f, .38f), 2f);
+            Bark = Painted(foliage, SurfaceKind.Stone, "Bark", new Color(.72f, .54f, .38f), 2f);
             Soil = Painted(shader, SurfaceKind.Soil, "Tilled earth", Color.white, 1.4f);
             Path = Painted(shader, SurfaceKind.Path, "Cream stone path", new Color(.96f, .93f, .86f), 3f);
             Rock = Painted(shader, SurfaceKind.Stone, "Warm stone", Color.white, 1f);

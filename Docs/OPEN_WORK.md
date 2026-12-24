@@ -19,14 +19,13 @@ Fixed 2026-12-24: needs no longer fall while a farmer is away, the exception on 
 clock and menu, the clock text inside its plate, the cottage's second door, the map key icons (centred, and
 drawn for all eleven regions), and replay of a recording with two farmers. The boss blur is only in the review
 shots: blur starts at 34 m and the follow camera sits about 14 m away.
+The camera under trees too (`d4ecbb7`): leaves and bark thin out in front of the farmer (`SeeThrough.shader`, `SightLine`),
+so the camera no longer dodges trees, and `ClearView` settles for the head when the legs are inside a stump or rock.
+`-highlandsPlaytest` went from 27 of 91 hidden samples to 9 of 90, all nine with the head still in view beside
+stumps and rocks. Beasts, houses and rocks can still stand in front of the farmer.
 
 Found 2026-12-24, open:
 
-- **Highlands camera under trees.** `-highlandsPlaytest` on seed 341446286: scenery hides the head in 27 of 91
-  samples. Holding the chosen angle between frames only gave 23 of 90, so it was not kept: in 19 of those 23
-  the target pose was itself blocked, because `CameraObstacles.ClearView` runs out of candidates and returns
-  the original pose. Next: rebuild those spots from the real chunks in an EditMode test (x -7.5, z -186 to
-  -189), then compare more candidate poses with fading the leaves in front of the farmer.
 - **Real host authentication.** `IsHostCall` only hides the save routes from forwarded callers. It trusts
   every program on this computer, and a tunnel that adds no forwarding header would pass.
 
@@ -71,7 +70,7 @@ Open, in order:
    Still open: beast damage against armour and bosses (the bot fights only wolves) and a week
    played by a person.
 5. **Fresh GPU measurement** of Pinewood at 1080p with Blender and other GPU users closed.
-6. The items in §1 below (profile tail, camera sight lines, HUD clock, controller menus,
+6. The items in §1 below (profile tail, controller menus,
    collision), most of which belong to uncommitted camera/HUD work in the working tree.
 
 ## 1. Highest-value next steps

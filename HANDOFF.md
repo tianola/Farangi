@@ -80,14 +80,14 @@ Rule notes for each are in `Docs/GAMEPLAY_SYSTEMS.md`, `Docs/HOME.md`, `Docs/PRO
 4. **A played-week balance pass**: the bot week is done (e056f77, `Docs/OPEN_WORK.md` Q; non-boss
    beast coins doubled). Open: beast damage against armour and bosses, and a week played by a person.
 5. **Fresh GPU measurement** of Pinewood with Blender and other GPU users closed.
-6. Profile p99 tail, Highlands camera sight lines, controller menus: see
+6. Profile p99 tail, controller menus: see
    `Docs/OPEN_WORK.md` §1.
 
 **Nothing is uncommitted.** The camera, combat review, joystick and modal work that used to wait in the
 tree went in unchanged as `20f31e1`. Still untracked on purpose: `.agents/`, `.claude/`, `.sbf-qa/` (a 441 MB
 build copy, screenshots and a QA save), `.sbf-tmp/`, `Server/Artifacts/overhaul/`, `Tests/Artifacts/`.
 
-Left open on 2026-12-24 (`Docs/OPEN_WORK.md` §0): the Highlands camera under trees, and real host authentication.
+Left open on 2026-12-24 (`Docs/OPEN_WORK.md` §0): real host authentication.
 The needs-while-away and quit-exception bugs found that day are fixed.
 A copy of the owner's save from before this work is in `LocalData/Backups/manual-20261224-before-step1/`.
 

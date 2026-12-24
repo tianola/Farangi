@@ -546,6 +546,7 @@ namespace StorybookFarm.Client
             lookAhead = Vector2.ClampMagnitude(lookAhead + (lean - lookAhead) * (1f - Mathf.Exp(-2.6f * dt)), 3.2f);
             var look = new Vector3(predicted.x + lookAhead.x, 1.1f, predicted.y + lookAhead.y);
             var wanted = look + new Vector3(0, FollowHeight, -FollowBack);
+            if (Inside) SightLine.Off(); else SightLine.Aim(predicted);
             if (!Inside)
                 wanted = CameraObstacles.ClearView(new Vector3(predicted.x, 1.8f, predicted.y), wanted);
             // Position and aim are both damped. Setting the rotation straight from a lagging

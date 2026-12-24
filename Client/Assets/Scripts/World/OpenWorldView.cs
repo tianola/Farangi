@@ -132,7 +132,7 @@ namespace StorybookFarm.Client
             foreach (var key in chunks.Keys) loaded.Add(key);
             stale.Clear();
             foreach (var key in loaded) if (!wanted.Contains(key)) stale.Add(key);
-            foreach (var key in stale) { Object.Destroy(chunks[key]); chunks.Remove(key); }
+            foreach (var key in stale) { StorybookPalette.DestroyNow(chunks[key]); chunks.Remove(key); }
             foreach (var key in wanted) if (!chunks.ContainsKey(key)) chunks.Add(key, BuildChunk(key));
         }
 
