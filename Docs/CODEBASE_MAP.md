@@ -162,6 +162,7 @@ Editor (`Client/Assets/Editor`):
 | File | Responsibility |
 | --- | --- |
 | `StorybookBuild.cs` | batchmode entry points: `Prepare`, `BuildWindows`, `BuildWindowsReview`, `BuildAndroid`; pins URP shaders, writes to `Artifacts/…` |
+| `CornerReview.cs` | photographs the first realistic corner in four lights (`Art/Corner/README.md`); needs `Assets/Corner`, which is not in git |
 | `StorybookSceneBuilder.cs` | creates/saves the playable scene |
 | `StorybookPaintPass.cs` | bakes the painted surface textures into `Resources` |
 

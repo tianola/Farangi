@@ -7,6 +7,15 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-24 - the sample begins: land, cameras and the first corner (b7364fc, 1d7934a and this commit)
+
+- `Server`, `Shared`, `Client`: the parts every sample task shares, switched on with `--Farm:Sample=true`; off by default.
+- `Client/Assets/Scripts/CameraRig`, `Input/InputMap.cs`: first-person, close and far cameras, and keys that can be changed.
+- `Client/Assets/Editor/CornerReview.cs`, `Art/Corner/`: a realistic street and farmhouse, photographed at 09:00, 13:00,
+  18:30 and 22:00 with PC and phone settings. Assets stay out of git and out of the build until the owner approves them.
+- `Art/provenance-city.json`, `Art/provenance-people.json`: licences. The pickup is CC BY 4.0 and its author must be credited.
+- Checks: 556 server tests, 208 EditMode tests, a Windows build, camera probes in three modes; the corner was seen in pictures only.
+
 ## 2026-12-24 - the farmer stays in sight under trees (d4ecbb7)
 
 - `Client/Assets/Resources/Storybook/SeeThrough.shader`: new. URP Lit for `Leaf`, `LeafDeep`, `LeafLight` and `Bark`;

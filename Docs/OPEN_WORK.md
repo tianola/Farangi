@@ -29,9 +29,16 @@ Found 2026-12-24, open:
 - **Real host authentication.** `IsHostCall` only hides the save routes from forwarded callers. It trusts
   every program on this computer, and a tunnel that adds no forwarding header would pass.
 
+Left from the start of the sample (2026-12-24):
+
+- **The owner compares the first realistic corner with the target picture.** Nothing else of task 7 starts before the yes.
+  Known gaps against the target: no person, scooters, palm or police car; flat hills; grey mirrors; one sleeve hard to see.
+- **The street is 547,000 triangles as one mesh.** It must be split and thinned before it can run on a phone.
+- **The bicycle gets a server correction of up to 0.44 m** in the networked first-person probe, seen as a 0.2 m jump.
+
 Left from plan step 2 (2026-12-24):
 
-- **The owner has not played the Unity 6.7 build.** Import, EditMode 186/186, the Windows build and `-farmPlaytest`
+- **The owner has not played the Unity 6.7 build.** Import, EditMode 208/208, the Windows build and `-farmPlaytest`
   passed on 6000.7.1f1. Keep 6000.6.7f1 installed until the owner says the game works.
 - **The pop-up message is unreadable.** In the pixel HUD its text is dark on a dark plate (seen in `-farmPlaytest`).
 - **6.7 raises the minimum iOS version from 15 to 16.**

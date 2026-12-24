@@ -39,3 +39,7 @@ TestResults/
 !/Play/Play-StorybookFarm.cmd
 !/Play/Play-StorybookFarm.ps1
 !/Play/Create-Desktop-Shortcut.ps1
+
+# Look review of the first realistic corner: 150 MB, added only after the owner approves the look
+/Client/Assets/Corner/
+/Client/Assets/Corner.meta

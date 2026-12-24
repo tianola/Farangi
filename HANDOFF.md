@@ -22,9 +22,10 @@ published, and observable through the wire snapshot.
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| Server tests | **519 passed, 0 failed** on 2026-12-24, on .NET 10 | `dotnet test Tests/StorybookFarm.Tests.csproj` |
-| Unity EditMode | **186/186** on 2026-12-24 with 6000.7.1f1 (batch, editor closed) | `-runTests -testPlatform EditMode` |
+| Server tests | **556 passed, 0 failed** on 2026-12-24, on .NET 10 | `dotnet test Tests/StorybookFarm.Tests.csproj` |
+| Unity EditMode | **208/208** on 2026-12-24 with 6000.7.1f1 (batch, editor closed) | `-runTests -testPlatform EditMode` |
 | `Play-Fresh.cmd` | **runs end to end** on 2026-12-24, twice, the second time over a leftover server | `LocalData/fresh-build.log`; server and player rebuilt, menu up, farm joined, save file unchanged |
+| Sample, first corner | **waiting for the owner's yes** since 2026-12-24 | `Art/Corner/README.md`; 20 PC and 20 phone-setting pictures in `Artifacts/corner-source/pictures`. The phone pictures were drawn on the PC, no phone was used |
 | Unity EditMode (earlier) | **172/172** on 2026-12-05 (batch, editor closed) | `Artifacts/editmode-20261205b.xml`. The first run (`editmode-20261205.xml`) was 161/162 (the first run, before other threads added tests): `FarmFocusTests.ClockLineNamesTheSeasonAndHowItTreatsTheBeds` still expected the old one-line clock; the working-tree `FarmFocus.cs` now writes two lines, so the test was updated to match. Commit that test together with `FarmFocus.cs`. |
 | Scenario harness | **10/10 on 2026-12-24**, profile included | 10/10 on 2026-12-11 is `Artifacts/scenarios/run-20261212-010856/`. The old `profile` failure (p99 112 ms against 75 ms, `run-20261205-005956/`) was the cumulative percentile carrying the cold start forward; the tail check now reads each sample's own window against the same budget. `Docs/PERFORMANCE.md` top section. |
 | Short soak (4 game hours) | 1 pass, 1 memory-slope fail, 1 short run with no rest cycle | `Artifacts/soak/run-20261205-163949` (pass, 41.7 MB/h), `run-20261205-163517` (fail, 1284 MB/h, no heap cap) |
@@ -112,7 +113,7 @@ the Release server is missing, and never builds anything itself.
 ```powershell
 # from C:\DATA\Games\StorybookFarm
 dotnet build Server -v q --nologo
-cd Tests; dotnet test -v q --nologo; cd ..        # 519 on 2026-12-24
+cd Tests; dotnet test -v q --nologo; cd ..        # 556 on 2026-12-24
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1            # 10 scenarios
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1 -Scenario hunt
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/soak.ps1                 # ~4 min soak

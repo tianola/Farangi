@@ -1,0 +1,18 @@
+{
+  "status": "waiting for the owner's approval of the look; not in the game build",
+  "downloadApproved": "2026-12-24, by the owner, free material only",
+  "files": "Artifacts/corner-source (not in git)",
+  "people": [
+    {
+      "name": "First-person hands and forearms",
+      "source": "MakeHuman base mesh, default skeleton and weights, https://github.com/makehumancommunity/makehuman",
+      "licence": "CC0 1.0",
+      "changes": "cut at the forearm, posed on the wheel and over the crate; sleeves modelled here"
+    },
+    {
+      "name": "middleage_lightskinned_male skin",
+      "source": "MakeHuman system assets, http://www.makehumancommunity.org",
+      "licence": "CC0 1.0"
+    }
+  ]
+}
