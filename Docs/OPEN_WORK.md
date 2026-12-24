@@ -25,6 +25,14 @@ Found 2026-12-24, open:
 - **Real host authentication.** `IsHostCall` only hides the save routes from forwarded callers. It trusts
   every program on this computer, and a tunnel that adds no forwarding header would pass.
 
+Left from plan step 2 (2026-12-24):
+
+- **Unity 6.7 LTS is installed but unproven.** `G:\Unity\Editors\6000.7.1f1` has not been opened: the owner has to
+  accept its terms first. Then import a copy, run EditMode, build Windows, and only then change `ProjectVersion.txt`
+  and the version lines in the docs. Keep 6000.6.7f1 until the owner has played the new build.
+- **6.7 has Windows support only.** Android and Web modules carry extra licence terms and are needed for phone builds.
+- **The Act fix and the new dealer list were not seen in a running player**, only in tests and a build.
+
 Open, in order:
 
 1. **4-hour soak result: passed 2026-12-05** (memory slope 0.8 MB/h, 0 errors, 12 rest cycles). Original note: `Tools/soak-4h.ps1` started 16:45 Athens; read

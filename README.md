@@ -11,7 +11,7 @@ copy, persisted before it is published, and observable through the wire snapshot
 
 | Path | What lives there |
 | --- | --- |
-| `Server/` | ASP.NET Core (.NET 8) authoritative game server: world state, rules, combat, economy, quests, NPCs, interiors, enemy AI, persistence. Loopback-only by design. |
+| `Server/` | ASP.NET Core (.NET 10) authoritative game server: world state, rules, combat, economy, quests, NPCs, interiors, enemy AI, persistence. Loopback-only by design. |
 | `Client/` | Unity 6 project (`6000.6.7f1`): procedural valley, HUD, movement, animation, audio. A view that reads snapshots and sends commands. |
 | `Shared/Runtime/` | The one package both sides compile against: wire DTOs (`Contracts.cs`) and the region anchors (`WorldRegionAnchors.cs`) that keep generated scenery and authored content on the same map. Unity imports it as `com.storybookfarm.protocol`; the server links the source files. |
 | `Tests/` | xUnit suite — rule tests, persistence/migration tests, HTTP tests against a real host, fuzz and invariant tests. |

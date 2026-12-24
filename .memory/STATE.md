@@ -18,7 +18,7 @@
 # State — 2026-11-15
 
 - Active: life-sandbox debug/polish. Source of truth: `Docs/FULL_GAME_PLAN.md`, `Docs/DEBUG_AND_POLISH_PLAN.md`.
-- Stack: Unity 6 URP client; ASP.NET Core 8 authoritative loopback server; schema v5; shared world bounds ±160.
+- Stack: Unity 6 URP client; ASP.NET Core 10 authoritative loopback server; schema v5; shared world bounds ±160.
 - Reliability fixes: Unicode validation, monotonic limiter, transient retries, persist-before-publish rollback, gathering/cooldown fixes.
 - Action feel: authoritative result feedback/state deltas, crop pulse/farmer bump/audio; contextual market `Y` / shop `T`.
 - Farm: server-validated adjacent build mode (`B`, `E`/touch), scaling cost, 256 cap, dynamic snapshots/visuals; schema v3/v4 migration.
