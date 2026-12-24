@@ -585,9 +585,15 @@ public sealed class FarmService
     // match. A legacy profile with no claim is adopted exactly once, which keeps old saves alive.
     private ApiResult<JoinReply>? AdoptClaim(string name, string? claim)
     {
-        // A replay is the same server re-running its own recorded commands; it has no install
-        // secret to present and must never be refused by the ownership rule it is validating.
-        if (replay) return null;
+        // A replay has no install secret and must never be refused. Its join carries the hash the
+        // live server stored, and it is adopted as it is.
+        if (replay)
+        {
+            if (!string.IsNullOrEmpty(claim))
+                state = WithProfile((state.Profiles.GetValueOrDefault(name) ??
+                    ProfileData.Create(name, clock.GetUtcNow().ToUnixTimeMilliseconds())) with { ClaimHash = claim }, name);
+            return null;
+        }
         if (claim is { Length: > 128 })
             return ApiResult<JoinReply>.Failure(400, "The profile claim must be at most 128 characters.");
         var existing = state.Profiles.GetValueOrDefault(name);
@@ -631,8 +637,9 @@ public sealed class FarmService
     {
         if (journal is null) return;
         if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(state), growMilliseconds / 1000.0);
+        var claimed = new JoinRecord(state.Profiles.GetValueOrDefault(player.Name)?.ClaimHash ?? string.Empty);
         journal.Record(new JournalEntry(clock.GetUtcNow().ToUnixTimeMilliseconds(), player.Name, "join",
-            "{}", state.Revision, JournalJson.Hash(state)));
+            JsonSerializer.Serialize(claimed, HttpJson.Replies), state.Revision, JournalJson.Hash(state)));
     }
 
     // Called once per command with the world *before* it ran, so a window that opens here can be
@@ -690,6 +697,7 @@ public sealed class FarmService
         JournalCommand(gone, "leave", new LeaveRecord(leftAtUnixMs), before);
     }
 
+    internal sealed record JoinRecord(string claimHash);
     internal sealed record LeaveRecord(long leftAtUnixMs);
 
     // Replay only: ends a visit at the recorded moment.

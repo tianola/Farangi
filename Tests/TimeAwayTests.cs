@@ -123,6 +123,22 @@ public sealed class TimeAwayTests
         Assert.Equal(JournalJson.Hash(w.Farm.StateSnapshot()), JournalJson.Hash(replay.State));
     }
 
+    // The real client always claims its name, and the second farmer does it mid-window.
+    [Fact]
+    public void A_recorded_run_with_two_claimed_names_replays()
+    {
+        var journal = new CommandJournal();
+        var w = new TestWorld(journal: journal);
+        foreach (var name in new[] { "Iris", "Nico" })
+        {
+            var joined = TestWorld.Good(w.Farm.Join(new JoinRequest { name = name, claim = "install-" + name }));
+            Assert.True(w.Act(joined.token, new FarmAction { action = "emote", emote = "wave" }).ok);
+        }
+        var replay = JournalReplay.Run(journal);
+        Assert.True(replay.Identical, replay.Divergence);
+        Assert.DoesNotContain("install-", journal.Dump());
+    }
+
     // The window can fill in the middle of a visit, so its first entry may be somebody leaving.
     [Fact]
     public void A_window_that_opens_mid_visit_replays()

@@ -53,7 +53,8 @@ public static class JournalReplay
             {
                 // The live join may have been a reconnect for a name this replay already holds;
                 // a refused re-join changes no persisted state, so it is not a divergence.
-                var replayJoin = service.Join(new JoinRequest { name = entry.Player });
+                var record = JsonSerializer.Deserialize<FarmService.JoinRecord>(entry.Payload, JournalJson.Options);
+                var replayJoin = service.Join(new JoinRequest { name = entry.Player, claim = record?.claimHash });
                 if (replayJoin.StatusCode == 200 && replayJoin.Value is not null)
                     tokens[entry.Player] = replayJoin.Value.token;
                 else if (replayJoin.StatusCode != 409)
