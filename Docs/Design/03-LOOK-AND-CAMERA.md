@@ -38,7 +38,20 @@ On 2026-12-24 the owner asked for a different design, "not just colours and grad
 
 **Recommended: 2, with the cliff of 1 at the edge of the map.** It keeps the chosen realism and gives the farm a purpose. Its cost is foliage, which phones need thinned.
 
-## The mix of 1, 3 and 4, waiting for the owner
+## The grey town in the gorge, waiting for the owner
+
+On 2026-12-24 the owner looked at the mix below and kept two things: the town that hangs on two huge cliffs with houses on top of each other, and the grey, fake look of its last picture, which they liked most. They rejected the colours and the rest of the art of the other two pictures. These are 3D sketches (`Art/Worlds/mix_grey.py`), not screenshots of the game.
+
+![Bridge](images/worlds/8-gkri-1-gefyra.jpg)
+![Street](images/worlds/8-gkri-2-dromos.jpg)
+![Farm](images/worlds/8-gkri-3-farma.jpg)
+
+- Everything is grey. Only the telephone has a colour; lanterns and the light behind doors are slightly warm.
+- The world is a stage set: some houses are only a front, held up by timber or hanging from ropes; the moon is a disc on wires; fluorescent tubes hang where the sky should be.
+- The farm is a planked field hung between the cliffs, lit by tubes.
+- Cardboard people, lone doors and copies of yourself stay as in the mix.
+
+## The mix of 1, 3 and 4 (superseded by the grey town)
 
 The owner then asked for 1, 3 and 4 together, with a few notes from the game on their own site ("something is wrong here"). These are 3D sketches from `Art/Worlds/mix.py`, not screenshots of the game.
 
@@ -55,7 +68,7 @@ The owner then asked for 1, 3 and 4 together, with a few notes from the game on 
 
 Proposed rule: the farm on top is warm and safe, the street is dark blue, the bottom has no colour except the telephone. The strange things never attack and never jump out.
 
-Cost: none of the realistic corner's houses are reused, only its textures, vegetables and props. If the owner picks this mix, "Common to all three" below and the direction 1 table need rewriting.
+Cost: none of the realistic corner's houses are reused, only its textures, vegetables and props. If the owner picks this world, "Common to all three" below and the direction 1 table need rewriting.
 
 ## Common to all three
 

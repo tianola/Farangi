@@ -19,4 +19,6 @@ One picture, from the repository root (about 25 s; 48 is the number of samples, 
 
     blender -b --factory-startup -P Art/Worlds/mix.py -- <corner> <repo>/Art/Corner <out> <repo>/Art/Worlds/worldlib.py 48 street <site>
 
+`mix_gorge.py`, `mix_ledge.py` and `mix_plot.py` are the later grey town; they share `mix_grey.py` and run the same way with `gorge`, `ledge` or `plot` in place of `street`.
+
 `<site>` is `Artifacts/corner-source/site` in the main checkout: `player.png` (the owner's drawing) and `p0f.png` to `p6b.png`, the front and back of the seven cardboard people. They come from the owner's own site game; its `public/crowd.js` painted them at three times the size.
