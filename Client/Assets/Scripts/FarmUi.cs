@@ -403,6 +403,26 @@ namespace StorybookFarm.Client
                     GlyphPart(root, new Vector2(18, -10), new Vector2(25, 4), dark);
                     for (int i = 0; i < 3; i++) GlyphPart(root, new Vector2(9 + i * 9, 0), new Vector2(4, 18), info.Accent);
                     break;
+                case BiomeId.Pinewood:
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float x = 12 + i * 13;
+                        GlyphPart(root, new Vector2(x, -9), new Vector2(4, 8), dark);
+                        GlyphPart(root, new Vector2(x, -3), new Vector2(12, 5), info.Accent);
+                        GlyphPart(root, new Vector2(x, 2), new Vector2(8, 5), info.Accent);
+                        GlyphPart(root, new Vector2(x, 7), new Vector2(4, 5), info.Accent);
+                    }
+                    break;
+                case BiomeId.Marsh:
+                    GlyphDot(root, new Vector2(12, -3), 14, info.Accent);
+                    GlyphDot(root, new Vector2(25, 3), 11, info.Accent);
+                    GlyphDot(root, new Vector2(12, -2), 5, Color.white);
+                    break;
+                case BiomeId.Badlands:
+                    GlyphPart(root, new Vector2(18, -8), new Vector2(26, 5), dark);
+                    GlyphPart(root, new Vector2(16, -2), new Vector2(18, 7), info.Accent);
+                    GlyphPart(root, new Vector2(15, 5), new Vector2(13, 6), info.Accent);
+                    break;
             }
         }
 
