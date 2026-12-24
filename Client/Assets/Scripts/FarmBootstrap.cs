@@ -1,4 +1,5 @@
 using System;
+using StorybookFarm.Client.Sample;
 using StorybookFarm.Client.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -73,12 +74,18 @@ namespace StorybookFarm.Client
                 // SampleTour has its own fixed camera choreography and intentionally keeps the
                 // art seed used by its capture fixtures. Play sessions adopt the valley seed.
                 if (tour != null) return;
+                if (session.Sample) StartSample();
                 world?.Rebuild(seed);
                 ui?.SetWorldSeed(seed);
             };
             var camera = EnsureCamera();
             PerformanceProbe.Attach(PerformanceProfile.ProbeSeconds);
             game = new FarmGame(session, farm, crowd, ui, camera, gameplay);
+            startSample = () =>
+            {
+                farm.OpenWestGate();
+                game.StartSample(new SampleClient(root, () => ui.TouchAxes));
+            };
             farmPlaytest = FarmPlaytest.Create(session, game);
             highlandsPlaytest = HighlandsPlaytest.Create(session, game);
             combatReview = CombatReview.Create(gameplay, camera);
@@ -119,6 +126,7 @@ namespace StorybookFarm.Client
             {
                 ui.SetCinematic(true);
                 ui.HideOverlayAndStartPlaying();
+                if (SampleClient.AskedFor) { StartSample(); world.Rebuild(WorldSeed); }
                 var args = Environment.GetCommandLineArgs();
                 var at = Array.IndexOf(args, "-cameraProbeRegion");
                 if (at >= 0 && at + 1 < args.Length && Enum.TryParse<BiomeId>(args[at + 1], true, out var region) &&
@@ -142,6 +150,14 @@ namespace StorybookFarm.Client
 
         // Day/night and season keys (N/M) are handled in FarmGame.ReadKeys and routed to the
         // Atmosphere director, which owns every light, fog and sky colour once per frame.
+        private Action startSample;
+
+        private void StartSample()
+        {
+            startSample?.Invoke();
+            startSample = null;
+        }
+
         private void Update()
         {
             var dt = Time.deltaTime;

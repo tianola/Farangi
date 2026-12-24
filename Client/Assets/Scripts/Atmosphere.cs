@@ -65,6 +65,9 @@ namespace StorybookFarm.Client
         // The blended night factor (0 day .. 1 deep night) the dome, stars and fireflies are
         // painted from this frame; the clock watcher and the HUD can read the phase in numbers.
         public float NightFactor { get; private set; }
+        // Hour in, pitch and yaw of the sun out. Null keeps the valley's authored path.
+        public System.Func<float, Vector2> SunPath { get; set; }
+        private float shownHour;
 
         // Set only by the scripted tours (ForceNight): null runs the server's own time.
         public bool? NightOverride { get; private set; }
@@ -105,6 +108,7 @@ namespace StorybookFarm.Client
             // hour itself drives the palette; clamp the virtual hour into the working daylight
             // band so a review capture never lands in dusk, dawn or night.
             else if (!forcedNight && (hour < 8.5f || hour > 17f)) hour = 11.5f;
+            shownHour = hour;
             Apply(Blend(hour), Season(world?.seasonName), dt);
         }
 
@@ -153,7 +157,8 @@ namespace StorybookFarm.Client
             {
                 sun.color = k.Sun;
                 sun.intensity = k.SunIntensity;
-                sun.transform.rotation = Quaternion.Euler(k.SunPitch, k.SunYaw, 0f);
+                var path = SunPath?.Invoke(shownHour) ?? new Vector2(k.SunPitch, k.SunYaw);
+                sun.transform.rotation = Quaternion.Euler(path.x, path.y, 0f);
             }
             if (fill != null) { fill.intensity = k.FillIntensity; fill.color = k.Fill; }
             RenderSettings.ambientSkyColor = k.AmbientSky + season * .5f;

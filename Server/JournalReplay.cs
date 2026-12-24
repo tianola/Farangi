@@ -31,16 +31,17 @@ public sealed record ReplayResult(bool Identical, int Steps, string? Divergence,
 public static class JournalReplay
 {
     public static ReplayResult Run(CommandJournal journal) =>
-        Run(journal.BaseJson, journal.Entries, journal.GrowSeconds);
+        Run(journal.BaseJson, journal.Entries, journal.GrowSeconds, journal.Sample);
 
     public static ReplayResult Run(string baseJson, IReadOnlyList<JournalEntry> entries,
-        double growSeconds = FarmRules.DefaultGrowSeconds)
+        double growSeconds = FarmRules.DefaultGrowSeconds, bool sample = false)
     {
         var data = JsonSerializer.Deserialize<FarmData>(baseJson, JournalJson.Options)
             ?? throw new InvalidOperationException("The journal's base state is not FarmData JSON.");
         var clock = new ReplayClock();
         var store = new MemoryJournalStore(data);
-        var service = new FarmService(clock, store, growSeconds, replay: true);
+        var service = new FarmService(clock, store, growSeconds, replay: true,
+            sample: sample ? SampleParts.StandIns() : null);
         var tokens = new Dictionary<string, string>(StringComparer.Ordinal);
         var steps = 0;
 
@@ -59,6 +60,18 @@ public static class JournalReplay
                     tokens[entry.Player] = replayJoin.Value.token;
                 else if (replayJoin.StatusCode != 409)
                     return Fail($"join '{entry.Player}' answered {replayJoin.StatusCode}: {replayJoin.ErrorMessage}");
+            }
+            else if (entry.Kind == "car")
+            {
+                var car = JsonSerializer.Deserialize<CarRecord>(entry.Payload, JournalJson.Options);
+                if (car is null) return Fail($"step {steps}: unreadable car payload.");
+                service.ReplayCar(car);
+            }
+            else if (entry.Kind == "step")
+            {
+                var stepped = JsonSerializer.Deserialize<FarmData>(entry.Payload, JournalJson.Options);
+                if (stepped is null) return Fail($"step {steps}: unreadable step payload.");
+                service.ReplayStep(stepped);
             }
             else
             {

@@ -66,6 +66,11 @@ namespace StorybookFarm.Client
         private bool retryOnFailure;
 
         public Vector2 InputAxes { get; set; }
+        // Set from the join reply, never from a local setting.
+        public bool Sample { get; private set; }
+        public float LookYaw { get; set; }
+        public Func<DriveInput[]> Drive { get; set; }
+        private float sentYaw;
         // The push channel. It replaces GET /api/farm, not the command wire: moves and actions
         // still go over POST, and polling stays the fallback whenever the socket is not open.
         private readonly FarmStream stream = new FarmStream();
@@ -118,7 +123,7 @@ namespace StorybookFarm.Client
             // nothing at all. Without it the old cadence stands, because then the move reply is
             // the only world state this client would ever see.
             if (StreamPolicy.ShouldSendMove(stream.Phase == StreamPhase.Open,
-                InputAxes != Vector2.zero, now - lastMoveSentAt))
+                InputAxes != Vector2.zero || Drive?.Invoke() != null || Mathf.Abs(Mathf.DeltaAngle(sentYaw, LookYaw)) > 5f, now - lastMoveSentAt))
                 StartCoroutine(Move());
             else nextSend = now + SendInterval;
         }
@@ -323,8 +328,9 @@ namespace StorybookFarm.Client
             Busy = true;
             double sent = Time.realtimeSinceStartupAsDouble;
             lastMoveSentAt = sent;
+            sentYaw = LookYaw;
             double retryDelay = SendInterval;
-            using (var request = Request("/api/move", "POST", ClientWire.MoveJson(InputAxes), token))
+            using (var request = Request("/api/move", "POST", ClientWire.MoveJson(InputAxes, LookYaw, Drive?.Invoke()), token))
             {
                 currentRequest = request; yield return request.SendWebRequest(); currentRequest = null;
                 if (request.result == UnityWebRequest.Result.Success)
@@ -463,7 +469,7 @@ namespace StorybookFarm.Client
 
         private bool Adopt(JoinReply reply, double sent)
         {
-            token = reply.token; PlayerId = reply.playerId;
+            token = reply.token; PlayerId = reply.playerId; Sample = reply.sample;
             // QA diagnostics: joins never logged their success, which hid double-join races
             // behind one-sided 409 refusals. Every adoption now names itself.
             Debug.Log("[StorybookFarm.Session] joined as " + FarmerName + " (player " + PlayerId + ")");

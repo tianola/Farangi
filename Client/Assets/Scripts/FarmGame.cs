@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using StorybookFarm.Client.Sample;
+using StorybookFarm.Client.World;
 using StorybookFarm.Protocol;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -44,12 +46,22 @@ namespace StorybookFarm.Client
         private Vector2 predicted;
         private float yaw, yawTarget;
         public Vector2 Position => predicted;
+        private SampleClient sample;
+        private bool cursorFreed;
+
+        public void StartSample(SampleClient client)
+        {
+            sample = client;
+            session.Drive = () => sample.Driver.Unanswered();
+            SnapCamera();
+        }
         private FarmFocus focus;
         private bool snapped;
         private FarmSnapshot profiled;
         private long focusRevision = -1;
         private long drawnRevision = -1;
         private Vector2 focusAnchor;
+        private float focusYaw;
         private bool focusConnected;
         private Vector2 exterior;
         private string insideShown = "";
@@ -198,6 +210,7 @@ namespace StorybookFarm.Client
             var axes = cameraProbe ? ProbeAxes() : ReadAxes(typing: ui.IsTyping, phase);
             if (PlaytestAxes.HasValue && InputGate.AllowsMovement(ui.IsTyping, phase) && !ui.PanelsOpen)
                 axes = Vector2.ClampMagnitude(PlaytestAxes.Value, 1f);
+            if (sample != null) axes = SampleAxes(axes, phase, dt);
             session.InputAxes = axes;
             // Prediction must mirror the authoritative speed, otherwise mounting a car would
             // rubber-band the player forward as reconciliation catches up every frame.
@@ -215,12 +228,15 @@ namespace StorybookFarm.Client
                 : 1f;
             predicted = PlayerMotion.Predict(predicted, axes, dt * SpeedFactor(localPlayer) * probeSpeed,
                 ((session.Connected && !ui.IsTyping) || cameraProbe) &&
-                (string.IsNullOrEmpty(localPlayer?.interiorId) || predictionRoom != null), predictionRoom);
+                (string.IsNullOrEmpty(localPlayer?.interiorId) || predictionRoom != null), predictionRoom, sample?.Solid);
             ui.SetPlayerPosition(predicted);
 
             var farm = session.Store.Current;
             var local = session.Store.LocalPlayer;
-            if (local != null && session.Connected)
+            if (sample != null) sample.Show(farm, local, dt);
+            var driving = sample != null && sample.Driver.Driving;
+            if (driving) predicted = sample.Driver.Position;
+            else if (local != null && session.Connected)
             {
                 var beforeReconcile = predicted;
                 predicted = PlayerMotion.Reconcile(predicted, new Vector2(local.x, local.z), dt);
@@ -242,7 +258,11 @@ namespace StorybookFarm.Client
 
             if (axes.sqrMagnitude > .0001f)
                 yawTarget = Mathf.Atan2(axes.x, axes.y) * Mathf.Rad2Deg;
+            if (driving) yawTarget = yaw = sample.Driver.Yaw;
+            // In first person the body faces where the eyes look, so friends see it too.
+            else if (sample != null && sample.Camera.FirstPerson) yawTarget = yaw = sample.Camera.Yaw;
             yaw = Mathf.LerpAngle(yaw, yawTarget, 1f - Mathf.Exp(-TurnRate * dt));
+            session.LookYaw = sample == null ? 0f : yaw;
             crowd.Local.SetPose(predicted, yaw, session.Connected ? axes.magnitude : 0f, Time.time);
 
             TickRemotes(dt);
@@ -297,13 +317,15 @@ namespace StorybookFarm.Client
             // must not be read as "the player suddenly moved", or the camera leans into it.
             cameraIntent = axes * (PlayerMotion.Speed * SpeedFactor(localPlayer) * probeSpeed);
             probeGroundSpeed = cameraIntent.magnitude;
-            FollowCamera(dt);
+            if (sample != null) SampleCamera(driving, dt); else FollowCamera(dt);
             if (cameraProbe) ProbeMeasure(dt);
             ReadKeys();
         }
 
         private void ReadKeys()
         {
+            if (sample != null) SampleKeys();
+            if (sample != null && sample.Driver.Driving) return;
             var pad = Gamepad.current;
             if (pad != null)
             {
@@ -313,7 +335,7 @@ namespace StorybookFarm.Client
                     if (pad.buttonNorth.wasPressedThisFrame) ui.ToggleBag();
                     if (pad.selectButton.wasPressedThisFrame) ui.ToggleMap();
                     var selected = EventSystem.current?.currentSelectedGameObject;
-                    if (pad.buttonSouth.wasPressedThisFrame && !ui.PanelsOpen &&
+                    if (sample == null && pad.buttonSouth.wasPressedThisFrame && !ui.PanelsOpen &&
                         (selected == null || !selected.activeInHierarchy))
                     {
                         var primary = buildMode ? BuildFocus().Primary : focus?.Primary;
@@ -324,7 +346,7 @@ namespace StorybookFarm.Client
             }
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.eKey.wasPressedThisFrame && !ui.IsTyping && !ui.PanelsOpen)
+            if (sample == null && keyboard.eKey.wasPressedThisFrame && !ui.IsTyping && !ui.PanelsOpen)
             {
                 var primary = buildMode ? BuildFocus().Primary : focus?.Primary;
                 if (primary != null) Send(primary);
@@ -478,9 +500,10 @@ namespace StorybookFarm.Client
             long revision = farm?.revision ?? -1;
             bool connected = session.Connected;
             if (focus != null && revision == focusRevision && connected == focusConnected &&
-                (predicted - focusAnchor).sqrMagnitude < .0025f) return focus;
+                (predicted - focusAnchor).sqrMagnitude < .0025f && Mathf.Abs(Mathf.DeltaAngle(focusYaw, yaw)) < 2f) return focus;
+            focusYaw = yaw;
             focusConnected = connected; focusRevision = revision; focusAnchor = predicted;
-            var resolved = FocusResolver.Resolve(farm, predicted, connected,
+            var resolved = AimedBed(farm, connected) ?? FocusResolver.Resolve(farm, predicted, connected,
                 session.Store.LocalPlayer?.interiorId, session.Store.LocalPlayer?.name);
             // A flagged rival standing next to you is the one interaction the snapshot's enemy
             // list cannot describe, so the local crowd supplies it.
@@ -524,6 +547,7 @@ namespace StorybookFarm.Client
 
         private void SnapCamera()
         {
+            if (sample != null) { sample.Camera.Snap(Subject(false)); return; }
             var look = new Vector3(predicted.x, 1.1f, predicted.y);
             cameraTransform.position = look + new Vector3(0, FollowHeight, -FollowBack);
             var dir = look - cameraTransform.position;
@@ -602,6 +626,7 @@ namespace StorybookFarm.Client
             ui.ShowFeedback(reply.message, reply.ok, delta);
             if (!reply.ok) return;
             crowd.Local?.Perform(action.action);
+            sample?.Hands.Perform(action.action);
             if (action.action is "plant" or "water" or "harvest" or "tend")
             {
                 world.Pulse(action.plotId, reply.farm);

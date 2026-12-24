@@ -54,7 +54,7 @@ public static class AppHost
         var journal = journalPath is null ? null : new CommandJournal();
         builder.Services.AddSingleton(sp => new FarmService(clock, sp.GetRequiredService<IFarmStore>(), growSeconds,
             content.Hash, ReadProbeVehicles(builder.Configuration), sp.GetRequiredService<ServerDiagnostics>(),
-            journal));
+            journal, sample: ReadSample(builder.Configuration) ? SampleParts.StandIns() : null));
         var tickHz = ReadTickHz(builder.Configuration);
         if (tickHz > 0)
             builder.Services.AddHostedService(sp => new WorldTicker(sp.GetRequiredService<FarmService>(),
@@ -434,6 +434,16 @@ public static class AppHost
 
     // Farm:TickHz: how often the world steps on its own (default 20). 0 turns the tick off, which
     // brings back the old poll-driven world where beasts move only when a client asks.
+    // Farm:Sample: the 15-minute sample with its larger world. Off by default.
+    private static bool ReadSample(IConfiguration configuration)
+    {
+        var raw = configuration["Farm:Sample"];
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+        if (!bool.TryParse(raw, out var on))
+            throw new ArgumentOutOfRangeException("Farm:Sample", raw, "Farm:Sample must be true or false.");
+        return on;
+    }
+
     private static int ReadTickHz(IConfiguration configuration)
     {
         var raw = configuration["Farm:TickHz"];

@@ -39,7 +39,9 @@ public static class SaveMigrations
         },
         // v8 added land, barn and well tiers and decor; Normalize raises the land tier to cover
         // whatever the farm already built.
-        [7] = Additive
+        [7] = Additive,
+        // v9 added the sample's story, debt and pickup. Nobody owes anything until the letter is opened.
+        [8] = Additive
     };
 
     // Versions that have a step, for the coverage test.

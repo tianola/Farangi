@@ -40,20 +40,24 @@ public sealed class TestWorld
     public FarmService Farm { get; private set; }
     private readonly string? contentHash;
     private readonly double growSeconds;
+    private readonly Func<SampleParts>? sample;
     // A one-second base timer keeps most tests quick; season tests ask for the shipped 60 s base
     // so the real durations can be asserted instead of their one-second fractions.
-    public TestWorld(string? contentHash = null, double growSeconds = 1, CommandJournal? journal = null)
+    public TestWorld(string? contentHash = null, double growSeconds = 1, CommandJournal? journal = null,
+        Func<SampleParts>? sample = null)
     {
         this.contentHash = contentHash;
         this.growSeconds = growSeconds;
         this.Journal = journal;
-        Farm = new FarmService(Clock, Store, growSeconds, contentHash, journal: journal);
+        this.sample = sample;
+        Farm = new FarmService(Clock, Store, growSeconds, contentHash, journal: journal, sample: sample?.Invoke());
     }
     // The optional black-box recorder a test attaches to prove a replay reproduces the run.
     public CommandJournal? Journal { get; }
     // What the launcher does between sessions: a fresh service over the same save, so every
     // session is gone and every persisted byte must come back on its own.
-    public void Restart() => Farm = new FarmService(Clock, Store, growSeconds, contentHash, journal: Journal);
+    public void Restart() => Farm = new FarmService(Clock, Store, growSeconds, contentHash, journal: Journal,
+        sample: sample?.Invoke());
     // `catalog: true` is the real client's join: it takes the authored world once and gets
     // state-only snapshots afterwards. The default stays the old shape, so every other test
     // keeps asserting on complete snapshots.

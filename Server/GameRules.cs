@@ -113,11 +113,13 @@ public static class GameRules
         candidate = current;
         if (!current.Profiles.TryGetValue(session.Name, out var stored))
             stored = ProfileData.Create(session.Name, now);
-        var time = WorldClock.At(current.WorldStartUnixMs, now);
+        var time = WorldClock.At(current, now);
         var profile = ProfileRules.Survival(stored, now, time.Season, time.Night);
         var collapsed = false;
+        KnockedOut? fallen = null;
         if (profile.Health <= 0 || stored.Health <= 0)
         {
+            fallen = new KnockedOut(session.Name, session.X, session.Z);
             Collapse(session);
             profile = profile with
             {
@@ -140,7 +142,7 @@ public static class GameRules
         if (session.InteriorId is not null && IndoorForbidden.Contains(request.action) &&
             !(request.action == "attack" && indoorKind == "dungeon"))
         {
-            return Refuse(current, revived, collapsed, "You are indoors. Step outside to do that.", out candidate);
+            return Refuse(current, revived, fallen, "You are indoors. Step outside to do that.", out candidate);
         }
 
         switch (request.action)
@@ -181,7 +183,7 @@ public static class GameRules
                 if (ok) { coins += coinGain; profile = ProfileRules.AddXp(profile, "combat", xpGain); }
                 break;
             case "strike":
-                ok = Strike(ref profile, request, next, session, sessions, now, out message);
+                ok = Strike(ref profile, request, next, session, sessions, now, ref fallen, out message);
                 break;
             case "buyVehicle":
                 ok = BuyVehicle(ref profile, request, ref coins, session, now, out message);
@@ -229,11 +231,11 @@ public static class GameRules
                 var refusal = HomeRules.EntryRefusal(next, room, profile.Name);
                 if (refusal is not null)
                 {
-                    return Refuse(current, revived, collapsed, refusal, out candidate);
+                    return Refuse(current, revived, fallen, refusal, out candidate);
                 }
                 if (room.KeyItem is not null && !Inventory.Has(profile.Items, room.KeyItem))
                 {
-                    return Refuse(current, revived, collapsed, "The door is sealed. You need the " +
+                    return Refuse(current, revived, fallen, "The door is sealed. You need the " +
                         ItemCatalog.Get(room.KeyItem).Name + ".", out candidate);
                 }
                 ok = InteriorRules.TryEnter(room, session, time.Hour, out message);
@@ -284,7 +286,7 @@ public static class GameRules
                 return new CommandOutcome(false, "Unknown action.");
         }
 
-        if (!ok) return Refuse(current, revived, collapsed, message, out candidate);
+        if (!ok) return Refuse(current, revived, fallen, message, out candidate);
 
         var profiles = new Dictionary<string, ProfileData>(next.Profiles, StringComparer.Ordinal)
         {
@@ -296,7 +298,7 @@ public static class GameRules
             Profiles = profiles,
             Revision = checked(current.Revision + 1)
         };
-        return new CommandOutcome(true, collapsed ? CollapseNote + message : message);
+        return new CommandOutcome(true, collapsed ? CollapseNote + message : message, Fallen: fallen);
     }
 
     private const string CollapseNote = "You collapsed and woke at the homestead. ";
@@ -312,10 +314,10 @@ public static class GameRules
 
     // A refused command changes nothing, except that a collapse it found is kept: the revived
     // profile is saved so the next command starts from 60 health instead of collapsing again.
-    private static CommandOutcome Refuse(FarmData current, ProfileData revived, bool collapsed, string message,
+    private static CommandOutcome Refuse(FarmData current, ProfileData revived, KnockedOut? fallen, string message,
         out FarmData candidate)
     {
-        if (!collapsed)
+        if (fallen is null)
         {
             candidate = current;
             return new CommandOutcome(false, message);
@@ -325,7 +327,7 @@ public static class GameRules
             [revived.Name] = revived
         };
         candidate = current.Copy() with { Profiles = profiles, Revision = checked(current.Revision + 1) };
-        return new CommandOutcome(false, CollapseNote + message, Commits: true);
+        return new CommandOutcome(false, CollapseNote + message, Commits: true, Fallen: fallen);
     }
 
     // ---- gathering ----
@@ -821,7 +823,7 @@ public static class GameRules
     }
 
     private static bool Strike(ref ProfileData profile, FarmAction request, FarmData next, PlayerSession attacker,
-        IEnumerable<PlayerSession> sessions, long now, out string message)
+        IEnumerable<PlayerSession> sessions, long now, ref KnockedOut? fallen, out string message)
     {
         if (!profile.Pvp)
         {
@@ -844,7 +846,7 @@ public static class GameRules
             message = "That player is no longer here.";
             return false;
         }
-        var time = WorldClock.At(next.WorldStartUnixMs, now);
+        var time = WorldClock.At(next, now);
         var victimProfile = ProfileRules.Survival(storedVictim, now, time.Season, time.Night);
         if (!victimProfile.Pvp)
         {
@@ -867,6 +869,7 @@ public static class GameRules
         var downed = victimProfile.Health <= 0;
         if (downed)
         {
+            fallen = new KnockedOut(victim.Name, victim.X, victim.Z);
             victim.Respawn();
             victimProfile = victimProfile with { Health = 50, Injury = "none" };
         }

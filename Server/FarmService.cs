@@ -21,6 +21,8 @@ public sealed class FarmService
     private readonly ServerDiagnostics? diagnostics;
     private readonly CommandJournal? journal;
     private readonly bool replay;
+    // The 15-minute sample, or null in a valley without it.
+    private readonly SampleSim? sample;
     // Beast behaviour is connection-level state beside the save: it is stepped by the clients'
     // own polls and a restart may forget it, while the health it starts from is persisted.
     private EnemySimulation enemies = new();
@@ -39,7 +41,8 @@ public sealed class FarmService
 
     public FarmService(TimeProvider clock, IFarmStore store, double growSeconds = FarmRules.DefaultGrowSeconds,
         string? contentHash = null, IReadOnlyList<string>? probeVehicles = null,
-        ServerDiagnostics? diagnostics = null, CommandJournal? journal = null, bool replay = false)
+        ServerDiagnostics? diagnostics = null, CommandJournal? journal = null, bool replay = false,
+        SampleParts? sample = null)
     {
         if (!double.IsFinite(growSeconds) || growSeconds < 0.001 || growSeconds > TimeSpan.MaxValue.TotalSeconds / 2)
             throw new ArgumentOutOfRangeException(nameof(growSeconds), "Growth duration must be positive and finite.");
@@ -49,6 +52,7 @@ public sealed class FarmService
         this.diagnostics = diagnostics;
         this.journal = journal;
         this.replay = replay;
+        this.sample = sample is null ? null : new SampleSim(sample);
         this.probeVehicles = probeVehicles?
             .Where(id => GameWorld.Vehicle(id) is not null)
             .Distinct(StringComparer.Ordinal)
@@ -56,6 +60,7 @@ public sealed class FarmService
         growMilliseconds = checked((long)(growSeconds * 1000));
         var saved = store.Load();
         state = (saved?.Copy() ?? new FarmData()).Normalize(clock.GetUtcNow().ToUnixTimeMilliseconds());
+        if (this.sample is not null) state = this.sample.Prepare(state);
         // The seed defines the valley itself, so commit it before the first player joins; a
         // fresh session that never performs an action must still reopen the same generated world.
         if (saved is null || saved.Version != FarmData.CurrentVersion)
@@ -123,7 +128,10 @@ public sealed class FarmService
             }
             if (sessions.Count >= PlayerSession.PlayerCapacity)
                 return ApiResult<JoinReply>.Failure(409, "The valley is full (4 players).");
-            var player = new PlayerSession(name, timestamp) { HasCatalog = request?.wantsCatalog == true };
+            var player = new PlayerSession(name, timestamp) 
+            {
+                HasCatalog = request?.wantsCatalog == true, Solid = sample?.Solid
+            };
             // Joining is read-only: a profile is written the first time the player acts, so a
             // store fault can never keep somebody out of the valley.
             string token;
@@ -133,13 +141,15 @@ public sealed class FarmService
             Arrive(name);
             SyncSession(player);
             JournalJoin(player);
-            return ApiResult<JoinReply>.Success(new JoinReply
+            var reply = new JoinReply
             {
                 token = token, playerId = player.Id, contentHash = contentHash ?? string.Empty,
                 // The join reply carries the whole valley either way: the catalogue is what the
                 // client keeps, the complete snapshot is what it can draw immediately.
                 farm = Complete(player), catalog = player.HasCatalog ? Catalog() : null
-            });
+            };
+            sample?.Fill(reply);
+            return ApiResult<JoinReply>.Success(reply);
         }
     }
 
@@ -164,6 +174,7 @@ public sealed class FarmService
             if (request is null || !float.IsFinite(request.x) || !float.IsFinite(request.z))
                 return ApiResult<FarmSnapshot>.Failure(400, "Movement axes must be finite numbers.");
             var distance = session.Move(request, clock, clock.GetTimestamp());
+            sample?.Drive(session, request.drive);
             // Wildlife reads this: a player who covered ground is walking, one who did not is
             // standing still, whatever their client is sending ten times a second.
             if (distance > 0.0001) session.MovedAtUnixMs = clock.GetUtcNow().ToUnixTimeMilliseconds();
@@ -187,7 +198,7 @@ public sealed class FarmService
             // the command actually saw, including the probe grant below.
             var stateBefore = state;
             var farmAction = request.action is "plant" or "water" or "harvest" or "tend" or "sell" or "buySeeds" or "buildPlot" or "upgrade" or "placeDecor" or "removeDecor";
-            var validationError = farmAction ? FarmRules.Validate(request) : GameRules.Validate(request);
+            var validationError = sample?.Rules.Knows(request.action) == true ? sample.Rules.Validate(request) : farmAction ? FarmRules.Validate(request) : GameRules.Validate(request);
             if (validationError is not null) return ApiResult<ActionReply>.Failure(400, validationError);
             if (request.action is "plant" or "water" or "harvest" or "tend" && state.Plots.All(plot => plot.Id != request.plotId))
                 return ApiResult<ActionReply>.Failure(400, "Unknown plot ID.");
@@ -196,6 +207,7 @@ public sealed class FarmService
             var receipt = session.FindCommand(id);
             if (receipt is not null) return Reply(receipt, session);
             CommandOutcome outcome;
+            var car = journal is null ? null : sample?.Mark(sessions.Values);
             // Dev-only probe grant (Farm:ProbeVehicle): the scripted camera probe needs real
             // server-authoritative mounts to measure bicycle and car speeds. The grant happens
             // before the normal mount rules run, so speed and fuel still come from the server.
@@ -214,11 +226,13 @@ public sealed class FarmService
             try
             {
                 var now = clock.GetUtcNow().ToUnixTimeMilliseconds();
-                FarmData candidate;
-                if (farmAction)
+                FarmData candidate = state;
+                if (sample?.Rules.Before(state, session, request, sessions.Values, now, out candidate) is { } answered)
+                    outcome = answered;
+                else if (farmAction)
                 {
                     outcome = FarmRules.Apply(state, request, session.X, session.Z,
-                        now, growMilliseconds, WorldClock.At(state.WorldStartUnixMs, now).Season, out candidate);
+                        now, growMilliseconds, WorldClock.At(state, now).Season, out candidate);
                 }
                 else
                 {
@@ -235,6 +249,11 @@ public sealed class FarmService
                                           " Progress shared with " + allies + (allies == 1 ? " ally." : " allies.")
                             };
                     }
+                }
+                if (sample is not null && (outcome.Ok || outcome.Commits))
+                {
+                    if (outcome.Fallen is { } fall) candidate = sample.OnKnockedOut(candidate, fall, now);
+                    candidate = sample.Settle(candidate);
                 }
                 if (outcome.Ok)
                 {
@@ -288,7 +307,9 @@ public sealed class FarmService
                 throw;
             }
             // A failed save is deliberately not remembered, so its command can be retried.
+            if (published) sample?.Settled();
             session.Remember(id, outcome);
+            if (car is not null) JournalCar(session, car, stateBefore);
             JournalCommand(session, "action", request, stateBefore);
             return Reply(outcome, session);
         }
@@ -311,8 +332,42 @@ public sealed class FarmService
             if (sessions.Count == 0) return 0;
             var now = clock.GetUtcNow().ToUnixTimeMilliseconds();
             var bites = enemies.Step(state, sessions.Values, now);
-            return bites.Count == 0 ? 0 : ApplyBites(bites, now);
+            var landed = bites.Count == 0 ? 0 : ApplyBites(bites, now);
+            StepSample(now);
+            return landed;
         }
+    }
+
+    private void StepSample(long now)
+    {
+        if (sample is null) return;
+        var before = state;
+        var next = sample.Step(state, sessions.Values, now);
+        if (ReferenceEquals(next, before)) return;
+        next = next with { Revision = checked(before.Revision + 1) };
+        try { store.Save(next); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The farm stays as it was, and the next tick tries again.
+            Console.Error.WriteLine("{0} [StorybookFarm.Save] step save failed: {1}: {2}",
+                DateTime.UtcNow.ToString("O"), error.GetType().Name, error.Message);
+            return;
+        }
+        state = next;
+        if (journal is null) return;
+        if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(before), growMilliseconds / 1000.0, true);
+        journal.Record(new JournalEntry(now, string.Empty, "step", JournalJson.Serialize(next), next.Revision,
+            JournalJson.Hash(next)));
+    }
+
+    internal void ReplayStep(FarmData stepped)
+    {
+        lock (gate) state = stepped;
+    }
+
+    internal void ReplayCar(CarRecord car)
+    {
+        lock (gate) sample?.Restore(car, sessions.Values);
     }
 
     private int ApplyBites(IReadOnlyList<EnemyBite> bites, long now)
@@ -344,6 +399,8 @@ public sealed class FarmService
                     Fatigue = Math.Max(profile.Fatigue, 60)
                 };
             candidate.Profiles[session.Name] = profile;
+            if (downed && sample is not null)
+                candidate = sample.OnKnockedOut(candidate, new KnockedOut(session.Name, session.X, session.Z), now);
             landed.Add((session, def.Name, Math.Max(0, before - (downed ? 0 : profile.Health)), downed));
         }
         if (landed.Count == 0) return 0;
@@ -398,6 +455,7 @@ public sealed class FarmService
                     "Someone is still in the valley. Everyone has to leave before a new farm starts.");
             var now = clock.GetUtcNow();
             var fresh = new FarmData().Normalize(now.ToUnixTimeMilliseconds());
+            if (sample is not null) fresh = sample.Prepare(fresh);
             string? archived;
             try
             {
@@ -423,7 +481,7 @@ public sealed class FarmService
 
     private SaveSummary SummaryOf(FarmData farm, string? archived)
     {
-        var time = WorldClock.At(farm.WorldStartUnixMs, clock.GetUtcNow().ToUnixTimeMilliseconds());
+        var time = WorldClock.At(farm, clock.GetUtcNow().ToUnixTimeMilliseconds());
         return new SaveSummary
         {
             started = farm.Revision > 0 || farm.Profiles.Count > 0,
@@ -551,6 +609,7 @@ public sealed class FarmService
     // command saves it, and a join must not fail on a full disk.
     private void Arrive(string name)
     {
+        if (sample is not null) state = sample.Arrive(state, clock.GetUtcNow().ToUnixTimeMilliseconds(), sessions.Count - 1);
         if (!state.Profiles.TryGetValue(name, out var profile)) return;
         state = WithProfile(profile with { SurvivalAtUnixMs = clock.GetUtcNow().ToUnixTimeMilliseconds() }, name);
     }
@@ -559,7 +618,7 @@ public sealed class FarmService
     private void PersistVisit(PlayerSession session, long leftAtUnixMs)
     {
         if (!state.Profiles.TryGetValue(session.Name, out var stored)) return;
-        var time = WorldClock.At(state.WorldStartUnixMs, leftAtUnixMs);
+        var time = WorldClock.At(state, leftAtUnixMs);
         var profile = ProfileRules.Survival(stored, leftAtUnixMs, time.Season, time.Night);
         if (session.VehicleType is not null)
             profile = profile with
@@ -636,7 +695,7 @@ public sealed class FarmService
     private void JournalJoin(PlayerSession player)
     {
         if (journal is null) return;
-        if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(state), growMilliseconds / 1000.0);
+        if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(state), growMilliseconds / 1000.0, sample is not null);
         var claimed = new JoinRecord(state.Profiles.GetValueOrDefault(player.Name)?.ClaimHash ?? string.Empty);
         journal.Record(new JournalEntry(clock.GetUtcNow().ToUnixTimeMilliseconds(), player.Name, "join",
             JsonSerializer.Serialize(claimed, HttpJson.Replies), state.Revision, JournalJson.Hash(state)));
@@ -647,9 +706,17 @@ public sealed class FarmService
     private void JournalCommand(PlayerSession session, string kind, object request, FarmData before)
     {
         if (journal is null) return;
-        if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(before), growMilliseconds / 1000.0);
+        if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(before), growMilliseconds / 1000.0, sample is not null);
         journal.Record(new JournalEntry(clock.GetUtcNow().ToUnixTimeMilliseconds(), session.Name, kind,
             JsonSerializer.Serialize(request, HttpJson.Replies), state.Revision, JournalJson.Hash(state)));
+    }
+
+    private void JournalCar(PlayerSession session, CarRecord car, FarmData before)
+    {
+        if (journal is null) return;
+        if (journal.NeedsBase) journal.StartSegment(JournalJson.Serialize(before), growMilliseconds / 1000.0, true);
+        journal.Record(new JournalEntry(clock.GetUtcNow().ToUnixTimeMilliseconds(), session.Name, "car",
+            JournalJson.Serialize(car), before.Revision, JournalJson.Hash(before)));
     }
 
     // The committed world, for diagnostics and for the replay tool. Immutable, so a reader holds
@@ -690,11 +757,31 @@ public sealed class FarmService
     {
         var gone = sessions[token];
         var before = state;
+        if (journal is not null && sample?.Mark(sessions.Values) is { } car) JournalCar(gone, car, before);
         PersistVisit(gone, leftAtUnixMs);
+        LeaveSample(gone, leftAtUnixMs);
         TradeRules.Clear(gone);
         foreach (var other in sessions.Values) TradeRules.Drop(other, gone.Id);
         sessions.Remove(token);
         JournalCommand(gone, "leave", new LeaveRecord(leftAtUnixMs), before);
+    }
+
+    private void LeaveSample(PlayerSession gone, long now)
+    {
+        if (sample is null) return;
+        var drove = gone.Drives is not null;
+        var next = sample.Leave(state, gone, now, sessions.Count - 1);
+        if (ReferenceEquals(next, state)) return;
+        try
+        {
+            store.Save(next);
+            state = next;
+            if (drove) sample.Settled();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The car is parked where it was last saved, which is preferable to failing a leave.
+        }
     }
 
     internal sealed record JoinRecord(string claimHash);
@@ -815,7 +902,7 @@ public sealed class FarmService
     private WorldCatalog Catalog()
     {
         if (catalog is not null) return catalog;
-        var time = WorldClock.At(state.WorldStartUnixMs, clock.GetUtcNow().ToUnixTimeMilliseconds());
+        var time = WorldClock.At(state, clock.GetUtcNow().ToUnixTimeMilliseconds());
         var statics = StaticParts(time);
         catalog = new WorldCatalog
         {
@@ -856,7 +943,7 @@ public sealed class FarmService
         // the world answers with the beasts already moved. Poll steps never bite: a GET must not
         // write the save. With a tick running, the tick alone moves the world.
         if (!ticking) enemies.Step(state, sessions.Values, now);
-        var time = WorldClock.At(state.WorldStartUnixMs, now);
+        var time = WorldClock.At(state, now);
         var farming = FarmRules.Farming(time.Season);
         var plots = new PlotSnapshot[state.Plots.Length];
         for (var i = 0; i < plots.Length; i++)
@@ -960,7 +1047,7 @@ public sealed class FarmService
                     secondsLeft = (int)Math.Max(0, Math.Ceiling((offer.ExpiresAtUnixMs - now) / 1000.0))
                 });
         }
-        return new FarmSnapshot
+        var snapshot = new FarmSnapshot
         {
             revision = state.Revision, serverUnixMs = now, coins = state.Coins, seeds = state.Seeds,
             harvest = state.Harvest,
@@ -1000,6 +1087,8 @@ public sealed class FarmService
                 seasonMarket = FarmRules.Market(time.Season).Label
             }
         };
+        sample?.Fill(snapshot, state, sessions.Values, viewer, now);
+        return snapshot;
     }
 
     private sealed record StaticView(string Key, NpcSnapshot[] Npcs, InteriorSnapshot[] Interiors);

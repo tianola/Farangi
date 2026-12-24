@@ -32,6 +32,10 @@ public static class WorldClock
         var season = (days / DaysPerSeason) % 4;
         return new WorldTime(days, hour, season, Seasons[season], hour < 6 || hour >= 20);
     }
+
+    // The farm's own time, which stands still while the story holds the clock.
+    public static WorldTime At(FarmData farm, long nowUnixMs) => At(farm.WorldStartUnixMs,
+        farm.HeldSinceUnixMs > 0 ? Math.Min(nowUnixMs, farm.HeldSinceUnixMs) : nowUnixMs);
 }
 
 public sealed record GatherNodeDef(int Id, string Kind, float X, float Z, string Item, int Min, int Max,

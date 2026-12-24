@@ -33,6 +33,7 @@ namespace StorybookFarm.Client
         public struct LandmarkTree { public Vector3 At; public float Scale; }
         public readonly List<LandmarkTree> LandmarkTrees = new List<LandmarkTree>();
 
+        private bool builtSample;
         public int Seed { get; private set; }
         public BiomeSite[] Sites { get; private set; }
 
@@ -45,7 +46,7 @@ namespace StorybookFarm.Client
 
         public void Rebuild(int seed)
         {
-            if (seed == Seed) return;
+            if (seed == Seed && builtSample == WorldGen.Sample) return;
             foreach (Transform child in root)
                 if (Application.isPlaying) Object.Destroy(child.gameObject);
                 else Object.DestroyImmediate(child.gameObject);
@@ -57,6 +58,7 @@ namespace StorybookFarm.Client
         private void BuildWorld(int seed)
         {
             Seed = seed;
+            builtSample = WorldGen.Sample;
             Sites = WorldGen.Sites(seed);
             s.UseParent(root);
             Ground();
@@ -150,7 +152,7 @@ namespace StorybookFarm.Client
 
         private void Place(Transform parent, PropSpec prop)
         {
-            var at = new Vector3(prop.Position.x, 0, prop.Position.y);
+            var at = new Vector3(prop.Position.x, WorldGen.HeightAt(prop.Position.x, prop.Position.y), prop.Position.y);
             switch (prop.Kind)
             {
                 case PropKind.Tree: Tree(parent, at, prop.Scale); break;

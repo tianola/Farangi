@@ -6,7 +6,8 @@ namespace StorybookFarm.Server;
 // Commits marks a refused command whose candidate must still be saved: a collapse revives the
 // player whatever the command asked for, and rolling that back left them collapsing on every
 // later command.
-public sealed record CommandOutcome(bool Ok, string Message, bool Commits = false);
+// Fallen names whoever went down because of the command, and where.
+public sealed record CommandOutcome(bool Ok, string Message, bool Commits = false, KnockedOut? Fallen = null);
 
 // What one season does to the beds. GrowthRate multiplies growth progress per second (so 1.5
 // ripens a 60 s crop in 40 s, 0.55 takes 109 s), and HarvestYield is produce per harvested bed.
@@ -219,7 +220,7 @@ public static class FarmRules
             return new(false, marketAction ? "Move closer to the market." : "Move closer to the plot.");
 
         // The daily rhythm: the open-world stall trades during farmer hours only.
-        if (marketAction && !Rhythm.MarketOpen(WorldClock.At(current.WorldStartUnixMs, now).Hour))
+        if (marketAction && !Rhythm.MarketOpen(WorldClock.At(current, now).Hour))
             return new(false, "The market stall is closed; it trades " + Rhythm.MarketHoursLabel + ".");
 
         var plot = marketAction ? null : current.Plots[plotIndex];

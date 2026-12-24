@@ -214,7 +214,7 @@ namespace StorybookFarm.Client
             float walk = Mathf.Clamp01(speed01);
             if (fallback == null)
             {
-                root.position = new Vector3(pos.x, 0f, pos.y);
+                root.position = new Vector3(pos.x, WorldGen.HeightAt(pos.x, pos.y), pos.y);
                 root.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 if (rig == null) return;
                 float dt = Time.deltaTime;
@@ -243,7 +243,7 @@ namespace StorybookFarm.Client
 
             root.position = new Vector3(
                 pos.x + shift * .022f * idle,
-                lift * .052f * walk + breathe * .012f * idle,
+                WorldGen.HeightAt(pos.x, pos.y) + lift * .052f * walk + breathe * .012f * idle,
                 pos.y);
             // Yaw from the controller, plus gait roll and a little lean into the direction of travel.
             root.localRotation = Quaternion.Euler(
@@ -310,6 +310,18 @@ namespace StorybookFarm.Client
         // GDD 1.6.1: the local farmer's full silhouette sits at 1.3-1.5 m so doors and props read
         // at the same scale whichever character the region hands over.
         private const float Height = 1.45f;
+
+        // Hidden from its own player only: the shadow stays whole.
+        public void SetShown(bool shown)
+        {
+            if (shown == bodyShown && Role == shownRole) return;
+            bodyShown = shown; shownRole = Role;
+            var mode = shown ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true)) renderer.shadowCastingMode = mode;
+        }
+
+        private bool bodyShown = true;
+        private RoleId shownRole = RoleId.Farmer;
 
         public void Destroy() { Object.Destroy(root.gameObject); }
     }

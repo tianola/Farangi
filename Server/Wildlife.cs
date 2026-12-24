@@ -110,7 +110,8 @@ public static class WildlifeCatalog
         if (!time.Night)
         {
             // A per-animal phase keeps two animals of one kind from pacing in lockstep.
-            var seconds = (now - world.WorldStartUnixMs) / 1000.0;
+            var origin = world.WildStartUnixMs > 0 ? world.WildStartUnixMs : world.WorldStartUnixMs;
+            var seconds = (now - origin) / 1000.0;
             var angle = Phase(animal.Id) + seconds * animal.Speed / Math.Max(.5f, animal.Range);
             x += animal.Range * (float)Math.Cos(angle);
             z += animal.Range * (float)Math.Sin(angle);

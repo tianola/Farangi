@@ -1,5 +1,6 @@
 #nullable enable
 using StorybookFarm.Protocol;
+using StorybookFarm.Protocol.Sample;
 
 namespace StorybookFarm.Server;
 
@@ -8,7 +9,7 @@ public sealed class PlayerSession
     public sealed record MutableState(float X, float Z, float Yaw, long LastActivity, long LastMove,
         string? InteriorId, bool TransportMounted, string? VehicleType, float VehicleSpeed,
         float Fuel, float VehicleHealth, string? Emote, long EmoteAtUnixMs,
-        float PingX, float PingZ, long PingAtUnixMs, long LastSwingUnixMs, TradeOffer[] Offers);
+        float PingX, float PingZ, long PingAtUnixMs, long LastSwingUnixMs, TradeOffer[] Offers, string? Drives);
     public const int CommandCapacity = 64;
     // Two minutes of silence is a doze, not a goodbye: the client heartbeat runs every 0.1 s
     // while the game runs, so only a killed process or a real quit goes quiet this long.
@@ -40,6 +41,10 @@ public sealed class PlayerSession
     // Null while outdoors. Rooms are server-owned: the position is already in interior space.
     public string? InteriorId { get; private set; }
     private long lastMove;
+    // Sample only: what stops this player's feet. Without it the valley's pond and edges do.
+    public ISolidWorld? Solid { get; init; }
+    // Sample only: the farm vehicle this player sits in. It carries them, so they do not walk.
+    public string? Drives { get; set; }
 
     // Transport lives on the session: it is per-connection state, while ownership of the vehicle
     // itself lives in the persisted profile.
@@ -95,7 +100,7 @@ public sealed class PlayerSession
             FromId = offer.FromId, FromName = offer.FromName, GiveItem = offer.GiveItem,
             GiveCount = offer.GiveCount, WantItem = offer.WantItem, WantCount = offer.WantCount,
             ExpiresAtUnixMs = offer.ExpiresAtUnixMs
-        }).ToArray());
+        }).ToArray(), Drives);
 
     public void RestoreMutableState(MutableState state)
     {
@@ -105,7 +110,7 @@ public sealed class PlayerSession
         VehicleSpeed = state.VehicleSpeed; Fuel = state.Fuel; VehicleHealth = state.VehicleHealth;
         Emote = state.Emote; EmoteAtUnixMs = state.EmoteAtUnixMs;
         PingX = state.PingX; PingZ = state.PingZ; PingAtUnixMs = state.PingAtUnixMs;
-        LastSwingUnixMs = state.LastSwingUnixMs;
+        LastSwingUnixMs = state.LastSwingUnixMs; Drives = state.Drives;
         Offers.Clear(); Offers.AddRange(state.Offers);
     }
 
@@ -120,6 +125,8 @@ public sealed class PlayerSession
         var seconds = Math.Clamp(clock.GetElapsedTime(lastMove, timestamp).TotalSeconds, 0, MaxMoveSeconds);
         lastMove = timestamp;
         LastActivity = timestamp;
+        if (Drives is not null) return 0;
+        if (Solid is not null) Yaw = (request.yaw % 360f + 360f) % 360f;
         double x = request.x, z = request.z;
         var magnitude = Math.Sqrt(x * x + z * z);
         if (magnitude == 0) return 0;
@@ -129,7 +136,14 @@ public sealed class PlayerSession
         var beforeX = X;
         var beforeZ = Z;
         var room = InteriorCatalog.Find(InteriorId);
-        if (room is null)
+        if (room is null && Solid is not null)
+        {
+            Solid.Walk(X, Z, (float)(x / divisor * step), (float)(z / divisor * step),
+                WorldCollision.PlayerClearance, out var nextX, out var nextZ);
+            X = nextX;
+            Z = nextZ;
+        }
+        else if (room is null)
         {
             WorldCollision.WalkAroundPond(X, Z, (float)(x / divisor * step),
                 (float)(z / divisor * step), out var nextX, out var nextZ);
@@ -142,10 +156,17 @@ public sealed class PlayerSession
             X = (float)Math.Clamp(X + x / divisor * step, room.BaseX - room.HalfWidth, room.BaseX + room.HalfWidth);
             Z = (float)Math.Clamp(Z + z / divisor * step, room.BaseZ - room.HalfDepth, room.BaseZ + room.HalfDepth);
         }
-        Yaw = (float)((Math.Atan2(x, z) * 180 / Math.PI + 360) % 360);
+        if (Solid is null) Yaw = (float)((Math.Atan2(x, z) * 180 / Math.PI + 360) % 360);
         var dx = X - beforeX;
         var dz = Z - beforeZ;
         return Math.Sqrt(dx * dx + dz * dz);
+    }
+
+    public void Place(float x, float z, float yaw)
+    {
+        X = x;
+        Z = z;
+        Yaw = yaw;
     }
 
     // A collapsed player wakes at the homestead with enough food to try again.
@@ -155,6 +176,7 @@ public sealed class PlayerSession
         X = GameWorld.Spawn.X;
         Z = GameWorld.Spawn.Z;
         TransportMounted = false;
+        Drives = null;
     }
 
     // Entering a room always dismounts: a car does not fit through a cottage door.

@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using StorybookFarm.Protocol;
 
 namespace StorybookFarm.Server;
@@ -16,11 +17,32 @@ internal static class HttpJson
     public static readonly JsonSerializerOptions Replies = new()
     {
         IncludeFields = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { LeaveOutUnusedSample } }
     };
+
+    // Numbers cannot be null, so a valley without the sample would pay for these in every poll.
+    private static readonly HashSet<(Type, string)> SampleNumbers = new()
+    {
+        (typeof(JoinReply), "sample"), (typeof(JoinReply), "minX"), (typeof(JoinReply), "maxX"),
+        (typeof(JoinReply), "minZ"), (typeof(JoinReply), "maxZ"), (typeof(MoveRequest), "yaw"),
+        (typeof(VehicleSnapshot), "yaw"), (typeof(VehicleSnapshot), "velocity"), (typeof(VehicleSnapshot), "ackSeq"),
+        (typeof(VehicleSnapshot), "crates"), (typeof(VehicleSnapshot), "farmOwned"),
+        (typeof(PlayerSnapshot), "cash"), (typeof(PlayerSnapshot), "fineOwed"), (typeof(PlayerSnapshot), "canUnstick")
+    };
+
+    private static void LeaveOutUnusedSample(JsonTypeInfo type)
+    {
+        foreach (var property in type.Properties)
+            if (SampleNumbers.Contains((type.Type, property.Name)))
+                property.ShouldSerialize = (_, value) => value is not (0 or 0f or false);
+    }
+
     private static readonly string[] JoinFields = { "name", "contentHash", "claim", "wantsCatalog" };
     private static readonly string[] NewFarmFields = { "confirm" };
-    private static readonly string[] MoveFields = { "x", "z" };
+    private static readonly string[] MoveFields = { "x", "z", "yaw", "drive" };
+    private static readonly string[] DriveFields = { "seq", "throttle", "steer", "brake", "hand" };
+    public const int MaxDriveInputs = 6;
     private static readonly string[] ActionFields =
     {
         "commandId", "action", "plotId", "plotX", "plotZ", "item", "recipe", "nodeId", "enemyId", "animalId",
@@ -76,8 +98,35 @@ internal static class HttpJson
             if (!TryMembers(document.RootElement, MoveFields, out var fields, out message)) return (400, message, null);
             if (!TryAxis(fields, "x", out var x) || !TryAxis(fields, "z", out var z))
                 return (400, "Finite numeric 'x' and 'z' movement axes are required.", null);
-            return (0, null, new MoveRequest { x = x, z = z });
+            if (!TryFloat(fields, "yaw", 0f, out var yaw)) return (400, "'yaw' must be a finite number.", null);
+            if (!TryDrive(fields, out var drive, out message)) return (400, message, null);
+            return (0, null, new MoveRequest { x = x, z = z, yaw = yaw, drive = drive });
         }
+    }
+
+    private static bool TryDrive(Dictionary<string, JsonElement> fields, out DriveInput[]? drive, out string? message)
+    {
+        drive = null;
+        message = null;
+        if (!fields.TryGetValue("drive", out var element) || element.ValueKind == JsonValueKind.Null) return true;
+        message = "'drive' must be a list of up to " + MaxDriveInputs + " driving inputs.";
+        if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() > MaxDriveInputs) return false;
+        var inputs = new List<DriveInput>(MaxDriveInputs);
+        foreach (var item in element.EnumerateArray())
+        {
+            if (!TryMembers(item, DriveFields, out var input, out _) || !TryInt(input, "seq", 0, out var seq) ||
+                !TryFloat(input, "throttle", 0f, out var throttle) || !TryFloat(input, "steer", 0f, out var steer) ||
+                !TryFloat(input, "brake", 0f, out var brake) || !TryFlag(input, "hand", out var hand)) return false;
+            inputs.Add(new DriveInput
+            {
+                seq = seq, throttle = Math.Clamp(throttle, -1f, 1f), steer = Math.Clamp(steer, -1f, 1f),
+                brake = Math.Clamp(brake, 0f, 1f), hand = hand
+            });
+        }
+        // JsonUtility writes an empty list where a walking client has none.
+        drive = inputs.Count == 0 ? null : inputs.ToArray();
+        message = null;
+        return true;
     }
 
     public static async Task<(int Status, string? Message, FarmAction? Body)> ReadActionAsync(

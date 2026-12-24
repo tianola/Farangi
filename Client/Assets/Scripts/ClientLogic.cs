@@ -256,7 +256,7 @@ namespace StorybookFarm.Client
             MinZ = -WorldBounds.Half, MaxZ = WorldBounds.Half;
         private const float ReconciliationRate = 9f;
         public static Vector2 Predict(Vector2 position, Vector2 input, float dt, bool enabled,
-            InteriorSnapshot room = null)
+            InteriorSnapshot room = null, Protocol.Sample.ISolidWorld solid = null)
         {
             if (!enabled) return position;
             var delta = Vector2.ClampMagnitude(input, 1) * (Speed * Mathf.Max(0, dt));
@@ -264,6 +264,12 @@ namespace StorybookFarm.Client
                 return new Vector2(
                     Mathf.Clamp(position.x + delta.x, room.baseX - room.halfWidth, room.baseX + room.halfWidth),
                     Mathf.Clamp(position.y + delta.y, room.baseZ - room.halfDepth, room.baseZ + room.halfDepth));
+            if (solid != null)
+            {
+                solid.Walk(position.x, position.y, delta.x, delta.y, WorldCollision.PlayerClearance,
+                    out var freeX, out var freeZ);
+                return new Vector2(freeX, freeZ);
+            }
             WorldCollision.WalkAroundPond(position.x, position.y, delta.x, delta.y,
                 out var nextX, out var nextZ);
             return new Vector2(Mathf.Clamp(nextX, MinX, MaxX), Mathf.Clamp(nextZ, MinZ, MaxZ));
@@ -307,10 +313,10 @@ namespace StorybookFarm.Client
 
     public static class ClientWire
     {
-        public static string MoveJson(Vector2 axes)
+        public static string MoveJson(Vector2 axes, float yaw = 0f, DriveInput[] drive = null)
         {
             axes = Vector2.ClampMagnitude(axes, 1);
-            return JsonUtility.ToJson(new MoveRequest { x = axes.x, z = axes.y });
+            return JsonUtility.ToJson(new MoveRequest { x = axes.x, z = axes.y, yaw = yaw, drive = drive });
         }
         public static FarmAction CreateAction(string action, int plotId) =>
             new FarmAction { commandId = Guid.NewGuid().ToString(), action = action, plotId = plotId };

@@ -226,7 +226,14 @@ namespace StorybookFarm.Client
             for (int i = 0; i < 12; i++)
             {
                 float z = -10.7f + i * 2.15f;
-                FenceSegment(new Vector3(-12.8f, 0, z), new Vector3(-12.8f, 0, z + 2.15f));
+                // Three segments stand apart from the rest, so the sample can open its gate to the west road.
+                var gate = i >= 3 && i <= 5;
+                if (gate && westGate == null)
+                {
+                    westGate = new GameObject("West fence gate").transform;
+                    westGate.SetParent(root, false);
+                }
+                FenceSegment(new Vector3(-12.8f, 0, z), new Vector3(-12.8f, 0, z + 2.15f), gate ? westGate : null);
                 FenceSegment(new Vector3(12.8f, 0, z), new Vector3(12.8f, 0, z + 2.15f));
             }
             for (int i = 0; i < 12; i++)
@@ -239,14 +246,21 @@ namespace StorybookFarm.Client
             s.Box("Entrance sign", new Vector3(2.1f, 1.55f, -9.9f), new Vector3(1.5f, .56f, .15f), p.Wood, combine: true);
         }
 
-        private void FenceSegment(Vector3 start, Vector3 end)
+        public void OpenWestGate()
         {
-            s.Box("Fence post", start + Vector3.up * .6f, new Vector3(.22f, 1.2f, .22f), p.Wood, combine: true);
-            s.Box("Post cap", start + Vector3.up * 1.24f, new Vector3(.28f, .1f, .28f), p.Wood, combine: true);
-            s.Beam("Fence lower rail", start + Vector3.up * .4f, end + Vector3.up * .4f, .12f, p.Wood, combine: true);
-            s.Beam("Fence upper rail", start + Vector3.up * .87f, end + Vector3.up * .87f, .14f, p.Wood, combine: true);
+            if (westGate != null) westGate.gameObject.SetActive(false);
+        }
+
+        private Transform westGate;
+
+        private void FenceSegment(Vector3 start, Vector3 end, Transform parent = null)
+        {
+            s.Box("Fence post", start + Vector3.up * .6f, new Vector3(.22f, 1.2f, .22f), p.Wood, parent, combine: parent == null);
+            s.Box("Post cap", start + Vector3.up * 1.24f, new Vector3(.28f, .1f, .28f), p.Wood, parent, combine: parent == null);
+            s.Beam("Fence lower rail", start + Vector3.up * .4f, end + Vector3.up * .4f, .12f, p.Wood, parent, combine: parent == null);
+            s.Beam("Fence upper rail", start + Vector3.up * .87f, end + Vector3.up * .87f, .14f, p.Wood, parent, combine: parent == null);
             if (rng.Next() > .55f)
-                s.Diamond("Fence knot", start + new Vector3(.1f, .66f, .1f), new Vector3(.12f, .1f, .12f), p.Wood, combine: true);
+                s.Diamond("Fence knot", start + new Vector3(.1f, .66f, .1f), new Vector3(.12f, .1f, .12f), p.Wood, parent, combine: parent == null);
         }
 
         private void Market()

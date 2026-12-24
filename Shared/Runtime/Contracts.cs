@@ -40,6 +40,13 @@ namespace StorybookFarm.Protocol
         // while the content set does not. `farm` here is still complete, so a client can show
         // the valley before it has merged anything.
         public WorldCatalog catalog;
+        // Additive: this valley runs the 15-minute sample, and the edges of its larger world.
+        // Without the sample the edges are all zero and WorldBounds applies.
+        public bool sample;
+        public float minX;
+        public float maxX;
+        public float minZ;
+        public float maxZ;
     }
 
     // The authored world, handed over once. Everything in it is a property of the content set,
@@ -75,6 +82,10 @@ namespace StorybookFarm.Protocol
     {
         public float x;
         public float z;
+        // Additive, sample only. Where the player looks, for the others to see; the server never
+        // moves by it. And up to six driving inputs, oldest first.
+        public float yaw;
+        public DriveInput[] drive;
     }
 
     // One envelope for every world interaction. Only the fields the action needs are read; the
@@ -144,6 +155,18 @@ namespace StorybookFarm.Protocol
         public ContainerSnapshot[] containers;
         public TradeSnapshot[] trades;
         public WorldSnapshot world;
+        // Additive, sample only: absent from a valley without it.
+        public string farmName;
+        public MoverSnapshot[] movers;
+        public BagSnapshot[] bags;
+        public DebtSnapshot debt;
+        public StorySnapshot story;
+        public OfferSnapshot[] offers;
+        public string[] places;
+        public string[] parts;
+        public DogSnapshot dog;
+        public StallSnapshot stall;
+        public RecordSnapshot[] records;
     }
 
     // One open barter: the sender hands over giveItem x giveCount and asks for
@@ -411,6 +434,16 @@ namespace StorybookFarm.Protocol
         public bool hasGuideTarget;
         public float guideX;
         public float guideZ;
+        // Additive, sample only. The lists, the run and the work are sent to their own player.
+        public int cash;
+        public int fineOwed;
+        public bool canUnstick;
+        public ChaseSnapshot chase;
+        public JobSnapshot[] jobs;
+        public MessageSnapshot[] messages;
+        public RunSnapshot run;
+        public MedalSnapshot[] medals;
+        public WorkSnapshot work;
     }
 
     // An animal that is not an enemy. Position comes from the server every snapshot; `startled`
@@ -490,6 +523,13 @@ namespace StorybookFarm.Protocol
         public float fuel;
         public float health;
         public float speed;
+        // Additive, sample only. ackSeq is the last driving input the server used.
+        public float yaw;
+        public float velocity;
+        public int ackSeq;
+        public int crates;
+        public bool farmOwned;
+        public string driverId;
     }
 
     [Serializable]

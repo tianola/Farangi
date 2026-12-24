@@ -62,7 +62,7 @@ public sealed record ContainerData
 // progression lives in Profiles keyed by name so it survives a reconnect.
 public sealed record FarmData
 {
-    public const int CurrentVersion = 8;
+    public const int CurrentVersion = 9;
     [JsonRequired] public int Version { get; init; } = CurrentVersion;
     [JsonRequired] public long Revision { get; init; }
     [JsonRequired] public int Coins { get; init; } = FarmRules.StartingCoins;
@@ -93,6 +93,23 @@ public sealed record FarmData
     public Dictionary<string, string> Deeds { get; init; } = new(StringComparer.Ordinal);
     public DecorData[] Decor { get; init; } = Array.Empty<DecorData>();
     public Dictionary<string, ContainerData> Containers { get; init; } = new(StringComparer.Ordinal);
+    // The 15-minute sample (version 9). A farm that never played it keeps these empty, and Debt
+    // and Pickup null, until the story starts.
+    public string FarmName { get; init; } = string.Empty;
+    public DebtData? Debt { get; init; }
+    public StoryData Story { get; init; } = new();
+    public PickupData? Pickup { get; init; }
+    public BagData[] Bags { get; init; } = Array.Empty<BagData>();
+    public string[] Places { get; init; } = Array.Empty<string>();
+    public string[] Parts { get; init; } = Array.Empty<string>();
+    public DogData Dog { get; init; } = new();
+    public StallData Stall { get; init; } = new();
+    public RecordData[] Records { get; init; } = Array.Empty<RecordData>();
+    // While above zero the game clock stands at this instant.
+    public long HeldSinceUnixMs { get; init; }
+    public long LastPlayedUnixMs { get; init; }
+    // The animals pace by their own origin once a hold has moved WorldStartUnixMs. Zero means never moved.
+    public long WildStartUnixMs { get; init; }
 
     public FarmData Copy() => this with
     {
@@ -107,7 +124,11 @@ public sealed record FarmData
         Profiles = Profiles.ToDictionary(
             pair => pair.Key,
             pair => pair.Value.Copy(),
-            StringComparer.Ordinal)
+            StringComparer.Ordinal),
+        Story = (Story ?? new StoryData()) with
+        {
+            Counts = new Dictionary<string, int>(Story?.Counts ?? new(), StringComparer.Ordinal)
+        }
     };
 
     // Fills in anything a save created before this schema version could not know about.
@@ -165,6 +186,26 @@ public sealed record FarmData
             Wildlife = wildlife,
             Profiles = profiles,
             Containers = containers,
+            FarmName = migrated.FarmName ?? string.Empty,
+            Debt = migrated.Debt is null ? null : migrated.Debt with
+            {
+                TaggedPlots = migrated.Debt.TaggedPlots ?? Array.Empty<int>()
+            },
+            Story = (migrated.Story ?? new StoryData()) with
+            {
+                Beat = migrated.Story?.Beat ?? string.Empty, DreamId = migrated.Story?.DreamId ?? string.Empty,
+                Counts = new Dictionary<string, int>(migrated.Story?.Counts ?? new(), StringComparer.Ordinal)
+            },
+            Pickup = migrated.Pickup,
+            Bags = migrated.Bags ?? Array.Empty<BagData>(),
+            Places = migrated.Places ?? Array.Empty<string>(),
+            Parts = migrated.Parts ?? Array.Empty<string>(),
+            Dog = migrated.Dog ?? new DogData(),
+            Stall = migrated.Stall ?? new StallData(),
+            Records = migrated.Records ?? Array.Empty<RecordData>(),
+            HeldSinceUnixMs = migrated.HeldSinceUnixMs,
+            LastPlayedUnixMs = migrated.LastPlayedUnixMs,
+            WildStartUnixMs = migrated.WildStartUnixMs,
             // A fresh valley wakes at 10:00 rather than the raw boot instant, so the very first
             // session starts in daylight with shops and stations open instead of midnight.
             WorldStartUnixMs = WorldStartUnixMs > 0

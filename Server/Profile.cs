@@ -43,6 +43,11 @@ public sealed record ProfileData
     // The newcomer guide steps this player has met (Guide.Steps ids). Null on a profile saved
     // before the guide existed; Guide.Done decides what that means.
     public List<string>? Guide { get; init; }
+    // The sample: money in the pocket, what the last arrest left unpaid, work taken and medals won.
+    public int Cash { get; init; }
+    public int FineOwed { get; init; }
+    public JobData[] Jobs { get; init; } = Array.Empty<JobData>();
+    public MedalData[] Medals { get; init; } = Array.Empty<MedalData>();
 
     public ProfileData Copy() => this with
     {
@@ -52,7 +57,9 @@ public sealed record ProfileData
         Quests = (Quests ?? new Dictionary<string, QuestProgress>(StringComparer.Ordinal))
             .ToDictionary(pair => pair.Key, pair => (pair.Value ?? new QuestProgress()).Copy(),
                 StringComparer.Ordinal),
-        Guide = Guide is null ? null : new List<string>(Guide)
+        Guide = Guide is null ? null : new List<string>(Guide),
+        Jobs = Jobs ?? Array.Empty<JobData>(),
+        Medals = Medals ?? Array.Empty<MedalData>()
     };
 
     public static ProfileData Create(string name, long now) => new()

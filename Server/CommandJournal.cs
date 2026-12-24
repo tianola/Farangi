@@ -42,13 +42,17 @@ public sealed class CommandJournal
     // Crop growth is server configuration, but it decides whether a watered bed is ripe at the
     // recorded moment, so a faithful replay needs it alongside the commands.
     public double GrowSeconds { get; private set; } = FarmRules.DefaultGrowSeconds;
+    // The sample answers commands differently, so a replay has to run with it as well.
+    public bool Sample { get; private set; }
 
-    public void StartSegment(string stateJson, double growSeconds = FarmRules.DefaultGrowSeconds)
+    public void StartSegment(string stateJson, double growSeconds = FarmRules.DefaultGrowSeconds,
+        bool sample = false)
     {
         if (string.IsNullOrWhiteSpace(stateJson)) throw new ArgumentException("A segment needs a base state.", nameof(stateJson));
         entries.Clear();
         baseJson = stateJson;
         GrowSeconds = double.IsFinite(growSeconds) && growSeconds > 0 ? growSeconds : FarmRules.DefaultGrowSeconds;
+        Sample = sample;
     }
 
     public void Record(JournalEntry entry)
@@ -68,20 +72,21 @@ public sealed class CommandJournal
     // The artefact itself: base state plus every command, as one JSON document the replay tool
     // (and a bug report) can keep on disk. Tokens never appear because they are never recorded.
     public string Dump() => JsonSerializer.Serialize(
-        new JournalFile(baseJson, entries.ToArray(), Capacity, GrowSeconds), JournalJson.Options);
+        new JournalFile(baseJson, entries.ToArray(), Capacity, GrowSeconds, Sample), JournalJson.Options);
 
     public static CommandJournal Load(string json)
     {
         var file = JsonSerializer.Deserialize<JournalFile>(json, JournalJson.Options)
             ?? throw new InvalidOperationException("That is not a command journal.");
         var journal = new CommandJournal(Math.Max(1, file.capacity <= 0 ? file.entries.Length : file.capacity));
-        if (!string.IsNullOrEmpty(file.baseJson)) journal.StartSegment(file.baseJson, file.growSeconds);
+        if (!string.IsNullOrEmpty(file.baseJson)) journal.StartSegment(file.baseJson, file.growSeconds, file.sample);
         foreach (var entry in file.entries) journal.Record(entry);
         return journal;
     }
 
     private sealed record JournalFile(string baseJson, JournalEntry[] entries,
-        int capacity = DefaultCapacity, double growSeconds = FarmRules.DefaultGrowSeconds);
+        int capacity = DefaultCapacity, double growSeconds = FarmRules.DefaultGrowSeconds,
+        bool sample = false);
 }
 
 // Canonical JSON for journal artefacts and state fingerprints. The same options the API replies
