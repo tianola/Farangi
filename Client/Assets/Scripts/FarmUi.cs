@@ -358,7 +358,7 @@ namespace StorybookFarm.Client
         {
             var root = new GameObject("Landmark " + info.Name).AddComponent<RectTransform>();
             root.SetParent(parent, false); root.anchorMin = root.anchorMax = new Vector2(0f, .5f);
-            root.sizeDelta = new Vector2(36, 34); root.anchoredPosition = new Vector2(18, 0);
+            root.sizeDelta = new Vector2(36, 34); root.anchoredPosition = new Vector2(22, 0);
             var dark = new Color(.27f, .24f, .18f, 1f);
             switch (info.Id)
             {
@@ -379,10 +379,10 @@ namespace StorybookFarm.Client
                     GlyphDot(root, new Vector2(18, 0), 6, dark);
                     break;
                 case BiomeId.Wood:
-                    GlyphPart(root, new Vector2(18, -7), new Vector2(5, 9), dark);
-                    GlyphPart(root, new Vector2(18, 1), new Vector2(9, 9), info.Accent, 45f);
-                    GlyphPart(root, new Vector2(18, 8), new Vector2(8, 8), info.Accent, 45f);
-                    GlyphPart(root, new Vector2(18, 14), new Vector2(6, 6), info.Accent, 45f);
+                    GlyphPart(root, new Vector2(18, -10), new Vector2(5, 9), dark);
+                    GlyphPart(root, new Vector2(18, -2), new Vector2(9, 9), info.Accent, 45f);
+                    GlyphPart(root, new Vector2(18, 5), new Vector2(8, 8), info.Accent, 45f);
+                    GlyphPart(root, new Vector2(18, 11), new Vector2(6, 6), info.Accent, 45f);
                     break;
                 case BiomeId.Grotto:
                     GlyphPart(root, new Vector2(18, 0), new Vector2(12, 18), info.Accent, 45f);
@@ -408,14 +408,14 @@ namespace StorybookFarm.Client
 
         private void GlyphPart(Transform parent, Vector2 position, Vector2 size, Color color, float rotation = 0)
         {
-            var part = Pill("Landmark shape", parent, new Vector2(0f, 0f), size, position, color);
+            var part = Pill("Landmark shape", parent, new Vector2(0f, .5f), size, position, color);
             part.GetComponent<Image>().raycastTarget = false;
             part.transform.localRotation = Quaternion.Euler(0, 0, rotation);
         }
 
         private void GlyphDot(Transform parent, Vector2 position, float size, Color color)
         {
-            var dot = Pill("Landmark petal", parent, new Vector2(0f, 0f), new Vector2(size, size), position, color);
+            var dot = Pill("Landmark petal", parent, new Vector2(0f, .5f), new Vector2(size, size), position, color);
             dot.GetComponent<Image>().sprite = circle;
             dot.GetComponent<Image>().raycastTarget = false;
         }
