@@ -21,6 +21,23 @@ The first two looks, a warm painted block-out and a comic, were shown to the own
 
 **Why 1.** It is what the owner described, it carries first person best, and shops sell matching sets. Direction 2 can still be reached from it, because it uses the same models with other textures and one more pass. Direction 3 cannot.
 
+## Six other worlds, waiting for the owner
+
+On 2026-12-24 the owner asked for a different design, "not just colours and grading". These change buildings, shapes, vehicles and people. They are quick 3D scenes made in Blender (`Art/Worlds/`), not screenshots of the game.
+
+![Six worlds](images/worlds/0-ola-mazi.jpg)
+
+| World | What the player does there | Reuse of the realistic corner |
+| --- | --- | --- |
+| 1. Vertical city | Cable cars, cranes, farm terraces on a cliff | Houses and pickup; the map is new work |
+| 2. Nature took the town (recommended) | Clears streets, opens houses, plants inside the town | Nearly everything |
+| 3. The future of 1970 | Monorail, capsule homes, a farm in a glass dome | Almost nothing |
+| 4. Dark fairy tale | Night, mystery, long thin people | Textures only |
+| 5. Handmade miniature | Everything looks made by hand; lightest on phones | Nothing, but the shapes are simple |
+| 6. Desert town | Scrap, built vehicles, an oasis to keep alive | Pickup and props |
+
+**Recommended: 2, with the cliff of 1 at the edge of the map.** It keeps the chosen realism and gives the farm a purpose. Its cost is foliage, which phones need thinned.
+
 ## Common to all three
 
 - A small Mediterranean harbour town and its valley: stone farmhouse, terracotta roofs, sun-bleached plaster, olive trees, cypresses, an old green pickup, the sea at the end of the street.

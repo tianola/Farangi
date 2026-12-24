@@ -15,6 +15,7 @@ document, so a squashed or amended branch can move a hash without changing what 
   18:30 and 22:00 with PC and phone settings. Assets stay out of git and out of the build until the owner approves them.
 - `Client/Assets/Editor/CornerLooks.cs`: the same corner as a white island, after rain, in neon, as an old film and as a mountain
   village. The wet street uses Unity 6.7's screen space reflections, on the PC renderer of the pictures only.
+- `Art/Worlds/`, `Docs/Design/images/worlds/`: six different world designs as quick Blender scenes, for the owner to choose from.
 - `Art/provenance-city.json`, `Art/provenance-people.json`: licences. The pickup is CC BY 4.0 and its author must be credited.
 - Checks: 556 server tests, 208 EditMode tests, a Windows build, camera probes in three modes; the corner was seen in pictures only.
 
