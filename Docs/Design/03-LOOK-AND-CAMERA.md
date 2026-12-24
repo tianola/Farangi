@@ -38,6 +38,25 @@ On 2026-12-24 the owner asked for a different design, "not just colours and grad
 
 **Recommended: 2, with the cliff of 1 at the edge of the map.** It keeps the chosen realism and gives the farm a purpose. Its cost is foliage, which phones need thinned.
 
+## The mix of 1, 3 and 4, waiting for the owner
+
+The owner then asked for 1, 3 and 4 together, with a few notes from the game on their own site ("something is wrong here"). These are 3D sketches from `Art/Worlds/mix.py`, not screenshots of the game.
+
+![Street](images/worlds/7-mix-1-dromos.jpg)
+![Farm](images/worlds/7-mix-2-farma.jpg)
+![The deep of the town](images/worlds/7-mix-3-vythos.jpg)
+
+| From | What stays |
+| --- | --- |
+| 1. Vertical city | Two rock walls, houses on struts, rope bridges, cable cars |
+| 3. The future of 1970 | Moulded pod houses, round windows, orange cabins, wedge pickup, glass dome |
+| 4. Dark fairy tale | Pointed crooked roofs, bent lamps, long thin people, moon |
+| The site game | Seven cardboard people who only look, an off-hook telephone, doors that stand alone, a copy of yourself ahead, the owner's drawing on posters, and less colour the deeper you go |
+
+Proposed rule: the farm on top is warm and safe, the street is dark blue, the bottom has no colour except the telephone. The strange things never attack and never jump out.
+
+Cost: none of the realistic corner's houses are reused, only its textures, vegetables and props. If the owner picks this mix, "Common to all three" below and the direction 1 table need rewriting.
+
 ## Common to all three
 
 - A small Mediterranean harbour town and its valley: stone farmhouse, terracotta roofs, sun-bleached plaster, olive trees, cypresses, an old green pickup, the sea at the end of the street.

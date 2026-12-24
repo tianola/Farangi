@@ -44,7 +44,10 @@ def dress(m):
         elif any(os.path.exists(T+'_diff'+e) for e in('.jpg','.png')): textured(t,b,T,tint,1.,cut='leaves' in st or st in('grass_medium_01','shrub_sorrel_01'))
         else: b.inputs['Base Color'].default_value=(.4,.38,.35,1); b.inputs['Roughness'].default_value=.8
     elif done is not True: sh=done
-    t.links.new(fog(t,sh),o.inputs[0])
+    cut=b.inputs['Alpha'].links and FOG['k'] and b.inputs['Alpha'].links[0]
+    if cut: # holes are cut after the air, or they would fill with fog
+        a=cut.from_socket; t.links.remove(cut); mx=node(t,'MixShader'); t.links.new(a,mx.inputs[0]); t.links.new(node(t,'BsdfTransparent').outputs[0],mx.inputs[1]); t.links.new(fog(t,sh),mx.inputs[2]); t.links.new(mx.outputs[0],o.inputs[0])
+    else: t.links.new(fog(t,sh),o.inputs[0])
 def textured(t,b,path,tint=(1,1,1),bump=1.,scale=1.,cut=False,sat=1.,rough=0.):
     ext='.jpg' if os.path.exists(path+'_diff.jpg') else '.png'
     uv=node(t,'TexCoord'); mp=node(t,'Mapping'); mp.inputs['Scale'].default_value=(scale,)*3; t.links.new(uv.outputs['UV'],mp.inputs[0])
@@ -99,7 +102,7 @@ def shoot(path,eye,at,fov,exposure=0.,look='AgX - Medium High Contrast',focus=No
     c=bpy.data.objects.new('c',bpy.data.cameras.new('c')); s.collection.objects.link(c); s.camera=c; c.data.sensor_fit='VERTICAL'; c.data.angle=math.radians(fov); c.data.clip_start=.03; c.data.clip_end=3000; c.location=eye
     c.matrix_world=M.Translation(V(eye))@((V(at)-V(eye)).to_track_quat('-Z','Y').to_matrix().to_4x4())@M.Rotation(math.radians(roll),4,'Z')
     if focus: c.data.dof.use_dof=True; c.data.dof.focus_distance=focus; c.data.dof.aperture_fstop=fstop
-    r=s.render; r.engine='BLENDER_EEVEE'; r.resolution_x,r.resolution_y=size; e=s.eevee; e.taa_render_samples=samples; e.use_raytracing=True; e.use_shadows=True
+    r=s.render; r.engine='BLENDER_EEVEE'; r.resolution_x,r.resolution_y=size; e=s.eevee; e.taa_render_samples=samples; e.use_raytracing=True; e.use_shadows=True; e.shadow_pool_size='1024'
     s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; r.image_settings.file_format='JPEG'; r.image_settings.quality=93; r.filepath=path; bpy.ops.render.render(write_still=True); print('SHOT',path)
 STYLES=[('rough_plaster_broken','wood_shutter#brown'),('yellow_plaster#pale','wood_shutter#green'),('red_plaster_weathered#ochre','wood_shutter#blue'),('worn_mossy_plasterwall#warm','wood_shutter#green')]
 def homes(roofless=False):
