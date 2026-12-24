@@ -10,7 +10,7 @@ A copy of the sources and the finished files is in `Artifacts/corner-source/` of
 | `car.py`, `props.py` | turn the downloaded pickup and props into FBX files with real sizes |
 | `maps.py`, `maps2.py`, `sky.py`, `more.py` | fetch the textures, pack them for URP and take the sun out of the sky pictures |
 | `preview.py` | draw the hands quickly in Blender before Unity |
-| `corner.ps1` | run `CornerReview.Shoot`; `-Only "1830 farm-front"` picks shots, `-Phone` uses the phone settings |
+| `corner.ps1` | run `CornerReview.Shoot`; `-Only "1830 farm-front"` picks shots, `-Phone` uses the phone settings, `-Looks all` takes the five other moods (`island rain neon film mountain`) |
 
 To take the pictures: copy `corner/Models`, `corner/Textures` and `corner/Sky` to `Client/Assets/Corner/`, close Unity, and run
 `Art/Corner/corner.ps1` from the repository root. They land in `Artifacts/corner/`.

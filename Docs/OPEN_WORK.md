@@ -32,6 +32,7 @@ Found 2026-12-24, open:
 Left from the start of the sample (2026-12-24):
 
 - **The owner compares the first realistic corner with the target picture.** Nothing else of task 7 starts before the yes.
+  The owner asked for other realistic moods the same day; five were photographed (`CornerLooks.cs`) and wait for a choice.
   Known gaps against the target: no person, scooters, palm or police car; flat hills; grey mirrors; one sleeve hard to see.
 - **The street is 547,000 triangles as one mesh.** It must be split and thinned before it can run on a phone.
 - **The bicycle gets a server correction of up to 0.44 m** in the networked first-person probe, seen as a 0.2 m jump.

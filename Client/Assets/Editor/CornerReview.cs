@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,7 +13,7 @@ namespace StorybookFarm.EditorBuild
 {
     // Photographs the first realistic corner in four lights for the owner to compare with the target
     // picture. Nothing here reaches the game: its models wait in Assets/Corner, outside git.
-    public static class CornerReview
+    public static partial class CornerReview
     {
         private const string Root = "Assets/Corner/";
         private const int Width = 1920, Height = 1080;
@@ -54,7 +55,6 @@ namespace StorybookFarm.EditorBuild
             Directory.CreateDirectory(folder);
             Import();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            materials.Clear(); glowing.Clear(); lamps.Clear();
 
             var pipeline = UnityEngine.Object.Instantiate((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline);
             var phone = Array.IndexOf(args, "-cornerPhone") >= 0; var limit = QualitySettings.globalTextureMipmapLimit;
@@ -71,9 +71,11 @@ namespace StorybookFarm.EditorBuild
             var before = QualitySettings.renderPipeline; var sharpness = QualitySettings.anisotropicFiltering; var smoothing = QualitySettings.antiAliasing;
             QualitySettings.renderPipeline = pipeline;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            var looks = Array.IndexOf(args, "-cornerLooks") is var l && l >= 0 ? args[l + 1].Split(' ') : null;
+            if (looks != null) Mirror(pipeline);
             try
             {
-                BuildStreet(); BuildFarm();
+                Build(looks == null ? null : Looks()[0]);
                 var sun = new GameObject("Sun").AddComponent<Light>();
                 sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowBias = .02f; sun.shadowNormalBias = .25f;
                 RenderSettings.sun = sun;
@@ -83,23 +85,34 @@ namespace StorybookFarm.EditorBuild
                 extra.renderPostProcessing = true; extra.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; extra.antialiasingQuality = AntialiasingQuality.High;
                 var profile = Grade(out var colour, out var white);
                 var target = new RenderTexture(Width, Height, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-                foreach (var hour in Hours)
+                void Take(Hour hour, (string name, bool farm, Vector3 from, Vector3 at, float field, Vector3 probe, float eye, Action dress) shot, string file)
                 {
-                    if (only.Length > 0 && !only.Contains(hour.Name)) continue;
-                    foreach (var shot in Shots())
-                    {
-                        if (only.Length > 4 && !only.Contains(shot.name)) continue;
-                        from = shot.farm ? hour.FarmSun : hour.SunFrom; Light(hour, sun, colour, white);
-                        street.gameObject.SetActive(!shot.farm); farm.gameObject.SetActive(shot.farm);
-                        shot.dress?.Invoke(); colour.postExposure.Override(hour.Exposure + shot.eye);
-                        camera.transform.SetPositionAndRotation(shot.from, Quaternion.LookRotation(shot.at - shot.from));
-                        camera.fieldOfView = shot.field; RenderSettings.fogColor = Haze(hour, shot.at - shot.from).gamma;
-                        Reflect(shot.probe, hour, folder);
-                        for (var i = 0; i < 2; i++)
-                            RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = target });
-                        Save(target, Path.Combine(folder, shot.name + "-" + hour.Name + (phone ? "-phone" : string.Empty) + ".jpg"));
-                    }
+                    from = shot.farm ? hour.FarmSun : hour.SunFrom; Light(hour, sun, colour, white);
+                    street.gameObject.SetActive(!shot.farm); farm.gameObject.SetActive(shot.farm);
+                    shot.dress?.Invoke(); colour.postExposure.Override(hour.Exposure + shot.eye + (shot.farm && look != null ? look.FarmEye : 0f));
+                    camera.transform.SetPositionAndRotation(shot.from, Quaternion.LookRotation(shot.at - shot.from));
+                    camera.fieldOfView = shot.field; RenderSettings.fogColor = Haze(hour, shot.at - shot.from).gamma;
+                    Reflect(shot.probe, hour, folder);
+                    for (var i = 0; i < 2; i++)
+                        RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = target });
+                    Save(target, Path.Combine(folder, file + (phone ? "-phone" : string.Empty) + ".jpg"));
                 }
+                if (looks != null)
+                    foreach (var next in Looks())
+                    {
+                        if (!looks.Contains(next.Name) && !looks.Contains("all")) continue;
+                        Build(next); var grade = next.Volume();
+                        foreach (var shot in Shots())
+                            if (only.Length > 0 ? only.Contains(shot.name) : shot.name != "farm-hands") Take(next.Hour, shot, "look-" + next.Name + "-" + shot.name);
+                        UnityEngine.Object.DestroyImmediate(grade);
+                    }
+                else
+                    foreach (var hour in Hours)
+                    {
+                        if (only.Length > 0 && !only.Contains(hour.Name)) continue;
+                        foreach (var shot in Shots())
+                            if (only.Length <= 4 || only.Contains(shot.name)) Take(hour, shot, shot.name + "-" + hour.Name);
+                    }
             }
             finally { QualitySettings.renderPipeline = before; QualitySettings.globalTextureMipmapLimit = limit; QualitySettings.anisotropicFiltering = sharpness; QualitySettings.antiAliasing = smoothing; }
             Debug.Log("[Corner] done");
@@ -129,6 +142,13 @@ namespace StorybookFarm.EditorBuild
             wheelHands.gameObject.SetActive(wheel);
             crateHands.gameObject.SetActive(holding);
             crate.gameObject.SetActive(holding);
+        }
+
+        private static void Build(Look next)
+        {
+            foreach (var old in new[] { street, farm }) if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            materials.Clear(); glowing.Clear(); lamps.Clear(); look = next;
+            BuildStreet(); BuildFarm(); look?.Add?.Invoke();
         }
 
         private static void BuildStreet()
@@ -314,6 +334,7 @@ namespace StorybookFarm.EditorBuild
                 case "island_tree_02_leaves": case "potted_plant_02_leaves": case "shrub_sorrel_01": Cut(); m.SetFloat("_Smoothness", .35f); break;
                 case "asphalt_02": m.SetColor("_BaseColor", new Color(.80f, .79f, .77f)); break;
             }
+            look?.Paint(m, set, parts.Length > 1 ? parts[1] : string.Empty);
             return m;
         }
 

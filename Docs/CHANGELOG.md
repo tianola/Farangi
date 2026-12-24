@@ -13,6 +13,8 @@ document, so a squashed or amended branch can move a hash without changing what 
 - `Client/Assets/Scripts/CameraRig`, `Input/InputMap.cs`: first-person, close and far cameras, and keys that can be changed.
 - `Client/Assets/Editor/CornerReview.cs`, `Art/Corner/`: a realistic street and farmhouse, photographed at 09:00, 13:00,
   18:30 and 22:00 with PC and phone settings. Assets stay out of git and out of the build until the owner approves them.
+- `Client/Assets/Editor/CornerLooks.cs`: the same corner as a white island, after rain, in neon, as an old film and as a mountain
+  village. The wet street uses Unity 6.7's screen space reflections, on the PC renderer of the pictures only.
 - `Art/provenance-city.json`, `Art/provenance-people.json`: licences. The pickup is CC BY 4.0 and its author must be credited.
 - Checks: 556 server tests, 208 EditMode tests, a Windows build, camera probes in three modes; the corner was seen in pictures only.
 
