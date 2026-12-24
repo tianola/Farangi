@@ -1,0 +1,108 @@
+# Look and camera
+
+The first two looks, a warm painted block-out and a comic, were shown to the owner on 2026-12-24 and rejected. This is the new start. Of three new directions the owner chose **1, realistic**, the same day. The other two stay here as a record.
+
+**The pictures are targets, made with an image generator.** They are not screenshots, and nothing in the game looks like this yet. They say where we want to arrive.
+
+## The three directions
+
+![Realistic](images/targets/sheet-1-real.jpg)
+![Living painting](images/targets/sheet-2-paint.jpg)
+![Cartoon](images/targets/sheet-3-cartoon.jpg)
+
+| | 1. Realistic (chosen) | 2. Living painting | 3. Cartoon |
+| --- | --- | --- | --- |
+| Says | "This could be a real place, and I live in it" | "A story somebody is telling" | "Fun, light, for everyone" |
+| Fits the wish for a GTA kind of game | Best | Well at night | Least, reads as a game for children |
+| In first person | Best: hands, dashboard, wet street | Good, brush strokes may swim when the head turns | Works, feels like a toy |
+| Models | Most detail, most expensive to get wrong | Same models, simpler textures | Simplest, free packs exist |
+| Phones | Needs its own lighter version | Middle, the full-screen brush pass costs | Easiest |
+| Main risk | One weak model breaks the whole picture | Our own shader work, nothing to buy | Close to what was rejected |
+
+**Why 1.** It is what the owner described, it carries first person best, and shops sell matching sets. Direction 2 can still be reached from it, because it uses the same models with other textures and one more pass. Direction 3 cannot.
+
+## Common to all three
+
+- A small Mediterranean harbour town and its valley: stone farmhouse, terracotta roofs, sun-bleached plaster, olive trees, cypresses, an old green pickup, the sea at the end of the street.
+- Adults of about 1.75 m with normal clothes and a head about one seventh of the height. The chibi farmer, Knight and Mage do not appear in the sample's story.
+- Farm and city use one set of materials and one light.
+- Important things carry colour or light, everything else stays quiet. Doors that open are lit, doors that do not open have no handle and no light.
+- Four lights to build and photograph: morning haze, white noon, sunset, wet night with street lamps.
+
+## What direction 1 needs in Unity
+
+| | PC | Phone |
+| --- | --- | --- |
+| Rendering | URP Forward+, GPU Resident Drawer, which needs compute shaders and does not run on OpenGL ES ([Unity](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/gpu-resident-drawer.html)) | Vulkan and Metal first; on OpenGL ES the same scene with merged meshes |
+| Light | One sun, shadows to 60 m, ambient occlusion, light probes | One sun, shadows to 35 m, probes, no ambient occlusion |
+| Textures | 2K for near things, one shared sheet per material | 1K, half for far things |
+| Wet street | Reflection probes and a smooth material | Same probe at low size |
+| People | up to 14 walkers | 6 |
+
+These are starting values, not measurements.
+
+**One corner before the whole town.** Task 7 starts with a single street corner, the farmhouse front, the pickup with its dashboard and one pair of hands, in all four lights, on the PC and on a phone. The owner looks at that beside the target picture. Only if it holds up are more models bought or made. If it does not, we change direction having lost one corner, not a town.
+
+### Where the models can come from
+
+Checked on the publishers' pages on 2026-12-24. Nothing has been bought or downloaded. Each purchase or download is a step of its own that needs the owner's yes, with the licence stored beside the models as the project already does.
+
+| Need | Candidate | What its page says | Still open |
+| --- | --- | --- | --- |
+| Streets | [Italian Street, Modular City](https://assetstore.unity.com/packages/3d/environments/italian-street-modular-city-259280) | EUR 27.59 without tax, URP only, 643 MB | Triangles, LODs and phones are not stated |
+| Streets, other choice | [Modular European Town](https://assetstore.unity.com/packages/3d/environments/urban/modular-european-town-283720) | EUR 46 without tax, URP and Built-in, 608 MB | Same; only a tag says "mobile optimized" |
+| Alleys | [Realistic Italian Alleyway](https://assetstore.unity.com/packages/3d/environments/realistic-italian-alleyway-erbeilo3d-254551) | EUR 92 without tax, all pipelines, 5.3 GB | Too large for phones as it is |
+| Ground, walls, rock, sky | [Poly Haven](https://polyhaven.com/license), [ambientCG](https://docs.ambientcg.com/license/) | CC0, commercial use allowed | Which ones |
+| People, and the hands for first person | [MakeHuman](https://static.makehumancommunity.org/about/license.html) core assets | CC0 | Clothes, face quality, triangle count. The arms are cut from the same body, so skin and sleeves match |
+| Movement | Quaternius Universal Animation Library 1 and 2, free tiers | CC0 | Retargeting to the realistic body, hand poses for the wheel and tools |
+| Pickup and police car with a dashboard | none found that fits | One search. [1980s Cars Pack](https://assetstore.unity.com/packages/3d/vehicles/land/1980s-cars-pack-182743) has a pickup with an interior texture, URP not stated. [90s American Pickup](https://assetstore.unity.com/packages/3d/vehicles/90s-american-pickup-truck-424284) is listed as not working with URP | The biggest gap. May have to be modelled for us |
+| Font | Commissioner | OFL, Greek included | Reading test at 14 pt on a phone |
+| Sound | Single files from Freesound marked CC0 | CC0 per file | Needs the owner's login to download |
+
+Not found free: police uniform, courier outfit, a hands-up pose and getting into a car. For direction 3 the free low-poly packs of the first draft (Quaternius, RGS_Dev) still fit.
+
+## Camera
+
+![First person, farm and car](images/targets/sheet-4-first-person.jpg)
+
+`FarmGame.FollowCamera` looks from 8.4 m above and 11.6 m behind, always north. It is replaced by three cameras. The player changes between them at any time with one button, on foot and in the car, and the game remembers the choice for each of the two separately.
+
+| On foot | First person | Close | Far |
+| --- | --- | --- | --- |
+| Where | Eyes, 1.62 m high | 2.2 m behind, 0.55 m to the right, 1.75 m high | 5.0 m behind, 0.7 m to the right, 2.75 m high |
+| Looks | Freely, 75° up and down | Freely, 60° up and down | 12° down, freely |
+| Vertical field of view | 60° | 52° | 50° |
+| Good for | Being there, farm work, searching | Walking the town, the default for new players on touch | Seeing the whole field, playing with friends |
+
+| In the car | First person | Close | Far |
+| --- | --- | --- | --- |
+| Where | Driver's eyes | 4.8 m behind the car, 2.0 m high | 7.4 m behind, 9 m at top speed, 3.1 m high |
+| Vertical field of view | 58°, 62° at top speed | 58°, 64° at top speed | 58°, 64° at top speed |
+| Looks | Freely, 110° to each side, returns after 1 s | Behind the car with 0.25 s of delay | Same |
+| Behind | Mirror, and a look-back button | Look-back button | Look-back button |
+
+**The first minute.** The player wakes up in first person, in bed, letter on the table. When they stand outside the door, the three cameras are shown once, live, one press each, and the game goes on in the one they stop at. Nobody has to find this in a menu.
+
+### First person, so that it works and does not only exist
+
+- **Hands do the work.** Harvest, water, hoe, carry a crate, eat, use the phone, open a door, turn a key, steer. Each has its own arm movement. Without that, first person is a floating camera, and it does not ship.
+- **Own body:** head and hair are hidden for the player, the shadow keeps the whole body, other players see everything. Hands are drawn so that they never go through a wall.
+- **Aim:** a small dot. What it points at within 2.5 m gets the main button; if it points at nothing, the nearest thing in front counts, so touch players need no precision. The chosen bed gets a thin outline and its name.
+- **Doors, tight rooms:** the near plane is 0.05 m and the body circle keeps the eyes 0.35 m from any wall.
+- **In the car:** the wheel turns with the steering, both hands on it, speed on the dashboard, crates visible in the mirror. The bonnet shows where the car ends.
+- **Mirror:** a second small picture. PC: 512 × 128, every second frame. Phone: 256 × 64, every fourth frame, only road, buildings and cars. On the low setting it becomes a plain dark mirror and the edge marker below takes over.
+- **Chase:** a red mark at the edge of the screen shows the direction of a patrol car that sees you, in all three cameras, with the same text as before.
+- **Being arrested, falling, sleeping:** the camera stays in the head and tips gently. It never flies outside by itself.
+
+### Rules for all three
+
+- **Movement:** the stick is relative to the camera. The client turns it into today's x and z before sending. The direction a player looks (`yaw`) is added to the move message, so friends see where they look; it has no effect on the rules.
+- **Turning:** mouse, right stick, or a drag on the right half of the screen. On touch and gamepad the two outer cameras swing behind the player after 1.2 s of walking without a drag. First person never turns by itself.
+- **Farm work in the far camera** rises to 4.2 m and looks 28° down within 4 m of a bed when standing, so rows can be read.
+- **Walls:** a ball of 0.3 m travels from the head to the camera through the shared collision shapes and the ground. On a hit the camera moves in at once and returns over 0.4 s. Below 0.8 m the body fades out. This also replaces the open Highlands camera problem.
+- **Changing** takes 0.25 s and never leaves the camera inside a wall. It works during a chase, a race and while carrying.
+- **Blur:** no depth or motion blur in play. A hit is shown by a push of 0.1 m, never by blur.
+- **Comfort:** field of view 45° to 80°, sensitivity per camera, inverted axis, head movement (off by default), shake off, horizon stays level in the car (on by default).
+- **Phones:** all three exist there too. The two close cameras draw less of the far world and more of the near, so their cost is measured separately.
+
+**Checked by:** the existing `-cameraProbe` run in each of the three, on foot along a wall, through a door, up the mountain, and with a car on the district loop. It must report no spikes and no picture from inside a wall. Then five people switch cameras without being told how.

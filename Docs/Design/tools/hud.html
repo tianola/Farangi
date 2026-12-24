@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="el"><meta charset="utf-8"><title>HUD mock-ups</title>
+<style>
+/* 1 px here is 1 point: about 0.166 mm on a 6.1 inch phone. ?view=phone-farm | phone-car | pc-chase */
+:root{--plate:rgba(18,22,20,.8);--text:#F4F1E8;--dim:#C6C6BA;--accent:#F2B33D;--alarm:#C8321F}
+*{box-sizing:border-box;margin:0}
+body{font:600 14px/1.25 "Segoe UI",sans-serif;color:var(--text);width:844px;height:390px;overflow:hidden;position:relative;background-size:cover;background-position:center}
+body.pc{width:1280px;height:720px;font-size:16px}
+.p{position:absolute;background:var(--plate);border-radius:4px;padding:7px 12px}
+.now{font-size:16px;font-weight:700}.pc .now{font-size:19px}.sub{color:var(--dim)}
+.b{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--plate);border:1.5px solid rgba(244,241,232,.75);border-radius:50%;font-size:13px;line-height:1.1}
+.b.main{background:var(--accent);border-color:var(--accent);color:#14110A;font-size:15px;font-weight:700}
+.b.sq{border-radius:14px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stick{position:absolute;border:1.5px solid rgba(244,241,232,.75);border-radius:50%;background:rgba(18,22,20,.35)}.stick i{position:absolute;border-radius:50%;background:var(--text)}
+.alarm{background:var(--alarm)}
+.cash{font-size:20px;font-weight:700;color:var(--accent)}
+.row{display:flex;gap:16px;align-items:baseline;justify-content:space-between}
+.k{display:inline-block;border:1.5px solid var(--dim);border-radius:4px;padding:0 6px;font-size:13px;margin-right:6px}
+.map{position:absolute;border-radius:50%;overflow:hidden;border:2px solid var(--text)}
+.steps{display:flex;gap:3px;margin-top:6px}.steps i{height:5px;flex:1;background:rgba(244,241,232,.3)}.steps i.on{background:var(--accent)}
+.dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--text)}
+</style><body><script>
+const view=new URLSearchParams(location.search).get('view')||'phone-farm'
+const I={food:'<path d="M12 7c-5-2-8 1-8 6 0 4 3 7 5 7 1 0 2-.6 3-.6s2 .6 3 .6c2 0 5-3 5-7 0-5-3-8-8-6zM12 7c0-2 1-3 3-4"/>',
+tool:'<path d="M6 20 16 6M12 4c4-1 7 1 8 5l-5-2"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',hand:'<path d="M5 19h14M8 19l8-13"/>'}
+const ic=(n,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${I[n]}</svg>`
+const at=o=>Object.entries(o).map(([k,v])=>k+':'+v+'px').join(';')
+const btn=(n,l,o,c='',s=22)=>`<div class="b ${c}" style="${at(o)}">${n?ic(n,s):''}${l?`<span>${l}</span>`:''}</div>`
+const top2=btn('phone','',{right:52,top:12,width:48,height:48},'',24)+btn('cam','',{right:110,top:12,width:48,height:48},'',24)
+const map=(o,w)=>`<div class="map" style="${at(o)};width:${w}px;height:${w}px"><svg width="${w}" height="${w}" viewBox="0 0 96 96" style="background:#39433C"><path d="M-5 60H101M34 -5V101M78 -5V101" stroke="#A9AFA6" stroke-width="9"/><path d="M34 28H78" stroke="#7F877D" stroke-width="5"/><path d="M52 60H34V28H56" stroke="#F2B33D" stroke-width="3.5"/><circle cx="60" cy="28" r="6" fill="#F2B33D" stroke="#14110A"/><path d="m46 65 6-13 6 13z" fill="#fff" stroke="#14110A"/><rect x="70" y="40" width="10" height="10" fill="#3D7BE0" stroke="#fff"/></svg></div>`
+const steps=(n,on)=>`<div class="steps">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>`
+let h='',bg=''
+if(view=='phone-farm'){bg='real-first-person-farm';h=
+ `<div class="p" style="left:52px;top:12px;width:236px"><div class="now">Μάζεψε ντομάτες</div>${steps(3,1)}</div>
+ <div class="p" style="right:170px;top:18px">08:50</div>${top2}
+ <div class="dot" style="left:419px;top:192px"></div>
+ <div class="stick" style="left:62px;bottom:28px;width:118px;height:118px"><i style="left:46px;top:16px;width:48px;height:48px"></i></div>
+ ${btn('','Μάζεψε',{right:56,bottom:28,width:82,height:82},'main')}${btn('food','Φάε',{right:150,bottom:22,width:56,height:56})}${btn('tool','Τσάπα',{right:134,bottom:92,width:56,height:56})}`}
+if(view=='phone-car'){bg='real-first-person-car';h=map({left:52,top:12},92)+
+ `<div class="p alarm" style="left:158px;top:12px"><div class="now">Σε βλέπει περιπολικό</div></div>
+ <div class="p" style="right:170px;top:12px"><div class="cash">172</div><div class="sub">πάνω σου</div></div>${top2}
+ <div class="stick" style="left:62px;bottom:28px;width:164px;height:78px;border-radius:39px"><i style="left:28px;top:11px;width:54px;height:54px"></i></div>
+ ${btn('','Γκάζι',{right:56,bottom:24,width:84,height:112},'main sq')}${btn('','Φρένο',{right:152,bottom:24,width:66,height:78},'sq')}${btn('hand','Χειρό',{right:152,bottom:112,width:56,height:56})}`}
+if(view=='pc-chase'){bg='real-street';h=map({left:28,bottom:28},170)+
+ `<div class="p alarm" style="left:510px;top:28px;width:260px;text-align:center"><div class="now">Σε βλέπει περιπολικό</div></div>
+ <div class="p" style="right:28px;top:28px;min-width:150px"><div class="row"><span class="sub">Πάνω σου</span><span class="cash">172</span></div><div class="row"><span class="sub">Τράπεζα</span><span>30</span></div></div>
+ <div class="p" style="left:28px;top:28px"><div class="now">Πήγαινε το κουτί στην αποθήκη</div><div class="sub">Δόση έως 22:00: 202 από 240</div></div>
+ <div class="p" style="right:28px;bottom:28px;display:flex;gap:18px"><span><span class="k">V</span>Κάμερα</span><span><span class="k">Space</span>Χειρόφρενο</span><span><span class="k">Tab</span>Κινητό</span></div>
+ <div class="p" style="left:212px;bottom:28px"><span class="now">52</span> χλμ/ώ</div>`}
+document.body.className=view.startsWith('pc')?'pc':''
+document.body.style.backgroundImage=`url(../images/targets/${bg}.jpg)`
+document.body.innerHTML=h
+</script></body></html>
