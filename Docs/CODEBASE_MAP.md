@@ -152,7 +152,7 @@ Art / world:
 | `SampleTour.cs` | cinematic capture tour (`-sampleTour`) used for visual review |
 | `FarmPlaytest.cs`, `HighlandsPlaytest.cs` | **uncommitted** (2026-12-05): opt-in real-client drivers (`-farmPlaytest`, `-highlandsPlaytest`) |
 | `CharacterRig.cs`, `ModelLibrary.cs`, `WorldMarker.cs` | poseable rigs and action motion, model lookup, ground markers |
-| `CameraObstacles.cs`, `CombatReview.cs` | **uncommitted** (2026-12-05): camera scenery clearance and the `-combatReview` fixture |
+| `CameraObstacles.cs`, `CombatReview.cs` | camera scenery clearance, see-through trees (`SightLine`) and the `-combatReview` fixture |
 | `ClientContent.cs`, `ClientLogic.cs` | `/api/content` wire shapes; input/pointer abstractions |
 
 Editor (`Client/Assets/Editor`):
