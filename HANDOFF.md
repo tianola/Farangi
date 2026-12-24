@@ -10,8 +10,8 @@
 A four-player, server-authoritative co-op storybook life-sim. Git branch `main`; the remote `origin` exists, but
 work is committed locally and pushed only when the owner says so.
 
-- **Unity 6 client** (`Client/`, 6000.6.7f1, URP): a view. It reads snapshots and sends commands.
-- **ASP.NET Core 8 server** (`Server/`): the whole game, loopback-only, 20 Hz world tick.
+- **Unity 6 client** (`Client/`, 6000.7.1f1, URP): a view. It reads snapshots and sends commands.
+- **ASP.NET Core 10 server** (`Server/`): the whole game, loopback-only, 20 Hz world tick.
 - **Shared DTOs** (`Shared/Runtime/Contracts.cs`): additive changes only.
 - **Tests and tools** (`Tests/`, `Tools/`): xUnit suite, HTTP scenario harness, soak harness.
 
@@ -22,8 +22,8 @@ published, and observable through the wire snapshot.
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| Server tests | **518 passed, 0 failed** on 2026-12-24 | `dotnet test Tests/StorybookFarm.Tests.csproj` (502 before `Tests/BaseFixTests.cs`) |
-| Unity EditMode | **185/185** on 2026-12-24 (batch, editor closed) | main checkout, `-runTests -testPlatform EditMode` |
+| Server tests | **519 passed, 0 failed** on 2026-12-24, on .NET 10 | `dotnet test Tests/StorybookFarm.Tests.csproj` |
+| Unity EditMode | **186/186** on 2026-12-24 with 6000.7.1f1 (batch, editor closed) | `-runTests -testPlatform EditMode` |
 | `Play-Fresh.cmd` | **runs end to end** on 2026-12-24, twice, the second time over a leftover server | `LocalData/fresh-build.log`; server and player rebuilt, menu up, farm joined, save file unchanged |
 | Unity EditMode (earlier) | **172/172** on 2026-12-05 (batch, editor closed) | `Artifacts/editmode-20261205b.xml`. The first run (`editmode-20261205.xml`) was 161/162 (the first run, before other threads added tests): `FarmFocusTests.ClockLineNamesTheSeasonAndHowItTreatsTheBeds` still expected the old one-line clock; the working-tree `FarmFocus.cs` now writes two lines, so the test was updated to match. Commit that test together with `FarmFocus.cs`. |
 | Scenario harness | **10/10 on 2026-12-24**, profile included | 10/10 on 2026-12-11 is `Artifacts/scenarios/run-20261212-010856/`. The old `profile` failure (p99 112 ms against 75 ms, `run-20261205-005956/`) was the cumulative percentile carrying the cold start forward; the tail check now reads each sample's own window against the same budget. `Docs/PERFORMANCE.md` top section. |
@@ -59,6 +59,7 @@ published, and observable through the wire snapshot.
 | Client takes snapshots from `/api/stream`; five reconnect paths pinned | 30cb571 | `FarmStreamTests` (Unity), `StreamTests`, `ReconnectTests` | the socket in a running player: no live client has yet opened it on hardware |
 | Audit bugs: shop money loop, shelf enforced on the server, swing timer on `strike`, loot overflow to the cottage chest, no sky keys, host-only save routes | 7729d97 | `BaseFixTests`, `ClientLogicTests` | in a running player |
 | `Play-Fresh` rebuilds the server too and stops its own leftover server | dbe67e1 | two full runs | — |
+| Plan step 2: .NET 10, one catalogue from the server, HUD split, Act wired once, template files and unused packages removed | 32db895, 2e7c9df and after | `HttpTests`, `StreamTests`, `FarmFocusTests` | the new dealer list in a running player; the owner has not played the 6.7 build |
 
 Rule notes for each are in `Docs/GAMEPLAY_SYSTEMS.md`, `Docs/HOME.md`, `Docs/PROPERTY.md` and
 `Docs/OPEN_WORK.md` §1 G (combat).
@@ -94,10 +95,10 @@ A copy of the owner's save from before this work is in `LocalData/Backups/manual
 
 Launch: double-click **Storybook Farm** on the Desktop, or run `Play\Play-StorybookFarm.cmd`.
 
-Rebuild the player (Unity 6000.6.7f1; close the Unity editor first, batch mode fails on the project lock):
+Rebuild the player (Unity 6000.7.1f1; close the Unity editor first, batch mode fails on the project lock):
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "C:\DATA\Games\StorybookFarm\Client" -executeMethod StorybookFarm.EditorBuild.StorybookBuild.BuildWindowsPlay -logFile "C:\DATA\Games\StorybookFarm\Play\unity-build.log"
+& "G:\Unity\Editors\6000.7.1f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "C:\DATA\Games\StorybookFarm\Client" -executeMethod StorybookFarm.EditorBuild.StorybookBuild.BuildWindowsPlay -logFile "C:\DATA\Games\StorybookFarm\Play\unity-build.log"
 ```
 
 Build the server (after server changes too): `dotnet build Server -c Release -v q --nologo`.
@@ -111,7 +112,7 @@ the Release server is missing, and never builds anything itself.
 ```powershell
 # from C:\DATA\Games\StorybookFarm
 dotnet build Server -v q --nologo
-cd Tests; dotnet test -v q --nologo; cd ..        # 518 on 2026-12-24
+cd Tests; dotnet test -v q --nologo; cd ..        # 519 on 2026-12-24
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1            # 10 scenarios
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/scenarios.ps1 -Scenario hunt
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/soak.ps1                 # ~4 min soak
@@ -122,7 +123,7 @@ A running server often locks `Server/bin`: run tests on a robocopy of `Server`, 
 and `Mods` in `%TEMP%` instead of stopping it. Unity EditMode:
 
 ```powershell
-& 'C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe' -batchmode -nographics `
+& 'G:\Unity\Editors\6000.7.1f1\Editor\Unity.exe' -batchmode -nographics `
   -projectPath Client -runTests -testPlatform EditMode `
   -testResults 'C:\DATA\Games\StorybookFarm\Artifacts\unity-results.xml'
 ```
@@ -182,7 +183,7 @@ The shell returns before Unity exits: wait for the XML, then read its `test-run`
   files), and check `git diff <yours> HEAD -- <paths>` after committing.
 - **Close GPU users before perf runs.** Blender on the GPU produced the earlier Pinewood p95 miss.
 - **`Artifacts/` is huge.** Do not scan it to understand the code; it holds logs and captures.
-- Unity Editor 6 `6000.6.7f1` is available for compile/EditMode tests. EditMode does not establish
+- Unity Editor 6 `6000.7.1f1` is available for compile/EditMode tests. EditMode does not establish
   rendered quality, PlayMode interaction, frame rate or mobile behavior.
 
 ## 8. Definition of done for any change

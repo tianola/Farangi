@@ -11,8 +11,8 @@ copy, persisted before it is published, and observable through the wire snapshot
 
 | Path | What lives there |
 | --- | --- |
-| `Server/` | ASP.NET Core (.NET 8) authoritative game server: world state, rules, combat, economy, quests, NPCs, interiors, enemy AI, persistence. Loopback-only by design. |
-| `Client/` | Unity 6 project (`6000.6.7f1`): procedural valley, HUD, movement, animation, audio. A view that reads snapshots and sends commands. |
+| `Server/` | ASP.NET Core (.NET 10) authoritative game server: world state, rules, combat, economy, quests, NPCs, interiors, enemy AI, persistence. Loopback-only by design. |
+| `Client/` | Unity 6 project (`6000.7.1f1`): procedural valley, HUD, movement, animation, audio. A view that reads snapshots and sends commands. |
 | `Shared/Runtime/` | The one package both sides compile against: wire DTOs (`Contracts.cs`) and the region anchors (`WorldRegionAnchors.cs`) that keep generated scenery and authored content on the same map. Unity imports it as `com.storybookfarm.protocol`; the server links the source files. |
 | `Tests/` | xUnit suite — rule tests, persistence/migration tests, HTTP tests against a real host, fuzz and invariant tests. |
 | `Tools/` | `scenarios.ps1` (end-to-end HTTP harness), the capture/probe scripts and their helpers. |
@@ -38,7 +38,7 @@ The harness runs its own server on `127.0.0.1:5299` and prints a PASS/FAIL table
 Unity EditMode (client logic, world generation, anchors) runs through the Editor in batch mode:
 
 ```powershell
-& 'C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe' -batchmode -nographics `
+& 'G:\Unity\Editors\6000.7.1f1\Editor\Unity.exe' -batchmode -nographics `
   -projectPath Client -runTests -testPlatform EditMode `
   -testResults "$PWD\Artifacts\unity-world-results.xml" `
   -logFile "$PWD\Artifacts\unity-world-tests.log"
@@ -63,7 +63,7 @@ launcher logs are in `LocalData/`.
 
 `Play\` holds a standalone Windows build. Double-click **Storybook Farm** on the Desktop (made by
 `Play\Create-Desktop-Shortcut.ps1`) or `Play\Play-StorybookFarm.cmd`. The launcher starts
-`Server\bin\Release\net8.0\StorybookFarm.Server.dll` on `127.0.0.1:5274` if nothing healthy is
+`Server\bin\Release\net10.0\StorybookFarm.Server.dll` on `127.0.0.1:5274` if nothing healthy is
 listening, opens the player at the main menu, and stops only the server it started when the game
 closes. A server already running is reused and left running. Rebuild steps are in HANDOFF.md under
 "Double-click player".

@@ -30,6 +30,15 @@ Found 2026-12-24, open:
 - **Real host authentication.** `IsHostCall` only hides the save routes from forwarded callers. It trusts
   every program on this computer, and a tunnel that adds no forwarding header would pass.
 
+Left from plan step 2 (2026-12-24):
+
+- **The owner has not played the Unity 6.7 build.** Import, EditMode 186/186, the Windows build and `-farmPlaytest`
+  passed on 6000.7.1f1. Keep 6000.6.7f1 installed until the owner says the game works.
+- **The pop-up message is unreadable.** In the pixel HUD its text is dark on a dark plate (seen in `-farmPlaytest`).
+- **6.7 raises the minimum iOS version from 15 to 16.**
+- **6.7 has Windows support only.** Android and Web modules carry extra licence terms and are needed for phone builds.
+- **The new dealer list was not seen in a running player**, only in tests and a build.
+
 Open, in order:
 
 1. **4-hour soak result: passed 2026-12-05** (memory slope 0.8 MB/h, 0 errors, 12 rest cycles). Original note: `Tools/soak-4h.ps1` started 16:45 Athens; read

@@ -24,7 +24,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$dll = if ($ServerDll) { $ServerDll } else { Join-Path $root 'Server\bin\Debug\net8.0\StorybookFarm.Server.dll' }
+$dll = if ($ServerDll) { $ServerDll } else { Join-Path $root 'Server\bin\Debug\net10.0\StorybookFarm.Server.dll' }
 if (-not (Test-Path -LiteralPath $dll)) { throw "Server build not found at $dll. Run 'dotnet build Server' first." }
 
 $windowSeconds = if ($WallHours -gt 0) { [int]($WallHours * 3600) } else { [int]($GameHours * 60) }

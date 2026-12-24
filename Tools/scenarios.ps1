@@ -28,7 +28,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$dll = if ($ServerDll) { $ServerDll } else { Join-Path $root 'Server\bin\Debug\net8.0\StorybookFarm.Server.dll' }
+$dll = if ($ServerDll) { $ServerDll } else { Join-Path $root 'Server\bin\Debug\net10.0\StorybookFarm.Server.dll' }
 $artifacts = Join-Path $root 'Artifacts\scenarios'
 $runId = Get-Date -Format 'yyyyMMdd-HHmmss'
 $runDir = Join-Path $artifacts ('run-' + $runId)

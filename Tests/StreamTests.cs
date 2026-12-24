@@ -166,13 +166,15 @@ public sealed class StreamTests : IAsyncLifetime
         using var socket = await Open(join.token);
         var before = await Receive(socket);
 
-        var throttled = 0;
-        for (var attempt = 0; attempt < 600 && throttled == 0; attempt++)
+        // Sent in parallel: one at a time, a busy machine stays under the refill rate and is never throttled.
+        var throttled = false;
+        for (var round = 0; round < 12 && !throttled; round++)
         {
-            var reply = await client.SendAsync(Post("/api/move", new MoveRequest { x = 0, z = 0 }, join.token));
-            if ((int)reply.StatusCode == 429) throttled++;
+            var replies = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ =>
+                client.SendAsync(Post("/api/move", new MoveRequest { x = 0, z = 0 }, join.token))));
+            throttled = replies.Any(reply => (int)reply.StatusCode == 429);
         }
-        Assert.True(throttled > 0, "the session bucket must bound a runaway command loop.");
+        Assert.True(throttled, "the session bucket must bound a runaway command loop.");
 
         // The limiter protects the world lock from a command flood. It is not a reason to stop
         // telling a player what the world looks like — and a client whose state channel died

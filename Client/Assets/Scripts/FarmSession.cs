@@ -222,10 +222,14 @@ namespace StorybookFarm.Client
             Status = "Connecting to the farm...";
             double sent = Time.realtimeSinceStartupAsDouble;
             // Resolve the server's content set first, so the join can prove which packs this
-            // client is running. A missing or failed endpoint simply means the built-in lists.
+            // client is running and the shop, recipe and dealer lists are the server's own.
             if (!ClientContent.Loaded) yield return LoadContent();
             if (!ClientContent.Loaded)
-                Debug.Log("[StorybookFarm.Content] content endpoint unavailable; joining with the built-in catalog.");
+            {
+                Fail("Cannot load the valley's catalogue. Check the URL and use Connect.");
+                Busy = false;
+                yield break;
+            }
             using (var request = Request("/api/join", "POST", JsonUtility.ToJson(JoinPayload)))
             {
                 currentRequest = request; yield return request.SendWebRequest(); currentRequest = null;
@@ -301,8 +305,7 @@ namespace StorybookFarm.Client
             Status = "Could not reconnect after " + ReconnectAttemptsMax + " attempts. Tap Connect to try again.";
         }
 
-        // Content is fetched once per process and cached by hash; the request itself is best
-        // effort because the built-in catalog keeps the game playable against an older server.
+        // Content is fetched once per process and cached by hash.
         private IEnumerator LoadContent()
         {
             using (var request = Request("/api/content", "GET"))

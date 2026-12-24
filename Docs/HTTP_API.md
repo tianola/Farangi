@@ -158,12 +158,15 @@ while alive. Unknown/additive fields must be ignored by clients.
   "shop": [ ... ],
   "items": [ { "id", "name", "category", "weight", "value" } ],
   "recipes": [ { "id", "name", "output", "count", "station", "difficulty",
-                 "cost": [ { "item", "count" } ] } ]
+                 "cost": [ { "item", "count" } ] } ],
+  "vehicles": [ { "id", "name", "price" } ]
 }
 ```
 
 `cost` is an array of pairs on purpose: Unity's `JsonUtility` cannot deserialize dictionaries.
-The client caches this catalog and the hash, and sends the hash on join.
+The client caches this catalog and the hash, and sends the hash on join. It keeps no list of its own:
+if the catalogue cannot be loaded, the join fails with a message instead of showing old prices.
+`vehicles` is what the dealer charges (`GameWorld.Vehicles`).
 
 ## 9. Rate limits
 

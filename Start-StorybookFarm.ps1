@@ -128,10 +128,10 @@ try {
     $serverFolder = Join-Path $Root 'Server'
     $projects = @(Get-ChildItem -LiteralPath $serverFolder -Filter '*.csproj' -File)
     if ($projects.Count -ne 1) { throw "Expected exactly one Server/*.csproj in $serverFolder; found $($projects.Count)." }
-    $dllPath = Join-Path $serverFolder ("bin\Release\net8.0\{0}.dll" -f $projects[0].BaseName)
+    $dllPath = Join-Path $serverFolder ("bin\Release\net10.0\{0}.dll" -f $projects[0].BaseName)
     $playerPath = Join-Path $Root 'Artifacts\Windows\StorybookFarm.exe'
     Write-LaunchLog "Artifacts: server=$dllPath; player=$playerPath; save=$(Join-Path $dataPath 'farm.json')"
-    if (-not [IO.File]::Exists($dllPath)) { throw "Server artifact missing: $dllPath. Build the server separately in Release/net8.0; this launcher never builds or installs." }
+    if (-not [IO.File]::Exists($dllPath)) { throw "Server artifact missing: $dllPath. Build the server separately in Release/net10.0; this launcher never builds or installs." }
     if (-not [IO.File]::Exists($playerPath)) { throw "Windows player artifact missing: $playerPath. Build the Windows player separately; this launcher never builds or installs." }
 
     # A player build older than the client scripts silently runs old code: a change that never

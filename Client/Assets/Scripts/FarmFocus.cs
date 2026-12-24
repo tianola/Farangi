@@ -93,45 +93,6 @@ namespace StorybookFarm.Client
         public string station;
     }
 
-    public static class ClientCatalog
-    {
-        public static readonly RecipeView[] Recipes =
-        {
-            Recipe("axe", "Wood axe", "2 timber + 3 stone", "hand"),
-            Recipe("pickaxe", "Iron pickaxe", "2 timber + 4 stone", "hand"),
-            Recipe("rod", "Fishing rod", "2 timber + 2 fiber", "hand"),
-            Recipe("bandage", "Linen bandages", "3 fiber", "hand"),
-            Recipe("bread", "Baked bread", "2 produce", "hand"),
-            Recipe("stew", "Hearth stew", "2 produce + mushroom + fish", "hand"),
-            Recipe("bow", "Hunting bow", "4 timber + 4 fiber", "workbench"),
-            Recipe("leatherVest", "Explorer vest", "3 hide + 3 fiber", "workbench"),
-            Recipe("shield", "Heraldic shield", "4 timber + 2 iron", "workbench"),
-            Recipe("hoe", "Garden hoe", "3 timber + 1 iron", "workbench"),
-            Recipe("sword", "Longsword", "3 iron + 1 timber", "forge"),
-            Recipe("greatsword", "Greatsword", "6 iron + 1 hide", "forge"),
-            Recipe("plateArmor", "Knight plate", "7 iron + 2 hide", "forge"),
-            Recipe("engine", "Rebuilt engine", "5 iron + 2 crystal", "forge"),
-            Recipe("tires", "All-terrain tires", "3 hide + 1 iron", "workbench"),
-            Recipe("splint", "Wooden splint", "2 timber + 1 fiber", "hand"),
-            Recipe("antibiotic", "Herbal antibiotic", "3 mushroom + 1 crystal", "workbench"),
-            Recipe("grilledFish", "Grilled fish", "1 fish + 1 timber", "hand"),
-            Recipe("tea", "Herbal tea", "3 berries", "hand")
-        };
-
-        public static readonly string[][] Shop =
-        {
-            new[] { "axe", "Wood axe", "25" },
-            new[] { "pickaxe", "Iron pickaxe", "28" },
-            new[] { "rod", "Fishing rod", "18" },
-            new[] { "bread", "Baked bread", "10" },
-            new[] { "bandage", "Linen bandage", "5" },
-            new[] { "tea", "Herbal tea", "6" }
-        };
-
-        private static RecipeView Recipe(string id, string name, string cost, string station) =>
-            new RecipeView { id = id, name = name, cost = cost, station = station };
-    }
-
     public static class FocusResolver
     {
         // These match the server's authoritative interaction radii.
@@ -456,21 +417,18 @@ namespace StorybookFarm.Client
                     focus.actions.Add(new FocusAction { action = "repair", label = "Repair" });
                     break;
                 case "dealer":
-                    AddVehicle(focus, "bicycle", "Bicycle", 80);
-                    AddVehicle(focus, "scooter", "Scooter", 260);
-                    AddVehicle(focus, "car", "Compact car", 900);
+                    foreach (var vehicle in ClientContent.Vehicles)
+                        focus.actions.Add(new FocusAction
+                        {
+                            action = "buyVehicle", vehicle = vehicle.id,
+                            label = vehicle.name + " (" + vehicle.price + ")"
+                        });
                     break;
                 case "police":
                     focus.actions.Add(new FocusAction { action = "payFine", label = "Pay fine" });
                     break;
             }
         }
-
-        private static void AddVehicle(FarmFocus focus, string id, string label, int price) =>
-            focus.actions.Add(new FocusAction
-            {
-                action = "buyVehicle", vehicle = id, label = label + " (" + price + ")"
-            });
 
         private static float Distance(Vector2 position, float x, float z) =>
             (new Vector2(x, z) - position).magnitude;

@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $root 'Artifacts\Windows\StorybookFarm.exe'
-$dll = Join-Path $root 'Server\bin\Debug\net8.0\StorybookFarm.Server.dll'
+$dll = Join-Path $root 'Server\bin\Debug\net10.0\StorybookFarm.Server.dll'
 $dataDir = Join-Path $root 'Artifacts\probe-server'
 $logDir = Join-Path $root 'Artifacts'
 

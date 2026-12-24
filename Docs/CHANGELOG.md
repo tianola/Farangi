@@ -17,6 +17,28 @@ document, so a squashed or amended branch can move a hash without changing what 
   Lilyfen and Dustbreak too; the clock text fits its plate.
 - Checks: 530 server tests, 10 scenarios, 189 EditMode tests, a new Windows build and its screen captures.
 
+## 2026-12-24 - plan step 2: .NET 10, one catalogue, a smaller client (32db895, 2e7c9df and the commit after)
+
+- `Server`, `Tests`: `net8.0` to `net10.0`; launchers, tools and CI follow.
+- `Server/SnapshotStream.cs`: closing no longer cancels a pending read or send, because that aborts the socket.
+  A client could see a dropped wire instead of 4401 or of the reply to its own close.
+- `Server/AppHost.cs`: `/api/content` also carries `vehicles` with the prices the server charges.
+- `Client/Assets/Scripts/ClientContent.cs`, `FarmFocus.cs`, `FarmSession.cs`: the client's own recipe and shop lists
+  are gone. The dealer showed the car at 900 coins while the server took 1400; it now shows 1400 and also offers
+  the SUV and the pick-up truck. A join that cannot load the catalogue fails with a message.
+- `Client/Assets/Scripts/FarmUi.cs`, `FarmUiHud.cs`: the Act button had two listeners, so each tap was sent twice.
+  `FarmUi.cs` is split into `FarmUiMap`, `FarmUiTrade`, `FarmUiMenu` and `FarmUiKit`; empty callbacks removed.
+- `Client/Assets/Scripts/FarmGame.cs`: the camera probe moved to `FarmGameProbe.cs`; needs, purse, journal and clock
+  text is built once per snapshot, not once per frame.
+- `Client/Assets/Editor/StorybookBuild.cs`, `Tools/Find-Unity.ps1`: no fixed `C:/DATA` or Unity path. The launchers
+  look for the version named in `ProjectVersion.txt`.
+- `Client/Packages/manifest.json`: Unity MCP comes from its public commit instead of a folder on one PC. Removed
+  Version Control, Rider and the adaptive performance, cloth, tilemap, analytics, vehicles and XR modules.
+- Removed Unity's template `Readme`, `TutorialInfo` and `SampleScene`.
+- `Client/`: Unity 6000.6.7f1 to 6000.7.1f1 (LTS), with URP 17.7. Unity rewrote its own settings and `.meta` files.
+- `Tools/Check-Client.ps1`: new, and run by CI. Finds missing or duplicate `.meta` files and one-PC package paths.
+- Tests: the catalogue price test, the dealer list test, and a flood test that no longer depends on machine speed.
+
 ## 2026-12-24 - the audit's bugs, and a launcher that ships the server (20f31e1, 7729d97, dbe67e1)
 
 - `20f31e1`: the camera, combat review, joystick and modal work from earlier sessions, committed as it was.
