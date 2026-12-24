@@ -1,0 +1,8 @@
+{
+  "name": "StorybookFarm.Cliff.Tests",
+  "rootNamespace": "StorybookFarm.Cliff.Tests",
+  "references": ["StorybookFarm.Cliff"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

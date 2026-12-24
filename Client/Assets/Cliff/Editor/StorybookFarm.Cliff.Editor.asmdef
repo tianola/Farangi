@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Cliff.Editor",
+  "rootNamespace": "StorybookFarm.Cliff",
+  "references": ["StorybookFarm.Cliff", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"]
+}
