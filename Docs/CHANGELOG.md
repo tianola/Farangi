@@ -7,6 +7,16 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-24 - time away, the season day, and small client faults (4b6efe1 to 8446409)
+
+- `Server/FarmService.cs`: joining restarts the needs clock and every way out saves needs up to the last sign of
+  life. Leaves and claim hashes are recorded, so a recording with two farmers replays (`JournalReplay.cs`).
+- `Shared/Runtime/Contracts.cs`: `seasonDay` on the world snapshot and the save summary; the clock and menu show it.
+- `Client/Assets/Scripts/GameplayView.cs`: `Dispose` survives a scene that is already gone; one door on the cottage.
+- `Client/Assets/Scripts/FarmUi.cs`, `FarmUiHud.cs`: map key icons centred and drawn for Blackneedle Pines,
+  Lilyfen and Dustbreak too; the clock text fits its plate.
+- Checks: 530 server tests, 10 scenarios, 189 EditMode tests, a new Windows build and its screen captures.
+
 ## 2026-12-24 - the audit's bugs, and a launcher that ships the server (20f31e1, 7729d97, dbe67e1)
 
 - `20f31e1`: the camera, combat review, joystick and modal work from earlier sessions, committed as it was.

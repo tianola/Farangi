@@ -15,13 +15,18 @@ screen, hearth cooking, cottage tier and hillside cabin, combat beasts and bosse
 economy tuning, the collapse-on-refusal fix, the soak harness and the Pinewood perf findings.
 Sections H to P below record each one; `HANDOFF.md` §3 has the commit table.
 
+Fixed 2026-12-24: needs no longer fall while a farmer is away, the exception on quit, the season day on the
+clock and menu, the clock text inside its plate, the cottage's second door, the map key icons (centred, and
+drawn for all eleven regions), and replay of a recording with two farmers. The boss blur is only in the review
+shots: blur starts at 34 m and the follow camera sits about 14 m away.
+
 Found 2026-12-24, open:
 
-- **Needs fall while the game is closed.** Survival runs on real time from `survivalAtUnixMs`, so a farmer
-  who returns after weeks joins with 0 health and 0 needs and collapses on the first command. Decide what
-  time away should cost before friends play on a server that stays up.
-- **`NullReferenceException` on quit** in `GameplayView.Dispose` (line 338, called from
-  `FarmBootstrap.OnDestroy`): a view is already destroyed. Seen in `Player.log`; nothing is lost.
+- **Highlands camera under trees.** `-highlandsPlaytest` on seed 341446286: scenery hides the head in 27 of 91
+  samples. Holding the chosen angle between frames only gave 23 of 90, so it was not kept: in 19 of those 23
+  the target pose was itself blocked, because `CameraObstacles.ClearView` runs out of candidates and returns
+  the original pose. Next: rebuild those spots from the real chunks in an EditMode test (x -7.5, z -186 to
+  -189), then compare more candidate poses with fading the leaves in front of the farmer.
 - **Real host authentication.** `IsHostCall` only hides the save routes from forwarded callers. It trusts
   every program on this computer, and a tunnel that adds no forwarding header would pass.
 
