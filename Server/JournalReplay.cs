@@ -62,12 +62,7 @@ public static class JournalReplay
             else
             {
                 if (!tokens.TryGetValue(entry.Player, out var token))
-                {
-                    var joined = service.Join(new JoinRequest { name = entry.Player });
-                    if (joined.StatusCode != 200 || joined.Value is null)
-                        return Fail($"'{entry.Player}' could not be seated: {joined.StatusCode} {joined.ErrorMessage}");
-                    tokens[entry.Player] = token = joined.Value.token;
-                }
+                    tokens[entry.Player] = token = service.ReplaySeat(entry.Player);
                 int status;
                 switch (entry.Kind)
                 {
@@ -83,6 +78,14 @@ public static class JournalReplay
                         var action = JsonSerializer.Deserialize<FarmAction>(entry.Payload, JournalJson.Options);
                         if (action is null) return Fail($"step {steps}: unreadable action payload.");
                         status = service.Act(token, action).StatusCode;
+                        break;
+                    }
+                    case "leave":
+                    {
+                        var left = JsonSerializer.Deserialize<FarmService.LeaveRecord>(entry.Payload, JournalJson.Options);
+                        if (left is null) return Fail($"step {steps}: unreadable leave payload.");
+                        status = service.ReplayLeave(token, left.leftAtUnixMs);
+                        tokens.Remove(entry.Player);
                         break;
                     }
                     default:

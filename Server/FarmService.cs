@@ -130,6 +130,7 @@ public sealed class FarmService
             do { token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)); }
             while (sessions.ContainsKey(token));
             sessions.Add(token, player);
+            Arrive(name);
             SyncSession(player);
             JournalJoin(player);
             return ApiResult<JoinReply>.Success(new JoinReply
@@ -426,7 +427,7 @@ public sealed class FarmService
         return new SaveSummary
         {
             started = farm.Revision > 0 || farm.Profiles.Count > 0,
-            day = time.Day + 1,
+            day = time.Day + 1, seasonDay = time.SeasonDay,
             season = time.SeasonName,
             coins = farm.Coins,
             harvest = farm.Harvest,
@@ -448,11 +449,7 @@ public sealed class FarmService
         {
             var session = Authenticate(token);
             if (session is null) return Unauthorized<bool>();
-            PersistSessionVehicle(session);
-            // Social state belongs to the connection: drop their offers and anyone's offer to them.
-            TradeRules.Clear(session);
-            foreach (var other in sessions.Values) TradeRules.Drop(other, session.Id);
-            sessions.Remove(token);
+            DropSession(token, clock.GetUtcNow().ToUnixTimeMilliseconds());
             return ApiResult<bool>.Success(true);
         }
     }
@@ -545,29 +542,40 @@ public sealed class FarmService
         Console.WriteLine("[StorybookFarm.Probe] granted " + vehicle + " to " + session.Name);
     }
 
-    private void PersistSessionVehicle(PlayerSession session)
+    private FarmData WithProfile(ProfileData profile, string name) => state with
     {
-        if (session.VehicleType is null) return;
-        if (!state.Profiles.TryGetValue(session.Name, out var profile)) return;
-        if (profile.Fuel == session.Fuel && profile.VehicleHealth == session.VehicleHealth) return;
+        Profiles = new Dictionary<string, ProfileData>(state.Profiles, StringComparer.Ordinal) { [name] = profile }
+    };
+
+    // Needs run on time in the valley, so the clock restarts here. In memory only: the next
+    // command saves it, and a join must not fail on a full disk.
+    private void Arrive(string name)
+    {
+        if (!state.Profiles.TryGetValue(name, out var profile)) return;
+        state = WithProfile(profile with { SurvivalAtUnixMs = clock.GetUtcNow().ToUnixTimeMilliseconds() }, name);
+    }
+
+    // Saves what the visit used up: needs until the last sign of life, fuel and vehicle wear.
+    private void PersistVisit(PlayerSession session, long leftAtUnixMs)
+    {
+        if (!state.Profiles.TryGetValue(session.Name, out var stored)) return;
+        var time = WorldClock.At(state.WorldStartUnixMs, leftAtUnixMs);
+        var profile = ProfileRules.Survival(stored, leftAtUnixMs, time.Season, time.Night);
+        if (session.VehicleType is not null)
+            profile = profile with
+            {
+                Fuel = session.Fuel, VehicleHealth = session.VehicleHealth, Mounted = session.TransportMounted
+            };
+        if (profile == stored) return;
         try
         {
-            var profiles = new Dictionary<string, ProfileData>(state.Profiles, StringComparer.Ordinal)
-            {
-                [session.Name] = profile with
-                {
-                    Fuel = session.Fuel,
-                    VehicleHealth = session.VehicleHealth,
-                    Mounted = session.TransportMounted
-                }
-            };
-            var candidate = state with { Profiles = profiles };
+            var candidate = WithProfile(profile, session.Name);
             store.Save(candidate);
             state = candidate;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            // Losing a tank of fuel is preferable to failing a leave request.
+            // Losing the wear of one visit is preferable to failing a leave request.
         }
     }
 
@@ -652,6 +660,8 @@ public sealed class FarmService
 
     private void Prune(long timestamp)
     {
+        // A replay has no heartbeats; its sessions end where the journal says they ended.
+        if (replay) return;
         expired.Clear();
         foreach (var (token, session) in sessions)
             if (clock.GetElapsedTime(session.LastActivity, timestamp).TotalSeconds >= PlayerSession.IdleSeconds)
@@ -660,15 +670,51 @@ public sealed class FarmService
             DropSession(token);
     }
 
-    // Shared by the idle prune and the same-name reconnect reclaim: the leaving session saves
-    // its vehicle, closes its trades, and drops every trade offer other sessions held for it.
+    // The idle prune and the same-name reconnect: the visit ended when the client went quiet,
+    // not when somebody noticed.
     private void DropSession(string token)
     {
+        var quiet = clock.GetElapsedTime(sessions[token].LastActivity).TotalMilliseconds;
+        DropSession(token, clock.GetUtcNow().ToUnixTimeMilliseconds() - (long)quiet);
+    }
+
+    // Every way out of the valley: save the visit, then drop their offers and anyone's offer to them.
+    private void DropSession(string token, long leftAtUnixMs)
+    {
         var gone = sessions[token];
-        PersistSessionVehicle(gone);
+        var before = state;
+        PersistVisit(gone, leftAtUnixMs);
         TradeRules.Clear(gone);
         foreach (var other in sessions.Values) TradeRules.Drop(other, gone.Id);
         sessions.Remove(token);
+        JournalCommand(gone, "leave", new LeaveRecord(leftAtUnixMs), before);
+    }
+
+    internal sealed record LeaveRecord(long leftAtUnixMs);
+
+    // Replay only: ends a visit at the recorded moment.
+    internal int ReplayLeave(string token, long leftAtUnixMs)
+    {
+        lock (gate)
+        {
+            if (!sessions.ContainsKey(token)) return 401;
+            DropSession(token, leftAtUnixMs);
+            return 200;
+        }
+    }
+
+    // Replay only: seats a player who was already in the valley when the window opened, so
+    // their clocks stay where the base state has them.
+    internal string ReplaySeat(string name)
+    {
+        lock (gate)
+        {
+            var player = new PlayerSession(name, clock.GetTimestamp());
+            var token = player.Id;
+            sessions.Add(token, player);
+            SyncSession(player);
+            return token;
+        }
     }
 
     private void SyncSession(PlayerSession session)
@@ -937,7 +983,7 @@ public sealed class FarmService
             world = new WorldSnapshot
             {
                 seed = state.WorldSeed,
-                worldStartUnixMs = state.WorldStartUnixMs, day = time.Day, hour = time.Hour,
+                worldStartUnixMs = state.WorldStartUnixMs, day = time.Day, seasonDay = time.SeasonDay, hour = time.Hour,
                 season = time.Season, seasonName = time.SeasonName, night = time.Night,
                 growthRate = (float)farming.GrowthRate, harvestYield = farming.HarvestYield,
                 seasonFarming = farming.Label,

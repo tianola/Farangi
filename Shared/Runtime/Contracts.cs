@@ -263,6 +263,8 @@ namespace StorybookFarm.Protocol
         public int seed;
         public long worldStartUnixMs;
         public int day;
+        // Day inside the season, from 1. 0 from a server that does not send it.
+        public int seasonDay;
         public float hour;
         public int season;
         public string seasonName;
@@ -504,6 +506,8 @@ namespace StorybookFarm.Protocol
     {
         public bool started;
         public int day;
+        // Day inside the season, from 1. 0 from a server that does not send it.
+        public int seasonDay;
         public string season;
         public int coins;
         public int harvest;

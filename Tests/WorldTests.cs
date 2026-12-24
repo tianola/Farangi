@@ -67,10 +67,9 @@ public sealed class WorldTests
         var token = w.Player("Iris").token;
         w.Walk(token, -9, 10);
         Assert.True(Do(w, token, "gather", action => action.nodeId = 0).ok);
-        // Half an hour passes with the player away; the idle timeout ends the session, exactly as
-        // it would on a real server. The profile carries the decay into the next visit.
+        // Half an hour in the valley, then a visit ends and another begins: the needs carry over.
+        w.Advance(1800, token);
         Assert.Equal(200, w.Farm.Leave(token).StatusCode);
-        w.Clock.Advance(1800);
         token = w.Player("Iris").token;
         var hungry = w.Snapshot(token).players.Single();
         Assert.InRange(hungry.hunger, 60, 80);

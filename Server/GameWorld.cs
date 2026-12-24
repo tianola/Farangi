@@ -10,6 +10,7 @@ public readonly struct WorldTime
     public readonly int Season;
     public readonly string SeasonName;
     public readonly bool Night;
+    public int SeasonDay => Day % WorldClock.DaysPerSeason + 1;
 
     public WorldTime(int day, float hour, int season, string seasonName, bool night)
     {
