@@ -102,6 +102,9 @@ Coverage: `GameplayTests`, `PlaythroughTests`, `GameplayInvariantTests`, `scenar
 
 - Needs: hunger, thirst, fatigue, hygiene, body temperature. `Survival(profile, now, season,
   night)` advances them lazily from `SurvivalAtUnixMs` — no per-tick writes.
+- Time away costs nothing. A join restarts the clock (`FarmService.Arrive`), and every way out of the valley
+  saves the needs up to the last sign of life (`PersistVisit`): a leave, 120 s of silence, or a reconnect over
+  a quiet session. `TimeAwayTests`.
 - Verbs: `eat`, `eatBest`, `drink`, `wash`, `sleep`, `heal`.
 - Health 0 triggers a collapse: the session respawns at the homestead, health 60, needs floored,
   injury cleared, vehicle/riding reset (`GameRules.Apply` opening block). The next action reports

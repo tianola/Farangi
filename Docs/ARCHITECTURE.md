@@ -111,7 +111,7 @@ The split is the design rule: **anything a restart may legitimately forget stays
   `FileFarmStore.Archive` before the fresh farm is written, and reports where it went.
 
 `CommandJournal` (opt-in via `--Farm:JournalPath=...`) records the pre-command world and each
-command envelope (never tokens) so `JournalReplay` can re-run a session and compare revision
+command envelope, join (with the claim hash) and leave (never tokens) so `JournalReplay` can re-run a session and compare revision
 hashes. Tests use it to prove replay reproduces a playthrough.
 
 ## 6. Content packs

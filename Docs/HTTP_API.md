@@ -16,7 +16,7 @@ All bodies are JSON, camelCase (Unity `JsonUtility` field names). Error bodies a
 | GET | `/health` | – | 200 `ok` (text) | readiness probe used by the launcher and harness |
 | GET | `/diagnostics` | optional token | 200 counters | loopback-only percentiles, status counts, session summary |
 | GET | `/api/content` | – | 200 manifest | item shop, item catalog, recipe catalog + content hash |
-| GET | `/api/save` | – | 200 `SaveSummary` | host computer only; title-menu summary of the save before anyone joins: started, day, season, coins, harvest, plots, farmers, online |
+| GET | `/api/save` | – | 200 `SaveSummary` | host computer only; title-menu summary of the save before anyone joins: started, day (age of the farm), seasonDay (1 to 6), season, coins, harvest, plots, farmers, online |
 | POST | `/api/new-farm` | – | 200 `SaveSummary` | host computer only; start a fresh farm; refused while anyone is connected; the old save is archived first and its path returned |
 | POST | `/api/join` | – | 200 `JoinReply` | claim a name, get a token and the first snapshot |
 | GET | `/api/farm` | Bearer | 200 `FarmSnapshot` | poll the world view (steps the simulation only when the world tick is off) |
