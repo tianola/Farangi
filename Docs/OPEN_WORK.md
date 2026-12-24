@@ -27,11 +27,12 @@ Found 2026-12-24, open:
 
 Left from plan step 2 (2026-12-24):
 
-- **Unity 6.7 LTS is installed but unproven.** `G:\Unity\Editors\6000.7.1f1` has not been opened: the owner has to
-  accept its terms first. Then import a copy, run EditMode, build Windows, and only then change `ProjectVersion.txt`
-  and the version lines in the docs. Keep 6000.6.7f1 until the owner has played the new build.
+- **The owner has not played the Unity 6.7 build.** Import, EditMode 186/186, the Windows build and `-farmPlaytest`
+  passed on 6000.7.1f1. Keep 6000.6.7f1 installed until the owner says the game works.
+- **The pop-up message is unreadable.** In the pixel HUD its text is dark on a dark plate (seen in `-farmPlaytest`).
+- **6.7 raises the minimum iOS version from 15 to 16.**
 - **6.7 has Windows support only.** Android and Web modules carry extra licence terms and are needed for phone builds.
-- **The Act fix and the new dealer list were not seen in a running player**, only in tests and a build.
+- **The new dealer list was not seen in a running player**, only in tests and a build.
 
 Open, in order:
 

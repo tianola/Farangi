@@ -25,6 +25,7 @@ document, so a squashed or amended branch can move a hash without changing what 
 - `Client/Packages/manifest.json`: Unity MCP comes from its public commit instead of a folder on one PC. Removed
   Version Control, Rider and the adaptive performance, cloth, tilemap, analytics, vehicles and XR modules.
 - Removed Unity's template `Readme`, `TutorialInfo` and `SampleScene`.
+- `Client/`: Unity 6000.6.7f1 to 6000.7.1f1 (LTS), with URP 17.7. Unity rewrote its own settings and `.meta` files.
 - `Tools/Check-Client.ps1`: new, and run by CI. Finds missing or duplicate `.meta` files and one-PC package paths.
 - Tests: the catalogue price test, the dealer list test, and a flood test that no longer depends on machine speed.
 
