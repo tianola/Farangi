@@ -21,8 +21,8 @@ drawn for all eleven regions), and replay of a recording with two farmers. The b
 shots: blur starts at 34 m and the follow camera sits about 14 m away.
 The camera under trees too (`d4ecbb7`): leaves and bark thin out in front of the farmer (`SeeThrough.shader`, `SightLine`),
 so the camera no longer dodges trees, and `ClearView` settles for the head when the legs are inside a stump or rock.
-`-highlandsPlaytest` went from 27 of 91 hidden samples to 9 of 90, all nine with the head still in view beside
-stumps and rocks. Beasts, houses and rocks can still stand in front of the farmer.
+`-highlandsPlaytest` went from 27 of 91 hidden samples to 9 and 12 of 90 in two runs. It tests the chest; the
+logged ones are behind stumps and rocks. A simulated walk of the route never hid head and chest together. Beasts, houses and rocks can still stand in front of the farmer.
 
 Found 2026-12-24, open:
 
