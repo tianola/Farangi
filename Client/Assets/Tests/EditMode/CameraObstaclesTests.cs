@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using StorybookFarm.Client.World;
 using UnityEngine;
 
 namespace StorybookFarm.Client.Tests
@@ -103,6 +104,62 @@ namespace StorybookFarm.Client.Tests
                 Assert.That(CameraObstacles.ClearView(subject, camera), Is.EqualTo(camera));
             }
             finally { Object.DestroyImmediate(wall); }
+        }
+
+        // Legs inside a stump hid the farmer from every angle, so the camera stayed behind the wall.
+        [Test] public void LegsInsideAStumpDoNotStopTheSearchForTheHead()
+        {
+            var stump = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                foreach (var part in new[] { stump, wall }) Object.DestroyImmediate(part.GetComponent<BoxCollider>());
+                stump.transform.position = new Vector3(0, .5f, 0);
+                stump.transform.localScale = new Vector3(1.6f, 1f, 1.6f);
+                wall.transform.position = new Vector3(0, 6f, -6f);
+                wall.transform.localScale = new Vector3(3f, 6f, 1f);
+                CameraObstacles.Register(stump.transform);
+                CameraObstacles.Register(wall.transform);
+                Physics.SyncTransforms();
+                var head = new Vector3(0, 1.8f, 0);
+                var camera = new Vector3(0, 9.5f, -11.6f);
+                Assert.That(Physics.Linecast(head, camera, 1 << CameraObstacles.Layer), Is.True);
+                var pose = CameraObstacles.ClearView(head, camera);
+                Assert.That(Physics.Linecast(head, pose, 1 << CameraObstacles.Layer), Is.False);
+            }
+            finally { Object.DestroyImmediate(stump); Object.DestroyImmediate(wall); }
+        }
+
+        // The route of -highlandsPlaytest in the seeded valley, stump and all.
+        [Test] public void TheHeadIsInViewAlongTheHighlandsRouteAndTreesAreNotWalls()
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var root = new GameObject("Highlands route");
+            var palette = new StorybookPalette(lit);
+            var shapes = new FarmShapes(root.transform);
+            var models = new ModelLibrary(lit, palette);
+            try
+            {
+                Assert.That(palette.Leaf.shader, Is.EqualTo(SightLine.Shader));
+                Assert.That(SightLine.Shader.isSupported, Is.True);
+                var world = new OpenWorldView(shapes, palette, root.transform, 341446286, models);
+                for (var z = -150f; z >= -200f; z -= 1f)
+                {
+                    world.Tick(new Vector2(-7.5f, z), 0f);
+                    Physics.SyncTransforms();
+                    var head = new Vector3(-7.5f, 1.8f, z);
+                    var pose = CameraObstacles.ClearView(head, new Vector3(-7.5f, 9.5f, z - 11.6f));
+                    Assert.That(Physics.Linecast(pose, head, out var hit, 1 << CameraObstacles.Layer), Is.False,
+                        "hidden at z " + z + " by " + (hit.collider == null ? "" : hit.collider.name));
+                }
+                foreach (var collider in root.GetComponentsInChildren<MeshCollider>())
+                    Assert.That(SightLine.SeesThrough(collider.GetComponent<Renderer>()), Is.False, collider.name);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                models.Dispose(); shapes.Dispose(); palette.Dispose();
+            }
         }
     }
 }
