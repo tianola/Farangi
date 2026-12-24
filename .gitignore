@@ -43,3 +43,10 @@ TestResults/
 # Look review of the first realistic corner: 150 MB, added only after the owner approves the look
 /Client/Assets/Corner/
 /Client/Assets/Corner.meta
+
+# The coffee house on the ledge: downloaded CC0 models, textures and everything baked from them.
+Client/Assets/Ledge/Models*
+Client/Assets/Ledge/Made*
+Client/Assets/Ledge/Textures*
+Client/Assets/Ledge/Sky*
+Client/Assets/Ledge/Scene*

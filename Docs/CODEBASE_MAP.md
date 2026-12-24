@@ -164,6 +164,7 @@ Editor (`Client/Assets/Editor`):
 | `StorybookBuild.cs` | batchmode entry points: `Prepare`, `BuildWindows`, `BuildWindowsReview`, `BuildAndroid`; pins URP shaders, writes to `Artifacts/…` |
 | `CornerLooks.cs` | five other realistic moods for the same corner: island, rain, neon, film, mountain |
 | `CornerReview.cs` | photographs the first realistic corner in four lights (`Art/Corner/README.md`); needs `Assets/Corner`, which is not in git |
+| `../Ledge/` | the coffee house on the ledge, a program of its own (`Art/Ledge/README.md`): `LedgeGame` flow, `LedgeDay` story steps, `LedgeBrew` coffee, `LedgePlan` where one can walk, `Editor/LedgeBuild` makes the scene, the light and the Windows build |
 | `StorybookSceneBuilder.cs` | creates/saves the playable scene |
 | `StorybookPaintPass.cs` | bakes the painted surface textures into `Resources` |
 

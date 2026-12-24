@@ -1,0 +1,1304 @@
+{
+ "retrieved": "2026-12-24",
+ "note": "Everything seen in the coffee house on the ledge. The files stay out of git; Artifacts/ledge-source in the main checkout holds a copy.",
+ "sources": [
+  {
+   "site": "Poly Haven",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/<name>",
+   "assets": [
+    {
+     "kind": "textures",
+     "name": "grey_plaster",
+     "files": {
+      "grey_plaster_diff_2k.jpg": "42190a8b8a5b2749c0d7e3a7354abfc8",
+      "grey_plaster_nor_gl_2k.jpg": "0e39fd7528254ef19b8bad195d52514e",
+      "grey_plaster_arm_2k.jpg": "886093afbb56ba0f604e7bf9575cf8dc"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "grey_plaster_02",
+     "files": {
+      "grey_plaster_02_diff_2k.jpg": "416e8ab093cb28128b8ecc0c1439e927",
+      "grey_plaster_02_nor_gl_2k.jpg": "a45e547c197eb311423460225d8e616b",
+      "grey_plaster_02_arm_2k.jpg": "a0318742e73d955055d27bd46094ad7d"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "plaster_grey_04",
+     "files": {
+      "plaster_grey_04_diff_2k.jpg": "0cd020dc1e3bb4511d76176a7e2487ec",
+      "plaster_grey_04_nor_gl_2k.jpg": "462753965205d0a23f43eb971553b1bf",
+      "plaster_grey_04_arm_2k.jpg": "14d11e4e851b2c271ef04a65f0d5274e"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "plastered_wall_03",
+     "files": {
+      "plastered_wall_03_diff_2k.jpg": "6a5e793104f98260474a86abd8d6b336",
+      "plastered_wall_03_nor_gl_2k.jpg": "17004c3ae6e75703b0ac425260378476",
+      "plastered_wall_03_arm_2k.jpg": "4b115bf1b4c77425ce2a6dce8df22566"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "grey_roof_01",
+     "files": {
+      "grey_roof_01_diff_2k.jpg": "6781d56da21588281c19ec145410932d",
+      "grey_roof_01_nor_gl_2k.jpg": "355b32ebefa90ab26fec732498edbfd5",
+      "grey_roof_01_arm_2k.jpg": "1f1073387ee4895a7ac5cb0f0a10ab1c"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "grey_roof_tiles_02",
+     "files": {
+      "grey_roof_tiles_02_diff_2k.jpg": "2f49aaebd1b68926e76ddce57d27b6ff",
+      "grey_roof_tiles_02_nor_gl_2k.jpg": "ec60f08e8819bfac34b71e04d354459b",
+      "grey_roof_tiles_02_arm_2k.jpg": "3e3c52768bb79f9e4d00fc0af74e66e2"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "roof_slates_02",
+     "files": {
+      "roof_slates_02_diff_2k.jpg": "2bd2c8593d8cbaea04878203be4bc7ad",
+      "roof_slates_02_nor_gl_2k.jpg": "1256041f95f300753b867934324c7b91",
+      "roof_slates_02_arm_2k.jpg": "956eb0bc1bea3356195f298b8458ef4c"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "roof_slates_03",
+     "files": {
+      "roof_slates_03_diff_2k.jpg": "ac4940aeb369dd8c8919d3233cb42023",
+      "roof_slates_03_nor_gl_2k.jpg": "3d52d34312b0e44096ce0db7ad9ee3d2",
+      "roof_slates_03_arm_2k.jpg": "bd5ccc76e0a5be82e53d7fb371128395"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "castle_wall_slates",
+     "files": {
+      "castle_wall_slates_diff_2k.jpg": "abec73c50e2f2052d9c92f7ac10b8dbd",
+      "castle_wall_slates_nor_gl_2k.jpg": "2d0f79ec91411413d25b03cd81db8e6a",
+      "castle_wall_slates_arm_2k.jpg": "0109e42dafa4e1675ac13e87e86e0466"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "rock_wall_08",
+     "files": {
+      "rock_wall_08_diff_2k.jpg": "b4411a3f1ef5d0c1754b7a877f24a6cb",
+      "rock_wall_08_nor_gl_2k.jpg": "0899418abbcb836da7fbe36bffacb5e1",
+      "rock_wall_08_arm_2k.jpg": "ee7ab40bf939bba36cffa7d06b2ff497"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "gray_rocks",
+     "files": {
+      "gray_rocks_diff_2k.jpg": "7768e61933a701d9f4bb21341ff3fff8",
+      "gray_rocks_nor_gl_2k.jpg": "15895f798871914511527f1bed4e3b54",
+      "gray_rocks_arm_2k.jpg": "ce12f18839ccf1b18c0ecbf7de1a2d93"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "lichen_rock",
+     "files": {
+      "lichen_rock_diff_2k.jpg": "5625c90a7b55058b7d89e180376a7cda",
+      "lichen_rock_nor_gl_2k.jpg": "801690ee8bbc1d4aa2f16af2d49acc26",
+      "lichen_rock_arm_2k.jpg": "ca53b5e011dfb7d0b8fed989b44d9b40"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "mossy_stone_wall",
+     "files": {
+      "mossy_stone_wall_diff_2k.jpg": "1f0ff600e455874379c78ab97c7680b4",
+      "mossy_stone_wall_nor_gl_2k.jpg": "0c40b1b9b731c404bd499389322fffb1",
+      "mossy_stone_wall_arm_2k.jpg": "106e0815da1a746ee9e464a90fb26645"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "weathered_planks",
+     "files": {
+      "weathered_planks_diff_2k.jpg": "dd5f91445812117d216ed962c2607b7d",
+      "weathered_planks_nor_gl_2k.jpg": "db8ad9ad21c8de018e009f9c27c2a63d",
+      "weathered_planks_arm_2k.jpg": "dfe9c9bbefd9146d62852966f95ef096"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "weathered_brown_planks",
+     "files": {
+      "weathered_brown_planks_diff_2k.jpg": "31317a56abbee4fbf7018d9f41180827",
+      "weathered_brown_planks_nor_gl_2k.jpg": "d6720855901b27dbdd209942f327b795",
+      "weathered_brown_planks_arm_2k.jpg": "81d1484978af6d86496418447ece786b"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "wood_planks_grey",
+     "files": {
+      "wood_planks_grey_diff_2k.jpg": "91ca23c2f5584014f465a3a50ada472f",
+      "wood_planks_grey_nor_gl_2k.jpg": "b46a35ec45e38dee2aeeb9330adb270b",
+      "wood_planks_grey_arm_2k.jpg": "48a59347ab3e3f279cbb4334d9770fa1"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "old_planks_02",
+     "files": {
+      "old_planks_02_diff_2k.jpg": "62c91ee8701e53a2d81fc070404f3adc",
+      "old_planks_02_nor_gl_2k.jpg": "60680a637cc71deeb50ddcd8ce67e62d",
+      "old_planks_02_arm_2k.jpg": "c477cef0242b05c025e7804610f6fd5c"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "worn_corrugated_iron",
+     "files": {
+      "worn_corrugated_iron_diff_2k.jpg": "11cfe299bae991f40a39db04047342de",
+      "worn_corrugated_iron_nor_gl_2k.jpg": "71919451b67bb3248d86c4533c675344",
+      "worn_corrugated_iron_arm_2k.jpg": "59fad13e041bd1dcc63b3a2b41d2f981"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "rusty_metal_sheet",
+     "files": {
+      "rusty_metal_sheet_diff_2k.jpg": "a7af114ffca2ec2b363acc7d55007439",
+      "rusty_metal_sheet_nor_gl_2k.jpg": "62d002f82b62d442569f9b60e18fe256",
+      "rusty_metal_sheet_arm_2k.jpg": "64c3603dd9964da32b93b0df95a6dc11"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "rust_coarse_01",
+     "files": {
+      "rust_coarse_01_diff_2k.jpg": "c1f3d0f3e8ea08bfed17bd27a5bb4a45",
+      "rust_coarse_01_nor_gl_2k.jpg": "70e8ba5a8244cffb052b9ba194610867",
+      "rust_coarse_01_arm_2k.jpg": "85be306b28a377c9a60217d107c3dcdf"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "blue_plaster_weathered",
+     "files": {
+      "blue_plaster_weathered_diff_2k.jpg": "3f8fde49106e7ed8fc8e15e9d175bff8",
+      "blue_plaster_weathered_nor_gl_2k.jpg": "c2f36f5675505be949b793abc33740ea",
+      "blue_plaster_weathered_arm_2k.jpg": "6b1d0a3ccc7051f8c769f1e852730e7a"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "wood_peeling_paint_weathered",
+     "files": {
+      "wood_peeling_paint_weathered_diff_2k.jpg": "068bc6219393fa397ea419e8b399b310",
+      "wood_peeling_paint_weathered_nor_gl_2k.jpg": "ac0ac16338d9e4f362a7cb87bf24ef3d",
+      "wood_peeling_paint_weathered_arm_2k.jpg": "97076128f8b480b85766e577c2975b2e"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "green_rough_planks",
+     "files": {
+      "green_rough_planks_diff_2k.jpg": "aff8762f0670c033bb7ea5ece9aec57c",
+      "green_rough_planks_nor_gl_2k.jpg": "1776035e7f412b142c987b3629df4c6b",
+      "green_rough_planks_arm_2k.jpg": "2b4b651c3539d1ce6cf182ff295bc1b2"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "fabric_pattern_05",
+     "files": {
+      "fabric_pattern_05_nor_gl_2k.jpg": "62061c14f64e7ab30c450228bf3dbe4c",
+      "fabric_pattern_05_arm_2k.jpg": "928d69e3bb52dc8f199cb015488f71ad"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "fabric_pattern_07",
+     "files": {
+      "fabric_pattern_07_nor_gl_2k.jpg": "bf1eb2488da43265bd49e42778b6ae51",
+      "fabric_pattern_07_arm_2k.jpg": "61384156e3e50ee66815a885c9d40c81"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "wood_table_worn",
+     "files": {
+      "wood_table_worn_diff_2k.jpg": "44d2440f1581401e0ea65133c0e11d79",
+      "wood_table_worn_nor_gl_2k.jpg": "855386aa1a252bfbf13116047e9e9915",
+      "wood_table_worn_arm_2k.jpg": "de5f54ee964ec9748466a8d7ba5e1a2b"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "old_wood_floor",
+     "files": {
+      "old_wood_floor_diff_2k.jpg": "b26ae70ec77367f421a5e0b3388b3e05",
+      "old_wood_floor_nor_gl_2k.jpg": "9e055d8c7b568269d18ab9433b0d25d7",
+      "old_wood_floor_arm_2k.jpg": "ab39b5d881b4034f96baba7aaf8ad461"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "slate_floor_02",
+     "files": {
+      "slate_floor_02_diff_2k.jpg": "c2a00cf51275bae05d1b30a58661ab2a",
+      "slate_floor_02_nor_gl_2k.jpg": "89c3ffb515135649dacff0621018c26b",
+      "slate_floor_02_arm_2k.jpg": "547f925ea04f31228d0480a02f676614"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "rock_face_03",
+     "files": {
+      "rock_face_03_diff_2k.jpg": "657add9e8a8dffaeed19bdfc58078b59",
+      "rock_face_03_nor_gl_2k.jpg": "279b33e71ae6275cafa24e6597024c98",
+      "rock_face_03_arm_2k.jpg": "f7999b2d14ebbea91e1a5adfb7beabc3"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "rock_face_01",
+     "files": {
+      "rock_face_01.gltf": "fdf18bc1f9c06a8d6448b3e50934d15f",
+      "rock_face_01_arm_2k.jpg": "d0d379e42040bebf05dff3490143c67c",
+      "rock_face_01.bin": "06caed23e725af568b64f8cbee210c1c",
+      "rock_face_01_nor_gl_2k.jpg": "94fcd3c45f5dbc5b62d9782f7f6f09ff",
+      "rock_face_01_diff_2k.jpg": "40424b085d788e1a6c0abf274e3501d3"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "rock_face_02",
+     "files": {
+      "rock_face_02.gltf": "7b1b847ea6973314a45fb4ff2c392a03",
+      "rock_face_02_arm_2k.jpg": "f97d2c8c50734f828cd3e2d5c1d70f85",
+      "rock_face_02_diff_2k.jpg": "263a22b1df5710561739ab3fe891df1d",
+      "rock_face_02_nor_gl_2k.jpg": "75fefd78ed2907afe5226b2e135e3a3d",
+      "rock_face_02.bin": "add01c9b573fdddd688acb6378c78c3b"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "namaqualand_cliff_02",
+     "files": {
+      "namaqualand_cliff_02.gltf": "599ea12c5a126d7955bcd67a82407a76",
+      "namaqualand_cliff_02_diff_2k.jpg": "45a8861aebda11935b29f1cedf6f800d",
+      "namaqualand_cliff_02_nor_gl_2k.jpg": "7412c300ddaff0613dade74d1b8760e7",
+      "namaqualand_cliff_02_arm_2k.jpg": "b145f4a74a776f8e766411304ecbd2de",
+      "namaqualand_cliff_02.bin": "2920477744cce1a827a61c0d36a1061a"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "mountainside",
+     "files": {
+      "mountainside.gltf": "f9e86e343ba6cc47caed1ba69d1c3e8d",
+      "mountainside_nor_gl_2k.jpg": "7a83e68eb3f05eeb3e09da657019d9ad",
+      "mountainside_diff_2k.jpg": "b17b6412ee4b662bea39625add48952f",
+      "mountainside.bin": "a4ac37444e3313bd9f9ff459eb71418d",
+      "mountainside_arm_2k.jpg": "8e30dcef790c72c1334d4a5b5f88e5a0"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "barrel_stove",
+     "files": {
+      "barrel_stove.gltf": "311afb0daef7e262cdf14668cc8f88bf",
+      "barrel_stove_diff_2k.jpg": "8ec2f1037f97c629f51f380c9beaa973",
+      "barrel_stove.bin": "6f152ba1f02c40efc326247416d18a51",
+      "barrel_stove_arm_2k.jpg": "823ad3e734ffdd3d27fda743c85eb764",
+      "barrel_stove_nor_gl_2k.jpg": "cba827b983eb8dbb71562347e6880f4a"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_table_02",
+     "files": {
+      "wooden_table_02.gltf": "5bf0f5462b03210cb352d81c074b9a5f",
+      "wooden_table_02.bin": "a17c24e5366a0f7ad5522b88a4a9ea85",
+      "wooden_table_02_nor_gl_2k.jpg": "f3bbfc11f954c5799f24b6b8f23cc3db",
+      "wooden_table_02_diff_2k.jpg": "2a346503ce15e4df59c0fd4ed1891047",
+      "wooden_table_02_arm_2k.jpg": "740c00078718bdcf8660e17851e62c8e"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "painted_wooden_cabinet",
+     "files": {
+      "painted_wooden_cabinet.gltf": "eaa66611e904cc3e637e82f9b4c307f4",
+      "painted_wooden_cabinet_nor_gl_2k.jpg": "9022a3a1d2f9e0506a46ee4d62f32d89",
+      "painted_wooden_cabinet_diff_2k.jpg": "a3d5e6f643b052e618212949f86ca81e",
+      "painted_wooden_cabinet.bin": "c86f9e483a0da1d5a9f68b08099a4166",
+      "painted_wooden_cabinet_arm_2k.jpg": "27f4f179af9fe7ed7ee3e3936a434b0c"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "painted_wooden_cabinet_02",
+     "files": {
+      "painted_wooden_cabinet_02.gltf": "25d558e1b7191d7dce9a1e7177f9f6d2",
+      "painted_wooden_cabinet_02.bin": "00b400f46d4a95cc51abfb1361b30184",
+      "painted_wooden_cabinet_02_arm_2k.jpg": "a937b0cbd6d2df249e09593fdce108ec",
+      "painted_wooden_cabinet_02_nor_gl_2k.jpg": "f7ac9923a930b9f9e97ff401fc4a9491",
+      "painted_wooden_cabinet_02_diff_2k.jpg": "bfda93a700b05921e87415f5e1b2f051"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "vintage_radio_transceiver",
+     "files": {
+      "vintage_radio_transceiver.gltf": "af5ddd4c138c5df0f3b71dcc55f1cb78",
+      "vintage_radio_transceiver_nor_gl_2k.jpg": "ff82c5beffbb15b6b957068146bd29c2",
+      "vintage_radio_transceiver_diff_2k.jpg": "ca8ed94854fd44184fe4709bc191934b",
+      "vintage_radio_transceiver_arm_2k.jpg": "8e4e2afe7b1169af11238411bd81e482",
+      "vintage_radio_transceiver_accessories_nor_gl_2k.jpg": "13f79c9f8a46b0c4481f97876abf0226",
+      "vintage_radio_transceiver_accessories_diff_2k.jpg": "6d8f410e64947c3c3b74cda91f33a1e6",
+      "vintage_radio_transceiver_accessories_arm_2k.jpg": "ad1bea0b52eddb104d95709f086e399e",
+      "vintage_radio_transceiver.bin": "81b1c00a7fe0254f6d507bb80111368f"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "vintage_telephone_wall_clock",
+     "files": {
+      "vintage_telephone_wall_clock.gltf": "d44a31e841ad2b1b58d5b73150b7f413",
+      "vintage_telephone_wall_clock_nor_gl_2k.jpg": "f20d846f2e92ea2ad82c3796683728b1",
+      "vintage_telephone_wall_clock_diff_2k.jpg": "2e4062af10f03299e1e23fb4e778c776",
+      "vintage_telephone_wall_clock_arm_2k.jpg": "c563a11e6894ab31f81b3012f2d5f09f",
+      "vintage_telephone_wall_clock.bin": "844065aaee983831086ef5b71a37ad18"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "Lantern_01",
+     "files": {
+      "Lantern_01.gltf": "547ce8bced853073ef9d9367f0ee1930",
+      "Lantern_01_brass_diff_2k.jpg": "e28d5e3c524040c2910bd9d19ce45a35",
+      "Lantern_01_brass_nor_gl_2k.jpg": "ddf52226353a7329997c143d5c26a79b",
+      "Lantern_01_brass_arm_2k.jpg": "10a5d10c22dca0ededd3b65e65f70107",
+      "Lantern_01.bin": "857a868798e7e5f40d78c2d09e6f8ea0"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "hanging_industrial_lamp",
+     "files": {
+      "hanging_industrial_lamp.gltf": "59baa7ef17a7696ac26bc5bd70fbb3df",
+      "hanging_industrial_lamp_emissive_1k.jpg": "a9e170515931ba022ec6436e188d360b",
+      "hanging_industrial_lamp_nor_gl_1k.jpg": "6820f01127e747636024838f0bde0494",
+      "hanging_industrial_lamp_diff_1k.jpg": "9931801f2ff2533c891105c7a41af39d",
+      "hanging_industrial_lamp_arm_1k.jpg": "077f309d4ed9d38b19be1aa75462771e",
+      "hanging_industrial_lamp_glass_nor_gl_1k.jpg": "2e64e3e249137658baaa7cde64ad4def",
+      "hanging_industrial_lamp.bin": "7148574f0db05abe68f7e51565abe2ce"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "industrial_wall_lamp",
+     "files": {
+      "industrial_wall_lamp.gltf": "3e6245e63698d5b7aef862280ec77d74",
+      "industrial_wall_lamp_emissive_1k.jpg": "32a123a424debe690c0bde4dc0ddeab0",
+      "industrial_wall_lamp_nor_gl_1k.jpg": "e1b1f9f223e26c4631418a338f1fe08f",
+      "industrial_wall_lamp_diff_1k.jpg": "fec1b0755dccb02b19b6a386169460cc",
+      "industrial_wall_lamp_arm_1k.jpg": "10de18cfac3070f42bc4fcd79d3993f4",
+      "industrial_wall_lamp_glass_nor_gl_1k.jpg": "05d60c2d147a240b347023e01df7129f",
+      "industrial_wall_lamp_glass_diff_1k.jpg": "3b92d16c0f316b2648e2c4dbd0ed4776",
+      "industrial_wall_lamp_glass_arm_1k.jpg": "8e7922054b07fcf58beb8009f88db049",
+      "industrial_wall_lamp.bin": "86407c4250e46ad39c5a86e1dc1034f9"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "industrial_pipe_lamp",
+     "files": {
+      "industrial_pipe_lamp.gltf": "d8bbade589e987381efdab60b09edfa8",
+      "industrial_pipe_lamp_emission_1k.jpg": "2e2f1069b18bee34dba2bf9999f3d46d",
+      "industrial_pipe_lamp_nor_gl_1k.jpg": "0c32b4fc551b8fc15f2439905707398a",
+      "industrial_pipe_lamp_diff_1k.jpg": "59d8793b0be49c50a7dcf239b5978386",
+      "industrial_pipe_lamp_arm_1k.jpg": "f8b38078596d89f70e3dc6e4320f03c0",
+      "industrial_pipe_lamp.bin": "57b3afbb3332f86cfb3a693f3759c4f4"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "brass_pot_01",
+     "files": {
+      "brass_pot_01.gltf": "f7494994ac15f801c5a9e4d2d4bb22dc",
+      "brass_pot_01_nor_gl_1k.jpg": "77c56abc2eec2e40aa45eaad12ff76c5",
+      "brass_pot_01.bin": "3b3a13f078933ec94b4cbf55c95f12a0",
+      "brass_pot_01_diff_1k.jpg": "dd37598e39de2c9415329868e6d5c8dd",
+      "brass_pot_01_arm_1k.jpg": "6416768f2c7012fb1ad15513d6f345c3"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "brass_pot_02",
+     "files": {
+      "brass_pot_02.gltf": "97ea07f7de4deb2868c1456789d04107",
+      "brass_pot_02_diff_1k.jpg": "ddf578f47ad5cd0eb158159c8df458f7",
+      "brass_pot_02_nor_gl_1k.jpg": "c7b5cde30878f665e7abe4bd52c63349",
+      "brass_pot_02.bin": "7f36616ebfc02742c0796badfefa0672",
+      "brass_pot_02_arm_1k.jpg": "08c640b747223b63d7a50fb24acb7f3c"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "brass_pan_01",
+     "files": {
+      "brass_pan_01.gltf": "4baf504c0b665858296de702f93beda5",
+      "brass_pan_01_diff_1k.jpg": "50d7fe9790c6ad162674e7b536ff3e49",
+      "brass_pan_01_nor_gl_1k.jpg": "a17f5ad48de5a433b793de3868580dc1",
+      "brass_pan_01_arm_1k.jpg": "3a01028fb8d35b065a02ed4f0e3a2414",
+      "brass_pan_01.bin": "3099c59ef46a50380487ad9b92d4dfbd"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "pot_enamel_01",
+     "files": {
+      "pot_enamel_01.gltf": "84ddd8d2e210d11788dbcb1670b0e530",
+      "pot_enamel_01_arm_1k.jpg": "be7b3e6c51ac6cbead2496bd0db41d00",
+      "pot_enamel_01_diff_1k.jpg": "e530e70fc13aef9c595162b293b049a0",
+      "pot_enamel_01_nor_gl_1k.jpg": "8fc58dc6caa2036f83fed505acd66534",
+      "pot_enamel_01.bin": "d8845287663697c274192b8ba35cb7a1"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "ceramic_pot",
+     "files": {
+      "ceramic_pot.gltf": "8777fd3f023e6f83371786b195ac665b",
+      "ceramic_pot_nor_gl_1k.jpg": "a40c80e5e4f9fa107d2c2dc8983d2867",
+      "ceramic_pot_diff_1k.jpg": "85746a999ed333628143b3ad2c0b7f42",
+      "ceramic_pot_arm_1k.jpg": "e45cd9ad939172ae7b94fd455bc44c08",
+      "ceramic_pot.bin": "dab3afea04454ad1fbb1108afe764489"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "tea_set_01",
+     "files": {
+      "tea_set_01.gltf": "157b3a5ace1f2dfd4419789ff4180c59",
+      "tea_set_01.bin": "9f26672d452e5d155da484951b6277ae",
+      "tea_set_01_nor_gl_1k.jpg": "5618e35b021585a23b2e2f04faa92f9b",
+      "tea_set_01_diff_1k.jpg": "e6a77ef283da8541a67cddc2ff698830",
+      "tea_set_01_arm_1k.jpg": "119115b0c556d85ec257f480b0dc58a6"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "metal_jug",
+     "files": {
+      "metal_jug.gltf": "addd99e8946fda39512d0a5af97b42c5",
+      "metal_jug_diff_1k.jpg": "8e93d0db75b71cd5f7de304975a9be94",
+      "metal_jug_arm_1k.jpg": "2aa88591990cff448fc45d9793459484",
+      "metal_jug_nor_gl_1k.jpg": "8c7751a944a19d5bf0589704cde6f11b",
+      "metal_jug.bin": "fccbed97bb8188ff50eb4dd0500edd00"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "modified_thermos",
+     "files": {
+      "modified_thermos.gltf": "cc5db1dadb04f002ee383bd9c93cbd8d",
+      "modified_thermos_nor_gl_1k.jpg": "ca6ef62721bf7aad7f7fe81b51faf80b",
+      "modified_thermos_diff_1k.jpg": "aac59f0fde251a9c866e0db10bc88d44",
+      "modified_thermos_arm_1k.jpg": "f6141b028431d6ec254193157c23a386",
+      "modified_thermos.bin": "f3c8a57cd3c65f1510e107e2b7968afe"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "vintage_electric_kettle",
+     "files": {
+      "vintage_electric_kettle.gltf": "2b916b831d913ba1785a8b08ab2f0f61",
+      "vintage_electric_kettle_nor_gl_1k.jpg": "a8d86ddd33e47a4781105f66582e4b7c",
+      "vintage_electric_kettle_diff_1k.jpg": "758b520b36cd419442d06fa5ea2b4924",
+      "vintage_electric_kettle_arm_1k.jpg": "3b2f4b53442fa5d3fac05da5c529aeb8",
+      "vintage_electric_kettle.bin": "3e817b9bd20bad65c016e5464ee03bc3"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wine_bottles_01",
+     "files": {
+      "wine_bottles_01.gltf": "56ed090c274714cccafefe08f5b9c1a8",
+      "wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg": "45938162f0a40c5336a13020f260833a",
+      "wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg": "030a590777a7d7da9aa4b5b3b4b9014a",
+      "wine_bottles_01_label_intertwine_01_arm_1k.jpg": "8fd5a9a2a55346b04fb7131708d32bd5",
+      "wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg": "3120c575d3b241e49805a5e6b7f0dcf1",
+      "wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg": "1ab2d2ae76354374153f197319087e4b",
+      "wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg": "961b508053ef1efa61fad81c28938cbb",
+      "wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg": "866fdd9058077ebd52f57e9725ccc05e",
+      "wine_bottles_01_paper_nor_gl_1k.jpg": "4e2db4d9272da914123d244f3f81eb32",
+      "wine_bottles_01.bin": "3b85db3b871a0392cfcb49ae501e3293",
+      "wine_bottles_01_label_intertwine_01_diff_1k.jpg": "a94f8a59cdc95725bfa40efbe10fe22c",
+      "wine_bottles_01_diff_1k.jpg": "e84ada778c6479c2abdd8087fb8eee19",
+      "wine_bottles_01_nor_gl_1k.jpg": "dc89329d642d0d11c4d4dd5340608342",
+      "wine_bottles_01_arm_1k.jpg": "8e5cb44e88727fe72ca05e171d93ceb1"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "russian_food_cans_01",
+     "files": {
+      "russian_food_cans_01.gltf": "a9bc79ca5c80203ebc5e602aa31075fb",
+      "russian_food_cans_01_diff_1k.jpg": "bc1110c0388b5451ce825d53134a33ef",
+      "russian_food_cans_01_arm_1k.jpg": "3e11cb0857bf09ea7cee78f338b7e4c4",
+      "russian_food_cans_01_nor_gl_1k.jpg": "db6a5bae2597e8970e2ddf7171d4613c",
+      "russian_food_cans_01.bin": "0abf139e24697f4ae88224df21a4015c"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wicker_basket_01",
+     "files": {
+      "wicker_basket_01.gltf": "6910bb33f9b29c30e41c06342cba4f9b",
+      "wicker_basket_01_arm_1k.jpg": "e456e1e051da9b8433162de9cb96cb61",
+      "wicker_basket_01_nor_gl_1k.jpg": "4cca87156e77045fd29562b09609b41d",
+      "wicker_basket_01_diff_1k.jpg": "54c05d9c5e4f92930cbbf67e4770fc61",
+      "wicker_basket_01.bin": "154e2cd9157175591e3585e706925fa9"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wicker_basket_02",
+     "files": {
+      "wicker_basket_02.gltf": "aed62a99730dec42ef32e51c36187f37",
+      "wicker_basket_02_nor_gl_1k.jpg": "502447f7dc5687b386f8c417c31feb07",
+      "wicker_basket_02.bin": "32a855c75791b16826530611f9199e82",
+      "wicker_basket_02_arm_1k.jpg": "2967de2f99b85ee52d6bab63978c003a",
+      "wicker_basket_02_diff_1k.jpg": "61471823114f02ca04197e7e2af13e8f"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_crate_02",
+     "files": {
+      "wooden_crate_02.gltf": "a69eb62fd20e6badb6bb56f052930e06",
+      "wooden_crate_02_diff_1k.jpg": "45bca8f49da9d541e06bc926ab001c81",
+      "wooden_crate_02_arm_1k.jpg": "a7537612dbfb7fd25e756074eec5624e",
+      "wooden_crate_02.bin": "08d98507231cdeda1070d1a2d0646254",
+      "wooden_crate_02_nor_gl_1k.jpg": "314226b31765168cd8070898f8a7e18e"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_bucket_01",
+     "files": {
+      "wooden_bucket_01.gltf": "d3a6ff00895b69406b203dc417113d9a",
+      "wooden_bucket_01_arm_1k.jpg": "9f42842024b3117b557348ec265cfeee",
+      "wooden_bucket_01.bin": "a93114e5fadd149de908464de7b42550",
+      "wooden_bucket_01_diff_1k.jpg": "d6296adf55e03bb1acc5de3e5fc8b10f",
+      "wooden_bucket_01_nor_gl_1k.jpg": "68ad3de3f685798a8d46c070da840e5a"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_bucket_02",
+     "files": {
+      "wooden_bucket_02.gltf": "d4f4c816e7f21e7532862935a9b8389c",
+      "wooden_bucket_02_nor_gl_1k.jpg": "2c85542496f2ca81528b2bf217774d39",
+      "wooden_bucket_02_diff_1k.jpg": "767e56a66acea53b9f6600f8895fcdb4",
+      "wooden_bucket_02.bin": "1795ede198f19fe6b81c92690a90fd79",
+      "wooden_bucket_02_arm_1k.jpg": "5c84ac7cecbf56c17d173ec77689516f"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "hanging_picture_frame_02",
+     "files": {
+      "hanging_picture_frame_02.gltf": "4db648e1f6ba5444a53adb31c81c8705",
+      "hanging_picture_frame_02_diff_1k.jpg": "906c164baad3f02b67244998b7558a9c",
+      "hanging_picture_frame_02_artwork_diff_1k.jpg": "4cc4caf766c1889ae5d7e8c71acbe19b",
+      "hanging_picture_frame_02_arm_1k.jpg": "01e09bbe488c7a2953b5a207fdf192ca",
+      "hanging_picture_frame_02_artwork_nor_gl_1k.jpg": "5682ebd5c7acef6af307013b707affb0",
+      "hanging_picture_frame_02_artwork_roughness_1k.jpg": "ffe5f1805a7219ce745c950b71115bec",
+      "hanging_picture_frame_02.bin": "3e88b7525d7bf9b8f33660100c953cff",
+      "hanging_picture_frame_02_nor_gl_1k.jpg": "bc686a415608ae66bd88f70d081fd572"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "postcard_set_01",
+     "files": {
+      "postcard_set_01.gltf": "f17d9d7df87cfd9851cb523add17d4fb",
+      "postcard_set_01_diff_1k.jpg": "82e0e8ab1f624da23b279942f8958e4d",
+      "postcard_set_01_rough_1k.jpg": "0ffd581657d1912127e1beda9cfbce2c",
+      "postcard_set_01_nor_gl_1k.jpg": "3da7451326f0bbed50a548f0c1934f31",
+      "postcard_set_01.bin": "07fdeedc2eebb6fa9d65b7ba10b3857e"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "book_encyclopedia_set_01",
+     "files": {
+      "book_encyclopedia_set_01.gltf": "d0a77d421a6ea2c9d82bcaaa64e8479b",
+      "book_encyclopedia_set_01_cover_diff_1k.jpg": "00a10b1b5a28efa4670d68a089a64ef3",
+      "book_encyclopedia_set_01.bin": "ac617be6503e537c5d1a16a94313e866",
+      "book_encyclopedia_set_01_paper_nor_gl_1k.jpg": "816a51a0b6520cf5e08751089722fc46",
+      "book_encyclopedia_set_01_cover_arm_1k.jpg": "0e5788b0ee9ce810823356e187c31a8c",
+      "book_encyclopedia_set_01_cover_nor_gl_1k.jpg": "488fa9696ad4f1773a2d81f3af7b6c76",
+      "book_encyclopedia_set_01_paper_diff_1k.jpg": "7798b8e38721a4fc1ed45319ecc81b67",
+      "book_encyclopedia_set_01_paper_roughness_1k.jpg": "b8e5b8431b0c53b20d83ec0bcff51747"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "vintage_suitcase",
+     "files": {
+      "vintage_suitcase.gltf": "08c32e1963eb74610fb291520c8345b4",
+      "vintage_suitcase_01_arm_1k.jpg": "4db295f083c12d9d98d43c9bc8c76312",
+      "vintage_suitcase_01_nor_gl_1k.jpg": "7927cc4e0cbaa387a8f1478e47bdcae3",
+      "vintage_suitcase_01_diff_1k.jpg": "8b9025506413eb45ba15518ebaa06f35",
+      "vintage_suitcase_02_arm_1k.jpg": "bb480c03d08335160e00c1ec215134f2",
+      "vintage_suitcase_02_nor_gl_1k.jpg": "309c88cf867f62b285353d4f087c1c97",
+      "vintage_suitcase.bin": "0a7a8d06b2c579beabbd36916866a7a9",
+      "vintage_suitcase_02_diff_1k.jpg": "3793b2ab0206acf8272271468b23c7cd"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "Ukulele_01",
+     "files": {
+      "Ukulele_01.gltf": "e7f26cad6d0aafbe6132e72dcb01a0af",
+      "Ukulele_01_nor_gl_1k.jpg": "892e1790aa8b39fed53fa5a808f65ef9",
+      "Ukulele_01_arm_1k.jpg": "3acd839c8eae4b5124ff3ec052338d1d",
+      "Ukulele_01.bin": "93539b3ad50951be233526a9c1ba9e67",
+      "Ukulele_01_diff_1k.jpg": "7b14e3adeec554691b9315d85f784c16"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "modular_electric_cables",
+     "files": {
+      "modular_electric_cables.gltf": "452d8189381a17d02467785ec1691f2b",
+      "modular_electric_cables_nor_gl_1k.jpg": "089c0dda6a7b06fc587eb23a9367fda2",
+      "modular_electric_cables_diff_1k.jpg": "bf807ef977dc49143dd8ed97c0ffec3c",
+      "modular_electric_cables_arm_1k.jpg": "196560790b8dcb085c569a7755648d7b",
+      "modular_electric_cables_boxes_nor_gl_1k.jpg": "cf66abe69419fdaac4afc36c940502d4",
+      "modular_electric_cables_boxes_diff_1k.jpg": "b561a3ec8790af4033504609e70baa12",
+      "modular_electric_cables_boxes_arm_1k.jpg": "a0c541de1da2bd138152e45be9383e72",
+      "modular_electric_cables.bin": "1444b0e21d201c344a99e86937bbe5fc"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "power_box_01",
+     "files": {
+      "power_box_01.gltf": "9fbd7f7049a13eb25213f5038c1ef42c",
+      "power_box_01_arm_1k.jpg": "2173121335747b6b20b747363d530006",
+      "power_box_01_nor_gl_1k.jpg": "92c88449b0ce7dad3cd1d7e055870af5",
+      "power_box_01.bin": "e76df413e15ce8a76eb50971266d2450",
+      "power_box_01_diff_1k.jpg": "c5d43a1a9cf48a616852a05401ad8f20"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "modular_industrial_pipes_01",
+     "files": {
+      "modular_industrial_pipes_01.gltf": "cb30fdf4d471374ba439bfd5a0c8105d",
+      "modular_industrial_pipes_01_group02_arm_1k.jpg": "088f90ba0d60c13ff0d6fc43cf734372",
+      "modular_industrial_pipes_01_group01_diff_1k.jpg": "28678434837d64476cb8d75d0314166e",
+      "modular_industrial_pipes_01_group02_nor_gl_1k.jpg": "282735667b3cd6e2d0ef058f2c260740",
+      "modular_industrial_pipes_01.bin": "a18d063dc719e19b9c20d2f8c0a8bec4",
+      "modular_industrial_pipes_01_group01_nor_gl_1k.jpg": "a5d4deb3ea6772c0af1275edeab7dc94",
+      "modular_industrial_pipes_01_group01_arm_1k.jpg": "2ab8f10dc9ca832af70cd48183281f97",
+      "modular_industrial_pipes_01_group02_diff_1k.jpg": "d3d951f471cfcd15e89cedcd43d28606"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "exterior_aircon_unit",
+     "files": {
+      "exterior_aircon_unit.gltf": "10beccfb1bf0c973a0729be8970532a9",
+      "exterior_aircon_unit_01_nor_gl_1k.jpg": "244025f2008cbdc8c8680f0c962ed26f",
+      "exterior_aircon_unit_01_opacity_1k.jpg": "f253dbcb057612371dd1b6d37095c6ba",
+      "exterior_aircon_unit_rusted_01_arm_1k.jpg": "f1c2653ac0fb58e8641f9076a2af8a67",
+      "exterior_aircon_unit_01_arm_1k.jpg": "9af3805e7371643962ffe6079d547b00",
+      "exterior_aircon_unit_02_arm_1k.jpg": "98b44ba240f832fe4fa94e90d1887c6a",
+      "exterior_aircon_unit_rusted_02_arm_1k.jpg": "6e2bee1569b55a3b01d18799e942a6af",
+      "exterior_aircon_unit.bin": "971c2cfcbc29256d7872eafe74352279",
+      "exterior_aircon_unit_02_nor_gl_1k.jpg": "e00f9c963e9f3dc798d84f7ebcc4185a",
+      "exterior_aircon_unit_rusted_01_nor_gl_1k.jpg": "5b9df77429c9010ea389aef30fd7d460",
+      "exterior_aircon_unit_rusted_01_diff_1k.jpg": "7b9fba8819918dc388c49f05b5522575",
+      "exterior_aircon_unit_01_diff_1k.jpg": "81003ea4afe59ed4dac090791e41f562",
+      "exterior_aircon_unit_rusted_02_opacity_1k.jpg": "0540ff18330b76e4e55053d5bd21f59e",
+      "exterior_aircon_unit_rusted_02_nor_gl_1k.jpg": "53f4890e3c9b9fb2efcd96f3143f579b"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "potted_plant_01",
+     "files": {
+      "potted_plant_01.gltf": "199e9e3d68f5447142db4066d60ae3f0",
+      "potted_plant_01_pot_rough_1k.jpg": "8f2e400f94843a9239229bfe99d16688",
+      "potted_plant_01_leaves_nor_gl_1k.jpg": "0a7ea996bb2a4e9e19a5299a5b654406",
+      "potted_plant_01_pot_diff_1k.jpg": "67114dcd68232a6da88c627e144e65c4",
+      "potted_plant_01.bin": "18377bd8d99b20a8d5fc5cf03cbf94b2",
+      "potted_plant_01_leaves_rough_1k.jpg": "6251bfd59ced0360c16d9c286adbb131",
+      "potted_plant_01_pot_nor_gl_1k.jpg": "7388c8cba421175fd70969df077988a1",
+      "potted_plant_01_leaves_diff_1k.jpg": "8cbaaa24c18c61be4201c473773dbffc"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "planter_box_01",
+     "files": {
+      "planter_box_01.gltf": "731d186af61b042dc4b4a2cd4744c35a",
+      "planter_box_01_nor_gl_1k.jpg": "a1b6f6fd3d45f05c9554e6a59fe0cab2",
+      "planter_box_01_arm_1k.jpg": "201a4279feacf18a18e15af184fb4e52",
+      "planter_box_01.bin": "644c9dedd7c8b090a10fa2be597d36bb",
+      "planter_box_01_diff_1k.jpg": "f30b51ecd4af4d14cfa94794d6b47787"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "planter_pot_clay",
+     "files": {
+      "planter_pot_clay.gltf": "1c78fcfd6144747c97e2b822a6229c0d",
+      "planter_pot_clay_diff_1k.jpg": "6823eb18ca73c8cdcb3cbc04704c443b",
+      "planter_pot_clay.bin": "93aa55f6378a47c3e2d03eb5b98da8b0",
+      "planter_pot_clay_arm_1k.jpg": "ec397ae29f1f52292cbc9482037c11c4",
+      "planter_pot_clay_nor_gl_1k.jpg": "269b48d6a5038e97acf9d670b7381b3a"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "watering_can_metal_01",
+     "files": {
+      "watering_can_metal_01.gltf": "38a69c7bdf66a2a9e3348b4c766c8d64",
+      "watering_can_metal_01_nor_gl_1k.jpg": "a94eebe05e42b53dd3b8f75a9a341598",
+      "watering_can_metal_01.bin": "26a41806730e420dc894a685d9a80fe3",
+      "watering_can_metal_01_arm_1k.jpg": "ccc868c2394c1d085f1f76997626ccac",
+      "watering_can_metal_01_diff_1k.jpg": "ea49aa546a86f15b6401b1a1bdc8cac2"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "yellow_onion",
+     "files": {
+      "yellow_onion.gltf": "dae6fea89c74167e9140866b0b16201d",
+      "yellow_onion_nor_gl_1k.jpg": "649caf0e1fa5a79a9aa1319012def387",
+      "yellow_onion_diff_1k.jpg": "65504103b6b8af63ba39e2b7d8f6805a",
+      "yellow_onion_arm_1k.jpg": "b3cf49965fa2ee909b819a19ba321c6f",
+      "yellow_onion.bin": "d85feec8c46d2aa13479cabbaf6a27cc"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "lemon",
+     "files": {
+      "lemon.gltf": "79ad40158b71f7d08d7dcc4efc060468",
+      "lemon_nor_gl_1k.jpg": "967ac253c8a1bc3623f1ebac3c7e543a",
+      "lemon_arm_1k.jpg": "53c105e1a00b864cd0d41fa488f48a1a",
+      "lemon_diff_1k.jpg": "86c47e7daf0f9ba4aa0563be6cb7297c",
+      "lemon.bin": "357973be23fd9b4bcf2a212ef30ecc31"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "food_pears_asian_01",
+     "files": {
+      "food_pears_asian_01.gltf": "de92255775de37f9dd685fd73fa2e0ec",
+      "food_pears_asian_01_arm_1k.jpg": "050560a051eae1544158164078cb7823",
+      "food_pears_asian_01_nor_gl_1k.jpg": "78c8a12170c49d9217f86f7c04135e5b",
+      "food_pears_asian_01.bin": "77ae4efe197087f8441a8c98fe719f93",
+      "food_pears_asian_01_diff_1k.jpg": "aab0f3b8e260a7a17216fefad72cb0c1"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "croissant",
+     "files": {
+      "croissant.gltf": "03127b1168ad97dd71f52032a286248f",
+      "croissant_nor_gl_1k.jpg": "adc1a59a97372d92926e40b06e35f39e",
+      "croissant_diff_1k.jpg": "4c60b005947f78e0b8049b017a5ce87d",
+      "croissant.bin": "8d343f5c5ea635334c05bd74a7f13fab",
+      "croissant_arm_1k.jpg": "816e24b4ef3357893348ec279720786d"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_bowl_01",
+     "files": {
+      "wooden_bowl_01.gltf": "d4fa6acadbae81c8f66f346381b11582",
+      "wooden_bowl_01_diff_1k.jpg": "64626044995a55e0525dbf8ad1388914",
+      "wooden_bowl_01.bin": "ab8f522a5b859d901de1eed742f275bd",
+      "wooden_bowl_01_nor_gl_1k.jpg": "ba2691b4cc8cfdbbd8ff5c5ae9bfadbc",
+      "wooden_bowl_01_arm_1k.jpg": "3bdbd9a9f73108f6a6b6c9a248aa1eb9"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_spoon",
+     "files": {
+      "wooden_spoon.gltf": "d79fe52951d9529c5aa0070ce19d1b9c",
+      "wooden_spoon_arm_1k.jpg": "bb1e09d3e3b9bb49b4297acd1c095cdd",
+      "wooden_spoon_diff_1k.jpg": "1ba18740c602184511f4e0816ac3828b",
+      "wooden_spoon.bin": "defca1acf4e04ea5587fd4e5a2bf5bad",
+      "wooden_spoon_nor_gl_1k.jpg": "58102c37108c8220bc1c6346e8eebeba"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_cutting_board",
+     "files": {
+      "wooden_cutting_board.gltf": "557750a30841a91f5d9a8f734bd9ee20",
+      "wooden_cutting_board_arm_1k.jpg": "b391b4029d163e0bde43096d7b39013d",
+      "wooden_cutting_board_diff_1k.jpg": "11be431e04b3a108eb74d3dd0559a9a4",
+      "wooden_cutting_board_nor_gl_1k.jpg": "c57c50618d604c9a742847f4333f3058",
+      "wooden_cutting_board.bin": "ce582ea49488bb7def153bdf37082016"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_broom",
+     "files": {
+      "wooden_broom.gltf": "11da4c522ca1a479ec65b17866f2e7be",
+      "wooden_broom_bristles_diff_1k.jpg": "463e5bd2311720359f4e5cd19720601c",
+      "wooden_broom_nor_gl_1k.jpg": "20fee130def21a2365679b78bb4e2cbb",
+      "wooden_broom_diff_1k.jpg": "ff42e9a9b701b859e232d19474e62618",
+      "wooden_broom_arm_1k.jpg": "5877e946e33ec34b2d344bbda0946ac6",
+      "wooden_broom.bin": "88cabae1cd73ba54ae7ef0155ed3d3ef"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_axe",
+     "files": {
+      "wooden_axe.gltf": "93102030283b7a4a2be2913eff8c33e0",
+      "wooden_axe_arm_1k.jpg": "010c40b8352719162b6698450a0424ce",
+      "wooden_axe.bin": "f494613f678048988f376a7bf62b8dc4",
+      "wooden_axe_diff_1k.jpg": "6982d117169f6fc77aec67fb01325b97",
+      "wooden_axe_nor_gl_1k.jpg": "e7cef558dd4c905f4ce6e487ad551f6a"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_ladder",
+     "files": {
+      "wooden_ladder.gltf": "d50e132958f033f0600b286aafb72a8e",
+      "wooden_ladder_nor_gl_1k.jpg": "42c32b4f30e33c4c1e815cbb50bfc5d1",
+      "wooden_ladder_diff_1k.jpg": "b028aa74e7fe0880625a57bf05f9d604",
+      "wooden_ladder_arm_1k.jpg": "dd4edfea207edfc0c46bad8951171468",
+      "wooden_ladder.bin": "058aa183bf6ea324a181d003dabe84c9"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "metal_toolbox",
+     "files": {
+      "metal_toolbox.gltf": "bffa3fc13c4599e731df432257f11e3a",
+      "metal_toolbox_nor_gl_1k.jpg": "3e06f4331bd197819713b359af2b3eec",
+      "metal_toolbox_diff_1k.jpg": "63f1832b685c2e55594b6bb82739dacb",
+      "metal_toolbox_arm_1k.jpg": "56cabca578fbafd172ab31b8f0a67a49",
+      "metal_toolbox.bin": "0a7b37a276056e8c1c714dd4af0351f9"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "standing_chalkboard_01",
+     "files": {
+      "standing_chalkboard_01.gltf": "7cdb491ebdea655db8402f7d6fc817c6",
+      "standing_chalkboard_01.bin": "cd6fb01779de556d67b5a1040713e10c",
+      "standing_chalkboard_01_frame_nor_gl_1k.jpg": "7b570f34247aa1941034dd4ee4adf818",
+      "standing_chalkboard_01_board_arm_1k.jpg": "fbfa85956df0e211831097ef2bbbb4b2",
+      "standing_chalkboard_01_board_diff_1k.jpg": "315f374eeaf271ebbe16b075f963715f",
+      "standing_chalkboard_01_frame_arm_1k.jpg": "1a0b1fc41babcefaf5636951091bce8d",
+      "standing_chalkboard_01_board_nor_gl_1k.jpg": "34058a613e1d9766b9ca99513930dbdb",
+      "standing_chalkboard_01_frame_diff_1k.jpg": "f0cfde6754ea0c32d9c3ba9dcc7126b9"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "fishermans_hat",
+     "files": {
+      "fishermans_hat.gltf": "9d4756098d273327604542d9baf3759c",
+      "fishermans_hat_nor_gl_1k.jpg": "a2c065f029b934a6d67b8f1935f2d881",
+      "fishermans_hat_diff_1k.jpg": "648031d0b7ff236c84311bc6864673a2",
+      "fishermans_hat_arm_1k.jpg": "939a42576fd40aa90b6946571a9b08e6",
+      "fishermans_hat.bin": "71b6c9679454ac8be1ed5e6b79be44d1"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "rubber_boots",
+     "files": {
+      "rubber_boots.gltf": "c88bb060db54940d4d83b62ff940773f",
+      "rubber_boots_nor_gl_1k.jpg": "bdc45b08754c7af00c28fec2011113e4",
+      "rubber_boots_diff_1k.jpg": "d6cb4bd5f80fce60395aab9d7c4a7b03",
+      "rubber_boots_arm_1k.jpg": "224ce695d3a8747a3b21f91babee87dd",
+      "rubber_boots_dirty_nor_gl_1k.jpg": "ab4afe5620a55ce7cbb7b791992a6cb2",
+      "rubber_boots_dirty_diff_1k.jpg": "cc4184c4749d12ee5e56c6ddfd7a51db",
+      "rubber_boots_dirty_arm_1k.jpg": "edac8b0409217c3ac003e9e4d35dc296",
+      "rubber_boots.bin": "7c6d47a128a1703b2875208b9a6c5422"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "vintage_binocular",
+     "files": {
+      "vintage_binocular.gltf": "2ba7c6afeb4bcbb6cf13ce4647f36c4a",
+      "vintage_binocular_nor_gl_1k.jpg": "49564da1940b1fa6761b418bbe64b8e5",
+      "vintage_binocular_diff_1k.jpg": "7f73d0ccd665971fd42f2e1df73abfd0",
+      "vintage_binocular_arm_1k.jpg": "7385747d83f8cb176a14cad092ae0507",
+      "vintage_binocular.bin": "764157ca1122661fb551098c0488c44b"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "small_lpg_tank",
+     "files": {
+      "small_lpg_tank.gltf": "1660bf4ea12c6ed9fd7523a54720c54a",
+      "small_lpg_tank_nor_gl_1k.jpg": "11d55dbb80f58c0eb3e344f32c6ea307",
+      "small_lpg_tank_diff_1k.jpg": "074120d4d0db683233da0ccd6db6680a",
+      "small_lpg_tank_arm_1k.jpg": "7a8c9b8ff1eb2a921ae46e2d768f9c4e",
+      "small_lpg_tank.bin": "786464f59e40ece95700db135626de59"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "metal_jerrycan",
+     "files": {
+      "metal_jerrycan.gltf": "bd328cec77ebf1c6889abba620abc4b6",
+      "metal_jerrycan_nor_gl_1k.jpg": "659b660e67aafc748364fa9d8a23059e",
+      "metal_jerrycan_diff_1k.jpg": "d265ad6d7ae3583dbd1212743092ecc7",
+      "metal_jerrycan_arm_1k.jpg": "b1aa1ec8f9944e784b64ef64e3b0f7f1",
+      "metal_jerrycan.bin": "10b2255555debf5e8e0effb5735b2a39"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "fern_02",
+     "files": {
+      "fern_02.gltf": "cf276874d37bfb73c299504a6b355b77",
+      "fern_02_arm_1k.jpg": "1bbb2b22951f450720d28e17d93a2987",
+      "fern_02_diff_1k.jpg": "82c18a6cfd5ae91c37c0e078f591181c",
+      "fern_02_nor_gl_1k.jpg": "43aed63dff79554f6064627515afd9d7",
+      "fern_02.bin": "c061e9255f7d36ae9ce0e92ef3e100b2"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "weed_plant_02",
+     "files": {
+      "weed_plant_02.gltf": "7716ffcf325cbec5c433085a0c0e5f1f",
+      "weed_plant_02_nor_gl_1k.jpg": "1f58acb112882c7d0eb7b7d8e58d65c0",
+      "weed_plant_02_diff_1k.jpg": "147c346358cf123ca50473cf05df7b86",
+      "weed_plant_02_arm_1k.jpg": "ef589b514bd7515ded97f81466e27dd8",
+      "weed_plant_02.bin": "31440e5d2ad17eff90fcf83f3dbe989e"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "nettle_plant",
+     "files": {
+      "nettle_plant.gltf": "474e138cdee694335ca4270ac43f9d49",
+      "nettle_plant_arm_1k.jpg": "7244d9f04fdc0b53212c3d38f5a215b4",
+      "nettle_plant_nor_gl_1k.jpg": "471821200314d7eee64cbd35bf3e5bd0",
+      "nettle_plant_diff_1k.jpg": "efa546b37e9a8669b214b1fea1422892",
+      "nettle_plant.bin": "975cb59d9f42871bb448de70aeecbc01"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "periwinkle_plant",
+     "files": {
+      "periwinkle_plant.gltf": "7a736c4dc3906ea9dbed2baacf6c0b7d",
+      "periwinkle_plant_nor_gl_1k.jpg": "10e7ee6a4ccf292564237c2b31a5a4be",
+      "periwinkle_plant_diff_1k.jpg": "32b2cba340cf12c976f0fb4c26cc5721",
+      "periwinkle_plant_arm_1k.jpg": "3c9e09319e49893167ea0ab009b09526",
+      "periwinkle_plant.bin": "dd2ff3280b0d69c3b03fed2753a6ee84"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "dry_branches_medium_01",
+     "files": {
+      "dry_branches_medium_01.gltf": "bd6d60dff97c59a80d770f94f23b566b",
+      "dry_branches_medium_01_arm_1k.jpg": "a0c5fface8ffdf81a806fcd5cf05788f",
+      "dry_branches_medium_01_diff_1k.jpg": "2b01d9d1613c88496250f64828566f7c",
+      "dry_branches_medium_01_nor_gl_1k.jpg": "d374fbbd8c4829310104cce0de7cd826",
+      "dry_branches_medium_01.bin": "10de852c8bf38e3f3ca5fb1d6c8de9d0"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_barrels_01",
+     "files": {
+      "wooden_barrels_01.gltf": "1228b95423a5430d74d238284fad724e",
+      "wooden_barrels_01_barrel02_nor_gl_1k.jpg": "21e88f8d945b0a3b6861debe9db58a9f",
+      "wooden_barrels_01_barrel02_arm_1k.jpg": "20a7bccad7bf899a8a4b18c73cd74dc9",
+      "wooden_barrels_01_barrel01_arm_1k.jpg": "19e643936381b9ff0b5d3a17f41f590f",
+      "wooden_barrels_01_pieces_nor_gl_1k.jpg": "1f580f7f8ce6fa21694c6048bad318c4",
+      "wooden_barrels_01.bin": "6c1dbd45bc5f0b1e726a7343fae0fbdb",
+      "wooden_barrels_01_barrel01_nor_gl_1k.jpg": "21c030448f574a298f22a7edd2b5e176",
+      "wooden_barrels_01_pieces_diff_1k.jpg": "9469a5822acae4616d98ca5fc2af97d2",
+      "wooden_barrels_01_barrel01_diff_1k.jpg": "8387b4843c9331f8dd7935a5034d3d38",
+      "wooden_barrels_01_barrel02_diff_1k.jpg": "5b3f9026ba99f55e3f9397e2e8818945",
+      "wooden_barrels_01_pieces_arm_1k.jpg": "4dc69d91b60da91029acf8e0706e4b33"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "small_wooden_table_01",
+     "files": {
+      "small_wooden_table_01.gltf": "716b66952dc473d09a3ac5f48ef50a68",
+      "small_wooden_table_01_arm_1k.jpg": "a208088048520cc6d774316c3b49cd53",
+      "small_wooden_table_01.bin": "d4384b662a532853084edd70adb16ed5",
+      "small_wooden_table_01_diff_1k.jpg": "cc2a3aad1992a1cb09dd407def42d102",
+      "small_wooden_table_01_nor_gl_1k.jpg": "f0165b5497307f371746815d7bd5d526"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_stool_01",
+     "files": {
+      "wooden_stool_01.gltf": "6a3c9169ce7ade1796efca8b88c75c50",
+      "wooden_stool_01_diff_1k.jpg": "11e0ab4da421bf248e8d9de2c34a95fb",
+      "wooden_stool_01_rough_1k.jpg": "339c0ab3c8c1618a0ebcd281004ea5ba",
+      "wooden_stool_01.bin": "883e9617a69e90be7e19447dca83041c",
+      "wooden_stool_01_nor_gl_1k.jpg": "99541327d77d7f8a740aad45ff86760f"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "wooden_stool_02",
+     "files": {
+      "wooden_stool_02.gltf": "44db244a27f82a7a8536c689e2995e79",
+      "wooden_stool_02_diff_1k.jpg": "5a4c15920d70db2a54f98160bf65b32b",
+      "wooden_stool_02_nor_gl_1k.jpg": "0ca081d4d50b73f0e4e02b8586c7638d",
+      "wooden_stool_02_arm_1k.jpg": "09abba658e10d55597bde0b7a1cd6912",
+      "wooden_stool_02.bin": "ea27eb52e71c40319d9ca108843b19a0"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "Rockingchair_01",
+     "files": {
+      "Rockingchair_01.gltf": "be16c0788ccab5a881425e8b2857439d",
+      "Rockingchair_01_diff_1k.jpg": "39a5b09e0349f2dc6892d4c827c1cc45",
+      "Rockingchair_01_nor_gl_1k.jpg": "35bb8e3e3395cd6e189110b1c04caf59",
+      "Rockingchair_01_arm_1k.jpg": "a3c5ee77580f0d833d643394baa00716",
+      "Rockingchair_01.bin": "cd7cd396a8acd87802321d51cbe79725"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "painted_wooden_shelves",
+     "files": {
+      "painted_wooden_shelves.gltf": "00af5933b9b5abbc4cad88eede28225c",
+      "painted_wooden_shelves_nor_gl_1k.jpg": "2a1f2f0dd9fd556ca8809fd7a133bf3d",
+      "painted_wooden_shelves.bin": "964b327c4effc165624d160cdf2ee96c",
+      "painted_wooden_shelves_arm_1k.jpg": "e97521e691aa2c5c15fa5634e7bdef8a",
+      "painted_wooden_shelves_diff_1k.jpg": "42dc5354c0626a2e13619f8df6fc260f"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "painted_wooden_bench",
+     "files": {
+      "painted_wooden_bench.gltf": "784a49250144aa5299a93c1f3b6968d7",
+      "painted_wooden_bench_diff_1k.jpg": "60c7d0f34f52b1003345d318e35f468d",
+      "painted_wooden_bench_nor_gl_1k.jpg": "08b74bebcff262c14beae35a4f7b3405",
+      "painted_wooden_bench_arm_1k.jpg": "754ecc7f47b1e5d032e45e22334954f1",
+      "painted_wooden_bench.bin": "ed331b50f955852f007313c1a75c2e2d"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "worn_metal_rack",
+     "files": {
+      "worn_metal_rack.gltf": "1e6ab13765080f11751b2843e2e4c321",
+      "worn_metal_rack_nor_gl_1k.jpg": "6e9c6ca272eff7828cc0afd88960adb1",
+      "worn_metal_rack_diff_1k.jpg": "3f69d57964eb7e67899611de63ba6588",
+      "worn_metal_rack_arm_1k.jpg": "32a956dcffe9745b1d95970b0bf58e5a",
+      "worn_metal_rack.bin": "d7e62674d4846c5899323efd9c549f55"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "vintage_wooden_drawer_01",
+     "files": {
+      "vintage_wooden_drawer_01.gltf": "88e36661f5a778b4b5b2c4a3715c4e11",
+      "vintage_wooden_drawer_01_nor_gl_1k.jpg": "7210d2ca1ee093feb03758e21589c04f",
+      "vintage_wooden_drawer_01_diff_1k.jpg": "983becd2ca5b299d5ff79b25cafbd78e",
+      "vintage_wooden_drawer_01_arm_1k.jpg": "c51e23395d1dac759b4e433a54e8f934",
+      "vintage_wooden_drawer_01.bin": "61ea9192d2199cd76f54623942b5bde4"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "can_rusted",
+     "files": {
+      "can_rusted.gltf": "7c889968e168cac6b98bf4b08af35fd9",
+      "can_rusted_diff_1k.jpg": "24b33db877edaec5188dce65173c0b21",
+      "can_rusted_nor_gl_1k.jpg": "ed5ad746cce6b3c445a38027ff362c15",
+      "can_rusted.bin": "a94d22d809af22247da3db093645a1d7",
+      "can_rusted_arm_1k.jpg": "c0244295d1e9d94070676a1bcd72c482"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "chess_set",
+     "files": {
+      "chess_set.gltf": "ceac1016348f797f3db112e3e70a96a4",
+      "chess_set_pieces_white_nor_gl_1k.jpg": "4cacfbb2e652cd1fd68ad599fda9c7b7",
+      "chess_set_pieces_black_nor_gl_1k.jpg": "c0a6bf5918cc47fbc7ef70e7bcd44b1a",
+      "chess_set_pieces_black_arm_1k.jpg": "5bd1040c1f5b9155c4a857084f8fae9b",
+      "chess_set_board_diff_1k.jpg": "6387bd6ddb53994016f0463e83e2c50a",
+      "chess_set_board_nor_gl_1k.jpg": "521b8b19abf4f1aa3cc20105f00eac97",
+      "chess_set_board_arm_1k.jpg": "dbd91f4091f0eccadbde324cae25c159",
+      "chess_set.bin": "815ae6d5becbcdd836b29b0d644bba95",
+      "chess_set_pieces_white_arm_1k.jpg": "fda5fe9413f4ab708a25eb425b1bdd37",
+      "chess_set_pieces_black_diff_1k.jpg": "cc4bbdc39ed8877c74dfad206284a106",
+      "chess_set_pieces_white_diff_1k.jpg": "d71daf8e6465bf04c63992eaa185e1d1"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "street_rat",
+     "files": {
+      "street_rat.gltf": "b6bf11e09d7a1efe0f03d4913216546c",
+      "street_rat_nor_gl_1k.jpg": "a750181da724f3b6f9594868c95678fb",
+      "street_rat_diff_1k.jpg": "de1c29cf4020629b4d9479b84b1d4f2a",
+      "street_rat.bin": "f7cf930cf7af0c11283938250bdeb197",
+      "street_rat_arm_1k.jpg": "d56f60a7ba19fc823713337906ea9b70"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "street_lamp_02",
+     "files": {
+      "street_lamp_02.gltf": "94023fbd7e6392d9276d91ca36c00144",
+      "street_lamp_02_diff_1k.jpg": "381097a4c700b86b1c8f7e0d115b1a0a",
+      "street_lamp_02_arm_1k.jpg": "d4d49b0153762ebe5ccde8e87af87dd5",
+      "street_lamp_02.bin": "5c89269a65d65cdb33d018012f003ef7",
+      "street_lamp_02_nor_gl_1k.jpg": "39389c9a5c2c467ea559ac3ad3a03218"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "folding_wooden_stool",
+     "files": {
+      "folding_wooden_stool.gltf": "a19174156f8a643c4f2cb14345beb204",
+      "folding_wooden_stool_nor_gl_1k.jpg": "599b7f28e1f37de954e103deb03bca88",
+      "folding_wooden_stool.bin": "d80f2c158986ebd3f343e19156d691fb",
+      "folding_wooden_stool_diff_1k.jpg": "d3810ba0c43af48a0fb0039a52f28ca8",
+      "folding_wooden_stool_arm_1k.jpg": "2251302db3afb4b81293e593f1feb4ae"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "bark_debris_01",
+     "files": {
+      "bark_debris_01.gltf": "fb8033c97ecda56330815ca1e8d944ae",
+      "bark_debris_01_arm_1k.jpg": "6eaf9f99f8e4c9f8d7a5424c1ad276ee",
+      "bark_debris_01.bin": "2ccb9e30747a8e33b354b0e242386e96",
+      "bark_debris_01_diff_1k.jpg": "35ede1acf485d0b70bee810829ea977e",
+      "bark_debris_01_nor_gl_1k.jpg": "466940d4520a89476211446a451e9271"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "tree_stump_01",
+     "files": {
+      "tree_stump_01.gltf": "fedfc620634a8dbaf6345413b13abe1a",
+      "tree_stump_01.bin": "acb292727949126b92e58217fd50fca9",
+      "tree_stump_01_diff_1k.jpg": "c71fe60400276a37b8847048cbec3720",
+      "tree_stump_01_nor_gl_1k.jpg": "cc2a3c6e4682a521b15cccc61a416bbf",
+      "tree_stump_01_arm_1k.jpg": "09b7aa228dccb93f5cf4188ba5530578"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "lightbulb_01",
+     "files": {
+      "lightbulb_01.gltf": "986746bdf4c993214512761ae5efb301",
+      "lightbulb_01_diff_1k.jpg": "754718705441e6924a6a8c72d0de88a6",
+      "lightbulb_01.bin": "e4db6889652c52d164e649b1101ebffd",
+      "lightbulb_01_nor_gl_1k.jpg": "42fa73f5c93d4d89fe6094a4127475c6",
+      "lightbulb_01_arm_1k.jpg": "21b7d5796114fe012c9866da9e2cb041",
+      "lightbulb_01_emissive_1k.jpg": "2ede5ca5a42ed8d1e510d35bcc535565"
+     }
+    },
+    {
+     "kind": "models",
+     "name": "brass_candleholders",
+     "files": {
+      "brass_candleholders.gltf": "c813a8f9856bcab38f87da3ca8aef74d",
+      "brass_candleholders_03_arm_1k.jpg": "679498824b44b9745329c07a33a72445",
+      "brass_candleholders_03_nor_gl_1k.jpg": "93384d7e37ff13a50b4cf6ec108bc6d9",
+      "brass_candleholders_flame_diff_1k.jpg": "e03f12b1e6cb00ebbcf72dbe68370d34",
+      "brass_candleholders_candles_nor_gl_1k.jpg": "5245cfc43c3e9ac52990b65d7c9e2d2f",
+      "brass_candleholders_candles_arm_1k.jpg": "7cfc5157dec680365b92b45ae4d1340a",
+      "brass_candleholders_02_arm_1k.jpg": "7f9e6b7d4e7c2f1debfbbc9a062f5dce",
+      "brass_candleholders_01_diff_1k.jpg": "27a666093ce421d4200c1dab13356436",
+      "brass_candleholders_03_diff_1k.jpg": "f78d864f46a832d39c06303ca8aa5da9",
+      "brass_candleholders_01_nor_gl_1k.jpg": "8631362fee28487f801c851b7a9254dc",
+      "brass_candleholders_02_nor_gl_1k.jpg": "5747f3304a49c81ccf1191224f56f4cb",
+      "brass_candleholders_02_diff_1k.jpg": "8cff396b57f26ae7e54e99c5547162f3",
+      "brass_candleholders_candles_diff_1k.jpg": "0945ff49048efed6df37564563012a7a",
+      "brass_candleholders_01_arm_1k.jpg": "8c97455ce6143e39d8185d7096f8b17b",
+      "brass_candleholders.bin": "ea4f625bd0ef542c0026bbcf61370b71"
+     }
+    },
+    {
+     "kind": "hdri",
+     "name": "overcast_soil_puresky_2k",
+     "files": {
+      "overcast_soil_puresky_2k.hdr": "877caf0680d7269037995f6567a67103"
+     }
+    },
+    {
+     "kind": "hdri",
+     "name": "kloofendal_overcast_puresky_2k",
+     "files": {
+      "kloofendal_overcast_puresky_2k.hdr": "26462123fc5ce757a331553d05e4db37"
+     }
+    }
+   ]
+  },
+  {
+   "site": "Google Fonts",
+   "licence": "SIL Open Font License 1.1, texts next to the fonts",
+   "assets": [
+    {
+     "kind": "font",
+     "name": "Mynerve"
+    },
+    {
+     "kind": "font",
+     "name": "GFS Didot"
+    }
+   ]
+  },
+  {
+   "site": "MakeHuman base mesh",
+   "licence": "CC0 1.0",
+   "assets": [
+    {
+     "kind": "body",
+     "name": "base.obj, for the hands and the people of the town"
+    }
+   ]
+  }
+ ],
+ "made here": [
+  "houses, cliffs, bridges, lift, coffee pot and cloth: Art/Ledge/*.py",
+  "sounds and radio tunes: Client/Assets/Ledge/LedgeSound.cs",
+  "canvas, paper, board, wool and skin pictures"
+ ]
+}

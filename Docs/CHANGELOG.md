@@ -18,6 +18,8 @@ document, so a squashed or amended branch can move a hash without changing what 
 - `Art/Worlds/`, `Docs/Design/images/worlds/`: six different world designs as quick Blender scenes, for the owner to choose from.
 - `Art/Worlds/mix*.py`: the owner's mix of worlds 1, 3 and 4 with notes from their site game, three sketches.
 - `Art/Worlds/mix_grey.py`, `mix_gorge.py`, `mix_ledge.py`, `mix_plot.py`: the owner's correction, the cliff town all in grey and visibly fake.
+- `Client/Assets/Ledge/`, `Art/Ledge/`: one very small finished piece, a coffee house on the cliff, as a program of its own. It replaces the rough grey day, which the owner found ugly and empty.
+- `Art/provenance-ledge.json`: its sources, all CC0 or open font licences.
 - `Art/provenance-city.json`, `Art/provenance-people.json`: licences. The pickup is CC BY 4.0 and its author must be credited.
 - Checks: 556 server tests, 208 EditMode tests, a Windows build, camera probes in three modes; the corner was seen in pictures only.
 

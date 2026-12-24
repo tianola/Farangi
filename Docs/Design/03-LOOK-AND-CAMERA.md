@@ -38,7 +38,28 @@ On 2026-12-24 the owner asked for a different design, "not just colours and grad
 
 **Recommended: 2, with the cliff of 1 at the edge of the map.** It keeps the chosen realism and gives the farm a purpose. Its cost is foliage, which phones need thinned.
 
-## The grey town in the gorge, waiting for the owner
+## The coffee house on the ledge, waiting for the owner
+
+On 2026-12-24 the owner played a rough day in the grey town and rejected how it looked: ugly, boring, far too simple, no detail. The world must be full, rich and detailed, with an interesting and living art style. They then asked for one very small, real piece of it first, to see whether they like it.
+
+![From the counter](images/ledge/1-counter.jpg)
+![The terrace](images/ledge/2-terrace.jpg)
+![The town](images/ledge/3-town.jpg)
+
+The first and third are from the running program, the second from the same scene in the Unity editor. None is a sketch.
+
+**The art style is still open.** Later the same day, before seeing this piece, the owner said the graphics so far do not please them much and asked whether the style can change once the game code exists. Game code must therefore not depend on this look. This piece is one candidate.
+
+Known flaw: when the lantern is raised one can see through part of the coat sleeve.
+
+- The place is a coffee house of about 4 by 3 metres and its terrace, on a ledge of the cliff, at dusk, with 716 houses across and below.
+- Objects are scanned real ones (Poly Haven, CC0). Houses, cliffs, bridges, lift, coffee pot and people are made by the scripts in `Art/Ledge/`.
+- The town stays grey, as the owner liked. Warm light, wood, copper and one red telephone give the near things their colour.
+- Light that bounces is calculated beforehand; the lamp, the stove, the coals and the lantern are live.
+- What there is to do: light the stove, make Greek coffee over embers, send it across on a rope, read the notes, answer the telephone, and a short strange story.
+- First person only, Windows only. Phones need fewer triangles, smaller textures and touch controls; none of that is measured.
+
+## The grey town in the gorge (its houses stay, its plain shapes were rejected)
 
 On 2026-12-24 the owner looked at the mix below and kept two things: the town that hangs on two huge cliffs with houses on top of each other, and the grey, fake look of its last picture, which they liked most. They rejected the colours and the rest of the art of the other two pictures. These are 3D sketches (`Art/Worlds/mix_grey.py`), not screenshots of the game.
 

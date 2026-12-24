@@ -33,8 +33,11 @@ Left from the start of the sample (2026-12-24):
 
 - **The owner compares the first realistic corner with the target picture.** Nothing else of task 7 starts before the yes.
   The owner asked for other realistic moods the same day; five were photographed (`CornerLooks.cs`). They then asked for a different design, not only other colours: six worlds
-  (`Docs/Design/images/worlds/`, `03-LOOK-AND-CAMERA.md`) were sketched. They picked a mix of 1, 3 and 4 with notes from their site game; of it they kept the cliff town and the grey, fake look. Three sketches of that grey town wait for a yes.
+  (`Docs/Design/images/worlds/`, `03-LOOK-AND-CAMERA.md`) were sketched. They picked a mix of 1, 3 and 4 with notes from their site game; of it they kept the cliff town and the grey, fake look. A rough grey day was then made playable and rejected as ugly, boring and without detail.
   Known gaps against the target: no person, scooters, palm or police car; flat hills; grey mirrors; one sleeve hard to see.
+- **The owner reads the plan of the game** (https://claude.ai/artifact/UwndqoCZp4B631kGeDejnH, 2026-12-24): a farm on the edge of a gorge, six layers below it, an ascent that takes colours, sounds and names. They asked for the feel of Made in Abyss, with an original world, and for a plan first. Nothing more is built before their yes.
+- **The art style is open.** Keep rules and story apart from models, textures and light, so the look can be replaced.
+- **The owner plays the coffee house on the ledge and says whether they like the look** (`Art/Ledge/README.md`). One very small finished piece, asked for before anything larger. Not done in it: touch and gamepad controls, phone settings, co-op, saving, and a listening test by a person.
 - **The street is 547,000 triangles as one mesh.** It must be split and thinned before it can run on a phone.
 - **The bicycle gets a server correction of up to 0.44 m** in the networked first-person probe, seen as a 0.2 m jump.
 

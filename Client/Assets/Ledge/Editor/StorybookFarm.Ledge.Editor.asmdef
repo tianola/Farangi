@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Ledge.Editor",
+  "rootNamespace": "StorybookFarm.Ledge",
+  "references": ["StorybookFarm.Ledge", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.Editor", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"]
+}

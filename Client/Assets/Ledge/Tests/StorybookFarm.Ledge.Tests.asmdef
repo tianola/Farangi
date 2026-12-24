@@ -1,0 +1,8 @@
+{
+  "name": "StorybookFarm.Ledge.Tests",
+  "rootNamespace": "StorybookFarm.Ledge.Tests",
+  "references": ["StorybookFarm.Ledge"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}
