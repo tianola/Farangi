@@ -35,6 +35,43 @@ namespace StorybookFarm.Client.Tests
             return count;
         }
 
+        // Quitting destroys the scene in any order, so the view can outlive its own objects.
+        [Test] public void Disposing_after_the_scene_is_gone_does_not_throw()
+        {
+            WithView((view, root) =>
+            {
+                view.Apply(new FarmSnapshot { enemies = new[] { new EnemySnapshot { id = 1, kind = "wolf", alive = true,
+                    health = 10, maxHealth = 10 } } }, null);
+                Object.DestroyImmediate(root.Find("Gameplay markers").gameObject);
+                Assert.DoesNotThrow(() => view.Dispose());
+            });
+        }
+
+        [Test] public void Disposing_removes_every_marker()
+        {
+            WithView((view, root) =>
+            {
+                view.Dispose();
+                Assert.That(root.Find("Gameplay markers"), Is.Null);
+            });
+        }
+
+        [Test] public void The_cottage_keeps_only_the_door_its_building_has()
+        {
+            WithView((view, root) =>
+            {
+                view.Apply(new FarmSnapshot { interiors = new[]
+                {
+                    new InteriorSnapshot { id = "cottage", name = "Homestead cottage", doorX = -7, doorZ = 3, open = true },
+                    new InteriorSnapshot { id = "shop", name = "Shop", doorX = 20, doorZ = 30, open = true }
+                } }, null);
+                var cottage = root.Find("Gameplay markers/Door cottage");
+                var shop = root.Find("Gameplay markers/Door shop");
+                Assert.That(cottage, Is.Not.Null);
+                Assert.That(cottage.childCount, Is.EqualTo(shop.childCount - 1), "only the door panel is left out");
+            });
+        }
+
         [Test] public void Every_new_kind_gets_a_body_and_a_health_bar()
         {
             WithView((view, root) =>

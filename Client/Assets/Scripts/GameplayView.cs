@@ -152,9 +152,9 @@ namespace StorybookFarm.Client
             var holder = new GameObject("Door " + def.id).transform;
             holder.SetParent(root, false);
             holder.position = new Vector3(def.doorX, 0, def.doorZ);
-            // The hillside cabin's own building (OpenWorldView) has a door, so a kit door panel
+            // The cabin and the cottage are drawn with a door of their own, so a kit door panel
             // here would stand in front of it like a second one; the glow and lantern still mark it.
-            var drawnByBuilding = def.id == HomeFocus.CabinId;
+            var drawnByBuilding = def.id == HomeFocus.CabinId || def.id == HomeFocus.CottageId;
             if (!drawnByBuilding && kit.Models.Spawn("Town/wall-door", holder, Vector3.zero, 0f, 2.4f) == null)
             {
                 s.Box("Door frame", new Vector3(0, 1.1f, 0), new Vector3(1.5f, 2.2f, .2f), p.Wood, holder);
@@ -330,15 +330,9 @@ namespace StorybookFarm.Client
 
         public void Dispose()
         {
-            if (vehicle != null) Object.Destroy(vehicle.gameObject);
-            foreach (var view in nodes.Values) Object.Destroy(view.gameObject);
-            foreach (var view in enemies.Values) Object.Destroy(view.gameObject);
-            foreach (var view in critters.Values) Object.Destroy(view.gameObject);
-            foreach (var view in npcs.Values) Object.Destroy(view.gameObject);
-            foreach (var poi in pois.Values) Object.Destroy(poi.gameObject);
-            foreach (var door in doors.Values) Object.Destroy(door);
             interior.Dispose();
-            Object.Destroy(root.gameObject);
+            // Every marker is a child of root. On quit Unity may have destroyed them all already.
+            if (root != null) StorybookPalette.DestroyNow(root.gameObject);
         }
 
         private sealed class NodeView
