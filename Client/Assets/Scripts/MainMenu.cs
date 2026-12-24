@@ -25,7 +25,7 @@ namespace StorybookFarm.Client
                 save.farmers.Length == 1 ? " · " + save.farmers[0] :
                 save.farmers.Length == 2 ? " · " + save.farmers[0] + " and " + save.farmers[1] :
                 " · " + save.farmers[0] + " and " + (save.farmers.Length - 1) + " others";
-            var line = "Day " + save.day + " of " + (string.IsNullOrEmpty(save.season) ? "the year" : save.season) +
+            var line = "Day " + (save.seasonDay > 0 ? save.seasonDay : save.day) + " of " + (string.IsNullOrEmpty(save.season) ? "the year" : save.season) +
                        " · " + save.coins + " coins · " + save.plots + " beds" + farmers;
             return save.online > 0 ? line + "\n" + save.online + (save.online == 1 ? " farmer is" : " farmers are") + " in the valley now." : line;
         }

@@ -74,6 +74,7 @@ namespace StorybookFarm.Client
             var clock = Pill("Clock plate", root, topRight, new Vector2(190, 44), Edge(topRight, new Vector2(190, 44), 14, 12), HudPlate);
             clockText = Lit(Caption(clock, "", 14, HudInk, TextAnchor.MiddleLeft, 10, 18));
             clockText.supportRichText = true;
+            clockText.resizeTextForBestFit = true; clockText.resizeTextMinSize = 10; clockText.resizeTextMaxSize = 14;
             // One square says the line to the valley is alive. Nothing else on screen repeats it.
             var dot = Pill("Connection dot", clock.transform, topRight, new Vector2(8, 8), new Vector2(-9, -9), Moss);
             connImage = dot.GetComponent<Image>();
@@ -305,7 +306,7 @@ namespace StorybookFarm.Client
             if (line == null) return;
             var cut = line.IndexOf('\n');
             var styled = cut < 0 ? "<b>" + line + "</b>" :
-                "<b>" + line.Substring(0, cut) + "</b>\n<size=14>" + line.Substring(cut + 1) + "</size>";
+                "<b>" + line.Substring(0, cut) + "</b>\n" + line.Substring(cut + 1);
             Set(ref lastClock, clockText, styled);
         }
 

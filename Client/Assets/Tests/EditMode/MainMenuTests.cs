@@ -34,6 +34,14 @@ namespace StorybookFarm.Client.Tests
         }
 
         [Test]
+        public void The_summary_dates_an_old_farm_by_the_day_of_its_season()
+        {
+            var save = Played(0, "Iris");
+            save.day = 2822; save.seasonDay = 2;
+            Assert.That(MenuText.Summary(save), Does.StartWith("Day 2 of Spring"));
+        }
+
+        [Test]
         public void The_summary_names_a_crowd_briefly_and_says_who_is_online()
         {
             Assert.That(MenuText.Summary(Played(0, "Iris", "Mira")), Does.EndWith("Iris and Mira"));

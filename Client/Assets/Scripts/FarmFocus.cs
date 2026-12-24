@@ -516,7 +516,7 @@ namespace StorybookFarm.Client
             var hour = Mathf.FloorToInt(world.hour);
             var minute = Mathf.FloorToInt((world.hour - hour) * 60f);
             var line = (world.night ? "Night " : "Day ") + hour.ToString("00") + ":" + minute.ToString("00") +
-                       "  ·  " + world.seasonName + " " + (world.day + 1);
+                       "  ·  " + world.seasonName + " " + (world.seasonDay > 0 ? world.seasonDay : world.day + 1);
             // Seasons change growth and yield on the server, so the clock line says which way the
             // beds are running instead of leaving the player to notice a 40 s vs 109 s timer.
             if (world.harvestYield > 0)
