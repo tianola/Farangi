@@ -83,6 +83,40 @@ namespace StorybookFarm.Client.Tests
             Assert.That(camera.transform.position.z, Is.EqualTo(-5f).Within(.01f));
         }
 
+        [Test] public void A_post_between_the_head_and_the_camera_does_not_move_it()
+        {
+            var rig = Rig(CameraMode.Far, out var player);
+            Settle(rig, player);
+            Wall(new Vector3(0f, 2f, -2f));
+            wall.transform.localScale = new Vector3(.22f, 6f, .22f);
+            Settle(rig, player);
+            Assert.That(camera.transform.position.z, Is.EqualTo(-5f).Within(.01f));
+        }
+
+        [Test] public void Walking_past_the_corner_of_a_house_never_throws_the_camera()
+        {
+            foreach (var mode in new[] { CameraMode.Close, CameraMode.Far })
+            {
+                var rig = Rig(mode, out var player);
+                player.Feet = new Vector3(-6f, 0f, 0f);
+                rig.Snap(player);
+                Wall(new Vector3(4f, 2f, -1.5f));
+                Settle(rig, player);
+                var last = camera.transform.position;
+                var farthest = 0f;
+                for (var t = 0f; t < 3f; t += Frame)
+                {
+                    player.Feet += Vector3.right * (3.5f * Frame);
+                    rig.Tick(camera, player, Frame);
+                    farthest = Mathf.Max(farthest, Vector3.Distance(last, camera.transform.position));
+                    last = camera.transform.position;
+                    Assert.That(last.x > .1f && last.z < -1.45f, Is.False, mode + " looked from behind the wall");
+                }
+                Assert.That(farthest / Frame, Is.LessThan(CameraProbeMetric.PosSpeedLimit(3.5f) + 6f), mode.ToString());
+                Object.DestroyImmediate(wall);
+            }
+        }
+
         [Test] public void Pressed_against_a_wall_the_body_steps_out_of_the_picture()
         {
             var rig = Rig(CameraMode.Close, out var player);

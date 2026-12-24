@@ -55,6 +55,7 @@ namespace StorybookFarm.Client
         private float probeGlobalMaxPosStep;
         private string probeMaxPosPhase = string.Empty;
         private float probeMaxPosDt;
+        private string probeBlocker = "nothing";
         private float probeMaxCorrection;
         private int probeGlobalSpikes;
         private int probeHitches;
@@ -208,6 +209,8 @@ namespace StorybookFarm.Client
                 probeGlobalMaxPosStep = posStep;
                 probeMaxPosPhase = ProbeScript[Mathf.Max(0, probePhase)].name;
                 probeMaxPosDt = dt;
+                var blocker = (sample?.Camera as Sample.PlayerCamera)?.Blocker ?? default;
+                probeBlocker = blocker.collider == null ? "nothing" : blocker.collider.name + blocker.point + " head=" + predicted;
             }
             // A frame longer than 50 ms is a hitch (the screenshot capture itself stalls a frame),
             // not camera jitter: at a fixed follow rate the camera legitimately covers more ground
@@ -237,6 +240,7 @@ namespace StorybookFarm.Client
                     " maxStep=" + probeGlobalMaxStep.ToString("0.000") + "deg" +
                     " maxJerk=" + probeGlobalMaxJerk.ToString("0") + "deg/s" +
                     " maxPosStep=" + probeGlobalMaxPosStep.ToString("0.000") + "m" +
+                    " blockedBy=" + probeBlocker +
                     " at=" + probeMaxPosPhase + "/" + probeMaxPosDt.ToString("0.000") + "s" +
                     " maxCorrection=" + probeMaxCorrection.ToString("0.000") + "m" +
                     " spikes=" + probeGlobalSpikes +

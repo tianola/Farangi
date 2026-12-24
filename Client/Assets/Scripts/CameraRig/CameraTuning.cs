@@ -23,6 +23,7 @@ namespace StorybookFarm.Client.Sample
         // The head the camera turns around, and the ball that must fit between it and the camera.
         public const float HeadHeight = 1.62f, Ball = .3f;
         public const float ReturnSeconds = .4f, ChangeSeconds = .25f;
+        public const float SeeAheadSeconds = .6f, WallHalfWidth = .6f;
         public const float BodyHiddenBelow = .8f;
         public const float SwingAfterSeconds = 1.2f, SwingRate = 2.2f;
         public const float CarBehindSeconds = .25f, CarGlanceSeconds = 1f, CarGlance = 110f;
