@@ -39,7 +39,7 @@ namespace StorybookFarm.Rim
             return _means.TryGetValue(map, out var mean) ? mean : Color.grey;
         }
 
-        private static Material Leaf(string name, string light, string dark, string other, float through = .8f, float vein = .5f, float dry = .06f, float spec = .10f, float sway = 1f, string dried = "8A5A22") => Mat(name, "Leaf", m => { m.SetColor("_Light", Hex(light)); m.SetColor("_Dark", Hex(dark)); m.SetColor("_Other", Hex(other)); m.SetColor("_Dry", Hex(dried)); m.SetFloat("_Through", through); m.SetFloat("_Vein", vein); m.SetFloat("_DryOn", dry); m.SetFloat("_Spec", spec); m.SetFloat("_Sway", sway); m.SetFloat("_Cull", 0); });
+        internal static Material Leaf(string name, string light, string dark, string other, float through = .8f, float vein = .5f, float dry = .06f, float spec = .10f, float sway = 1f, string dried = "8A5A22") => Mat(name, "Leaf", m => { m.SetColor("_Light", Hex(light)); m.SetColor("_Dark", Hex(dark)); m.SetColor("_Other", Hex(other)); m.SetColor("_Dry", Hex(dried)); m.SetFloat("_Through", through); m.SetFloat("_Vein", vein); m.SetFloat("_DryOn", dry); m.SetFloat("_Spec", spec); m.SetFloat("_Sway", sway); m.SetFloat("_Cull", 0); });
         private static Material Glow(string name, Color core, Color rim, Color second, float kinds = 0f, bool pane = false, float flicker = .1f, string map = null) => Mat(name, "Glow", m => { m.SetColor("_Core", core); m.SetColor("_Rim", rim); m.SetColor("_Second", second); m.SetFloat("_Kinds", kinds); m.SetFloat("_Pane", pane ? 1 : 0); m.SetFloat("_Flicker", flicker); if (map != null) m.SetTexture("_Map", Tex(map)); });
 
         private static Material Surface(string name)

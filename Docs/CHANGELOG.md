@@ -7,6 +7,14 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-25 - the gorge grows: meadow, wood, crags and townspeople
+
+- `Art/Gorge/kit.py`: 46 sculpted shapes in three finenesses each.
+- `Client/Assets/Gorge/GorgeGreen.cs`, `Editor/GorgeField.cs`: 70 thousand copies drawn together by cells; `GorgeCrowd.cs`: 35 people on the floors of the town.
+- `Client/Assets/Rim/Shaders/`: the solid, leaf and glow shaders can draw many copies at once. The small corner does not use it.
+- `GorgeMap.cs`: three trees of the farm are solid now.
+- Checked: server tests 660/660, EditMode 240/240, keys, one explorer day and one courier day in the built program with 0 wrong; 112 frames a second at 1920x1080 over a whole day at normal speed.
+
 ## 2026-12-25 - the base of the gorge game, playable alone
 
 - `Shared/Runtime/Gorge/`: rules, map, words and saving, with no Unity in them; `Tests/Gorge/` lives whole days with three styles of play.

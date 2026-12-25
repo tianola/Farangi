@@ -65,6 +65,8 @@ namespace StorybookFarm.Gorge
         {
             var u = At(Xs, x, out var i); var best = 0; var gap = 1e9f; for (var j = 0; j < Ys.Length; j++) { var g = Mathf.Abs(Y(i, j, far) - y); if (g < gap) { gap = g; best = j; } } var t = far ? _far : _near; var d = Mathf.Lerp(t[i, best], t[i + 1, best], u); return far ? 45f - d : d;
         }
+        /// <summary>How high the top of the other side stands.</summary>
+        public float Top(float x) { var u = At(Xs, x, out var i); return Mathf.Lerp(_farTop[i], _farTop[i + 1], u); }
         /// <summary>Whether a box stays out of every way.</summary>
         public bool Free(float x0, float x1, float y0, float y1, float z0, float z1) { foreach (var r in _rooms) if (x1 > r.X0 && x0 < r.X1 && y1 > r.Y0 && y0 < r.Y1 && z1 > r.Z0 && z0 < r.Z1) return false; return true; }
 
@@ -74,7 +76,7 @@ namespace StorybookFarm.Gorge
         {
             var out_ = Mathf.Max(Smooth(21f, 46f, Mathf.Abs(x + 0f)), Smooth(25.5f, 48f, -z)); var h = out_ * (6f + 5f * Noise(x * .05f, z * .05f)); return h + (1f - out_) * .035f * Noise(x * .8f, z * .8f);
         }
-        private static float Worn(float x, float z)
+        public static float Worn(float x, float z)
         {
             // Bare earth: around the beds, and the paths feet have made between door, well, beds, rim and cable car.
             var v = 1f - Smooth(.2f, 1.6f, Mathf.Max(Mathf.Abs(x + 11.9f) - 5f, Mathf.Abs(z + 14.9f) - 3.9f)); foreach (var (a, b) in new[] { (new Vector2(13f, -14f), new Vector2(3f, -9f)), (new Vector2(3f, -9f), new Vector2(-4.5f, -14.8f)), (new Vector2(3f, -9f), new Vector2(2.5f, 1.6f)), (new Vector2(-4.5f, -14.8f), new Vector2(-8f, -13f)), (new Vector2(3f, -9f), new Vector2(-8f, -1.2f)), (new Vector2(-8f, -1.2f), new Vector2(-16.5f, -.2f)) }) { var p = new Vector2(x, z); var t = Mathf.Clamp01(Vector2.Dot(p - a, b - a) / (b - a).sqrMagnitude); var bend = .5f * Noise(x * .3f, z * .3f); v = Mathf.Max(v, 1f - Smooth(.45f, 1.25f, (p - Vector2.Lerp(a, b, t)).magnitude + bend)); }
@@ -103,7 +105,7 @@ namespace StorybookFarm.Gorge
             }
         }
 
-        // ---- what grows ----
+        // ---- what grows on the houses ----
 
         private static Vector3 Any(float up = .2f) { var v = UnityEngine.Random.onUnitSphere; v.y = Mathf.Abs(v.y) + up; return v.normalized; }
         public static void Fern(Pile p, Vector3 at, Vector3 out_, float size, string mat = "fern")
@@ -117,43 +119,6 @@ namespace StorybookFarm.Gorge
         public static void Hanging(Pile p, Vector3 at, float long_, Vector3 out_)
         {
             var n = Mathf.Max(3, (int)(long_ * 2.2f)); var way = new Vector3[n + 1]; var x = Pile.R(0f, 9f); for (var i = 0; i <= n; i++) { var t = i / (float)n; way[i] = at + Vector3.down * (long_ * t) + out_ * (.10f + .12f * Mathf.Sin(t * 5f + x)) + Vector3.right * (.12f * Mathf.Sin(t * 7f + x)); } p.Tube("stem", way, t => .012f * (1f - .6f * t), 3, .5f, .6f); foreach (var c in way) for (var k = 0; k < 3; k++) p.Leaf("creeper", c, Any() + Vector3.down * .9f + out_ * .4f, out_, Pile.R(.09f, .18f), Pile.R(.07f, .11f), .2f, .6f, .9f, 1);
-        }
-        public static void Tree(Pile p, Vector3 at, float tall, float lean, int leaves)
-        {
-            var tips = new List<Vector3>(); void Grow(Vector3 from, Vector3 way, float long_, float thick, int deep)
-            {
-                const int n = 6; var w = new Vector3[n + 1]; w[0] = from; var d = way.normalized; for (var i = 1; i <= n; i++) { d = (d + new Vector3(Pile.R(-.26f, .26f), Pile.R(-.08f, .16f), Pile.R(-.26f, .26f))).normalized; w[i] = w[i - 1] + d * (long_ / n); } p.Tube("bark", w, t => thick * Mathf.Lerp(1f, .55f, t) * (deep == 0 ? 1f + .8f * Mathf.Pow(1f - t, 6f) : 1f), deep == 0 ? 10 : 6, 0f, .55f);
-                if (deep >= 3) { tips.Add(w[n]); tips.Add(w[n / 2]); return; } var c = deep == 0 ? 4 : 3; for (var k = 0; k < c; k++) { var a = k * 6.283f / c + Pile.R(-.5f, .5f); Grow(w[n - (k % 2)], d * .7f + new Vector3(Mathf.Cos(a), Pile.R(.05f, .5f), Mathf.Sin(a)), long_ * Pile.R(.5f, .7f), thick * .52f, deep + 1); }
-            }
-            Grow(at, new Vector3(lean, 1f, Pile.R(-.2f, .2f)), tall * .45f, tall * .032f, 0); foreach (var t in tips) for (var k = 0; k < leaves / tips.Count; k++) p.Leaf("crown", t + UnityEngine.Random.insideUnitSphere * tall * .13f, Any(-.2f), Vector3.up, Pile.R(.26f, .46f), Pile.R(.16f, .26f), .3f, .7f, Pile.R(.5f, 1f), 2);
-        }
-
-        public IEnumerable<(string name, Pile pile)> Grow()
-        {
-            UnityEngine.Random.InitState(5); Pile.Dice = new System.Random(5);
-            // grass on the farm, in squares so that what is behind the eye costs nothing
-            for (var x = -40; x < 40; x += 8) for (var z = -48; z < 8; z += 8)
-            {
-                var p = new Pile(); for (var k = 0; k < 420; k++)
-                {
-                    float gx = x + Pile.R(0f, 8f), gz = z + Pile.R(0f, 8f); if (gz > Front(gx, 0f, false) - .15f || gx > 7.6f && gx < 18.4f && gz > -22.4f && gz < -13.6f) continue; if (gz > .1f && Mathf.Abs(gx) > 5f) continue; var worn = Worn(gx, gz); if (Pile.R(0f, 1f) < worn * 1.15f || Pile.R(-.7f, 1f) > Noise(gx * .2f, gz * .2f) + .75f) continue; var at = new Vector3(gx, Hill(gx, Mathf.Min(0f, gz)) - .02f, gz); var high = Pile.R(.10f, .24f) * (1f + .9f * Smooth(17f, 26f, Mathf.Max(Mathf.Abs(gx), -gz)));
-                    for (var b = 0; b < 7; b++) p.Leaf("grass", at + new Vector3(Pile.R(-.09f, .09f), 0f, Pile.R(-.09f, .09f)), new Vector3(Pile.R(-.5f, .5f), 1f, Pile.R(-.5f, .5f)), UnityEngine.Random.onUnitSphere, high * Pile.R(.7f, 1.3f), .016f, .22f, .9f, .95f, 2); if (k % 9 == 0) p.Leaf("broad", at, Any(.1f), Vector3.up, Pile.R(.12f, .24f), .10f, .2f, .3f, .8f, 2); if (k % 46 == 0) Fern(p, at, Vector3.zero, Pile.R(.35f, .7f));
-                }
-                if (!p.Empty) yield return ("Grass " + x + " " + z, p);
-            }
-            // ferns on ledges and creepers over the rock, thick above, gone by the backs of the houses
-            for (var side = 0; side < 2; side++) for (var x = -48; x < 48; x += 16) for (var y = 16; y > -84; y -= 16)
-            {
-                var far = side == 1; if (!far && y > 4) continue; var p = new Pile(); var many = (int)(80 * Mathf.Lerp(.25f, 1f, Smooth(-60f, -12f, y))); for (var k = 0; k < many; k++)
-                {
-                    float gx = x + Pile.R(0f, 16f), gy = y - Pile.R(0f, 16f); if (!far && gy > -.4f || far && gy > 20f) continue; var out_ = far ? Vector3.back : Vector3.forward; var z = Front(gx, gy, far); var at = new Vector3(gx, gy, z) - out_ * .04f; if (!Free(gx - .4f, gx + .4f, gy - .3f, gy + .5f, z - .5f, z + .5f)) continue;
-                    if (k % 5 < 2) Fern(p, at, out_ * .7f, Pile.R(.4f, 1.1f), k % 3 == 0 ? "broad" : "fern"); else { var l = Pile.R(1f, 4.5f); if (Free(gx - .4f, gx + .4f, gy - l, gy, z - .4f, z + .4f)) Hanging(p, at + out_ * .15f, l, out_); }
-                }
-                if (!p.Empty) yield return ("Wall plants " + side + " " + x + " " + y, p);
-            }
-            var edge = new Pile(); for (var x = -44f; x < 44f; x += .7f) if (Mathf.Abs(x - 9.5f) > 5.2f && Mathf.Abs(x + 16.5f) > 2.6f && Mathf.Abs(x + 8f) > 1.6f) { var z = Front(x, -.4f, false); Hanging(edge, new Vector3(x, Hill(x, 0f) - .1f, z + .02f), Pile.R(.5f, 2.2f), Vector3.forward); } yield return ("Edge plants", edge);
-            var trees = new (float x, float z, float tall, float lean)[] { (-5.4f, -3.2f, 7.5f, .35f), (19.6f, -11f, 8f, -.2f), (-19.8f, -21f, 9f, .2f), (6f, -24.5f, 9f, 0f), (-13f, -27f, 10f, .1f), (22f, -25f, 11f, -.1f), (-25f, -9f, 9f, .1f), (26f, -5f, 9f, .1f), (-1f, -29f, 11f, 0f), (13f, -29f, 10f, .1f), (-30f, -20f, 11f, 0f), (31f, -17f, 10f, 0f) };
-            foreach (var t in trees) { var p = new Pile(); Tree(p, new Vector3(t.x, Hill(t.x, t.z) - .1f, t.z), t.tall, t.lean, 4200); yield return ("Tree " + t.x, p); } for (var k = 0; k < 14; k++) { var x = -62f + k * 9f + Pile.R(-3f, 3f); var p = new Pile(); At(Xs, x, out var i); Tree(p, new Vector3(x, _farTop[i] + .3f, 47.5f - _far[i, 0]), Pile.R(6f, 11f), Pile.R(-.4f, .4f), 1500); yield return ("Far tree " + k, p); }
         }
     }
 }

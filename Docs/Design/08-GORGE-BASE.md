@@ -18,6 +18,16 @@ Farm at the rim, hanging town at -16 to -34 m, the fronts at -52 m and a ledge a
 parcels; buy and sell; pay the instalment; read notes; answer the telephones; climb ladders and ropes; ride two cable cars; send finds
 up by basket. Going up costs breath from the town and colours from the fronts. Food of one's own and sleep give them back.
 
+## What grows and what stands about
+
+`Art/Gorge/kit.py` sculpts 46 shapes (grass, ferns, flowers, mushrooms, vines, roots, stones, crags, eight trees), each in three
+finenesses: `blender -b --factory-startup -P Art/Gorge/kit.py -- <out> [kinds]`, about a minute. A copy of the result is in
+`Artifacts/gorge-source/Kit` of the main checkout; pass it as `-Kit`. `Editor/GorgeField.cs` decides where the 70 thousand copies
+stand and writes them to one file. `GorgeGreen` draws them, many at once, by cells of a few metres; `GorgeGreen.Rich` is how far
+detail reaches and is the setting to turn down on a phone. `GorgeCrowd` moves 35 townspeople who have no part in the rules.
+
+In the editor `GorgeGreen.Draw` has to be called before every single picture request, or the copies are missing from the picture.
+
 ## Checking it
 
 `Art/Gorge/gorge.ps1` makes the scene and its pictures (`-Method Windows` builds the program). `Art/Gorge/play.ps1` plays the built
@@ -28,7 +38,7 @@ Heavy tests (`Tests/Gorge`) run in the xunit collection `Gorge heavy`, apart fro
 
 ## Known gaps, 2026-12-25
 
-- The large world is plainer than the small corner: smooth hills, thin grass, simple rock, one kind of tree, few people.
+- The ledges far below (-68 to -78 m) are still bare rock. Houses share one plank style.
 - One player. No touch controls, no phone build (the Android module is not installed), no quality levels.
 - Layers 3 to 6, the ending, home improvements, shady jobs and chases are not built.
 - The sound has not been heard by a person in this scene. The numbers have been balanced by an automatic player only.

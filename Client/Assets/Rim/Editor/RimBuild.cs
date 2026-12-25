@@ -23,9 +23,9 @@ namespace StorybookFarm.Rim
         internal static string Raw => Arg("-rimRaw");
         internal static Material M(string n) { if (!Mats.TryGetValue(n, out var m) || m == null) Mats[n] = m = Surface(n); return m; }
 
-        internal static (Mesh, Material[]) Load(string name)
+        internal static (Mesh, Material[]) Load(string name, string folder = null)
         {
-            using var f = new BinaryReader(File.OpenRead(Path.Combine(Raw, name + ".msh"))); var parts = f.ReadInt32(); var points = new List<Point>(); var index = new List<int[]>(); var mats = new List<Material>();
+            using var f = new BinaryReader(File.OpenRead(Path.Combine(folder ?? Raw, name + ".msh"))); var parts = f.ReadInt32(); var points = new List<Point>(); var index = new List<int[]>(); var mats = new List<Material>();
             uint Snorm(Vector3 v) { uint B(float x) => (byte)(sbyte)Mathf.RoundToInt(Mathf.Clamp(x, -1f, 1f) * 127f); return B(v.x) | B(v.y) << 8 | B(v.z) << 16; }
             for (var k = 0; k < parts; k++)
             {

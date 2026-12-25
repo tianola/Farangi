@@ -18,6 +18,8 @@ Shader "Rim/Glow"
             Name "Forward" Tags { "LightMode" = "UniversalForward" } Cull Off
             HLSLPROGRAM
             #pragma target 4.5
+            #pragma multi_compile_instancing
+            #pragma instancing_options assumeuniformscaling
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Rim.hlsl"

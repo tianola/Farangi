@@ -8,7 +8,7 @@ namespace StorybookFarm.Gorge
     /// <summary>Everything people built: decks, stairs, bridges, ladders, cable cars, houses and painted fronts.</summary>
     internal sealed class GorgeTimber
     {
-        public readonly List<(Vector3 at, float reach, float power, Color colour)> Lamps = new List<(Vector3, float, float, Color)>(); private static readonly Color Warm = new Color(1f, .66f, .34f), Stage = new Color(.92f, .80f, .62f);
+        public readonly List<(Vector3 at, float reach, float power, Color colour)> Lamps = new List<(Vector3, float, float, Color)>(); private static readonly Color Warm = new Color(1f, .66f, .34f), Stage = new Color(.92f, .80f, .62f); public readonly List<Bounds> Homes = new List<Bounds>();
         private readonly GorgePlace _place; private readonly GorgeRock _rock; private static float R(float a, float b) => Pile.R(a, b);
         public GorgeTimber(GorgePlace place, GorgeRock rock) { _place = place; _rock = rock; }
 
@@ -145,7 +145,7 @@ namespace StorybookFarm.Gorge
             Pile.Dice = new System.Random(21); var piles = new Dictionary<(int, int, int), Pile>(); for (var side = 0; side < 2; side++) for (var row = 0; row < 24; row++) for (var col = 0; col < 24; col++)
             {
                 var far = side == 1; var y = (far ? 15f : -3.4f) - row * 4.5f + R(-1.5f, 1.3f); var x = -62f + col * 5.1f + R(-1.5f, 1.5f) + row % 2 * 2.4f; if (y < -88f || !far && y > -3f) continue; if (Mathf.Abs(x) > 40f && Pile.Dice.Next(2) == 0) continue; var fronts = y < -41f; var tall = R(2.9f, 5f) + (Pile.Dice.Next(5) == 0 ? 1.7f : 0f); var wide = R(2.4f, 4f); var deep = R(1.7f, 2.7f); if (fronts && Pile.Dice.Next(3) == 0 || !far && y + tall > -1.4f) continue;
-                var z = 0f; foreach (var (dx, dy) in new[] { (0f, 0f), (-wide * .5f, 0f), (wide * .5f, 0f), (0f, tall) }) z += _rock.Front(x + dx, y + dy, far) / 4f; var out_ = far ? -1f : 1f; var back = z - out_ * .55f; var front = back + out_ * (fronts ? 1.3f : deep + .7f); if (!_rock.Free(x - wide * .5f - .5f, x + wide * .5f + .5f, y - 2f, y + tall + .8f, Mathf.Min(back, front), Mathf.Max(back, front) + 0f)) continue;
+                var z = 0f; foreach (var (dx, dy) in new[] { (0f, 0f), (-wide * .5f, 0f), (wide * .5f, 0f), (0f, tall) }) z += _rock.Front(x + dx, y + dy, far) / 4f; var out_ = far ? -1f : 1f; var back = z - out_ * .55f; var front = back + out_ * (fronts ? 1.3f : deep + .7f); if (!_rock.Free(x - wide * .5f - .5f, x + wide * .5f + .5f, y - 2f, y + tall + .8f, Mathf.Min(back, front), Mathf.Max(back, front) + 0f)) continue; var room = new Bounds(); room.SetMinMax(new Vector3(x - wide * .5f - .3f, y - .3f, Mathf.Min(back, front) - .2f), new Vector3(x + wide * .5f + .3f, y + tall + .5f, Mathf.Max(back, front) + .3f)); Homes.Add(room);
                 var key = (side, Mathf.FloorToInt(x / 20f), Mathf.FloorToInt(y / 16f)); if (!piles.TryGetValue(key, out var p)) piles[key] = p = new Pile(); var yaw = far ? 180f : 0f;
                 if (fronts) { Front(p, new Vector3(x, y, z + out_ * .75f), yaw, wide, tall, true); p.Box("wood#trim", new Vector3(x, y - .08f, z + out_ * .3f), Quaternion.identity, new Vector3(wide + .3f, .1f, 1.9f), .2f); }
                 else

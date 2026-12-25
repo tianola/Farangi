@@ -19,9 +19,18 @@ float3 RimSway(float3 w, float sway, float seed)
     w.xz += d * (slow * .6 + .5 + quick) * gust * sway * _RimWind.z * .16; w.y -= sway * sway * gust * _RimWind.z * .03 * (1. + slow); w.xz += float2(-d.y, d.x) * quick * sway * _RimWind.z * .10;
     float3 q = w - _RimTouch.xyz; float l = length(q.xz), push = saturate(1. - l / .75) * saturate(1.3 - abs(q.y - .2)) * saturate(sway * 3.) * _RimTouch.w; w.xz += q.xz / max(l, .05) * push * .22; w.y -= push * .10; return w;
 }
+float2 _RimGrow; // copies of one shape: how far they reach, and how quickly they sink into the ground on the way there
+float3 RimPlace(In i, out float own)
+{
+    float3 w = TransformObjectToWorld(i.p.xyz); own = 0;
+    #ifdef INSTANCING_ON
+    float3 o = UNITY_MATRIX_M._m03_m13_m23; own = RimHash(o.xz * 3.7 + o.y); if (_RimGrow.x > 0) w = lerp(o, w, saturate((_RimGrow.x - distance(o, _WorldSpaceCameraPos)) * _RimGrow.y));
+    #endif
+    return w;
+}
 Mid RimVert(In i, float sway)
 {
-    Mid o; UNITY_SETUP_INSTANCE_ID(i); float3 w = TransformObjectToWorld(i.p.xyz); w = RimSway(w, i.c.r * sway, i.e.x); o.w = w; o.n = TransformObjectToWorldNormal(i.n); o.h = TransformWorldToHClip(w); o.c = i.c; o.uv = float4(i.uv, i.e); o.o = i.p.xyz; o.on = i.n; return o;
+    Mid o; UNITY_SETUP_INSTANCE_ID(i); float own; float3 w = RimPlace(i, own); i.e.x = frac(i.e.x + own); w = RimSway(w, i.c.r * sway, i.e.x); o.w = w; o.n = TransformObjectToWorldNormal(i.n); o.h = TransformWorldToHClip(w); o.c = i.c; o.uv = float4(i.uv, i.e); o.o = i.p.xyz; o.on = i.n; return o;
 }
 struct Clay { float3 albedo, n, glow; float ao, wrap, spec, gloss, through, cold; };
 float3 RimLit(Clay s, float3 w, float2 screen)

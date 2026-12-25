@@ -19,9 +19,9 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public sealed class GorgeLook : MonoBehaviour
     {
-        public NamedPart[] Parts = new NamedPart[0], Templates = new NamedPart[0]; public GorgeMood[] Moods = new GorgeMood[0]; public GorgeMood Day, Dusk; public RimAir Air; public Camera View; public Volume Grade; public RimSound Sound;
+        public NamedPart[] Parts = new NamedPart[0], Templates = new NamedPart[0]; public GorgeMood[] Moods = new GorgeMood[0]; public GorgeMood Day, Dusk; public RimAir Air; public Camera View; public Volume Grade; public RimSound Sound; public GorgeCrowd Crowd;
         private readonly Dictionary<string, GameObject> _parts = new Dictionary<string, GameObject>(), _templates = new Dictionary<string, GameObject>(), _live = new Dictionary<string, GameObject>(); private readonly Dictionary<string, string> _what = new Dictionary<string, string>();
-        private readonly Dictionary<string, GorgeActor> _actors = new Dictionary<string, GorgeActor>(); private GorgeGame _game; private Vignette _vignette; private AudioLowPassFilter _muffle; private float _grey, _deaf, _tired; private readonly Dictionary<string, Quaternion> _rest = new Dictionary<string, Quaternion>(); private int _steps;
+        private readonly Dictionary<string, GorgeActor> _actors = new Dictionary<string, GorgeActor>(); private GorgeGame _game; private Vignette _vignette; private AudioLowPassFilter _muffle; private float _grey, _deaf, _tired, _now; private readonly Dictionary<string, Quaternion> _rest = new Dictionary<string, Quaternion>(); private int _steps;
 
         /// <summary>The way a basket goes up to the farm: out over the gorge, up, and in at the edge.</summary>
         public static Vector3[] HoistWay(GorgePlace place, string id) { P3 a = place.Spot(id).At, b = place.Spot("hoist0").At; return new[] { new Vector3(a.x, a.y, a.z), new Vector3(a.x, a.y + 2.2f, 12.5f), new Vector3(a.x, Mathf.Max(a.y + 3f, -20f), 12.5f), new Vector3(b.x, Mathf.Max(a.y + 3f, -19f), 12.5f), new Vector3(b.x, -3f, 12.5f), new Vector3(b.x, b.y, b.z + 1.9f) }; }
@@ -57,6 +57,7 @@ namespace StorybookFarm.Gorge
             foreach (var b in s.beds) { var crop = System.Array.Find(GorgeItems.Crops, c => c.Id == b.crop); var stage = crop == null ? null : "crop/" + b.crop + "/" + (b.days >= crop.Days ? 2 : b.days > 0 ? 1 : 0); Put("bed/" + b.id, stage, b.id); var wet = Part("wet/" + b.id); if (wet != null && wet.activeSelf != b.wet) wet.SetActive(b.wet); }
             foreach (var f in _game.Place.Spots) if (f.Kind == "find") { string item = null; foreach (var x in s.finds) if (x.spot == f.Id) item = x.item; Put(f.Id, item == null ? null : "find/" + item, f.Id); }
             var swing = Quaternion.Euler(Mathf.Sin(Time.time * 1.3f) * 3f, 0f, Mathf.Sin(Time.time * .9f) * 7f); foreach (var r in _rest) _parts[r.Key].transform.rotation = swing * r.Value;
+            if (Crowd != null) Crowd.Show(s.clock, _now = Mathf.Abs(s.day * 1440f + s.clock - _now) > .5f ? s.day * 1440f + s.clock : Mathf.Lerp(_now + step, s.day * 1440f + s.clock, .05f), step, _actors.TryGetValue(me, out var near) ? near.At : Vector3.down * 999f);
             var own = _game.Find(me); if (own != null) Toll(own.body, step); Settle(View.transform.position.y, _game.State.clock);
             if (Sound != null && _actors.TryGetValue(me, out var self) && self.Steps != _steps) { _steps = self.Steps; Sound.Step(own.body.y < -1f, self.Courier.Pace); }
         }

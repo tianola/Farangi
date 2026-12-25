@@ -40,6 +40,8 @@ Shader "Rim/Solid"
             Name "Forward" Tags { "LightMode" = "UniversalForward" } Cull [_Cull]
             HLSLPROGRAM
             #pragma target 4.5
+            #pragma multi_compile_instancing
+            #pragma instancing_options assumeuniformscaling
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -78,6 +80,8 @@ Shader "Rim/Solid"
             Name "ShadowCaster" Tags { "LightMode" = "ShadowCaster" } ZWrite On ColorMask 0 Cull [_Cull]
             HLSLPROGRAM
             #pragma target 4.5
+            #pragma multi_compile_instancing
+            #pragma instancing_options assumeuniformscaling
             #pragma vertex ShadowVert
             #pragma fragment Black
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -89,6 +93,8 @@ Shader "Rim/Solid"
             Name "DepthOnly" Tags { "LightMode" = "DepthOnly" } ZWrite On ColorMask R Cull [_Cull]
             HLSLPROGRAM
             #pragma target 4.5
+            #pragma multi_compile_instancing
+            #pragma instancing_options assumeuniformscaling
             #pragma vertex DepthVert
             #pragma fragment Black
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
