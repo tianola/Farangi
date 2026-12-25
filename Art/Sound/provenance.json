@@ -8710,5 +8710,282 @@
   "tool": "pedalboard",
   "variant": 3,
   "velocity": 125
+ },
+ "Hands/bucket_clank_0.wav": {
+  "instrument": "ClangSynth",
+  "kind": "bucket.clank",
+  "seconds": 1.2,
+  "sha": "6a1867999796",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/bucket_clank_1.wav": {
+  "instrument": "ClangSynth",
+  "kind": "bucket.clank",
+  "seconds": 1.2,
+  "sha": "0fe62c071241",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/bucket_clank_2.wav": {
+  "instrument": "ClangSynth",
+  "kind": "bucket.clank",
+  "seconds": 1.2,
+  "sha": "0fe62c071241",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/bucket_clank_3.wav": {
+  "instrument": "ClangSynth",
+  "kind": "bucket.clank",
+  "seconds": 1.2,
+  "sha": "ce178fb8bbf5",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/bucket_splash_0.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "bucket.splash",
+  "seconds": 1.0,
+  "sha": "aaf44e4424c9",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/bucket_splash_1.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "bucket.splash",
+  "seconds": 1.0,
+  "sha": "095129175381",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/bucket_splash_2.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "bucket.splash",
+  "seconds": 1.0,
+  "sha": "1cc95ca484dc",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/bucket_splash_3.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "bucket.splash",
+  "seconds": 1.0,
+  "sha": "b04775da3fdd",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/crank_loop.wav": {
+  "instrument": "numpy+filters",
+  "kind": "crank.loop",
+  "seconds": 3.75,
+  "sha": "928ca2cf13c9",
+  "tool": "pedalboard"
+ },
+ "Hands/oar_in_0.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.in",
+  "seconds": 0.55,
+  "sha": "cb38c8ef3aff",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/oar_in_1.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.in",
+  "seconds": 0.55,
+  "sha": "371294fb7ece",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/oar_in_2.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.in",
+  "seconds": 0.55,
+  "sha": "665cf4c86536",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/oar_in_3.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.in",
+  "seconds": 0.55,
+  "sha": "ea42115e56d4",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/oar_out_0.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.out",
+  "seconds": 0.7,
+  "sha": "7081da9c5244",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/oar_out_1.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.out",
+  "seconds": 0.7,
+  "sha": "de80c261a78b",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/oar_out_2.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.out",
+  "seconds": 0.7,
+  "sha": "9a4ab205c65c",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/oar_out_3.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "oar.out",
+  "seconds": 0.7,
+  "sha": "c6f97e87db72",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/oarlock_0.wav": {
+  "instrument": "numpy+filters",
+  "kind": "oar.lock",
+  "seconds": 0.55,
+  "sha": "83e37bbe3480",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/oarlock_1.wav": {
+  "instrument": "numpy+filters",
+  "kind": "oar.lock",
+  "seconds": 0.55,
+  "sha": "56ba0619fbeb",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/oarlock_2.wav": {
+  "instrument": "numpy+filters",
+  "kind": "oar.lock",
+  "seconds": 0.55,
+  "sha": "813e1b8436aa",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/oarlock_3.wav": {
+  "instrument": "numpy+filters",
+  "kind": "oar.lock",
+  "seconds": 0.55,
+  "sha": "426ae34bd652",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/ratchet_0.wav": {
+  "instrument": "GenericDrum+ClangSynth",
+  "kind": "crank.ratchet",
+  "seconds": 0.22,
+  "sha": "d450ca54de82",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/ratchet_1.wav": {
+  "instrument": "GenericDrum+ClangSynth",
+  "kind": "crank.ratchet",
+  "seconds": 0.22,
+  "sha": "33e83b172daf",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/ratchet_2.wav": {
+  "instrument": "GenericDrum+ClangSynth",
+  "kind": "crank.ratchet",
+  "seconds": 0.22,
+  "sha": "12b52fc075a8",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/ratchet_3.wav": {
+  "instrument": "GenericDrum+ClangSynth",
+  "kind": "crank.ratchet",
+  "seconds": 0.22,
+  "sha": "c06e8edceb76",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/rope_grab_0.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "rope.grab",
+  "seconds": 0.3,
+  "sha": "266d2d09eb07",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/rope_grab_1.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "rope.grab",
+  "seconds": 0.3,
+  "sha": "cc2da8f6a026",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/rope_grab_2.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "rope.grab",
+  "seconds": 0.3,
+  "sha": "b79eee1fa379",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/rope_grab_3.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "rope.grab",
+  "seconds": 0.3,
+  "sha": "928eac379fec",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/rope_slip_0.wav": {
+  "instrument": "numpy+filters",
+  "kind": "rope.slip",
+  "seconds": 0.7,
+  "sha": "1112066642bf",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/rope_slip_1.wav": {
+  "instrument": "numpy+filters",
+  "kind": "rope.slip",
+  "seconds": 0.7,
+  "sha": "6c8d0c7a2e4b",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/rope_slip_2.wav": {
+  "instrument": "numpy+filters",
+  "kind": "rope.slip",
+  "seconds": 0.7,
+  "sha": "1f305ab09e95",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/rope_slip_3.wav": {
+  "instrument": "numpy+filters",
+  "kind": "rope.slip",
+  "seconds": 0.7,
+  "sha": "4eb9ddcef668",
+  "tool": "pedalboard",
+  "variant": 3
+ },
+ "Hands/rope_strain_loop.wav": {
+  "instrument": "numpy+filters",
+  "kind": "rope.strain.loop",
+  "seconds": 4.75,
+  "sha": "0f4f3a5b6105",
+  "tool": "pedalboard"
+ },
+ "Hands/water_hull_loop.wav": {
+  "instrument": "numpy+filters",
+  "kind": "water.hull.loop",
+  "seconds": 5.75,
+  "sha": "bebb90f4c598",
+  "tool": "pedalboard"
  }
 }
