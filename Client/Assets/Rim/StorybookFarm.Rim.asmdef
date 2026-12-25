@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Rim",
+  "rootNamespace": "StorybookFarm.Rim",
+  "references": ["Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime", "UnityEngine.UI"],
+  "autoReferenced": true
+}

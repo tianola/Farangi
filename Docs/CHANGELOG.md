@@ -7,6 +7,15 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-25 - one corner in the look the owner asked for
+
+- `Art/Rim/`: scripts that sculpt a mossy balcony over the abyss: rock, tree, plants, houses, courier, creature, paper people, telephone.
+- `Client/Assets/Rim/`: the corner as a program of its own, with painted light, thick air, walking, a close camera behind the player and worked-out sound.
+- `Art/provenance-rim.json`: 14 surfaces from Poly Haven, CC0, repainted.
+- Game rules sit in `RimRules.cs`, apart from models, textures and light, so the look can be replaced.
+- The built program crashed on opening while three components shared one file; each now has its own.
+- Checked: EditMode 240/240, an automatic player with 0 wrong, a keyboard and mouse check with 0 wrong, 62 frames a second at 3440x1440 on the owner's PC (drawn at 57% of the size and sharpened), 73 at 1920x1080.
+
 ## 2026-12-24 - the sample begins: land, cameras and the first corner (b7364fc, 1d7934a and this commit)
 
 - `Server`, `Shared`, `Client`: the parts every sample task shares, switched on with `--Farm:Sample=true`; off by default.

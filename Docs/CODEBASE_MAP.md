@@ -165,6 +165,7 @@ Editor (`Client/Assets/Editor`):
 | `CornerLooks.cs` | five other realistic moods for the same corner: island, rain, neon, film, mountain |
 | `CornerReview.cs` | photographs the first realistic corner in four lights (`Art/Corner/README.md`); needs `Assets/Corner`, which is not in git |
 | `../Ledge/` | the coffee house on the ledge, a program of its own (`Art/Ledge/README.md`): `LedgeGame` flow, `LedgeDay` story steps, `LedgeBrew` coffee, `LedgePlan` where one can walk, `Editor/LedgeBuild` makes the scene, the light and the Windows build |
+| `../Rim/` | the corner at the rim in the owner's direction, a program of its own (`Art/Rim/README.md`): `RimRules` walking, camera room, creature and paper people without any look in them, `RimGame` flow, `RimCourier`, `RimCreature` and `RimPerson` move the figures (one component per file, or the built scene is damaged), `RimSound` works out every sound, `Shaders/` the painted light and the air, `Editor/RimBuild` makes the scene and the Windows build |
 | `StorybookSceneBuilder.cs` | creates/saves the playable scene |
 | `StorybookPaintPass.cs` | bakes the painted surface textures into `Resources` |
 

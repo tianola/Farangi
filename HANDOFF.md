@@ -2,7 +2,7 @@
 
 > **Start here.** Read this page, then `Docs/OPEN_WORK.md` (what is open, in order) and
 > `Docs/CHANGELOG.md` (what changed, newest first). Run `git status` before you touch anything:
-> the working tree can hold another agent's uncommitted work (see §4). Updated 2026-12-24.
+> the working tree can hold another agent's uncommitted work (see §4). Updated 2026-12-25.
 > The long body this file used to carry is kept word for word in `Docs/HANDOFF_HISTORY.md`.
 
 ## 1. What this project is
@@ -27,6 +27,7 @@ published, and observable through the wire snapshot.
 | `Play-Fresh.cmd` | **runs end to end** on 2026-12-24, twice, the second time over a leftover server | `LocalData/fresh-build.log`; server and player rebuilt, menu up, farm joined, save file unchanged |
 | Sample, first corner | **waiting for the owner's yes** since 2026-12-24 | `Art/Corner/README.md`; 20 PC and 20 phone-setting pictures in `Artifacts/corner-source/pictures`. The phone pictures were drawn on the PC, no phone was used |
 | Sample, coffee house on the ledge | **waiting for the owner's yes** since 2026-12-24; replaces the first corner and the rough grey day as the look to judge | `Art/Ledge/README.md`; sources in `Artifacts/ledge-source` of the main checkout, program in `Play/Kafeneio/Kafeneio.exe`; an automatic player finishes it in 254 s at 69 frames a second on the owner's PC; EditMode 225/225. Building is paused until the owner accepts the game plan (`Docs/OPEN_WORK.md`) |
+| Sample, corner at the rim | **waiting for the owner's yes** since 2026-12-25; the owner approved building it that day, and it is now the look to judge | `Art/Rim/README.md`; sources in `Artifacts/rim-source` of the main checkout, program in `Play/Gonia/Gonia.exe`; automatic player 0 wrong, 62 frames a second at 3440x1440 on the owner's PC; EditMode 240/240 |
 | Unity EditMode (earlier) | **172/172** on 2026-12-05 (batch, editor closed) | `Artifacts/editmode-20261205b.xml`. The first run (`editmode-20261205.xml`) was 161/162 (the first run, before other threads added tests): `FarmFocusTests.ClockLineNamesTheSeasonAndHowItTreatsTheBeds` still expected the old one-line clock; the working-tree `FarmFocus.cs` now writes two lines, so the test was updated to match. Commit that test together with `FarmFocus.cs`. |
 | Scenario harness | **10/10 on 2026-12-24**, profile included | 10/10 on 2026-12-11 is `Artifacts/scenarios/run-20261212-010856/`. The old `profile` failure (p99 112 ms against 75 ms, `run-20261205-005956/`) was the cumulative percentile carrying the cold start forward; the tail check now reads each sample's own window against the same budget. `Docs/PERFORMANCE.md` top section. |
 | Short soak (4 game hours) | 1 pass, 1 memory-slope fail, 1 short run with no rest cycle | `Artifacts/soak/run-20261205-163949` (pass, 41.7 MB/h), `run-20261205-163517` (fail, 1284 MB/h, no heap cap) |

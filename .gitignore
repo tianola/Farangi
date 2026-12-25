@@ -50,3 +50,8 @@ Client/Assets/Ledge/Made*
 Client/Assets/Ledge/Textures*
 Client/Assets/Ledge/Sky*
 Client/Assets/Ledge/Scene*
+
+# The corner at the rim: everything sculpted or painted by Art/Rim comes back from its scripts.
+Client/Assets/Rim/Made*
+Client/Assets/Rim/Textures*
+Client/Assets/Rim/Scene*

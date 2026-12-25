@@ -1,0 +1,145 @@
+{
+ "retrieved": "2026-12-24",
+ "note": "Everything downloaded for the corner at the rim. paint.py repaints these photographs as brush strokes; plants, rock, houses and figures are sculpted by the scripts in Art/Rim. The seven paper people are the owner's own drawings from their site. Raw and finished files stay out of git; Artifacts/rim-source in the main checkout holds a copy.",
+ "sources": [
+  {
+   "site": "Poly Haven",
+   "licence": "CC0 1.0",
+   "page": "https://polyhaven.com/a/<name>",
+   "assets": [
+    {
+     "kind": "textures",
+     "name": "bark_willow",
+     "files": {
+      "bark_willow_diff_2k.jpg": "83d9b8f937142151313dc21270ff15f9",
+      "bark_willow_nor_gl_2k.jpg": "5ec97758109361e8630e90ae00f414d2",
+      "bark_willow_disp_2k.jpg": "872acf5178628554c888b2869f99fdff"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "bark_brown_02",
+     "files": {
+      "bark_brown_02_diff_2k.jpg": "11a2a6039bb5b93f12dcf1689838545b",
+      "bark_brown_02_nor_gl_2k.jpg": "39db6c4574fb58de1ad164442e9d6287",
+      "bark_brown_02_disp_2k.jpg": "03119b2b95dc7e8e8821cbccc2d1e5e4"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "japanese_camphor_bark",
+     "files": {
+      "japanese_camphor_bark_diff_2k.jpg": "d044f58bfc07b0695b3c5e918ca9f938",
+      "japanese_camphor_bark_nor_gl_2k.jpg": "5c6ac6a51a5fae29a3861d1bb363888f",
+      "japanese_camphor_bark_disp_2k.jpg": "277196f969c44bf02af55671ea1ed5f5"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "moss_wood",
+     "files": {
+      "moss_wood_diff_2k.jpg": "1346872073558c36b66ae4201f42ef30",
+      "moss_wood_nor_gl_2k.jpg": "4f5dfac68e09f971ba8950d8fa0836be",
+      "moss_wood_disp_2k.jpg": "5b7f73c1dd0ef39a0b6493f8517af5b7"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "mossy_rock",
+     "files": {
+      "mossy_rock_diff_2k.jpg": "8e55bbeeef1db0d2d0cae85515812c46",
+      "mossy_rock_nor_gl_2k.jpg": "e6b611c8a6f8e3276e7f5491c8e66a0f",
+      "mossy_rock_disp_2k.jpg": "d22857010ae3d07e42c5548126cf386c"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "forest_leaves_02",
+     "files": {
+      "forest_leaves_02_diffuse_2k.jpg": "b7837ba1c51fb0e11af36d6b4e225c20",
+      "forest_leaves_02_nor_gl_2k.jpg": "f974000a2ddc7dcd22bc84c37aa5d7ce",
+      "forest_leaves_02_disp_2k.jpg": "13830bbe7693f4cf7f0e3c0958d3f211"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "forest_floor",
+     "files": {
+      "forest_floor_diff_2k.jpg": "a93f845fca105e6cabc82853161ff7b6",
+      "forest_floor_nor_gl_2k.jpg": "41e49ec58f74a749e325f59290266e9d",
+      "forest_floor_disp_2k.jpg": "2882f21e8b3f3aad8b89a1ec26014e25"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "leafy_grass",
+     "files": {
+      "leafy_grass_diff_2k.jpg": "8014f4dace676a62ed71b3dd76119dae",
+      "leafy_grass_nor_gl_2k.jpg": "ea5e91abe01dc5e5d7028c68c3bc9194",
+      "leafy_grass_disp_2k.jpg": "9c0a5f6c375be590bda0c28e2c1dfa2a"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "weathered_planks",
+     "files": {
+      "weathered_planks_diff_2k.jpg": "dd5f91445812117d216ed962c2607b7d",
+      "weathered_planks_nor_gl_2k.jpg": "db8ad9ad21c8de018e009f9c27c2a63d",
+      "weathered_planks_disp_2k.jpg": "6a887e9cd1e90dc294f5762ebb8e789b"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "wood_planks_grey",
+     "files": {
+      "wood_planks_grey_diff_2k.jpg": "91ca23c2f5584014f465a3a50ada472f",
+      "wood_planks_grey_nor_gl_2k.jpg": "b46a35ec45e38dee2aeeb9330adb270b",
+      "wood_planks_grey_disp_2k.jpg": "06b87ab938a91f2423f65648ae53face"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "old_planks_02",
+     "files": {
+      "old_planks_02_diff_2k.jpg": "62c91ee8701e53a2d81fc070404f3adc",
+      "old_planks_02_nor_gl_2k.jpg": "60680a637cc71deeb50ddcd8ce67e62d",
+      "old_planks_02_disp_2k.jpg": "2702deae7d469ce4353d307a2771d410"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "lichen_rock",
+     "files": {
+      "lichen_rock_diff_2k.jpg": "5625c90a7b55058b7d89e180376a7cda",
+      "lichen_rock_nor_gl_2k.jpg": "801690ee8bbc1d4aa2f16af2d49acc26",
+      "lichen_rock_disp_2k.jpg": "8feedb29e0fc7d10a29ed915bb571865"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "rock_face_03",
+     "files": {
+      "rock_face_03_diff_2k.jpg": "657add9e8a8dffaeed19bdfc58078b59",
+      "rock_face_03_nor_gl_2k.jpg": "279b33e71ae6275cafa24e6597024c98",
+      "rock_face_03_disp_2k.jpg": "e7629af66fe9420fe3e73b937f3eba40"
+     }
+    },
+    {
+     "kind": "textures",
+     "name": "mossy_sandstone",
+     "files": {
+      "mossy_sandstone_diff_2k.jpg": "57e86ce79e3d82db2bdbd1fce50e26f2",
+      "mossy_sandstone_nor_gl_2k.jpg": "1a0e638c4953f042a3f24ab8e943990b",
+      "mossy_sandstone_disp_2k.jpg": "760e94360a5470f82cf9cbd1783339ef"
+     }
+    }
+   ]
+  }
+ ],
+ "fonts": [
+  {
+   "name": "GFS Didot",
+   "licence": "SIL Open Font License 1.1"
+  }
+ ]
+}

@@ -58,6 +58,17 @@ The first and third are from the running program, the second from the same scene
 
 These two are generated sketches of the goal, not pictures from the game.
 
+## The corner at the rim, waiting for the owner
+
+On 2026-12-25 the owner said yes to building one small corner in this direction. It can be walked. These pictures are from the running program, on the owner's PC.
+
+![The rim](images/rim/1-xeilos.jpg)
+![Looking down](images/rim/2-vathos.jpg)
+![The telephone](images/rim/3-tilefono.jpg)
+![A paper person](images/rim/4-xartinos.jpg)
+![The raised lamp](images/rim/5-lampa.jpg)
+
+
 Known flaw: when the lantern is raised one can see through part of the coat sleeve.
 
 - The place is a coffee house of about 4 by 3 metres and its terrace, on a ledge of the cliff, at dusk, with 716 houses across and below.
