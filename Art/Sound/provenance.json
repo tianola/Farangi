@@ -8987,5 +8987,141 @@
   "seconds": 5.75,
   "sha": "bebb90f4c598",
   "tool": "pedalboard"
+ },
+ "Levels/bottom_air.wav": {
+  "instrument": "EnvelopedSine+MembraneSynth",
+  "kind": "level.air",
+  "level": "bottom",
+  "seconds": 23.0,
+  "sha": "f1f7497aedf2",
+  "tool": "pedalboard"
+ },
+ "Levels/farm_air.wav": {
+  "instrument": "EnvelopedSine+MembraneSynth",
+  "kind": "level.air",
+  "level": "farm",
+  "seconds": 23.0,
+  "sha": "d9c4e9ddb293",
+  "tool": "pedalboard"
+ },
+ "Levels/forest_air.wav": {
+  "instrument": "CollidingCombSynth",
+  "kind": "level.air",
+  "level": "forest",
+  "seconds": 23.0,
+  "sha": "4936e8478e20",
+  "tool": "pedalboard"
+ },
+ "Levels/fronts_air.wav": {
+  "instrument": "IterativeSinCluster+GenericDrum",
+  "kind": "level.air",
+  "level": "fronts",
+  "seconds": 23.0,
+  "sha": "0dad0f44402d",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/1_kick.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "MembraneSynth",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "1bdf0bd7cd0d",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/2_bass.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "MembraneSynth",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "f9d2e4cab322",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/3_hats.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "GenericDrum",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "1f63b0019c12",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/4_clap.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "GenericDrum",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "28f1de57a3f7",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/5_roll.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "GenericDrum",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "e2f695de6ef1",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/6_acid.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "TrapezoidSynth",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "cb641821d57c",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/7_pad.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "EnvelopedSine",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "0046d0a5dd53",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/8_stolen.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "noise+filters",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "2396a7058c00",
+  "tool": "pedalboard"
+ },
+ "Levels/sea_air.wav": {
+  "instrument": "EnvelopedSine+ClangSynth",
+  "kind": "level.air",
+  "level": "sea",
+  "seconds": 23.0,
+  "sha": "a4a415b35b86",
+  "tool": "pedalboard"
+ },
+ "Levels/stage_air.wav": {
+  "instrument": "EnvelopedSine+MembraneSynth",
+  "kind": "level.air",
+  "level": "stage",
+  "seconds": 23.0,
+  "sha": "ff8c0bfa1652",
+  "tool": "pedalboard"
+ },
+ "Levels/town_air.wav": {
+  "instrument": "ClangSynth+EnvelopedSine",
+  "kind": "level.air",
+  "level": "town",
+  "seconds": 23.0,
+  "sha": "7f4364a54331",
+  "tool": "pedalboard"
  }
 }
