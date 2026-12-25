@@ -87,7 +87,7 @@ namespace StorybookFarm.Gorge
             if (metresUp > 0f)
             {
                 var sense = SenseOf(GorgePlace.LayerAt(height));
-                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (body.warm > 0f ? Warm : 1f), 0f, 1f);
+                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (body.warm > 0f ? Warm : 1f) * (body.loose ? .5f : 1f), 0f, 1f);
                 body.strain = MathF.Min(1f, body.strain + metresUp * .06f);
             }
             else body.strain = MathF.Max(0f, body.strain - (still ? .09f : .02f) * seconds);

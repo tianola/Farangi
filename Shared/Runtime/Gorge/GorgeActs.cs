@@ -47,6 +47,7 @@ namespace StorybookFarm.Gorge
                 case "takeParcel": case "deliver": return Parcel(p, a, verb);
                 case "read": return Read(p, a.target);
                 case "answer": return Answer(p, a.target);
+                case "lever": return Lever(p, a.target); case "feed": return Feed(p, a); case Cut: case Tug: return End(p, a, verb);
                 default: return GorgeReply.No("no.what");
             }
         }
@@ -165,7 +166,7 @@ namespace StorybookFarm.Gorge
 
         private GorgeReply Ride(PlayerState p, GorgeAct a)
         {
-            var car = Place.Car(a.target); if (car == null) return GorgeReply.No("no.what"); var stop = -1; for (var i = 0; i < car.Stops.Length; i++) if (Near(p, car.Stops[i])) stop = i; if (stop < 0) return GorgeReply.No("no.far");
+            var car = Place.Car(a.target); if (car == null) return GorgeReply.No("no.what"); if (!Open(car.Id)) return GorgeReply.No("no.carStill"); var stop = -1; for (var i = 0; i < car.Stops.Length; i++) if (Near(p, car.Stops[i])) stop = i; if (stop < 0) return GorgeReply.No("no.far");
             var c = State.cars.First(x => x.id == car.Id); if (c.at != c.to) return GorgeReply.No("no.carBusy"); if (c.at != stop) { c.to = stop; return GorgeReply.Yes("yes.carComes"); }
             var to = stop + 1 < car.Stops.Length ? stop + 1 : 0; if (a.item != null && int.TryParse(a.item, out var wish) && wish >= 0 && wish < car.Stops.Length && wish != stop) to = wish;
             foreach (var o in Here) if (o == p || Near(o, car.Stops[stop], 1.1f) && o.body.mode == Mode.Walk) { Free(o.body); o.body.mode = Mode.Ride; o.body.on = car.Id; o.holding = null; } c.to = to; return GorgeReply.Yes();
@@ -186,7 +187,7 @@ namespace StorybookFarm.Gorge
             GorgeOffer best = null; var near = Reach; void Try(P3 at, float reach, Func<GorgeOffer> make) { if (!Near(p, at, MathF.Min(near, reach))) return; var o = make(); if (o == null) return; near = P3.Flat(b.At, at); best = o; }
             foreach (var s in Place.Spots) Try(s.At, Reach, () => OfferAt(p, s));
             foreach (var c in Place.Climbs) if (Ground.There(c.Shift, c.Variant)) { Try(c.Foot, GorgeWalk.Reach, () => new GorgeOffer { Verb = "climb", Target = c.Id }); Try(c.Head, GorgeWalk.Reach, () => new GorgeOffer { Verb = Here.Any(o => o != p && o.body.mode == Mode.Climb && o.body.on == c.Id) ? "holdRope" : "climb", Target = c.Id }); }
-            foreach (var c in Place.Cars) foreach (var stop in c.Stops) Try(stop, Reach, () => new GorgeOffer { Verb = "ride", Target = c.Id }); return best;
+            foreach (var c in Place.Cars) foreach (var stop in c.Stops) Try(stop, Reach, () => new GorgeOffer { Verb = "ride", Target = c.Id, Why = Open(c.Id) ? null : "no.carStill" }); return best;
         }
 
         private GorgeOffer OfferAt(PlayerState p, Spot s)
@@ -201,7 +202,8 @@ namespace StorybookFarm.Gorge
                 case "well": return p.water >= CanHolds ? null : O("fill"); case "stove": return O("cook"); case "bed": return O("sleep"); case "chest": return O("chest"); case "shop": return O("shop"); case "cafe": return O("buy", null, GorgeItems.Coffee);
                 case "lender": return State.debt.left < 1 ? null : O("pay"); case "depot": return State.parcels.Any(x => x.by == null) ? O("takeParcel") : null; case "house": return State.parcels.Any(x => x.by == p.key && x.to == s.Id) ? O("deliver") : null;
                 case "find": var f = State.finds.FirstOrDefault(x => x.spot == s.Id); return f == null ? null : O("grab", GorgeItems.Fits(p.basket, f.item) ? null : "no.heavy", f.item);
-                case "hoist": return O("hoist", State.hoists.First(x => x.id == s.Id).left > 0f ? "no.hoistAway" : null); case "door": return O("pass"); case "notes": return Waiting(s.Id) == null ? null : O("read"); case "phone": return O("answer"); default: return null;
+                case "hoist": return O("hoist", State.hoists.First(x => x.id == s.Id).left > 0f ? "no.hoistAway" : null); case "door": return O("pass"); case "notes": return Waiting(s.Id) == null ? null : O("read"); case "phone": return O("answer"); case "lever": return State.Has("on." + s.Data) ? null : O("lever"); case "rope": return Ending != null ? null : O("rope");
+                case "mimic": if (State.voices.First(v => v.id == s.Id).quiet) return null; var meal = Cheapest(p); return O("feed", meal == null ? "no.foodForIt" : null, meal); default: return null;
             }
         }
     }

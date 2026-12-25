@@ -22,8 +22,8 @@ namespace StorybookFarm.Gorge
     /// <summary>A rope or a ladder. Foot and Head are where the feet stand before and after.</summary>
     public sealed class Climb { public string Id, Kind; public P3 Foot, Head; public float Tall => Head.y - Foot.y; public string Shift; public int Variant; }
 
-    /// <summary>A cable car. It carries people between its stops.</summary>
-    public sealed class Car { public string Id; public P3[] Stops; public float Speed = 2.2f; }
+    /// <summary>Something that carries people between its stops: a cable car, a lift, the moon, a boat. With Opened it stands still until somebody finds its lever.</summary>
+    public sealed class Car { public string Id, Look = "cabin"; public P3[] Stops; public float Speed = 2.2f; public bool Opened; }
 
     /// <summary>A thing one can do something with.</summary>
     public sealed class Spot { public string Id, Kind, Name; public P3 At; public float Yaw; public int Layer; public string Data; }
@@ -53,6 +53,23 @@ namespace StorybookFarm.Gorge
         public Car Car(string id) => id != null && _cars.TryGetValue(id, out var c) ? c : null;
         public IEnumerable<Spot> Kind(string kind) => Spots.Where(s => s.Kind == kind);
 
+        // ---- what is near a point ----
+
+        // Decks and blocks by boxes of the air, each list in the order of the map. Built at the first question, when the map is whole.
+        private const float Wide = 4f; private Dictionary<(int, int, int), (Deck[] decks, Block[] blocks)> _near; private static readonly (Deck[] decks, Block[] blocks) Nothing = (new Deck[0], new Block[0]);
+        private static int Cell(float v) => (int)MathF.Floor(v / Wide);
+
+        public (Deck[] decks, Block[] blocks) Near(float x, float y, float z) => (_near ??= Sorted()).TryGetValue((Cell(x), Cell(y), Cell(z)), out var n) ? n : Nothing;
+
+        private Dictionary<(int, int, int), (Deck[], Block[])> Sorted()
+        {
+            var decks = new Dictionary<(int, int, int), List<Deck>>(); var blocks = new Dictionary<(int, int, int), List<Block>>();
+            void Add<T>(Dictionary<(int, int, int), List<T>> into, T what, float x, float z, float reachX, float reachZ, float low, float high) { for (var i = Cell(x - reachX); i <= Cell(x + reachX); i++) for (var j = Cell(low); j <= Cell(high); j++) for (var k = Cell(z - reachZ); k <= Cell(z + reachZ); k++) { if (!into.TryGetValue((i, j, k), out var l)) into[(i, j, k)] = l = new List<T>(); l.Add(what); } }
+            foreach (var d in Decks) { P3 a = d.World(d.HalfX, d.HalfZ), b = d.World(d.HalfX, -d.HalfZ); Add(decks, d, d.X, d.Z, MathF.Max(MathF.Abs(a.x - d.X), MathF.Abs(b.x - d.X)) + .01f, MathF.Max(MathF.Abs(a.z - d.Z), MathF.Abs(b.z - d.Z)) + .01f, d.Low - GorgeGround.StepUp - .01f, d.High + GorgeGround.StepUp + .01f); }
+            foreach (var b in Blocks) { var r = b.HalfX + b.HalfZ + GorgeGround.Shoulder * 2f; Add(blocks, b, b.X, b.Z, r, r, b.Y - .61f, b.Y + b.Tall + .01f); }
+            var all = new Dictionary<(int, int, int), (Deck[], Block[])>(); foreach (var k in decks.Keys.Union(blocks.Keys)) all[k] = (decks.TryGetValue(k, out var d) ? d.ToArray() : Nothing.decks, blocks.TryGetValue(k, out var b) ? b.ToArray() : Nothing.blocks); return all;
+        }
+
         // ---- building ----
 
         public Deck Flat(string id, float x0, float z0, float x1, float z1, float y, string look = "planks", string shift = null, int variant = 0) =>
@@ -68,6 +85,7 @@ namespace StorybookFarm.Gorge
         private Deck Add(Deck deck) { deck.Layer = LayerAt(deck.Y); Decks.Add(deck.Ready()); return deck; }
         public void Rope(string id, P3 foot, P3 head, string kind = "rope", string shift = null, int variant = 0) { var c = new Climb { Id = id, Kind = kind, Foot = foot, Head = head, Shift = shift, Variant = variant }; Climbs.Add(c); _climbs.Add(id, c); }
         public void Cable(string id, params P3[] stops) { var c = new Car { Id = id, Stops = stops }; Cars.Add(c); _cars.Add(id, c); }
+        public void Carry(string id, string look, float speed, bool opened, params P3[] stops) { Cable(id, stops); var c = _cars[id]; c.Look = look; c.Speed = speed; c.Opened = opened; }
         public Spot Put(string id, string kind, float x, float y, float z, string name = null, string data = null, float yaw = 0f) { var s = new Spot { Id = id, Kind = kind, At = new P3(x, y, z), Name = name ?? kind, Data = data, Yaw = yaw, Layer = LayerAt(y) }; Spots.Add(s); _spots.Add(id, s); return s; }
         public void Solid(float x, float y, float z, float halfX, float halfZ = 0f, float yaw = 0f, string look = "post", float tall = 2f) => Blocks.Add(new Block { X = x, Y = y, Z = z, HalfX = halfX, HalfZ = halfZ, Yaw = yaw, Look = look, Tall = tall });
         public void Turning(string id, P3 at, int variants, float wait = 6f) => Shifts.Add(new Shift { Id = id, At = at, Variants = variants, Wait = wait });
@@ -87,7 +105,7 @@ namespace StorybookFarm.Gorge
         public Deck Under(float x, float y, float z, out float height)
         {
             Deck best = null; height = 0f; var near = StepUp;
-            foreach (var d in Place.Decks)
+            foreach (var d in Place.Near(x, y, z).decks)
             {
                 if (y < d.Low - StepUp || y > d.High + StepUp || !There(d.Shift, d.Variant) || !d.Holds(x, z, out var h)) continue;
                 var off = MathF.Abs(h - y); if (off > near || best != null && off == near && h <= height) continue;
@@ -98,7 +116,7 @@ namespace StorybookFarm.Gorge
 
         public bool Blocked(float x, float y, float z)
         {
-            foreach (var b in Place.Blocks)
+            foreach (var b in Place.Near(x, y, z).blocks)
             {
                 if (y < b.Y - .6f || y > b.Y + b.Tall) continue;
                 float dx = x - b.X, dz = z - b.Z;

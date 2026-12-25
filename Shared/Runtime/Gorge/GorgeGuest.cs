@@ -46,7 +46,7 @@ namespace StorybookFarm.Gorge
         private void Moves(GorgeMoves m)
         {
             if (_seen.Count > 0 && _seen[_seen.Count - 1].tick == m.tick) _seen.RemoveAt(_seen.Count - 1); _seen.Add(m); if (_seen.Count > Kept) _seen.RemoveAt(0); var s = Game.State; s.clock = m.clock;
-            for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i];
+            for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i]; s.other.on = m.other; s.other.of = m.of; s.other.at = m.at; s.other.yaw = m.yaw;
             var said = m.players.FirstOrDefault(p => p.key == Me); var me = Game.Find(Me); if (said == null || me == null) return; _pending.RemoveAll(i => i.seq <= said.ack); if (!Own(said.body)) return;
             var was = me.body.At; var known = me.body.mode == said.body.mode; me.body.Set(said.body); me.ack = said.ack; foreach (var i in _pending) Game.Foresee(me, i);
             var off = (me.body.At - was).Length; if (known && off > .02f && off < 4f) { Corrections++; Corrected = MathF.Max(Corrected, off); }

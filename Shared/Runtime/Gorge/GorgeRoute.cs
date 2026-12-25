@@ -10,8 +10,8 @@ namespace StorybookFarm.Gorge
     public sealed class GorgeRoute
     {
         private const float Cell = .5f;
-        private readonly GorgeGround _ground; private readonly GorgePlace _place; private readonly Func<string, int> _variant;
-        public GorgeRoute(GorgePlace place, Func<string, int> variant) { _place = place; _variant = variant; _ground = new GorgeGround(place, variant); }
+        private readonly GorgeGround _ground; private readonly GorgePlace _place; private readonly Func<string, int> _variant; private readonly Func<string, bool> _open; private readonly List<Spot> _doors;
+        public GorgeRoute(GorgePlace place, Func<string, int> variant, Func<string, bool> open = null) { _place = place; _variant = variant; _open = open ?? (_ => true); _ground = new GorgeGround(place, variant); _doors = new List<Spot>(place.Kind("door")); }
 
         private static (int, int, int) Key(P3 p) => ((int)MathF.Round(p.x / Cell), (int)MathF.Round(p.y / 1.5f), (int)MathF.Round(p.z / Cell));
         private sealed class Node { public P3 At; public float Cost; public Node From; public Leg By; public bool Done; }
@@ -40,8 +40,8 @@ namespace StorybookFarm.Gorge
                     if ((a - c.Foot).Length < 1f) Reach(c.Head, n.Cost + 3f + c.Tall * (rope ? 2f : 1.2f), n, new Leg { Verb = "climb", Target = c.Id, To = c.Head, Way = 1 });
                     if ((a - c.Head).Length < 1f) Reach(c.Foot, n.Cost + 3f + c.Tall * .7f, n, new Leg { Verb = "climb", Target = c.Id, To = c.Foot, Way = -1 });
                 }
-                foreach (var c in _place.Cars) for (var i = 0; i < c.Stops.Length; i++) if ((a - c.Stops[i]).Length < 1f) for (var j = 0; j < c.Stops.Length; j++) if (j != i) Reach(c.Stops[j], n.Cost + 14f + (c.Stops[j] - c.Stops[i]).Length / c.Speed, n, new Leg { Verb = "ride", Target = c.Id, To = c.Stops[j], Way = j });
-                foreach (var d in _place.Kind("door")) if ((a - d.At).Length < 1f) { var o = _place.Spot("door" + GorgeMap.DoorTo(int.Parse(d.Data), _variant("doors"))); Reach(o.At, n.Cost + 2f, n, new Leg { Verb = "pass", Target = d.Id, To = o.At }); }
+                foreach (var c in _place.Cars) if (!c.Opened || _open(c.Id)) for (var i = 0; i < c.Stops.Length; i++) if ((a - c.Stops[i]).Length < 1f) for (var j = 0; j < c.Stops.Length; j++) if (j != i) Reach(c.Stops[j], n.Cost + 14f + (c.Stops[j] - c.Stops[i]).Length / c.Speed, n, new Leg { Verb = "ride", Target = c.Id, To = c.Stops[j], Way = j });
+                foreach (var d in _doors) if ((a - d.At).Length < 1f) { var o = _place.Spot("door" + GorgeMap.DoorTo(int.Parse(d.Data), _variant("doors"))); Reach(o.At, n.Cost + 2f, n, new Leg { Verb = "pass", Target = d.Id, To = o.At }); }
             }
             return (null, seen.Values);
         }

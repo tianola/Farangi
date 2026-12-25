@@ -38,6 +38,7 @@ namespace StorybookFarm.Gorge
             foreach (var c in Place.Cars) if (s.cars.All(x => x.id != c.Id)) s.cars.Add(new CarState { id = c.Id });
             foreach (var c in Place.People) if (s.people.All(x => x.id != c.Id)) s.people.Add(new PersonState { id = c.Id });
             foreach (var c in Place.Shifts) if (s.shifts.All(x => x.id != c.Id)) s.shifts.Add(new ShiftState { id = c.Id });
+            foreach (var v in Place.Kind("mimic")) if (s.voices.All(x => x.id != v.Id)) s.voices.Add(new VoiceState { id = v.Id }); s.voices.RemoveAll(v => Place.Spot(v.id) == null); s.other.on = false; s.other.of = null;
             s.beds.RemoveAll(b => Place.Spot(b.id) == null); s.hoists.RemoveAll(h => Place.Spot(h.id) == null); s.cars.RemoveAll(c => Place.Car(c.id) == null); s.finds.RemoveAll(f => Place.Spot(f.spot) == null); s.parcels.RemoveAll(f => Place.Spot(f.to) == null);
             s.people.RemoveAll(x => Place.People.All(p => p.Id != x.id)); s.shifts.RemoveAll(x => Place.Shifts.All(p => p.Id != x.id));
             foreach (var p in s.players)
@@ -51,6 +52,7 @@ namespace StorybookFarm.Gorge
         private void Words()
         {
             string Some(string text) => string.IsNullOrEmpty(text) ? null : text; foreach (var b in State.beds) b.crop = Some(b.crop); foreach (var x in State.parcels) x.by = Some(x.by); foreach (var p in State.players) { p.holding = Some(p.holding); p.body.on = Some(p.body.on); }
+            State.voices ??= new List<VoiceState>(); State.other ??= new DoubleState(); State.other.kept ??= new List<Stack>(); State.other.of = Some(State.other.of);
         }
 
         /// <summary>A guest takes over what the host says, whole.</summary>
@@ -75,7 +77,7 @@ namespace StorybookFarm.Gorge
         {
             if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(name)) return GorgeReply.No("no.name"); name = name.Trim(); if (name.Length > 16) name = name.Substring(0, 16);
             var p = Find(key); if (p != null && p.here) return GorgeReply.No("no.here"); if (Here.Count() >= Most) return GorgeReply.No("no.full");
-            if (p == null) { p = new PlayerState { key = key, name = name }; Home(p); State.players.Add(p); } p.name = name; p.here = true; _inputs[key] = new Queue<GorgeInput>(); Revision++; Tell("join", p, p.body.At); return GorgeReply.Yes();
+            if (p == null) { p = new PlayerState { key = key, name = name }; p.body.loose = Ending == Cut; Home(p); State.players.Add(p); } p.name = name; p.here = true; _inputs[key] = new Queue<GorgeInput>(); Revision++; Tell("join", p, p.body.At); return GorgeReply.Yes();
         }
 
         // Somebody who leaves in the middle of a rope or a ride is found on firm ground again.
@@ -103,7 +105,7 @@ namespace StorybookFarm.Gorge
                 // A late packet is caught up with two steps in one tick, never more.
                 do { if (q.Count > 0) { input = q.Dequeue(); _last[p.key] = input; p.ack = input.seq; } Move(p, input); had++; } while (q.Count > 3 && had < 2);
             }
-            Watch(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
+            Watch(); Voices(); Other(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
         }
 
         private void Move(PlayerState p, GorgeInput input)
@@ -202,14 +204,16 @@ namespace StorybookFarm.Gorge
 
         private void NextDay()
         {
-            foreach (var p in State.players) { if (!p.here) continue; GorgeToll.Sleep(p.body, p.fed); p.fed = false; Home(p); }
+            Overnight();
+            foreach (var p in State.players) { if (!p.here) continue; GorgeToll.Sleep(p.body, p.fed || State.Has("lamp")); p.fed = false; Home(p); }
             Evening(); State.day++; State.clock = Morning; Dawn(); Tell("morning", null, Place.Spot("bed").At);
         }
 
         private void Dawn()
         {
             var s = State; foreach (var b in s.beds) { if (b.crop != null && b.wet) b.days++; b.wet = false; } s.rain = s.day > 1 && s.Roll(100) < 18; if (s.rain) foreach (var b in s.beds) b.wet = true;
-            s.finds.Clear(); for (var layer = 1; layer <= 6; layer++) { var spots = Place.Kind("find").Where(x => x.Layer == layer).ToList(); var kinds = GorgeItems.Finds(layer); for (var n = Math.Min(spots.Count, layer == 1 ? 5 : 6); n > 0; n--) { var i = s.Roll(spots.Count); s.finds.Add(new FindState { spot = spots[i].Id, item = kinds[Math.Min(s.Roll(kinds.Length), s.Roll(kinds.Length + 1))].Id }); spots.RemoveAt(i); } }
+            s.finds.Clear(); var more = Ending == Cut ? -2 : Ending == Tug ? 2 : 0; for (var layer = 1; layer <= 5; layer++) { var spots = Place.Kind("find").Where(x => x.Layer == layer).ToList(); var kinds = GorgeItems.Finds(layer); for (var n = Math.Min(spots.Count, (layer == 1 ? 5 : 6) + more); n > 0; n--) { var i = s.Roll(spots.Count); s.finds.Add(new FindState { spot = spots[i].Id, item = kinds[Math.Min(s.Roll(kinds.Length), s.Roll(kinds.Length + 1))].Id }); spots.RemoveAt(i); } }
+            if (!LampAway) s.finds.Add(new FindState { spot = "find6_0", item = Lamp }); foreach (var v in s.voices) { v.quiet = Ending == Cut; v.near = v.wait = 0f; } foreach (var p in s.players) p.body.loose = Ending == Cut;
             foreach (var x in s.people) { x.place = 0; x.unseen = 0f; }
             s.parcels.RemoveAll(x => x.by == null); var houses = Place.Kind("house").ToList(); for (var i = 0; i < 4 && houses.Count > 0; i++) { var h = houses[s.Roll(houses.Count)]; houses.Remove(h); var far = P3.Flat(h.At, Place.Spot("depot").At) + MathF.Abs(h.At.y - Place.Spot("depot").At.y); s.parcels.Add(new ParcelState { id = "d" + s.day + "p" + i, to = h.Id, left = 30f + far * 1.6f, pay = 12 + (int)(far * .22f) }); }
             Revision++;

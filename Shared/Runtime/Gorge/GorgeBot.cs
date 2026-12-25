@@ -10,9 +10,9 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public sealed class GorgeBot
     {
-        public const string Farmer = "farmer", Courier = "courier", Explorer = "explorer";
+        public const string Farmer = "farmer", Courier = "courier", Explorer = "explorer", Diver = "diver";
         private readonly GorgeGame _game; private readonly string _key; private readonly Func<GorgeAct, GorgeReply> _do; private int _seq;
-        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds, Patience = 60;
+        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds, Patience = 60, Deepest; public string Wish; // Wish: what to do with the rope at the bottom
 
         public GorgeBot(GorgeGame game, string key, Func<GorgeAct, GorgeReply> act = null) { _game = game; _key = key; _do = act ?? (a => game.Do(key, a)); }
 
@@ -28,6 +28,7 @@ namespace StorybookFarm.Gorge
             foreach (var i in Town()) yield return i;
             if (Style == Courier) foreach (var i in Deliver(15 * 60f)) yield return i;
             if (Style == Explorer && S.clock < 14 * 60f) foreach (var i in Explore(19 * 60f)) yield return i;
+            if (Style == Diver && S.clock < 14 * 60f) { foreach (var i in Dive(18 * 60f)) yield return i; if (S.day != day) yield break; }
             if (Me.basket.Any(s => _game.Price(s.id) > 0 && Sellable(s.id))) foreach (var i in Town()) yield return i;
             foreach (var i in Evening()) yield return i;
             for (var t = 0; S.day == day && t < Patience; t++) yield return Still();
@@ -105,6 +106,18 @@ namespace StorybookFarm.Gorge
             if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) > 0) Do("drink");
         }
 
+        // As deep as the day allows: every lever on the way, a few finds at every stop, and home again.
+        private IEnumerable<GorgeInput> Dive(float until)
+        {
+            foreach (var stop in new[] { "lever3", "lever4", "bell", "table" })
+            {
+                if (S.clock > until) break; var day = S.day; foreach (var i in Go(stop)) yield return i; if (S.day != day) yield break; var spot = _game.Place.Spot(stop); Deepest = Math.Max(Deepest, spot.Layer); if (spot.Kind == "lever") Do("lever", stop); else Do("read", stop);
+                for (var n = 0; n < 2; n++) { var next = S.finds.Select(f => _game.Place.Spot(f.spot)).Where(s => s.Layer == spot.Layer && MathF.Abs(s.At.y - Me.body.y) < 1f && P3.Flat(s.At, Me.body.At) < 22f).OrderBy(s => P3.Flat(s.At, Me.body.At)).FirstOrDefault(); if (next == null) break; foreach (var i in Go(next.Id)) yield return i; if (Do("grab", next.Id).Ok) Finds++; else break; }
+            }
+            if (Deepest == 6 && Wish != null) { foreach (var i in Go("theRope")) yield return i; Do(Wish, "theRope"); yield return Still(); yield break; }
+            if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) > 0) Do("drink");
+        }
+
         private IEnumerable<GorgeInput> Evening()
         {
             foreach (var i in Store()) yield return i; foreach (var i in Go("bed")) yield return i; Do("sleep", "bed");
@@ -119,7 +132,7 @@ namespace StorybookFarm.Gorge
             for (var tries = 0; tries < 60 && S.day == day; tries++)
             {
                 if ((Me.body.At - goal).Length < 1.1f) yield break;
-                var way = new GorgeRoute(_game.Place, Variant).Find(Me.body.At, goal); if (way == null) { for (var t = 0; t < 30; t++) yield return Still(); continue; }
+                var way = new GorgeRoute(_game.Place, Variant, _game.Open).Find(Me.body.At, goal); if (way == null) { for (var t = 0; t < 30; t++) yield return Still(); continue; }
                 var turned = string.Join(",", S.shifts.Select(s => s.now));
                 foreach (var leg in way)
                 {
