@@ -50,6 +50,14 @@ The first and third are from the running program, the second from the same scene
 
 **The art style is still open.** Later the same day, before seeing this piece, the owner said the graphics so far do not please them much and asked whether the style can change once the game code exists. Game code must therefore not depend on this look. This piece is one candidate.
 
+**Direction given by the owner, 2026-12-24:** like Kena: Bridge of Spirits and Made in Abyss, "but darker and a weird vibe", like the game on their site, with as much detail as we can reach. Rich overgrowth and warm windows near the top; the same shapes bend and lose colour further down. The site's flat, pencil-drawn people with big eyes stand inside the full 3D world and only look. The red telephone never loses its colour. World, characters and names stay original.
+
+![Target for the upper layers, made with an image generator](images/target/1-xeilos.jpg)
+
+![Target for the deep layers, made with an image generator](images/target/2-vathia.jpg)
+
+These two are generated sketches of the goal, not pictures from the game.
+
 Known flaw: when the lantern is raised one can see through part of the coat sleeve.
 
 - The place is a coffee house of about 4 by 3 metres and its terrace, on a ledge of the cliff, at dusk, with 716 houses across and below.
