@@ -20,6 +20,15 @@ namespace StorybookFarm.Rim
         public void Step(bool wood, float speed) { At(wood ? "plank" : "moss" + UnityEngine.Random.Range(0, 3), Ears.position + Ears.forward * 2f + Vector3.down, wood ? .5f : .42f, 12f); if (UnityEngine.Random.value < .35f) At("bell", Ears.position + Ears.forward * 2f, .05f + .02f * speed, 10f); }
         public void Hop(Vector3 p) => At("hop", p, .35f, 9f); public void Card(Vector3 p) => At("card", p, .55f, 13f); public void Call() => At("voice", Ears.position + Ears.forward, .7f, 9f);
 
+        /// <summary>Two notes between the fingers.</summary>
+        public void Whistle(Vector3 p) => At("whistle", p, .55f, 40f);
+        /// <summary>The same two notes coming back later. When somebody only imitates it, they come back a little too low.</summary>
+        public void Echo(Vector3 p, bool false_) { var s = _pool[_next++ % _pool.Length]; s.transform.position = p; s.maxDistance = 60f; s.pitch = false_ ? .84f : 1f; s.clip = _clips["echo"]; s.volume = .8f * (1f - .9f * _hush); s.PlayDelayed(.7f); }
+        public void Cloth(Vector3 p, bool open) => At("cloth", p, open ? .7f : .35f, 14f, open ? 1f : 1.3f);
+        /// <summary>How hard it blows through the gorge, 0 to 1.</summary>
+        public float Gale; private float _gale; private AudioSource _song;
+        public void Song(bool on, Vector3 p, float step) { if (_song == null) { if (!on) return; _song = Source("song", _clips["song"], 34f, 1f); _song.loop = true; _song.volume = 0f; _song.Play(); } _song.transform.position = p; _song.volume = Mathf.MoveTowards(_song.volume, on ? .6f : 0f, step * .3f); if (!on && _song.volume <= 0f && _song.isPlaying) _song.Pause(); else if (on && !_song.isPlaying) _song.UnPause(); }
+
         /// <summary>A handle that has not been moved for years, then the wheel it holds.</summary>
         public void Lever(Vector3 p) { At("plank", p, .9f, 20f, .55f); At("creak", p, .6f, 26f, .7f); At("creak", p + Vector3.up * 4f, .5f, 40f, .45f); }
         /// <summary>A voice that somebody has learned by heart.</summary>
@@ -29,7 +38,7 @@ namespace StorybookFarm.Rim
         /// <summary>What can be heard at a depth. On the sea nothing makes a sound, except whoever walks behind.</summary>
         public void Place(int layer, Transform behind, float step)
         {
-            _layer = layer; _hush = Mathf.MoveTowards(_hush, layer == 5 ? 1f : 0f, step * .5f); foreach (var (s, v) in _loops) s.volume = v * (1f - _hush); if (behind == null || (_breath -= step) > 0f) return; _breath = 3.6f; At("breath", behind.position + Vector3.up * 1.3f, .5f, 14f);
+            _layer = layer; _hush = Mathf.MoveTowards(_hush, layer == 5 ? 1f : 0f, step * .5f); _gale = Mathf.MoveTowards(_gale, Gale, step * .3f); foreach (var (s, v) in _loops) s.volume = v * (1f - _hush) * (s.clip == _clips["leaves"] ? 1f + 1.2f * _gale : 1f); if (behind == null || (_breath -= step) > 0f) return; _breath = 3.6f; At("breath", behind.position + Vector3.up * 1.3f, .5f, 14f);
         }
 
         private void Update()
@@ -59,6 +68,11 @@ namespace StorybookFarm.Rim
             Add("hop", .22f, d => { Tick(d, 0f, 210f, .02f, .8f, .2f); Band(d, t => 1300f, t => .2f * Mathf.Exp(-t * 26f), .6f); }); Add("card", .7f, d => { Band(d, t => 1700f + 900f * t, t => Mathf.Exp(-Mathf.Pow((t - .15f) * 13f, 2f)) + .6f * Mathf.Exp(-Mathf.Pow((t - .42f) * 15f, 2f)), .7f); Tick(d, .5f, 180f, .02f, .8f, .4f); });
             Add("drop", .5f, d => { for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; d[i] = Mathf.Sin(6.283f * (900f * t + 2600f * t * t)) * Mathf.Exp(-t * 26f); } }); Add("creak", 1.6f, d => { for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; var f = 95f + 46f * Mathf.Sin(t * 2.6f); d[i] = (Mathf.Repeat(t * f, 1f) < .16f ? 1f : -.12f) * Mathf.Sin(Mathf.Clamp01(t / 1.6f) * 3.14f); } var was = 0f; for (var i = 0; i < d.Length; i++) { was += (d[i] - was) * .22f; d[i] = was; } });
             Add("beast", 5f, d => { for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; var f = 118f + 42f * Mathf.Sin(t * 1.25f) - 7f * t; var p = t * f * 6.283f; d[i] = (Mathf.Sin(p) + .5f * Mathf.Sin(p * 2.02f) + .25f * Mathf.Sin(p * 3.01f)) * Mathf.Pow(Mathf.Sin(Mathf.Clamp01(t / 5f) * 3.14f), 2f) * (.8f + .2f * Mathf.Sin(t * 31f)); } }, false, .6f);
+            void Blow(float[] d, float at, float from, float to, float long_, float loud) { var s = (int)(at * Rate); var p = 0f; for (var i = 0; i < long_ * Rate && s + i < d.Length; i++) { var k = i / (long_ * Rate); p += Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, k)) * (1f + .006f * Mathf.Sin(k * long_ * 38f)) / Rate; d[s + i] += (Mathf.Sin(p * 6.283f) + .08f * Mathf.Sin(p * 12.566f) + .05f * White()) * Mathf.Sin(Mathf.Clamp01(k * 1.02f) * 3.14f) * loud; } }
+            Add("whistle", .95f, d => { Blow(d, 0f, 1180f, 1240f, .3f, .8f); Blow(d, .32f, 1300f, 1780f, .55f, 1f); }); Add("echo", 2.6f, d => { for (var k = 0; k < 4; k++) { Blow(d, k * .42f, 1180f, 1240f, .3f, .7f * Mathf.Pow(.45f, k)); Blow(d, .32f + k * .42f, 1300f, 1780f, .55f, Mathf.Pow(.45f, k)); } var was = 0f; for (var i = 0; i < d.Length; i++) { was += (d[i] - was) * .3f; d[i] = was; } }, false, .6f);
+            Add("cloth", .8f, d => { Band(d, t => 420f + 900f * Mathf.Exp(-t * 9f), t => Mathf.Exp(-t * 6f) + .3f * Mathf.Max(0f, Mathf.Sin(t * 46f)) * Mathf.Exp(-t * 3.5f), .6f); Tick(d, .01f, 92f, .03f, .9f, .3f); });
+            // Eight bars that nobody taught her: a hummed line with a slow shake, over a held note.
+            Add("song", 24.5f, d => { var line = new[] { (0, 2f), (1, 1f), (3, 2f), (4, 3f), (3, 1f), (1, 1f), (0, 3f), (-2, 1f), (0, 2f), (3, 1f), (6, 2f), (4, 2f), (3, 1f), (1, 2f), (0, 4f) }; var a = 0f; foreach (var (step, beats) in line) { var f = 220f * Mathf.Pow(2f, step / 12f); var s = (int)(a * Rate); var l = beats * .84f; for (var i = 0; i < l * Rate * 1.08f && s + i < d.Length; i++) { var t = i / (float)Rate; var q = t * f + .9f * Mathf.Sin(t * 5.2f * 6.283f) * Mathf.Min(1f, t) * .35f; var loud = Mathf.Min(1f, t * 7f) * Mathf.Min(1f, Mathf.Max(0f, l * 1.08f - t) * 6f); d[s + i] += (Mathf.Sin(q * 6.283f) + .42f * Mathf.Sin(q * 12.566f) + .16f * Mathf.Sin(q * 18.85f)) * loud; } a += l; } for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; d[i] += .22f * Mathf.Sin(t * 110f * 6.283f) * (.7f + .3f * Mathf.Sin(t * .9f)) + .012f * White(); } }, true, .5f);
             Add("breath", 2.4f, d => { Band(d, t => 700f + 500f * Mathf.Sin(t * 2.2f), t => Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 2.6f)), 2f) * (t < 1.2f ? .5f : .8f), .7f); }, false, .4f);
             Add("voice", 4.6f, d => { Band(d, t => 1500f, t => .10f, .4f); var a = .3f; while (a < 4f) { var f = 150f + 60f * (float)_random.NextDouble(); var l = .07f + .11f * (float)_random.NextDouble(); var o = 500f + 1200f * (float)_random.NextDouble(); var s = (int)(a * Rate); for (var i = 0; i < l * Rate && s + i < d.Length; i++) { var t = i / (float)Rate; d[s + i] += (Mathf.Repeat(t * f, 1f) - .5f) * Mathf.Sin(t * o * 6.283f) * Mathf.Sin(t / l * 3.14f) * 1.3f; } a += l + .03f + (_random.NextDouble() < .2 ? .35f : 0f); } });
         }
