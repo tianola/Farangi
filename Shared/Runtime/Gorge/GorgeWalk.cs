@@ -10,7 +10,7 @@ namespace StorybookFarm.Gorge
         private static readonly float[] Aside = { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 75f, -75f };
 
         /// <summary>The most breath a body can hold. What the town took comes back with rest.</summary>
-        public static float MostBreath(Body b) => FullBreath * (1f - .5f * b.loss[Sense.Breath]);
+        public static float MostBreath(Body b) => FullBreath * (1f - .5f * b.loss[Sense.Breath]) * (1f - GorgeToll.Short * GorgeToll.Press(b));
 
         /// <summary>Returns the metres won upwards by own strength.</summary>
         public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds) => Step(ground, body, input, load, held, seconds, out _);
@@ -23,13 +23,20 @@ namespace StorybookFarm.Gorge
             if (wish > .05f)
             {
                 var k = MathF.Min(1f, wish) / wish; float dx = input.mx * k, dz = input.mz * k; body.yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI;
-                var speed = (input.run ? Run : Pace) * (1f - MathF.Min(.3f, load / 60f)); Feet(ground, body, dx * speed * seconds, dz * speed * seconds);
+                var speed = (input.run ? Run : Pace) * (1f - MathF.Min(.3f, load / 60f)) * Pull(ground, body, dx, dz); Feet(ground, body, dx * speed * seconds, dz * speed * seconds);
             }
             var rest = wish > .05f ? input.run ? 0f : 7f : 14f; body.breath = MathF.Min(MostBreath(body), body.breath + rest * seconds);
             return MathF.Max(0f, body.y - before);
         }
 
-        private static void Feet(GorgeGround ground, Body body, float dx, float dz)
+        /// <summary>What slows feet down: a slope, blood that has not caught up yet, and whatever a level does with its ground.</summary>
+        private static float Pull(GorgeGround ground, Body b, float dx, float dz)
+        {
+            var k = b.pace * (1f - GorgeToll.Heavy * GorgeToll.Press(b)); if (!(ground.Under(b.x, b.y, b.z, out _) is Land land)) return k; var (gx, gz) = land.Rise(b.x, b.z); var l = MathF.Sqrt(dx * dx + dz * dz); if (l < 1e-5f) return k;
+            var up = (gx * dx + gz * dz) / l; return k * (up > 0f ? 1f / (1f + .9f * up) : 1f / (1f + .35f * -up));
+        }
+
+        internal static void Feet(GorgeGround ground, Body body, float dx, float dz)
         {
             var left = MathF.Sqrt(dx * dx + dz * dz);
             while (left > 1e-5f)
@@ -75,21 +82,30 @@ namespace StorybookFarm.Gorge
         }
     }
 
-    /// <summary>The price of going up. Going down is free; every metre won upwards takes a little of what that layer takes.</summary>
+    /// <summary>
+    /// The price of height. Every metre won upwards takes a little of what that layer takes. And a body needs time for depth, both ways: whoever lets a
+    /// machine carry them faster than they get used to it arrives with closed ears, short breath and heavy feet. On foot one never notices.
+    /// </summary>
     public static class GorgeToll
     {
         // One layer climbed in a hurry takes everything. Calm, about half. Calm and warm, about a quarter.
         public const float Calm = .42f, Hurry = .85f, Warm = .5f, Coat = .75f;
 
+        public const float Used = 1.3f, Resting = 2.8f, Easy = 14f, Worst = 54f, Short = .4f, Heavy = .3f; // metres of height a second that a body follows, moving and still; the gap that nobody feels, and the one that takes the most
+        /// <summary>0 for somebody who is used to where they are, 1 for somebody who came far too fast.</summary>
+        public static float Press(Body b) => Math.Clamp((MathF.Abs(b.y - b.even) - Easy) / (Worst - Easy), 0f, 1f);
+
         public static int SenseOf(int layer) => layer >= 1 && layer <= Sense.Count ? layer - 1 : -1;
 
+        public static void Step(Body body, float height, float metresUp, bool still, float seconds) => Step(body, GorgePlace.LayerAt(height), metresUp, still, seconds);
         /// <summary>Tiredness follows how fast the height was won, by legs or by cable.</summary>
-        public static void Step(Body body, float height, float metresUp, bool still, float seconds)
+        public static void Step(Body body, int layer, float metresUp, bool still, float seconds)
         {
+            var most = (still ? Resting : Used) * (body.warm > 0f ? 1.5f : 1f) * seconds; body.even += Math.Clamp(body.y - body.even, -most, most);
             if (metresUp > 0f)
             {
-                var sense = SenseOf(GorgePlace.LayerAt(height));
-                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (body.warm > 0f ? Warm : 1f) * (body.loose ? .5f : 1f) * (body.coat ? Coat : 1f), 0f, 1f);
+                var sense = SenseOf(layer);
+                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (1f + Press(body)) * (body.warm > 0f ? Warm : 1f) * (body.loose ? .5f : 1f) * (body.coat ? Coat : 1f), 0f, 1f);
                 body.strain = MathF.Min(1f, body.strain + metresUp * .06f);
             }
             else body.strain = MathF.Max(0f, body.strain - (still ? .09f : .02f) * seconds);
@@ -101,7 +117,7 @@ namespace StorybookFarm.Gorge
         public static void Sleep(Body body, bool fed, bool quilt = false)
         {
             for (var i = 0; i < body.loss.Length; i++) body.loss[i] = fed ? 0f : body.loss[i] * (quilt ? .25f : .5f);
-            body.strain = 0f; body.warm = 0f; body.breath = GorgeWalk.MostBreath(body);
+            body.strain = 0f; body.warm = 0f; body.even = body.y; body.breath = GorgeWalk.MostBreath(body);
         }
     }
 
@@ -115,6 +131,12 @@ namespace StorybookFarm.Gorge
             if (far > Far) return false; if (far < close) return true;
             var side = MathF.Atan2(dx, dz) * 180f / MathF.PI - yaw; side -= 360f * MathF.Round(side / 360f); var tall = -MathF.Atan2(dy, flat) * 180f / MathF.PI - pitch;
             return MathF.Abs(side) < HalfWide && MathF.Abs(tall) < HalfTall;
+        }
+
+        /// <summary>Whether nothing solid and no ground lies between two points.</summary>
+        public static bool Clear(GorgeGround ground, P3 eye, P3 at)
+        {
+            var way = at - eye; var n = Math.Max(1, (int)(way.Length / .4f)); for (var i = 1; i < n; i++) { var p = P3.Between(eye, at, i / (float)n); var b = ground.Into(p.x, p.y, p.z); if (b != null && p.y > b.Y) return false; if (ground.Hidden(eye, p)) return false; } return true;
         }
     }
 }

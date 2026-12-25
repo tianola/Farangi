@@ -40,12 +40,15 @@ namespace StorybookFarm.Gorge
             foreach (var c in Place.Shifts) if (s.shifts.All(x => x.id != c.Id)) s.shifts.Add(new ShiftState { id = c.Id });
             foreach (var v in Place.Kind("mimic")) if (s.voices.All(x => x.id != v.Id)) s.voices.Add(new VoiceState { id = v.Id }); s.voices.RemoveAll(v => Place.Spot(v.id) == null); s.other.on = false; s.other.of = null;
             s.beds.RemoveAll(b => Place.Spot(b.id) == null); s.hoists.RemoveAll(h => Place.Spot(h.id) == null); s.cars.RemoveAll(c => Place.Car(c.id) == null); s.finds.RemoveAll(f => Place.Spot(f.spot) == null); s.parcels.RemoveAll(f => Place.Spot(f.to) == null);
+            foreach (var x in Place.Grips) if (s.grips.All(o => o.id != x.Id)) s.grips.Add(new GripState { id = x.Id, at = x.Low }); s.grips.RemoveAll(x => Place.Grip(x.id) == null); foreach (var x in s.grips) x.speed = 0f; _grips.Clear(); s.movers.Clear(); Known(); foreach (var level in Place.Levels) level.Mend(this);
             s.people.RemoveAll(x => Place.People.All(p => p.Id != x.id)); s.shifts.RemoveAll(x => Place.Shifts.All(p => p.Id != x.id));
             if (s.hunt.by != null) { s.hunt.on = false; s.hunt.wait = HuntLead; } // the steps are not kept in a save, so he begins again
+            s.foes.Clear(); s.rave.hush = 0f; // whoever stood there is gone, and the machine plays again
             foreach (var p in s.players)
             {
                 if (p.body.loss == null || p.body.loss.Length != Sense.Count) { var old = p.body.loss ?? new float[0]; p.body.loss = new float[Sense.Count]; Array.Copy(old, p.body.loss, Math.Min(old.Length, Sense.Count)); }
-                if (p.body.mode == Mode.Air) { p.body.At = p.body.leap; Free(p.body); }
+                if (p.far == 0) p.far = GorgePlace.LayerAt(p.deepest); if (p.body.even == 0f) p.body.even = p.body.y; if (p.rest != null && Refuge(p.rest) == null) p.rest = null; if (p.body.mode == Mode.Led) { p.body.At = p.body.leap; Free(p.body); }
+                p.body.pose = 0; p.body.dazed = p.body.swing = 0f; if (p.body.mode == Mode.Air) { p.body.At = p.body.leap; Free(p.body); } if (p.body.mode == Mode.Grip) { if (Place.Grip(p.body.on) == null) Free(p.body); else LetGo(p); }
                 if (p.body.mode == Mode.Climb && Place.Climb(p.body.on) == null || p.body.mode == Mode.Ride && Place.Car(p.body.on) == null || p.body.mode == Mode.Walk && !Ground.Stand(p.body.x, p.body.y, p.body.z, out _)) Home(p);
             }
         }
@@ -53,21 +56,21 @@ namespace StorybookFarm.Gorge
         // Unity writes an absent word as an empty one.
         private void Words()
         {
-            string Some(string text) => string.IsNullOrEmpty(text) ? null : text; foreach (var b in State.beds) b.crop = Some(b.crop); foreach (var x in State.parcels) x.by = Some(x.by); foreach (var p in State.players) { p.holding = Some(p.holding); p.body.on = Some(p.body.on); }
-            State.voices ??= new List<VoiceState>(); State.other ??= new DoubleState(); State.other.kept ??= new List<Stack>(); State.other.of = Some(State.other.of); State.hunt ??= new HuntState(); State.wanted = Some(State.wanted); State.hunt.by = Some(State.hunt.by); State.hunt.to = Some(State.hunt.to);
+            string Some(string text) => string.IsNullOrEmpty(text) ? null : text; foreach (var b in State.beds) b.crop = Some(b.crop); foreach (var x in State.parcels) x.by = Some(x.by); foreach (var p in State.players) { p.holding = Some(p.holding); p.body.on = Some(p.body.on); p.high = Some(p.high); p.camp = Some(p.camp); p.kept ??= new List<Stack>(); p.read ??= new List<string>(); }
+            State.voices ??= new List<VoiceState>(); State.other ??= new DoubleState(); State.other.kept ??= new List<Stack>(); State.other.of = Some(State.other.of); State.hunt ??= new HuntState(); State.wanted = Some(State.wanted); State.hunt.by = Some(State.hunt.by); State.hunt.to = Some(State.hunt.to); State.foes ??= new List<FoeState>(); State.grips ??= new List<GripState>(); State.marks ??= new List<MarkState>(); State.movers ??= new List<MoverState>(); State.tapes ??= new List<GorgeTape>(); State.deeds ??= new List<DeedState>(); State.before ??= new List<DeedState>(); foreach (var p in State.players) { p.level = Some(p.level); p.rest = Some(p.rest); } State.rave ??= new RaveState(); State.rave.mix = Some(State.rave.mix);
         }
 
         /// <summary>A guest takes over what the host says, whole.</summary>
-        public void Replace(GorgeState state) { State = state ?? throw new ArgumentNullException(nameof(state)); Words(); Revision++; }
+        public void Replace(GorgeState state) { State = state ?? throw new ArgumentNullException(nameof(state)); _grips.Clear(); Words(); Revision++; }
 
         /// <summary>A guest's guess at what the host will make of an input. It moves the body and nothing else.</summary>
         public void Foresee(PlayerState p, GorgeInput input)
         {
-            var b = p.body; if (b.mode != Mode.Walk && b.mode != Mode.Climb && b.mode != Mode.Air) return; var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
-            GorgeToll.Step(b, b.y, up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
+            var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && b.mode != Mode.Air) return; b.pace = Pace(p); Manners(b, ref input); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
+            GorgeToll.Step(b, Place.LayerAt(b.At), up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
         }
 
-        private int Variant(string shift) { foreach (var s in State.shifts) if (s.id == shift) return s.now; return 0; }
+        private int Variant(string shift) { if (shift == GorgeMap.Gate) return Heard ? 1 : 0; if (shift.StartsWith("gate.", StringComparison.Ordinal)) return Unlocked(shift.Substring(5)) ? 1 : 0; foreach (var s in State.shifts) if (s.id == shift) return s.now; return 0; }
         private void Tell(string kind, PlayerState who, P3 at, string key = null) => Events.Add(new GorgeEvent { kind = kind, who = who?.key, at = at, key = key });
 
         // ---- who is here ----
@@ -79,42 +82,43 @@ namespace StorybookFarm.Gorge
         {
             if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(name)) return GorgeReply.No("no.name"); name = name.Trim(); if (name.Length > 16) name = name.Substring(0, 16);
             var p = Find(key); if (p != null && p.here) return GorgeReply.No("no.here"); if (Here.Count() >= Most) return GorgeReply.No("no.full");
-            if (p == null) { p = new PlayerState { key = key, name = name }; p.body.loose = Ending == Cut; p.body.coat = Built("coat"); Home(p); State.players.Add(p); } if (p.body.mode == Mode.Walk && !Ground.Stand(p.body.x, p.body.y, p.body.z, out _)) Home(p); p.name = name; p.here = true; _inputs[key] = new Queue<GorgeInput>(); Revision++; Tell("join", p, p.body.At); return GorgeReply.Yes();
+            if (p == null) { p = new PlayerState { key = key, name = name }; p.body.loose = Loose; p.body.coat = Built("coat"); Home(p); State.players.Add(p); } if (p.body.mode == Mode.Walk && !Ground.Stand(p.body.x, p.body.y, p.body.z, out _)) Home(p); p.name = name; p.here = true; if (p.level == null && Place.LevelAt(p.body.At) is { } l) { p.level = l.Id; State.Flag("seen." + l.Id); } _inputs[key] = new Queue<GorgeInput>(); Revision++; Tell("join", p, p.body.At); return GorgeReply.Yes();
         }
 
         // Somebody who leaves in the middle of a rope or a ride is found on firm ground again.
         public void Leave(string key)
         {
             var p = Find(key); if (p == null || !p.here) return; p.here = false; p.holding = null; _inputs.Remove(key); _last.Remove(key); var b = p.body;
-            if (b.mode == Mode.Climb) { b.At = Place.Climb(b.on).Foot; Free(b); } else if (b.mode == Mode.Ride) { var c = Place.Car(b.on); b.At = c.Stops[State.cars.First(x => x.id == c.Id).to]; Free(b); } else if (b.mode == Mode.Sleep) Free(b); else if (b.mode == Mode.Air) { b.At = b.leap; Free(b); }
+            if (b.mode == Mode.Grip) LetGo(p); if (b.mode == Mode.Climb) { b.At = Place.Climb(b.on).Foot; Free(b); } else if (b.mode == Mode.Ride) { var c = Place.Car(b.on); b.At = c.Stops[State.cars.First(x => x.id == c.Id).to]; Free(b); } else if (b.mode == Mode.Sleep) Free(b); else if (b.mode == Mode.Air || b.mode == Mode.Led) { b.At = b.leap; Free(b); } b.pose = 0; p.camp = null; foreach (var f in State.foes) if (f.of == key) f.act = "gone";
             foreach (var parcel in State.parcels.Where(x => x.by == key)) { parcel.by = null; parcel.left = Allowed(Place.Spot(parcel.to)); GorgeItems.Add(p.basket, GorgeItems.Parcel, -1); } if (State.hunt.by == key) Drop(p); Revision++; Tell("leave", p, b.At); TrySleep();
         }
 
         private static void Free(Body b) { GorgeAir.Rest(b); b.slipping = false; b.slid = 0f; b.along = 0f; }
-        private void Home(PlayerState p) { Free(p.body); var bed = Place.Spot("bed").At; p.body.At = bed; p.body.yaw = 0f; p.holding = null; }
+        private void Home(PlayerState p) { Free(p.body); var bed = Place.Spot("bed").At; p.body.At = bed; p.body.even = bed.y; p.body.yaw = 0f; p.holding = null; }
 
         // ---- time ----
 
-        public void Input(string key, GorgeInput input) { if (!_inputs.TryGetValue(key, out var q)) return; if (float.IsNaN(input.mx + input.mz + input.up + input.yaw + input.pitch) || float.IsInfinity(input.mx + input.mz + input.up + input.yaw + input.pitch)) return; if (q.Count < 12) q.Enqueue(input); }
+        public void Input(string key, GorgeInput input) { if (!_inputs.TryGetValue(key, out var q)) return; if (float.IsNaN(input.mx + input.mz + input.up + input.yaw + input.pitch + input.hx + input.hy) || float.IsInfinity(input.mx + input.mz + input.up + input.yaw + input.pitch + input.hx + input.hy)) return; if (q.Count < 12) q.Enqueue(input); }
 
         /// <summary>One thirtieth of a second.</summary>
         public void Step()
         {
-            if (!Here.Any()) return; State.clock += Tick; Cars();
+            if (!Here.Any()) return; State.clock += Tick; Machines(false); Cars();
             foreach (var p in State.players)
             {
-                if (!p.here) continue; var q = _inputs[p.key]; var input = _last.TryGetValue(p.key, out var last) ? last : default; input.mx = input.mz = input.up = 0f; input.jump = false; var had = 0;
+                if (!p.here) continue; var q = _inputs[p.key]; var input = _last.TryGetValue(p.key, out var last) ? last : default; input.mx = input.mz = input.up = 0f; input.jump = input.strike = false; var had = 0;
                 // A late packet is caught up with two steps in one tick, never more.
-                do { if (q.Count > 0) { input = q.Dequeue(); _last[p.key] = input; p.ack = input.seq; } Move(p, input); had++; } while (q.Count > 3 && had < 2);
+                do { if (q.Count > 0) { input = q.Dequeue(); _last[p.key] = input; p.ack = input.seq; } Move(p, input); had++; } while (q.Count > 3 && had < 2); Enter(p);
             }
-            Watch(); Voices(); Seen(); Other(); Hunt(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
+            Watch(); Voices(); Seen(); Other(); Hunt(); Fights(); foreach (var level in Place.Levels) level.Step(this); Tries(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
         }
 
         private void Move(PlayerState p, GorgeInput input)
         {
-            var b = p.body; if (b.mode == Mode.Sleep) return; if (b.mode == Mode.Ride) { b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 14f * Tick); return; }
-            var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick, out var hit); if (p.hush > 0f) p.hush -= Tick;
-            var still = b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f; GorgeToll.Step(b, b.y, up, still, Tick); if (b.y < p.deepest) p.deepest = b.y; if (Named(Own)) b.loss[Sense.Names] = 0f; Song(p, still); if (hit < 0f) { Tell("fetched", p, b.At); Tip(p); } else if (hit > 0f) { Tell(hit > GorgeAir.Hard ? "land" : "touch", p, b.At); if (hit > GorgeAir.Spill) Tip(p); }
+            var b = p.body; if (b.mode == Mode.Sleep) return; if (b.mode == Mode.Ride) { if (input.jump) StepOff(p); b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 14f * Tick); return; }
+            if (b.mode == Mode.Grip) { Handle(p, input); GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); return; } if (b.mode == Mode.Led) { Lead(p, input); if (b.y < p.deepest) p.deepest = b.y; return; } b.pace = Pace(p);
+            if (Manners(b, ref input)) Strike(p, input); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick, out var hit); if (p.hush > 0f) p.hush -= Tick;
+            var still = b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f; GorgeToll.Step(b, Place.LayerAt(b.At), up, still, Tick); if (b.y < p.deepest) p.deepest = b.y; if (Named(Own)) b.loss[Sense.Names] = 0f; Song(p, still); Party(p); if (hit < 0f) { Tell("fetched", p, b.At); Tip(p); } else if (hit > 0f) { Tell(hit > GorgeAir.Hard ? "land" : "touch", p, b.At); if (hit > GorgeAir.Spill) Tip(p); }
             if (p.holding != null && P3.Flat(b.At, Place.Climb(p.holding).Head) > GorgeWalk.Reach) p.holding = null;
             if (b.slipping && b.mode == Mode.Walk) Landed(p);
         }
@@ -133,11 +137,25 @@ namespace StorybookFarm.Gorge
         {
             foreach (var c in State.cars)
             {
-                if (c.at == c.to) continue; var car = Place.Car(c.id); var from = (int)MathF.Min(MathF.Floor(c.at + (c.to < c.at ? -1e-4f : 0f)), car.Stops.Length - 2); var length = (car.Stops[from + 1] - car.Stops[from]).Length; var step = car.Speed * Tick / length;
+                var car = Place.Car(c.id); if (car.Grip != null) { Cranked(c, car); continue; } if (c.at == c.to) continue; var from = (int)MathF.Min(MathF.Floor(c.at + (c.to < c.at ? -1e-4f : 0f)), car.Stops.Length - 2); var length = (car.Stops[from + 1] - car.Stops[from]).Length; var step = car.Speed * Tick / length;
                 c.at = c.to > c.at ? MathF.Min(c.to, c.at + step) : MathF.Max(c.to, c.at - step); var at = CarAt(c); var there = c.at == c.to;
-                foreach (var p in State.players) if (p.here && p.body.mode == Mode.Ride && p.body.on == c.id) { var up = MathF.Max(0f, at.y - p.body.y); p.body.At = at; GorgeToll.Step(p.body, at.y, up, false, Tick); if (at.y < p.deepest) p.deepest = at.y; if (there) Free(p.body); }
+                foreach (var p in State.players) if (p.here && p.body.mode == Mode.Ride && p.body.on == c.id) { var up = MathF.Max(0f, at.y - p.body.y); p.body.At = at; GorgeToll.Step(p.body, Place.LayerAt(at), up, false, Tick); if (at.y < p.deepest) p.deepest = at.y; if (there) Free(p.body); }
                 if (there) Tell("carStop", null, at, c.id);
             }
+        }
+
+        // Whoever is carried by a motor gets off where it stops. From a car that is worked by hand one steps off at any of its stops.
+        private bool StepOff(PlayerState p) { var car = Place.Car(p.body.on); if (car?.Grip == null) return false; foreach (var c in State.cars) if (c.id == car.Id) { if (c.at != c.to) return false; p.body.At = car.Stops[c.to]; Free(p.body); return true; } return false; }
+
+        // A car without a motor stands where its mechanism stands, and carries whoever is on it, also whoever turns it.
+        private void Cranked(CarState c, Car car)
+        {
+            var at = Turned(car.Grip) * (car.Stops.Length - 1); var was = c.at; c.at = at; var stop = (int)MathF.Round(at); var there = MathF.Abs(at - stop) < .002f; c.to = there ? stop : at > was ? (int)MathF.Ceiling(at) : at < was ? (int)MathF.Floor(at) : c.to; if (there) c.at = stop; var here = CarAt(c);
+            foreach (var p in State.players)
+            {
+                var b = p.body; if (!p.here || !(b.mode == Mode.Ride && b.on == c.id || b.mode == Mode.Grip && Place.Grip(b.on)?.On == c.id)) continue; var to = b.mode == Mode.Grip ? here + Place.Grip(b.on).At : here; var up = MathF.Max(0f, to.y - b.y); b.At = to; GorgeToll.Step(b, Place.LayerAt(to), up, false, Tick); if (to.y < p.deepest) p.deepest = to.y; if (there && b.mode == Mode.Ride && at != was) Free(b);
+            }
+            if (there && at != was) Tell("carStop", null, here, c.id);
         }
 
         public P3 CarAt(CarState c) { var car = Place.Car(c.id); var i = Math.Clamp((int)c.at, 0, car.Stops.Length - 2); return P3.Between(car.Stops[i], car.Stops[i + 1], c.at - i); }
@@ -157,20 +175,20 @@ namespace StorybookFarm.Gorge
         {
             foreach (var s in State.shifts)
             {
-                var d = Place.Shift(s.id); if (SeenShift(d, s.now) || Used(s.id)) { s.unseen = 0f; continue; }
-                if (!Layered(GorgePlace.LayerAt(d.At.y))) continue; // nothing turns in an empty street
+                var d = Place.Shift(s.id); if (d.Own || State.Has("pin.", s.id)) continue; if (SeenShift(d, s.now) || Used(s.id)) { s.unseen = 0f; continue; }
+                if (!Layered(Place.LayerAt(d.At))) continue; // nothing turns in an empty street
                 s.unseen += Tick; if (s.unseen < d.Wait) continue; var next = (s.now + 1 + State.Roll(d.Variants - 1)) % d.Variants; if (SeenShift(d, next)) continue;
                 s.unseen = 0f; s.now = next; Tell("turn", null, d.At, s.id);
             }
             foreach (var s in State.people)
             {
-                var d = Place.Person(s.id); if (s.place + 1 >= d.Places.Length) continue; if (Seen(d.Places[s.place] + new P3(0f, 1f, 0f)) || Seen(d.Places[s.place + 1] + new P3(0f, 1f, 0f))) { s.unseen = 0f; continue; }
+                var d = Place.Person(s.id); if (d.Own || s.place + 1 >= d.Places.Length) continue; if (Seen(d.Places[s.place] + new P3(0f, 1f, 0f)) || Seen(d.Places[s.place + 1] + new P3(0f, 1f, 0f))) { s.unseen = 0f; continue; }
                 if (!Level(d.Places[0].y) || Beside(d.Places[s.place + 1])) continue;
                 s.unseen += Tick; if (s.unseen < d.Wait) continue; s.unseen = 0f; s.place++; Tell("paper", null, d.Places[s.place], s.id);
             }
         }
 
-        private bool Layered(int layer) { foreach (var p in State.players) if (p.here && GorgePlace.LayerAt(p.body.y) == layer) return true; return false; }
+        private bool Layered(int layer) { foreach (var p in State.players) if (p.here && Place.LayerAt(p.body.At) == layer) return true; return false; }
         private bool Level(float y) { foreach (var p in State.players) if (p.here && MathF.Abs(p.body.y - y) < 6f) return true; return false; }
         private bool Beside(P3 at) { foreach (var p in State.players) if (p.here && (p.body.At - at).Length < 1.6f) return true; return false; }
 
@@ -206,18 +224,20 @@ namespace StorybookFarm.Gorge
         {
             foreach (var p in Here.ToArray())
             {
-                if (p.body.mode == Mode.Sleep) continue; foreach (var parcel in State.parcels.Where(x => x.by == p.key)) parcel.by = null; p.basket.RemoveAll(s => GorgeItems.Of(s.id)?.Kind != "seed"); p.fed = false; Tell("collapse", p, p.body.At);
+                if (p.body.mode == Mode.Sleep || Stays(p)) continue; foreach (var parcel in State.parcels.Where(x => x.by == p.key)) parcel.by = null; p.basket.RemoveAll(s => GorgeItems.Of(s.id)?.Kind != "seed"); p.fed = false; Tell("collapse", p, p.body.At);
             }
             NextDay();
         }
 
         private void NextDay()
         {
-            Overnight(); if (State.hunt.by != null) { Tell("boxGone", null, default); Drop(Find(State.hunt.by)); }
-            foreach (var p in State.players) { if (!p.here) continue; GorgeToll.Sleep(p.body, p.fed || State.Has("lamp"), Built("quilt")); p.fed = false; Home(p); }
-            Evening(); State.day++; State.clock = Morning; Dawn(); Tell("morning", null, Place.Spot("bed").At);
+            foreach (var level in Place.Levels) level.Dusk(this); Overnight(); if (State.hunt.by != null) { Tell("boxGone", null, default); Drop(Find(State.hunt.by)); }
+            foreach (var p in State.players) { if (!p.here) continue; GorgeToll.Sleep(p.body, p.fed || State.Has("lamp"), Built("quilt")); p.fed = false; Camp(p); }
+            RaveNight(); Evening(); State.before = State.deeds; State.deeds = new List<DeedState>(); State.day++; State.clock = Morning; Dawn(); Tell("morning", null, Place.Spot("bed").At);
         }
 
+        // The climb takes less when nothing down there is fed by it.
+        private bool Loose => Ending == Cut || Quiet;
         private float Away(Spot house) { var from = Place.Spot("depot").At; return P3.Flat(house.At, from) + MathF.Abs(house.At.y - from.y); }
         private float Allowed(Spot house) => 30f + Away(house) * 1.6f; // game minutes for a parcel, from the moment somebody takes it
 
@@ -225,10 +245,10 @@ namespace StorybookFarm.Gorge
         {
             var s = State; foreach (var b in s.beds) { if (b.crop != null && b.wet) b.days++; b.wet = false; } s.rain = s.day > 1 && s.Roll(100) < 18; if (s.rain) foreach (var b in s.beds) b.wet = true; HomeDawn(); HuntDawn();
             s.finds.Clear(); var more = Ending == Cut ? -2 : Ending == Tug ? 2 : 0; for (var layer = 1; layer <= 5; layer++) { var spots = Place.Kind("find").Where(x => x.Layer == layer).ToList(); var kinds = GorgeItems.Finds(layer); for (var n = Math.Min(spots.Count, (layer == 1 ? 5 : 6) + more); n > 0; n--) { var i = s.Roll(spots.Count); s.finds.Add(new FindState { spot = spots[i].Id, item = kinds[Math.Min(s.Roll(kinds.Length), s.Roll(kinds.Length + 1))].Id }); spots.RemoveAt(i); } }
-            if (!LampAway) s.finds.Add(new FindState { spot = "find6_0", item = Lamp }); foreach (var v in s.voices) { v.quiet = Ending == Cut; v.near = v.wait = 0f; } foreach (var p in s.players) p.body.loose = Ending == Cut;
+            if (!LampAway) s.finds.Add(new FindState { spot = "find6_0", item = Lamp }); foreach (var v in s.voices) { v.quiet = Ending == Cut; v.near = v.wait = 0f; } foreach (var p in s.players) p.body.loose = Loose;
             foreach (var x in s.people) { x.place = 0; x.unseen = 0f; }
             s.parcels.RemoveAll(x => x.by == null); var houses = Place.Kind("house").ToList(); for (var i = 0; i < (Met(Postman) ? 5 : 4) && houses.Count > 0; i++) { var h = houses[s.Roll(houses.Count)]; houses.Remove(h); s.parcels.Add(new ParcelState { id = "d" + s.day + "p" + i, to = h.Id, left = Allowed(h), pay = 12 + (int)(Away(h) * .22f) }); }
-            NamesDawn(); Revision++;
+            RaveFinds(); NamesDawn(); foreach (var level in Place.Levels) level.Dawn(this); Revision++;
         }
     }
 }
