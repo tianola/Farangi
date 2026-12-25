@@ -12,7 +12,7 @@ namespace StorybookFarm.Gorge
     {
         public const string Farmer = "farmer", Courier = "courier", Explorer = "explorer";
         private readonly GorgeGame _game; private readonly string _key; private readonly Func<GorgeAct, GorgeReply> _do; private int _seq;
-        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds;
+        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds, Patience = 60;
 
         public GorgeBot(GorgeGame game, string key, Func<GorgeAct, GorgeReply> act = null) { _game = game; _key = key; _do = act ?? (a => game.Do(key, a)); }
 
@@ -30,7 +30,7 @@ namespace StorybookFarm.Gorge
             if (Style == Explorer && S.clock < 14 * 60f) foreach (var i in Explore(19 * 60f)) yield return i;
             if (Me.basket.Any(s => _game.Price(s.id) > 0 && Sellable(s.id))) foreach (var i in Town()) yield return i;
             foreach (var i in Evening()) yield return i;
-            for (var t = 0; S.day == day && t < 60; t++) yield return Still();
+            for (var t = 0; S.day == day && t < Patience; t++) yield return Still();
             if (S.day == day) Trouble.Add("day " + day + " did not end");
         }
 

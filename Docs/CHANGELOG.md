@@ -7,6 +7,14 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-25 - the gorge with friends, with thumbs, and with three levels of detail
+
+- `Server/Gorge/`, `Shared/Runtime/Gorge/GorgeWire.cs`, `GorgeGuest.cs`: shared farms for up to four on an authoritative host, on this computer only.
+- `Client/Assets/Gorge/GorgeTogether.cs`, `GorgeClient.cs`, `GorgeHud.cs`, `GorgeLook.cs`: the menu of friends, names over heads, a coat of another colour for each.
+- `GorgeTouch.cs`, `GorgeQuality.cs`: a stick, a view and buttons for thumbs; light, middle and rich detail.
+- `Art/Gorge/friends.ps1`, `hand-over.ps1`, `Koini-Farma.cmd`: two programs on one farm, and the copy for the owner.
+- Checked: server tests 673/673, EditMode 240/240, two programs through a whole shared day with 0 wrong (own steps corrected once, by 1.07 m), simulated fingers and key presses with 0 wrong. No phone, no internet.
+
 ## 2026-12-25 - the gorge grows: meadow, wood, crags and townspeople
 
 - `Art/Gorge/kit.py`: 46 sculpted shapes in three finenesses each.

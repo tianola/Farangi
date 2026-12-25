@@ -44,6 +44,7 @@ namespace StorybookFarm.Gorge
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
     }
 

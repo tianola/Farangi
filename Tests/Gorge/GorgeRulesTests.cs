@@ -147,7 +147,7 @@ public class GorgeRulesTests
     [Fact]
     public void A_save_comes_back_as_it_was_and_mends_what_a_new_map_changed()
     {
-        var g = Alone(); Stand(g, "chest"); Do(g, "take", "chest", "onion"); var text = Text(g.State); var back = JsonSerializer.Deserialize<GorgeState>(text, new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true })!; Assert.Equal(text, Text(new GorgeGame(back).State));
+        var g = Alone(); Stand(g, "chest"); Do(g, "take", "chest", "onion"); var json = Server.Gorge.GorgeJson.One; var text = json.Write(g.State); var back = json.Read<GorgeState>(text); var loaded = new GorgeGame(back); Assert.Equal(text, json.Write(loaded.State)); Assert.Empty(loaded.Here); // who is playing is never part of a save
         back.beds.RemoveAt(0); back.finds.Add(new FindState { spot = "gone", item = "button" }); back.players[0].body.loss = new float[2]; back.players[0].body.At = new P3(0f, -300f, 0f); var mended = new GorgeGame(back).State; Assert.Equal(12, mended.beds.Count); Assert.DoesNotContain(mended.finds, f => f.spot == "gone"); Assert.Equal(Sense.Count, mended.players[0].body.loss.Length); Assert.Equal(0f, mended.players[0].body.y);
     }
 

@@ -11,7 +11,7 @@ namespace StorybookFarm.Gorge
     public sealed partial class GorgeGame
     {
         public const float Tick = 1f / 30f, Morning = 6 * 60f, Night = 26 * 60f, Reach = 1.7f; public const int Most = 4;
-        public readonly GorgePlace Place; public readonly GorgeGround Ground; public GorgeState State { get; }
+        public readonly GorgePlace Place; public readonly GorgeGround Ground; public GorgeState State { get; private set; }
         public readonly List<GorgeEvent> Events = new List<GorgeEvent>();
         /// <summary>Goes up with everything except bodies, cars and glances, so a host knows when to send the rest.</summary>
         public int Revision { get; private set; }
@@ -19,7 +19,7 @@ namespace StorybookFarm.Gorge
 
         public GorgeGame(GorgeState state, GorgePlace place = null)
         {
-            State = state ?? throw new ArgumentNullException(nameof(state)); Place = place ?? GorgeMap.Place; Ground = new GorgeGround(Place, Variant); Mend();
+            State = state ?? throw new ArgumentNullException(nameof(state)); Place = place ?? GorgeMap.Place; Ground = new GorgeGround(Place, Variant); foreach (var p in State.players) p.here = false; Mend();
         }
 
         public static GorgeState Fresh(uint seed)
@@ -32,8 +32,7 @@ namespace StorybookFarm.Gorge
         // Adds what a newer map has and an older save does not know, and drops what is gone.
         private void Mend()
         {
-            var s = State; string Some(string text) => string.IsNullOrEmpty(text) ? null : text; // Unity writes an absent word as an empty one
-            foreach (var b in s.beds) b.crop = Some(b.crop); foreach (var x in s.parcels) x.by = Some(x.by); foreach (var p in s.players) { p.holding = Some(p.holding); p.body.on = Some(p.body.on); }
+            var s = State; Words();
             foreach (var p in Place.Kind("soil")) if (s.beds.All(b => b.id != p.Id)) s.beds.Add(new BedState { id = p.Id });
             foreach (var p in Place.Kind("hoist")) if (s.hoists.All(h => h.id != p.Id)) s.hoists.Add(new HoistState { id = p.Id });
             foreach (var c in Place.Cars) if (s.cars.All(x => x.id != c.Id)) s.cars.Add(new CarState { id = c.Id });
@@ -46,6 +45,22 @@ namespace StorybookFarm.Gorge
                 if (p.body.loss == null || p.body.loss.Length != Sense.Count) { var old = p.body.loss ?? new float[0]; p.body.loss = new float[Sense.Count]; Array.Copy(old, p.body.loss, Math.Min(old.Length, Sense.Count)); }
                 if (p.body.mode == Mode.Climb && Place.Climb(p.body.on) == null || p.body.mode == Mode.Ride && Place.Car(p.body.on) == null || p.body.mode == Mode.Walk && !Ground.Stand(p.body.x, p.body.y, p.body.z, out _)) Home(p);
             }
+        }
+
+        // Unity writes an absent word as an empty one.
+        private void Words()
+        {
+            string Some(string text) => string.IsNullOrEmpty(text) ? null : text; foreach (var b in State.beds) b.crop = Some(b.crop); foreach (var x in State.parcels) x.by = Some(x.by); foreach (var p in State.players) { p.holding = Some(p.holding); p.body.on = Some(p.body.on); }
+        }
+
+        /// <summary>A guest takes over what the host says, whole.</summary>
+        public void Replace(GorgeState state) { State = state ?? throw new ArgumentNullException(nameof(state)); Words(); Revision++; }
+
+        /// <summary>A guest's guess at what the host will make of an input. It moves the body and nothing else.</summary>
+        public void Foresee(PlayerState p, GorgeInput input)
+        {
+            var b = p.body; if (b.mode != Mode.Walk && b.mode != Mode.Climb) return; var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
+            GorgeToll.Step(b, b.y, up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
         }
 
         private int Variant(string shift) { foreach (var s in State.shifts) if (s.id == shift) return s.now; return 0; }

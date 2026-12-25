@@ -21,7 +21,7 @@ namespace StorybookFarm.Gorge
     {
         public NamedPart[] Parts = new NamedPart[0], Templates = new NamedPart[0]; public GorgeMood[] Moods = new GorgeMood[0]; public GorgeMood Day, Dusk; public RimAir Air; public Camera View; public Volume Grade; public RimSound Sound; public GorgeCrowd Crowd;
         private readonly Dictionary<string, GameObject> _parts = new Dictionary<string, GameObject>(), _templates = new Dictionary<string, GameObject>(), _live = new Dictionary<string, GameObject>(); private readonly Dictionary<string, string> _what = new Dictionary<string, string>();
-        private readonly Dictionary<string, GorgeActor> _actors = new Dictionary<string, GorgeActor>(); private GorgeGame _game; private Vignette _vignette; private AudioLowPassFilter _muffle; private float _grey, _deaf, _tired, _now; private readonly Dictionary<string, Quaternion> _rest = new Dictionary<string, Quaternion>(); private int _steps;
+        private readonly Dictionary<string, GorgeActor> _actors = new Dictionary<string, GorgeActor>(); private GorgeGame _game; private string _me; private MaterialPropertyBlock _cloth; private Vignette _vignette; private AudioLowPassFilter _muffle; private float _grey, _deaf, _tired, _now; private readonly Dictionary<string, Quaternion> _rest = new Dictionary<string, Quaternion>(); private int _steps;
 
         /// <summary>The way a basket goes up to the farm: out over the gorge, up, and in at the edge.</summary>
         public static Vector3[] HoistWay(GorgePlace place, string id) { P3 a = place.Spot(id).At, b = place.Spot("hoist0").At; return new[] { new Vector3(a.x, a.y, a.z), new Vector3(a.x, a.y + 2.2f, 12.5f), new Vector3(a.x, Mathf.Max(a.y + 3f, -20f), 12.5f), new Vector3(b.x, Mathf.Max(a.y + 3f, -19f), 12.5f), new Vector3(b.x, -3f, 12.5f), new Vector3(b.x, b.y, b.z + 1.9f) }; }
@@ -30,9 +30,23 @@ namespace StorybookFarm.Gorge
         public GameObject Part(string id) => _parts.TryGetValue(id, out var p) ? p : null;
         public GorgeActor Actor(string key) => _actors.TryGetValue(key, out var a) ? a : null;
 
-        public void Begin(GorgeGame game)
+        // The coat of the second, third and fourth of a farm. The first keeps the coat they always had.
+        private static readonly Color[] Lit = { new Color(.56f, .30f, .15f), new Color(.42f, .22f, .38f), new Color(.40f, .44f, .18f) };
+
+        /// <summary>Shows another farm from now on: the own one, or a friend's.</summary>
+        public void Use(GorgeGame game, string me)
         {
-            _game = game; foreach (var p in Parts) _parts[p.Id] = p.What; foreach (var t in Templates) { _templates[t.Id] = t.What; t.What.SetActive(false); }
+            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); _game = game; _me = me; Next();
+        }
+
+        private void Dress(GorgeActor a, int number)
+        {
+            if (number < 1) return; if (_cloth == null) _cloth = new MaterialPropertyBlock(); var c = Lit[(number - 1) % Lit.Length].linear; foreach (var r in a.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("coat")) { _cloth.SetColor("_Light", c); _cloth.SetColor("_Dark", c * .16f); _cloth.SetColor("_Edge", Color.Lerp(c, Color.white, .3f)); r.SetPropertyBlock(_cloth); }
+        }
+
+        public void Begin()
+        {
+            foreach (var p in Parts) _parts[p.Id] = p.What; foreach (var t in Templates) { _templates[t.Id] = t.What; t.What.SetActive(false); }
             if (Grade != null) Grade.profile.TryGet(out _vignette); if (View != null) { _muffle = View.gameObject.AddComponent<AudioLowPassFilter>(); _muffle.cutoffFrequency = 22000f; }
             foreach (var p in Parts) if (p.Id.StartsWith("phone/")) _rest[p.Id] = p.What.transform.rotation;
         }
@@ -43,7 +57,7 @@ namespace StorybookFarm.Gorge
             foreach (var p in _game.State.players)
             {
                 if (!p.here) { if (_actors.TryGetValue(p.key, out var gone)) { Destroy(gone.gameObject); _actors.Remove(p.key); } continue; }
-                if (!_actors.TryGetValue(p.key, out var a)) { var o = Instantiate(_templates["player"], transform); o.name = "Player " + p.name; o.SetActive(true); _actors[p.key] = a = o.GetComponent<GorgeActor>(); if (Air != null) { if (_actors.Count == 1) Air.Courier = o.transform; var all = new List<Light>(Air.Lamps) { a.Courier.Flame }; all.RemoveAll(l => l == null); Air.Lamps = all.ToArray(); } } a.Next(p.body);
+                if (!_actors.TryGetValue(p.key, out var a)) { var o = Instantiate(_templates["player"], transform); o.name = "Player " + p.name; o.SetActive(true); _actors[p.key] = a = o.GetComponent<GorgeActor>(); if (Air != null) { if (p.key == _me) Air.Courier = o.transform; var all = new List<Light>(Air.Lamps) { a.Courier.Flame }; all.RemoveAll(l => l == null); Air.Lamps = all.ToArray(); } Dress(a, _game.State.players.IndexOf(p)); } a.Next(p.body);
             }
         }
 

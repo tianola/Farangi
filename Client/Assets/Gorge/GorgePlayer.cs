@@ -12,6 +12,8 @@ namespace StorybookFarm.Gorge
 {
     /// <summary>
     /// Plays the built game without a person. -gorgeDay farmer|courier|explorer lives whole days ([-gorgeDays n] [-gorgeSpeed n]);
+    /// -gorgeFriend name -gorgeServer address -gorgeCode file [-gorgeFound] lives a day on a shared farm (Art/Gorge/friends.ps1);
+    /// -gorgeThumbs does it by touching the glass;
     /// -gorgeHands walks to each thing and uses it with real key presses. Both take [-gorgePictures folder].
     /// </summary>
     public sealed class GorgePlayer : MonoBehaviour
@@ -22,11 +24,11 @@ namespace StorybookFarm.Gorge
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
-            if (!GorgeClient.Has("-gorgeDay") && !GorgeClient.Has("-gorgeHands")) return; var c = FindAnyObjectByType<GorgeClient>(); if (c == null) return; var p = c.gameObject.AddComponent<GorgePlayer>(); p._client = c; p._folder = GorgeClient.Arg("-gorgePictures"); if (p._folder != null) Directory.CreateDirectory(p._folder);
+            if (!GorgeClient.Has("-gorgeDay") && !GorgeClient.Has("-gorgeHands") && !GorgeClient.Has("-gorgeFriend") && !GorgeClient.Has("-gorgeThumbs")) return; var c = FindAnyObjectByType<GorgeClient>(); if (c == null) return; var p = c.gameObject.AddComponent<GorgePlayer>(); p._client = c; p._folder = GorgeClient.Arg("-gorgePictures"); if (p._folder != null) Directory.CreateDirectory(p._folder);
         }
 
         private void Check(bool ok, string what) { Debug.Log($"[Gorge] {(ok ? "ok" : "WRONG")} {what}"); if (!ok) _wrong++; }
-        private IEnumerator Start() { QualitySettings.vSyncCount = 0; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier }; yield return GorgeClient.Has("-gorgeDay") ? Days() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
+        private IEnumerator Start() { QualitySettings.vSyncCount = 0; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
 
         private void Update() { if (Time.unscaledTime > 4f) _frames.Add(Time.unscaledDeltaTime); }
         private void Rates() { var s = _frames.OrderBy(v => v).ToArray(); if (s.Length > 20) Debug.Log($"[Gorge] {s.Length} frames, middle {1f / s[s.Length / 2]:0} fps, slow twentieth {1f / s[s.Length * 95 / 100]:0} fps, slow hundredth {1f / s[s.Length * 99 / 100]:0} fps, slowest {s[^1] * 1000f:0} ms, {Screen.width}x{Screen.height}, drawn at {((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline).renderScale:0.00}"); }
@@ -53,6 +55,38 @@ namespace StorybookFarm.Gorge
                 Check(over && State.day == day + 1, $"day {day} ended after {(Time.unscaledTime - began):0} s, {State.coins} coins, {_bot.Parcels} parcels, {_bot.Finds} finds"); 
             }
             Check(_bot.Trouble.Count == 0, "no trouble " + string.Join("; ", _bot.Trouble)); Check(_under * 50 < _looked, $"the feet are on what is drawn, {_under} of {_looked} frames off");
+        }
+
+        // ---- with a friend, through the real server ----
+
+        // The bot wants its answer at once, so for once the picture waits for the network.
+        private GorgeReply Ask(GorgeAct act) { var with = (GorgeTogether)_client.Link; GorgeReply? r = null; with.Do(act, x => r = x); for (var t = 0; t < 400 && r == null; t++) { System.Threading.Thread.Sleep(5); with.Pump(Time.unscaledTime); } return r ?? GorgeReply.No("no.link"); }
+
+        private IEnumerator Friend()
+        {
+            var file = GorgeClient.Arg("-gorgeCode"); var founds = GorgeClient.Has("-gorgeFound"); var name = GorgeClient.Arg("-gorgeFriend"); IEnumerator Until(System.Func<bool> so, float limit) { var end = Time.unscaledTime + limit; while (!so() && Time.unscaledTime < end) yield return null; }
+            if (!founds) yield return Until(() => File.Exists(file), 60f); Check(_client.Call(GorgeClient.Arg("-gorgeServer"), founds ? null : File.ReadAllText(file), name), "calls the server"); yield return Until(() => !_client.Link.Alone, 15f); if (_client.Link.Alone) { Check(false, "is let in: " + _client.Hud.Line); yield break; }
+            var with = (GorgeTogether)_client.Link; if (founds) File.WriteAllText(file, with.Farm); yield return Until(() => Game.Here.Count() == 2, 60f); Check(Game.Here.Count() == 2, "two on one farm: " + string.Join(", ", Game.Here.Select(p => p.name))); _bot = new GorgeBot(Game, with.Me, Ask) { Style = founds ? GorgeBot.Farmer : GorgeBot.Courier, Patience = 30 * 600 }; var other = Game.Here.First(p => p.key != with.Me);
+            yield return Go(founds ? "well" : "soil1"); yield return Until(() => (Game.Find(other.key).body.At - Me.body.At).Length < 9f, 40f); yield return new WaitForSecondsRealtime(1.5f); var d = Game.Find(other.key).body.At - Me.body.At; _client.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; _client.Pitch = 6f; yield return new WaitForSecondsRealtime(1.2f); Check(_client.Look.Actor(other.key) != null && (_client.Look.Actor(other.key).At - _client.Look.Actor(with.Me).At).magnitude < 12f, "sees the friend"); yield return Picture("friend");
+            _client.Pause(); _client.Hud.Press(0); yield return new WaitForSecondsRealtime(.4f); yield return Picture("company"); var clock = State.clock; yield return new WaitForSecondsRealtime(.6f); Check(State.clock > clock, "the shared day does not wait for a menu"); _client.Hud.Close();
+            with.Cut(); yield return Until(() => with.Broken, 5f); Check(with.Broken, "the line is cut"); yield return Until(() => !with.Broken, 20f); Check(!with.Broken && !_client.Link.Alone && Game.Here.Count() == 2, "and comes back"); yield return Days(); Debug.Log($"[Gorge] corrected {with.Guest.Corrections} times, at most {with.Guest.Corrected:0.00} m"); Check(with.Guest.Corrected < 1.5f, "the host and the screen agree about the own steps"); yield return new WaitForSecondsRealtime(3f); Check(State.players.Count == 2, "both are still written down");
+        }
+
+        // ---- the glass ----
+
+        private static void Finger(int id, Vector2 at, UnityEngine.InputSystem.TouchPhase phase, Vector2 delta = default) => InputSystem.QueueStateEvent(Touchscreen.current, new TouchState { touchId = id, position = at, delta = delta, phase = phase });
+        private static IEnumerator Drag(int id, Vector2 from, Vector2 to, float hold) { Finger(id, from, UnityEngine.InputSystem.TouchPhase.Began); yield return null; yield return null; var last = from; for (var i = 1; i <= 8; i++) { var at = Vector2.Lerp(from, to, i / 8f); Finger(id, at, UnityEngine.InputSystem.TouchPhase.Moved, at - last); last = at; yield return null; } yield return new WaitForSecondsRealtime(hold); Finger(id, to, UnityEngine.InputSystem.TouchPhase.Ended); yield return new WaitForSecondsRealtime(.3f); }
+        private static IEnumerator Tap(Vector2 at) { Finger(9, at, UnityEngine.InputSystem.TouchPhase.Began); yield return new WaitForSecondsRealtime(.08f); Finger(9, at, UnityEngine.InputSystem.TouchPhase.Ended); yield return new WaitForSecondsRealtime(.35f); }
+
+        private IEnumerator Thumbs()
+        {
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; foreach (var real in InputSystem.devices.ToArray()) InputSystem.DisableDevice(real); InputSystem.AddDevice<Touchscreen>().MakeCurrent(); yield return new WaitForSecondsRealtime(.5f);
+            float w = Screen.width, h = Screen.height; Vector2 left = new Vector2(w * .16f, h * .28f), right = new Vector2(w * .62f, h * .6f); yield return Tap(right); Check(_client.Touch.On, "the thumbs come with the first touch"); Check(_client.Touch.Drawn, "and they are drawn"); yield return Go("well"); yield return Picture("thumbs");
+            var yaw = _client.Yaw; yield return Drag(2, right, right + new Vector2(w * .12f, 0f), .05f); Check(Mathf.DeltaAngle(yaw, _client.Yaw) > 8f, $"the right thumb turns the view, {Mathf.DeltaAngle(yaw, _client.Yaw):0} degrees");
+            foreach (var (name, side, way) in new[] { ("up", 0f, Vector2.up), ("down", 180f, Vector2.down), ("left", -90f, Vector2.left), ("right", 90f, Vector2.right) }) { var from = Me.body.At; yield return Drag(1, left, left + way * h * .08f, .6f); var gone = Me.body.At - from; var turned = Mathf.Atan2(gone.x, gone.z) * Mathf.Rad2Deg; Check(new Vector2(gone.x, gone.z).magnitude > .4f && Mathf.Abs(Mathf.DeltaAngle(turned, _client.Yaw + side)) < 40f, $"the left thumb walks {name}, {new Vector2(gone.x, gone.z).magnitude:0.0} m"); }
+            yield return Go("soil1"); var use = _client.Touch.Spot("Use"); Check(_client.Offer?.Verb == "sow", "the soil offers " + _client.Offer?.Verb); yield return Tap(use); Check(State.beds[0].crop != null, "the large button sows"); yield return Tap(_client.Touch.Spot("Καλάθι")); Check(_client.Hud.Open, "the basket opens"); yield return Picture("basket"); yield return Tap(_client.Hud.RowAt(_client.Hud.Rows - 1)); Check(!_client.Hud.Open, "a touched row closes it");
+            yield return Go("basket"); yield return Tap(_client.Touch.Spot("Use")); Check(_client.Hud.Reading, "a note opens"); yield return Tap(new Vector2(w * .5f, h * .5f)); Check(!_client.Hud.Reading, "a touch folds it"); yield return Tap(_client.Touch.Spot("Μενού")); Check(_client.Paused, "the menu opens"); yield return Picture("menu"); yield return Tap(_client.Hud.RowAt(0)); Check(_client.Hud.Open && _client.Hud.Title == "Παρέα", "the row of friends opens"); yield return Picture("company"); _client.Hud.Close();
+            var climb = Game.Place.Climbs.Where(c => c.Kind != "rope" && Game.Ground.There(c.Shift, c.Variant)).OrderByDescending(c => c.Head.y).First(); Me.body.At = climb.Head; yield return new WaitForSecondsRealtime(.6f); Check(_client.Offer?.Verb == "climb", $"the ladder offers {_client.Offer?.Verb}"); yield return Tap(_client.Touch.Spot("Use")); var y = Me.body.y; yield return Drag(1, left, left + Vector2.down * h * .08f, 1f); Check(Me.body.mode == Mode.Climb && y - Me.body.y > .8f, $"the left thumb climbs down, {y - Me.body.y:0.0} m"); yield return Picture("climbs");
         }
 
         // ---- the same hands as a person ----

@@ -18,7 +18,7 @@ namespace StorybookFarm.Gorge
     {
         public GorgeLook Look; public GorgeHud Hud; public Font Font;
         public IGorgeLink Link { get; private set; } public Func<GorgeHands> Source; public Func<GorgeInput?> Puppet; public float Yaw, Pitch = 8f; public int Speed = 1; public bool Close_ { get; private set; } public GorgeOffer Offer { get; private set; }
-        private float _rest, _distance = 3.2f, _sensitivity, _dark = 1f, _aside = .42f; private Vector3 _eye; private int _seq, _day; private GorgeHands _now; private bool _paused; private string _open;
+        private float _rest, _distance = 3.2f, _sensitivity, _dark = 1f, _aside = .42f; private Vector3 _eye; private int _seq, _day; private GorgeHands _now; private bool _paused; private string _open; private GorgeAlone _home; private GorgeTouch _touch; public GorgeTouch Touch => _touch; private GorgeTogether _calling; private readonly List<(Vector2, string, float)> _friends = new List<(Vector2, string, float)>();
         private GorgeGame Game => Link.Game; private PlayerState Me => Game.Find(Link.Me); public bool Paused => _paused;
 
         public static string Arg(string name) { var a = Environment.GetCommandLineArgs(); var i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
@@ -27,32 +27,63 @@ namespace StorybookFarm.Gorge
         private void Awake()
         {
             QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; _sensitivity = PlayerPrefs.GetFloat("gorge.look", 1f); AudioListener.volume = PlayerPrefs.GetFloat("gorge.sound", .8f); Close_ = PlayerPrefs.GetInt("gorge.eyes", 0) == 1;
-            Link = new GorgeAlone(Arg("-gorgeSave") ?? Path.Combine(Application.persistentDataPath, "gorge", "farm.json"), "Εσύ"); Look.Begin(Game); Look.Next(); var b = Me.body; Yaw = b.yaw; _eye = new Vector3(b.x, b.y + 1.25f, b.z); _day = Game.State.day; if (Source == null) Source = Read; if (!Application.isEditor) StartCoroutine(Fill());
+            _touch = gameObject.AddComponent<GorgeTouch>(); Look.Begin(); Go(_home = new GorgeAlone(Arg("-gorgeSave") ?? Path.Combine(Application.persistentDataPath, "gorge", "farm.json"), "Εσύ")); if (Source == null) Source = Read; if (!Application.isEditor) StartCoroutine(Fill());
         }
-        private void Start() { if (Link.Trouble != null) Hud.Say(Link.Trouble, 8f); if (Game.State.notes.Count == 0) Hud.Say("Χτυπάει το κόκκινο τηλέφωνο, στην άκρη του γκρεμού.", 7f); Hud.Hint(null); }
+
+        // From here on the screen shows this farm.
+        private void Go(IGorgeLink link)
+        {
+            Link = link; Look.Use(Game, link.Me); var b = Me.body; Yaw = b.yaw; _eye = new Vector3(b.x, b.y + 1.25f, b.z); _day = Game.State.day; _rest = 0f; _dark = 1f; Offer = null;
+        }
+
+        /// <summary>Calls a shared farm. An empty code founds a new one. The own farm waits, saved.</summary>
+        public bool Call(string where, string farm, string name)
+        {
+            var at = GorgeTogether.Address(where); if (at == null) { Hud.Say("Αυτή η διεύθυνση δεν είναι σωστή. Έξω από τον υπολογιστή σου πρέπει να αρχίζει με wss://.", 6f); return false; } if (string.IsNullOrWhiteSpace(name)) { Hud.Say(GorgeText.Of("no.name")); return false; } if (!string.IsNullOrWhiteSpace(farm) && GorgeWire.Code(farm) == null) { Hud.Say(GorgeText.Of("no.farm")); return false; }
+            _calling?.Close(); _home.Save(); _calling = new GorgeTogether(at, string.IsNullOrWhiteSpace(farm) ? null : GorgeWire.Code(farm), Secret(), name.Trim()); Hud.Say("Συνδέομαι."); return true;
+        }
+
+        // What tells the host that it is the same person again. It never reaches the other players.
+        private static string Secret()
+        {
+            var s = Arg("-gorgeSecret") ?? PlayerPrefs.GetString("gorge.secret", ""); if (s.Length >= 32) return s; var b = new byte[24]; using (var dice = System.Security.Cryptography.RandomNumberGenerator.Create()) dice.GetBytes(b); s = Convert.ToBase64String(b); PlayerPrefs.SetString("gorge.secret", s); PlayerPrefs.Save(); return s;
+        }
+
+        private void Lines()
+        {
+            var now = Time.unscaledTime; if (_calling != null)
+            {
+                _calling.Pump(now); if (_calling.Ready) { var t = _calling; _calling = null; if (Link is GorgeTogether old) old.Close(); Hud.Close(); Go(t); if (!Has("-gorgeFriend")) PlayerPrefs.SetString("gorge.farm", t.Farm); Hud.Say("Κωδικός της φάρμας: " + GorgeWire.Shown(t.Farm), 7f); } else if (_calling.Over) { Hud.Say(_calling.Trouble, 6f); _calling = null; }
+            }
+            if (!(Link is GorgeTogether with)) return; with.Pump(now); if (with.Broken && with.Trouble != null) Hud.Say(with.Trouble, 1.5f); if (with.Over) { Hud.Say(with.Trouble, 7f); Home(); }
+        }
+
+        private void Home() { if (Link is GorgeTogether t) t.Close(); Hud.Close(); Go(_home); }
+
+        private void Start() { _touch.Begin(Hud); if (Link.Trouble != null) Hud.Say(Link.Trouble, 8f); if (Game.State.notes.Count == 0) Hud.Say("Χτυπάει το κόκκινο τηλέφωνο, στην άκρη του γκρεμού.", 7f); Hud.Hint(null); }
 
         private IEnumerator Fill()
         {
             if (!Has("-screen-width") && !Application.isMobilePlatform) { var main = Display.main; Screen.SetResolution(main.systemWidth, main.systemHeight, FullScreenMode.FullScreenWindow); yield return null; yield return null; }
-            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset) asset.renderScale = RimSharp.Share(Screen.width, Screen.height);
+            GorgeQuality.Apply(Look);
         }
 
         private GorgeHands Read()
         {
             var r = RimInput.Read(_sensitivity); var k = Keyboard.current; var p = Gamepad.current; var click = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !(k != null && k.eKey.wasPressedThisFrame);
-            return new GorgeHands { Move = r.Move, Look = r.Look, Run = r.Run, Use = r.Use && !(click && (Hud.Open || Hud.Reading)), Raise = r.Raise, Menu = r.Menu, Bag = k != null && k.tabKey.wasPressedThisFrame || p != null && p.buttonNorth.wasPressedThisFrame, Eye = k != null && k.vKey.wasPressedThisFrame || p != null && p.rightStickButton.wasPressedThisFrame };
+            var hands = new GorgeHands { Move = r.Move, Look = r.Look, Run = r.Run, Use = r.Use && !(click && (Hud.Open || Hud.Reading)), Raise = r.Raise, Menu = r.Menu, Bag = k != null && k.tabKey.wasPressedThisFrame || p != null && p.buttonNorth.wasPressedThisFrame, Eye = k != null && k.vKey.wasPressedThisFrame || p != null && p.rightStickButton.wasPressedThisFrame }; _touch.Read(ref hands, _sensitivity); return hands;
         }
 
         // ---- every frame ----
 
         private void Update()
         {
-            _now = Source(); var step = Mathf.Min(.1f, Time.unscaledDeltaTime); var busy = Hud.Open || Hud.Reading;
+            Lines(); _now = Source(); if (Hud.Writing) _now = new GorgeHands { Menu = _now.Menu }; var step = Mathf.Min(.1f, Time.unscaledDeltaTime); var busy = Hud.Open || Hud.Reading;
             if (_now.Menu) { if (busy) Hud.Close(); else Pause(); } else if (_now.Bag) { if (busy) Hud.Close(); else Bag(); } else if (_now.Use) { if (Hud.Reading) Hud.Close(); else if (!busy) Use(); }
-            if (_now.Eye) { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); } busy = Hud.Open || Hud.Reading; Cursor.lockState = busy ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = busy;
+            if (_now.Eye) { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); } busy = Hud.Open || Hud.Reading; Cursor.lockState = busy || _touch.On ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = busy;
             if (!busy && Puppet == null) { Yaw += _now.Look.x; Pitch = Mathf.Clamp(Pitch - _now.Look.y, -50f, 66f); }
-            if (!_paused || !Link.Alone) { _rest += step * Speed; var most = Speed * 4; while (_rest >= GorgeGame.Tick && most-- > 0) { _rest -= GorgeGame.Tick; Tick(busy); } if (most <= 0) _rest = 0f; }
-            Look.Show(Link.Me, Mathf.Clamp01(_rest / GorgeGame.Tick), _paused && Link.Alone ? 0f : step, Yaw, Pitch, _now.Raise); Eyes(step); Words(step);
+            if (!_paused || !Link.Alone) { var speed = Link.Alone ? Speed : 1; _rest += step * speed; var most = speed * 4; while (_rest >= GorgeGame.Tick && most-- > 0) { _rest -= GorgeGame.Tick; Tick(busy); } if (most <= 0) _rest = 0f; }
+            Look.Show(Link.Me, Mathf.Clamp01(_rest / GorgeGame.Tick), _paused && Link.Alone ? 0f : step, Yaw, Pitch, _now.Raise); Eyes(step); Words(step); Friends();
         }
 
         private void Tick(bool busy)
@@ -77,11 +108,22 @@ namespace StorybookFarm.Gorge
         }
         private static float Free(Vector3 from, Vector3 way, float wish) => Physics.SphereCast(from, .17f, way, out var hit, wish) ? Mathf.Max(.05f, hit.distance - .03f) : wish;
 
+        // With thumbs the button itself says what it does.
+        private string Key => _touch.On ? "" : "E  ";
         private void Words(float step)
         {
             var s = Game.State; var minutes = (int)s.clock % 1440; var d = s.debt; var left = d.day - s.day; var due = d.left < 1 ? "Χωρίς χρέος" : d.due < 1 ? "Δόση πληρωμένη" : $"Δόση {d.due}, " + (left <= 0 ? "ως απόψε" : left == 1 ? "ως αύριο" : $"σε {left} μέρες"); Hud.Day($"Μέρα {s.day}   {minutes / 60:00}:{minutes / 10 * 10 % 60:00}   {s.coins} λεφτά", due, d.due > 0 && left <= 0);
             _dark = Mathf.MoveTowards(_dark, 0f, step * .55f); Hud.Shade(Mathf.Max(Mathf.Clamp01(_dark), Hud.Open ? .45f : 0f)); var b = Me.body; Hud.Breath(b.breath / GorgeWalk.FullBreath, b.mode == Mode.Climb || b.breath < GorgeWalk.MostBreath(b) - 25f);
-            string hint = null; if (Me.holding != null) hint = "E  Άφησε το σκοινί"; else if (b.mode == Mode.Climb) hint = b.slipping ? "Γλιστράς" : b.breath < 25f ? "Η ανάσα σου τελειώνει" : null; else if (Offer != null) hint = "E  " + Say(Offer); Hud.Hint(hint);
+            string hint = null; if (Me.holding != null) hint = Key + "Άφησε το σκοινί"; else if (b.mode == Mode.Climb) hint = b.slipping ? "Γλιστράς" : b.breath < 25f ? "Η ανάσα σου τελειώνει" : null; else if (Offer != null) hint = Key + Say(Offer); _touch.Offer = Me.holding != null || b.mode == Mode.Walk ? hint : null; Hud.Hint(_touch.On && (Me.holding != null || b.mode == Mode.Walk) ? null : hint);
+        }
+
+        private void Friends()
+        {
+            _friends.Clear(); if (!Link.Alone) foreach (var p in Game.State.players)
+            {
+                if (!p.here || p.key == Link.Me || !(Look.Actor(p.key) is { } a)) continue; var at = Look.View.WorldToScreenPoint(a.At + Vector3.up * (p.body.mode == Mode.Sleep ? 1f : 1.75f)); if (at.z < .5f || at.z > 60f) continue; _friends.Add((at, p.name, Mathf.Lerp(1f, .35f, Mathf.InverseLerp(12f, 45f, at.z))));
+            }
+            Hud.Names(_friends);
         }
 
         public string Say(GorgeOffer o)
@@ -100,7 +142,7 @@ namespace StorybookFarm.Gorge
 
         private void Act(string verb, string target = null, string item = null, int n = 1, Action then = null) => Link.Do(new GorgeAct { verb = verb, target = target, item = item, n = n }, r =>
         {
-            if (r.Ok && verb == "read") Hud.Note(GorgeText.Of(r.Key), "E  Δίπλωσέ το"); else if (!string.IsNullOrEmpty(r.Key)) Hud.Say(GorgeText.Of(r.Key), verb == "answer" ? 6f : 3f); then?.Invoke();
+            if (r.Ok && verb == "read") Hud.Note(GorgeText.Of(r.Key), Key + "Δίπλωσέ το"); else if (!string.IsNullOrEmpty(r.Key)) Hud.Say(GorgeText.Of(r.Key), verb == "answer" ? 6f : 3f); then?.Invoke();
         });
 
         private void Panel(string id, string title, string under, List<PanelRow> rows) { _open = id; if (rows.Count == 0) rows.Add(new PanelRow { Text = "Δεν υπάρχει τίποτα εδώ.", Off = true }); rows.Add(new PanelRow { Text = "Κλείσε", Do = Hud.Close }); Hud.List(title, under, rows, () => { _open = null; _paused = false; AudioListener.pause = false; }); }
@@ -151,11 +193,30 @@ namespace StorybookFarm.Gorge
         public void Pause()
         {
             _paused = true; AudioListener.pause = Link.Alone; string Share(float v) => Mathf.RoundToInt(v * 100f) + "%"; void Turn(string key, float now, float[] steps, Action<float> set) { var i = Array.FindIndex(steps, v => v > now + .01f); var v = steps[i < 0 ? 0 : i]; PlayerPrefs.SetFloat(key, v); set(v); Pause(); }
-            var rows = new List<PanelRow> { new PanelRow { Text = "Κάμερα", Value = Close_ ? "από τα μάτια σου" : "πίσω σου", Do = () => { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); Pause(); } }, new PanelRow { Text = "Ταχύτητα ματιάς", Value = Share(_sensitivity), Do = () => Turn("gorge.look", _sensitivity, new[] { .4f, .7f, 1f, 1.4f, 2f }, v => _sensitivity = v) }, new PanelRow { Text = "Ήχος", Value = Share(AudioListener.volume), Do = () => Turn("gorge.sound", AudioListener.volume, new[] { 0f, .25f, .5f, .8f, 1f }, v => AudioListener.volume = v) }, new PanelRow { Text = "Βγες από το παιχνίδι", Value = "αποθηκεύεται", Do = Application.Quit } };
-            Panel("pause", "Παύση", "WASD περπάτημα, Shift τρέξιμο, E ό,τι βλέπεις μπροστά σου, Tab το καλάθι, V κάμερα, δεξί κλικ η λάμπα.", rows);
+            var rows = new List<PanelRow> { new PanelRow { Text = "Παρέα", Value = Link.Alone ? "παίζεις μόνος" : GorgeWire.Shown((Link as GorgeTogether)?.Farm), Do = Company }, new PanelRow { Text = "Κάμερα", Value = Close_ ? "από τα μάτια σου" : "πίσω σου", Do = () => { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); Pause(); } }, new PanelRow { Text = "Ταχύτητα ματιάς", Value = Share(_sensitivity), Do = () => Turn("gorge.look", _sensitivity, new[] { .4f, .7f, 1f, 1.4f, 2f }, v => _sensitivity = v) }, new PanelRow { Text = "Ήχος", Value = Share(AudioListener.volume), Do = () => Turn("gorge.sound", AudioListener.volume, new[] { 0f, .25f, .5f, .8f, 1f }, v => AudioListener.volume = v) }, new PanelRow { Text = "Γραφικά", Value = GorgeQuality.Names[GorgeQuality.Level], Do = () => { GorgeQuality.Set((GorgeQuality.Level + 2) % 3, Look); Pause(); } }, new PanelRow { Text = "Βγες από το παιχνίδι", Value = "αποθηκεύεται", Do = Application.Quit } };
+            Panel("pause", Link.Alone ? "Παύση" : "Μενού", _touch.On ? "Αριστερός αντίχειρας για περπάτημα, δεξιός για να κοιτάς γύρω σου." : "WASD περπάτημα, Shift τρέξιμο, E ό,τι βλέπεις μπροστά σου, Tab το καλάθι, V κάμερα, δεξί κλικ η λάμπα.", rows);
         }
 
-        private void OnApplicationPause(bool away) { if (away && Link != null) Link.Close(); }
-        private void OnApplicationQuit() => Link?.Close();
+        private string _name, _server, _code;
+        private void Company()
+        {
+            void Keep() { PlayerPrefs.SetString("gorge.name", _name); PlayerPrefs.SetString("gorge.server", _server); }
+            if (Link is GorgeTogether with)
+            {
+                var here = new List<PanelRow>(); foreach (var p in Game.Here) here.Add(new PanelRow { Text = p.name, Value = p.key == Link.Me ? "εσύ" : Where(p.body), Off = true }); here.Add(new PanelRow { Text = "Αντίγραψε τον κωδικό", Value = GorgeWire.Shown(with.Farm), Do = () => { GUIUtility.systemCopyBuffer = with.Farm; Hud.Say("Ο κωδικός αντιγράφηκε."); Hud.Close(); } });
+                here.Add(new PanelRow { Text = "Γύρνα στη δική σου φάρμα", Do = Home }); Panel("company", "Παρέα", "Δώσε τον κωδικό σε όποιον θέλεις μαζί σου. Η φάρμα αποθηκεύεται στον διακομιστή.", here); return;
+            }
+            _name ??= PlayerPrefs.GetString("gorge.name", ""); _server ??= PlayerPrefs.GetString("gorge.server", "127.0.0.1:5280"); _code ??= PlayerPrefs.GetString("gorge.farm", "");
+            Panel("company", "Παρέα", "Μια κοινή φάρμα για ως τέσσερις. Η δική σου σε περιμένει όπως την άφησες.", new List<PanelRow>
+            {
+                new PanelRow { Text = "Το όνομά σου", Value = _name, Most = 16, Write = s => _name = s }, new PanelRow { Text = "Διακομιστής", Value = _server, Most = 120, Write = s => _server = s }, new PanelRow { Text = "Κωδικός φάρμας", Value = GorgeWire.Shown(_code), Most = 12, Write = s => _code = s },
+                new PanelRow { Text = "Μπες στη φάρμα", Do = () => { Keep(); if (string.IsNullOrWhiteSpace(_code)) Hud.Say("Γράψε τον κωδικό της φάρμας."); else Call(_server, _code, _name); Hud.Close(); } }, new PanelRow { Text = "Άνοιξε καινούρια κοινή φάρμα", Do = () => { Keep(); Call(_server, null, _name); Hud.Close(); } }
+            });
+        }
+        private static string Where(Body b) => b.mode == Mode.Sleep ? "κοιμάται" : b.mode == Mode.Climb ? "σκαρφαλώνει" : b.mode == Mode.Ride ? "στο τελεφερίκ" : GorgePlace.LayerAt(b.y) switch { 0 => "στη φάρμα", 1 => "στην πόλη", 2 => "στις προσόψεις", _ => "πιο κάτω" };
+
+        // On a phone the farm at home is written the moment the game goes out of sight. A shared one is written by its host.
+        private void OnApplicationPause(bool away) { if (away) _home?.Save(); }
+        private void OnApplicationQuit() { _calling?.Close(); if (Link is GorgeTogether t) { t.Close(); System.Threading.Thread.Sleep(150); } _home?.Save(); } // the goodbye needs a moment to leave
     }
 }

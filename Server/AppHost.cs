@@ -387,12 +387,16 @@ public static class AppHost
             : configured;
     }
 
-    private static string ResolveUrls(ConfigurationManager configuration)
+    /// <summary>The address to listen on, refused unless it is this computer itself.</summary>
+    public static void OnlyThisComputer(ConfigurationManager configuration, string otherwise) =>
+        GuardAgainstPublicExposure(configuration, ResolveUrls(configuration, otherwise));
+
+    private static string ResolveUrls(ConfigurationManager configuration, string otherwise = DefaultUrl)
     {
         var configured = configuration["urls"];
         if (string.IsNullOrWhiteSpace(configured))
-            configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["urls"] = DefaultUrl });
-        return string.IsNullOrWhiteSpace(configured) ? DefaultUrl : configured;
+            configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["urls"] = otherwise });
+        return string.IsNullOrWhiteSpace(configured) ? otherwise : configured;
     }
 
     private static void GuardAgainstPublicExposure(IConfiguration configuration, string urls)

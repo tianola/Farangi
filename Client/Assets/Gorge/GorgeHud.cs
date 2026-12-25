@@ -7,7 +7,8 @@ using UnityEngine.UI;
 
 namespace StorybookFarm.Gorge
 {
-    public sealed class PanelRow { public string Text, Value; public Action Do; public bool Off; }
+    /// <summary>A line of a list. With Write it is a line to write on, and Value is what stands there already.</summary>
+    public sealed class PanelRow { public string Text, Value; public Action Do; public Action<string> Write; public int Most = 40; public bool Off; }
 
     /// <summary>Words on the screen: the day, what is within reach, a list to choose from, a note to read. Rows are tall enough for a thumb.</summary>
     public sealed class GorgeHud : MonoBehaviour
@@ -50,16 +51,32 @@ namespace StorybookFarm.Gorge
             var kept = _panel.gameObject.activeSelf && _title.text == title ? _scroll.verticalNormalizedPosition : 1f; var chosen = EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null ? _made.IndexOf(EventSystem.current.currentSelectedGameObject) : 0; foreach (var o in _made) Destroy(o); _made.Clear(); _close = close; _title.text = title; _under.text = under; _panel.gameObject.SetActive(true); const float tall = 78f; var y = 0f;
             foreach (var row in rows)
             {
-                var b = Box("Row", _rows, Color.white, true); var r = b.rectTransform; r.anchorMin = new Vector2(0f, 1f); r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, 1f); r.anchoredPosition = new Vector2(0f, -y); r.sizeDelta = new Vector2(0f, tall - 4f); y += tall; _made.Add(b.gameObject); var button = b.gameObject.AddComponent<Button>(); button.interactable = !row.Off && row.Do != null; var k = button.colors; k.normalColor = new Color(.06f, .12f, .13f, .85f); k.highlightedColor = k.selectedColor = Lit; k.pressedColor = new Color(.16f, .30f, .30f, 1f); k.disabledColor = new Color(.04f, .07f, .08f, .55f); k.fadeDuration = .06f; button.colors = k; var act = row.Do; if (act != null) button.onClick.AddListener(() => act());
-                Words("Name", r, new Vector2(0f, .5f), new Vector2(24f, 0f), new Vector2(560f, 60f), 32, TextAnchor.MiddleLeft, row.Off ? Quiet * new Color(1f, 1f, 1f, .7f) : Bone, false); r.GetChild(0).GetComponent<Text>().text = row.Text; if (row.Value != null) { var v = Words("Value", r, new Vector2(1f, .5f), new Vector2(-24f, 0f), new Vector2(330f, 60f), 28, TextAnchor.MiddleRight, Quiet, false); v.text = row.Value; }
+                var b = Box("Row", _rows, Color.white, true); var r = b.rectTransform; r.anchorMin = new Vector2(0f, 1f); r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, 1f); r.anchoredPosition = new Vector2(0f, -y); r.sizeDelta = new Vector2(0f, tall - 4f); y += tall; _made.Add(b.gameObject); var button = b.gameObject.AddComponent<Button>(); button.interactable = !row.Off && (row.Do != null || row.Write != null); var k = button.colors; k.normalColor = new Color(.06f, .12f, .13f, .85f); k.highlightedColor = k.selectedColor = Lit; k.pressedColor = new Color(.16f, .30f, .30f, 1f); k.disabledColor = new Color(.04f, .07f, .08f, .55f); k.fadeDuration = .06f; button.colors = k; var act = row.Do; if (act != null) button.onClick.AddListener(() => act());
+                Words("Name", r, new Vector2(0f, .5f), new Vector2(24f, 0f), new Vector2(560f, 60f), 32, TextAnchor.MiddleLeft, row.Off ? Quiet * new Color(1f, 1f, 1f, .7f) : Bone, false); r.GetChild(0).GetComponent<Text>().text = row.Text; if (row.Write != null) Pen(r, row, button); else if (row.Value != null) { var v = Words("Value", r, new Vector2(1f, .5f), new Vector2(-24f, 0f), new Vector2(330f, 60f), 28, TextAnchor.MiddleRight, Quiet, false); v.text = row.Value; }
             }
             _rows.sizeDelta = new Vector2(0f, y); Canvas.ForceUpdateCanvases(); _scroll.verticalNormalizedPosition = kept; if (_made.Count > 0 && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_made[Mathf.Clamp(chosen, 0, _made.Count - 1)]);
+        }
+
+        private void Pen(RectTransform r, PanelRow row, Button button)
+        {
+            var paper = Box("Paper", r, new Color(0f, .02f, .03f, .8f), true); At(paper.rectTransform, new Vector2(1f, .5f), new Vector2(-14f, 0f), new Vector2(400f, 54f)); var words = Words("Written", paper.rectTransform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(372f, 46f), 28, TextAnchor.MiddleLeft, Bone, false); words.verticalOverflow = VerticalWrapMode.Truncate; words.supportRichText = false;
+            var pen = paper.gameObject.AddComponent<InputField>(); pen.textComponent = words; pen.lineType = InputField.LineType.SingleLine; pen.characterLimit = row.Most; pen.text = row.Value ?? ""; pen.caretColor = Bone; pen.customCaretColor = true; pen.selectionColor = new Color(.3f, .5f, .5f, .6f); pen.onValueChanged.AddListener(s => row.Write(s)); button.onClick.AddListener(() => pen.ActivateInputField());
+        }
+        /// <summary>Somebody is writing, so letters are letters and not keys.</summary>
+        public bool Writing { get { var o = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null; return Open && o != null && o.TryGetComponent<InputField>(out var pen) && pen.isFocused; } }
+
+        private readonly List<Text> _names = new List<Text>();
+        /// <summary>Names over the heads of friends. A place outside the picture is left out by the caller.</summary>
+        public void Names(List<(Vector2 at, string name, float strength)> friends)
+        {
+            while (_names.Count < friends.Count) { var t = Words("Name of a friend", _root, new Vector2(.5f, .5f), Vector2.zero, new Vector2(500f, 40f), 26, TextAnchor.MiddleCenter, Bone); t.supportRichText = false; t.transform.SetAsFirstSibling(); _names.Add(t); }
+            for (var i = 0; i < _names.Count; i++) { var on = i < friends.Count && !Open && !Reading; if (_names[i].gameObject.activeSelf != on) _names[i].gameObject.SetActive(on); if (!on) continue; var f = friends[i]; if (_names[i].text != f.name) _names[i].text = f.name; _names[i].rectTransform.position = f.at; _names[i].color = new Color(Bone.r, Bone.g, Bone.b, f.strength); }
         }
 
         public void Note(string words, string how) { _note.text = words; _noteEnd.text = how; _paper.gameObject.SetActive(true); }
         public void Close() { if (Reading) { _paper.gameObject.SetActive(false); return; } if (!Open) return; _panel.gameObject.SetActive(false); if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); var c = _close; _close = null; c?.Invoke(); }
         public void Shade(float dark) => _shade.color = new Color(0f, .02f, .03f, dark);
-        public int Rows => _made.Count;
+        public int Rows => _made.Count; public string Title => _title.text; public Vector2 RowAt(int row) { var c = new Vector3[4]; ((RectTransform)_made[row].transform).GetWorldCorners(c); return (c[0] + c[2]) * .5f; }
         public void Press(int row) { if (Open && row < _made.Count) { var b = _made[row].GetComponent<Button>(); if (b.interactable) b.onClick.Invoke(); } }
 
         private void Update()
