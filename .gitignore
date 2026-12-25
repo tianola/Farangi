@@ -59,3 +59,5 @@ Client/Assets/Rim/Scene*
 # The gorge: its scene and meshes come back from the map through Client/Assets/Gorge/Editor.
 Client/Assets/Gorge/Made*
 Client/Assets/Gorge/Scene*
+Art/Sound/.venv/
+Art/Sound/__pycache__/

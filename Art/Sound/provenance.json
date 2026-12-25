@@ -1,0 +1,1514 @@
+{
+ "Footsteps/metal_run_0.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 66,
+  "seconds": 0.34,
+  "seed": 162,
+  "sha": "e797147a9f0c",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 109
+ },
+ "Footsteps/metal_run_1.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 65,
+  "seconds": 0.34,
+  "seed": 1139,
+  "sha": "91449db4afa4",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 119
+ },
+ "Footsteps/metal_run_2.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 62,
+  "seconds": 0.34,
+  "seed": 2116,
+  "sha": "62a1377dcc22",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 122
+ },
+ "Footsteps/metal_run_3.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 64,
+  "seconds": 0.34,
+  "seed": 3093,
+  "sha": "755c1fe23d38",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 125
+ },
+ "Footsteps/metal_run_4.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 64,
+  "seconds": 0.34,
+  "seed": 4070,
+  "sha": "67471ca26b1a",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 121
+ },
+ "Footsteps/metal_run_5.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 66,
+  "seconds": 0.34,
+  "seed": 5047,
+  "sha": "cc0c6ae8f325",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 109
+ },
+ "Footsteps/metal_walk_0.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 66,
+  "seconds": 0.42,
+  "seed": 155,
+  "sha": "6b3a8f629288",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 93
+ },
+ "Footsteps/metal_walk_1.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 66,
+  "seconds": 0.42,
+  "seed": 1132,
+  "sha": "83a6ec47acce",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 90
+ },
+ "Footsteps/metal_walk_2.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 62,
+  "seconds": 0.42,
+  "seed": 2109,
+  "sha": "c3f070d6f526",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 92
+ },
+ "Footsteps/metal_walk_3.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 65,
+  "seconds": 0.42,
+  "seed": 3086,
+  "sha": "26b620112c98",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 100
+ },
+ "Footsteps/metal_walk_4.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 63,
+  "seconds": 0.42,
+  "seed": 4063,
+  "sha": "5b731998c186",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 99
+ },
+ "Footsteps/metal_walk_5.wav": {
+  "decay": 0.05,
+  "ground": "metal",
+  "instrument": "ClangSynth",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   3000,
+   12000
+  ],
+  "note": 63,
+  "seconds": 0.42,
+  "seed": 5040,
+  "sha": "92378f7cb921",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 90
+ },
+ "Footsteps/moss_run_0.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 30,
+  "seconds": 0.34,
+  "seed": 131,
+  "sha": "218c00388103",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 119
+ },
+ "Footsteps/moss_run_1.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 29,
+  "seconds": 0.34,
+  "seed": 1108,
+  "sha": "08d0078a8ee9",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 115
+ },
+ "Footsteps/moss_run_2.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 29,
+  "seconds": 0.34,
+  "seed": 2085,
+  "sha": "635e38997214",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 118
+ },
+ "Footsteps/moss_run_3.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 29,
+  "seconds": 0.34,
+  "seed": 3062,
+  "sha": "5c274ba4bfdd",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 121
+ },
+ "Footsteps/moss_run_4.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 32,
+  "seconds": 0.34,
+  "seed": 4039,
+  "sha": "ab7f7c815a14",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 115
+ },
+ "Footsteps/moss_run_5.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 32,
+  "seconds": 0.34,
+  "seed": 5016,
+  "sha": "d81cd166fc56",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 121
+ },
+ "Footsteps/moss_walk_0.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 33,
+  "seconds": 0.42,
+  "seed": 124,
+  "sha": "e5471fde205f",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 98
+ },
+ "Footsteps/moss_walk_1.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 31,
+  "seconds": 0.42,
+  "seed": 1101,
+  "sha": "39d440506b31",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 99
+ },
+ "Footsteps/moss_walk_2.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 29,
+  "seconds": 0.42,
+  "seed": 2078,
+  "sha": "cedeb9d05f4f",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 95
+ },
+ "Footsteps/moss_walk_3.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 32,
+  "seconds": 0.42,
+  "seed": 3055,
+  "sha": "db9fccc56d34",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 94
+ },
+ "Footsteps/moss_walk_4.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 31,
+  "seconds": 0.42,
+  "seed": 4032,
+  "sha": "95a529dab010",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 91
+ },
+ "Footsteps/moss_walk_5.wav": {
+  "decay": 0.09,
+  "ground": "moss",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.25,
+   "modenvreleaseseconds": 0.12,
+   "modenvsustainseconds": 0.02
+  },
+  "noise_band": [
+   250,
+   1800
+  ],
+  "note": 31,
+  "seconds": 0.42,
+  "seed": 5009,
+  "sha": "3ee12e87b34e",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 92
+ },
+ "Footsteps/plank_run_0.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 46,
+  "seconds": 0.34,
+  "seed": 162,
+  "sha": "b2b0ceab89e6",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 109
+ },
+ "Footsteps/plank_run_1.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 45,
+  "seconds": 0.34,
+  "seed": 1139,
+  "sha": "38e8b6cdb445",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 119
+ },
+ "Footsteps/plank_run_2.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 42,
+  "seconds": 0.34,
+  "seed": 2116,
+  "sha": "363c9e9372c8",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 122
+ },
+ "Footsteps/plank_run_3.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 44,
+  "seconds": 0.34,
+  "seed": 3093,
+  "sha": "ae112caa2b19",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 125
+ },
+ "Footsteps/plank_run_4.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 44,
+  "seconds": 0.34,
+  "seed": 4070,
+  "sha": "fd4004dfb6cc",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 121
+ },
+ "Footsteps/plank_run_5.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 46,
+  "seconds": 0.34,
+  "seed": 5047,
+  "sha": "5eacea867759",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 109
+ },
+ "Footsteps/plank_walk_0.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 46,
+  "seconds": 0.42,
+  "seed": 155,
+  "sha": "7758f93903a3",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 93
+ },
+ "Footsteps/plank_walk_1.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 46,
+  "seconds": 0.42,
+  "seed": 1132,
+  "sha": "db464cf781be",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 90
+ },
+ "Footsteps/plank_walk_2.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 42,
+  "seconds": 0.42,
+  "seed": 2109,
+  "sha": "4695c80fd7e5",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 92
+ },
+ "Footsteps/plank_walk_3.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 45,
+  "seconds": 0.42,
+  "seed": 3086,
+  "sha": "651c0965e530",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 100
+ },
+ "Footsteps/plank_walk_4.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 43,
+  "seconds": 0.42,
+  "seed": 4063,
+  "sha": "295c3ce5dee2",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 99
+ },
+ "Footsteps/plank_walk_5.wav": {
+  "decay": 0.035,
+  "ground": "plank",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   900,
+   6000
+  ],
+  "note": 43,
+  "seconds": 0.42,
+  "seed": 5040,
+  "sha": "564b6c2542f4",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 90
+ },
+ "Footsteps/stage_run_0.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 42,
+  "seconds": 0.34,
+  "seed": 162,
+  "sha": "dfc4b6322684",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 109
+ },
+ "Footsteps/stage_run_1.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 41,
+  "seconds": 0.34,
+  "seed": 1139,
+  "sha": "a8ff7383f46f",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 119
+ },
+ "Footsteps/stage_run_2.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 38,
+  "seconds": 0.34,
+  "seed": 2116,
+  "sha": "a75d4c699b51",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 122
+ },
+ "Footsteps/stage_run_3.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 40,
+  "seconds": 0.34,
+  "seed": 3093,
+  "sha": "a1418ecddd39",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 125
+ },
+ "Footsteps/stage_run_4.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 40,
+  "seconds": 0.34,
+  "seed": 4070,
+  "sha": "ebf06ee1cb30",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 121
+ },
+ "Footsteps/stage_run_5.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 42,
+  "seconds": 0.34,
+  "seed": 5047,
+  "sha": "ddd3fb2b3d2e",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 109
+ },
+ "Footsteps/stage_walk_0.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 42,
+  "seconds": 0.42,
+  "seed": 155,
+  "sha": "a182ec16facd",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 93
+ },
+ "Footsteps/stage_walk_1.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 42,
+  "seconds": 0.42,
+  "seed": 1132,
+  "sha": "e5c44192eaff",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 90
+ },
+ "Footsteps/stage_walk_2.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 38,
+  "seconds": 0.42,
+  "seed": 2109,
+  "sha": "e4ccae215728",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 92
+ },
+ "Footsteps/stage_walk_3.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 41,
+  "seconds": 0.42,
+  "seed": 3086,
+  "sha": "21341f36b721",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 100
+ },
+ "Footsteps/stage_walk_4.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 39,
+  "seconds": 0.42,
+  "seed": 4063,
+  "sha": "a4137c110732",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 99
+ },
+ "Footsteps/stage_walk_5.wav": {
+  "decay": 0.05,
+  "ground": "stage",
+  "instrument": "GenericDrum",
+  "kind": "footstep",
+  "knobs": {},
+  "noise_band": [
+   1500,
+   5000
+  ],
+  "note": 39,
+  "seconds": 0.42,
+  "seed": 5040,
+  "sha": "1e43323036c8",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 90
+ },
+ "Footsteps/stone_run_0.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 40,
+  "seconds": 0.34,
+  "seed": 162,
+  "sha": "6cf8068c9ce8",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 109
+ },
+ "Footsteps/stone_run_1.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 39,
+  "seconds": 0.34,
+  "seed": 1139,
+  "sha": "74f44feee29f",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 119
+ },
+ "Footsteps/stone_run_2.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 36,
+  "seconds": 0.34,
+  "seed": 2116,
+  "sha": "9ab93b647290",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 122
+ },
+ "Footsteps/stone_run_3.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 38,
+  "seconds": 0.34,
+  "seed": 3093,
+  "sha": "9f5d829fe18e",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 125
+ },
+ "Footsteps/stone_run_4.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 38,
+  "seconds": 0.34,
+  "seed": 4070,
+  "sha": "ef8bd0154f5f",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 121
+ },
+ "Footsteps/stone_run_5.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 40,
+  "seconds": 0.34,
+  "seed": 5047,
+  "sha": "52630ab31b33",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 109
+ },
+ "Footsteps/stone_walk_0.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 40,
+  "seconds": 0.42,
+  "seed": 155,
+  "sha": "f6dca9479ebb",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 93
+ },
+ "Footsteps/stone_walk_1.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 40,
+  "seconds": 0.42,
+  "seed": 1132,
+  "sha": "6ede5785f033",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 90
+ },
+ "Footsteps/stone_walk_2.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 36,
+  "seconds": 0.42,
+  "seed": 2109,
+  "sha": "dfcce4682c58",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 92
+ },
+ "Footsteps/stone_walk_3.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 39,
+  "seconds": 0.42,
+  "seed": 3086,
+  "sha": "132183e2b90d",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 100
+ },
+ "Footsteps/stone_walk_4.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 37,
+  "seconds": 0.42,
+  "seed": 4063,
+  "sha": "69310ba15241",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 99
+ },
+ "Footsteps/stone_walk_5.wav": {
+  "decay": 0.02,
+  "ground": "stone",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.12,
+   "modenvreleaseseconds": 0.05,
+   "modenvsustainseconds": 0.01
+  },
+  "noise_band": [
+   2200,
+   9000
+  ],
+  "note": 37,
+  "seconds": 0.42,
+  "seed": 5040,
+  "sha": "3764437d6d91",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 90
+ },
+ "Footsteps/wet_run_0.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 26,
+  "seconds": 0.34,
+  "seed": 100,
+  "sha": "44ea22b9c0d9",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 123
+ },
+ "Footsteps/wet_run_1.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 30,
+  "seconds": 0.34,
+  "seed": 1077,
+  "sha": "6e24b5c72c86",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 124
+ },
+ "Footsteps/wet_run_2.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 28,
+  "seconds": 0.34,
+  "seed": 2054,
+  "sha": "738067d513b9",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 117
+ },
+ "Footsteps/wet_run_3.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 28,
+  "seconds": 0.34,
+  "seed": 3031,
+  "sha": "b7e9b10910d2",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 110
+ },
+ "Footsteps/wet_run_4.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 30,
+  "seconds": 0.34,
+  "seed": 4008,
+  "sha": "d852e3b9f2da",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 113
+ },
+ "Footsteps/wet_run_5.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 29,
+  "seconds": 0.34,
+  "seed": 4985,
+  "sha": "84080e1e0def",
+  "speed": "run",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 115
+ },
+ "Footsteps/wet_walk_0.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 29,
+  "seconds": 0.42,
+  "seed": 93,
+  "sha": "126a69a13285",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 0,
+  "velocity": 100
+ },
+ "Footsteps/wet_walk_1.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 29,
+  "seconds": 0.42,
+  "seed": 1070,
+  "sha": "0534830dae1f",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 1,
+  "velocity": 92
+ },
+ "Footsteps/wet_walk_2.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 27,
+  "seconds": 0.42,
+  "seed": 2047,
+  "sha": "330bc673228e",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 2,
+  "velocity": 95
+ },
+ "Footsteps/wet_walk_3.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 30,
+  "seconds": 0.42,
+  "seed": 3024,
+  "sha": "c9ad24f18a13",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 3,
+  "velocity": 94
+ },
+ "Footsteps/wet_walk_4.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 29,
+  "seconds": 0.42,
+  "seed": 4001,
+  "sha": "e9bc0e0f390e",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 4,
+  "velocity": 90
+ },
+ "Footsteps/wet_walk_5.wav": {
+  "decay": 0.13,
+  "ground": "wet",
+  "instrument": "MembraneSynth",
+  "kind": "footstep",
+  "knobs": {
+   "fdnfeedback": 0.3,
+   "modenvreleaseseconds": 0.2,
+   "modenvsustainseconds": 0.04
+  },
+  "noise_band": [
+   300,
+   1400
+  ],
+  "note": 27,
+  "seconds": 0.42,
+  "seed": 4978,
+  "sha": "c176f7388c6a",
+  "speed": "walk",
+  "tool": "pedalboard",
+  "variant": 5,
+  "velocity": 98
+ }
+}
