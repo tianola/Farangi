@@ -34,7 +34,7 @@ namespace StorybookFarm.Gorge
             }
             Kinds("grass", 4, 6f, 20f, 46f, 4f, .7f); Kinds("clover", 2, 4f, 11f, 24f, 4f, .6f); Kinds("fern", 4, 5f, 16f, 58f, 5f); Kinds("broad", 3, 5f, 18f, 46f, 5f); Kinds("flower", 3, 3.5f, 10f, 34f, 4f); Kinds("mushroom", 2, 4f, 12f, 22f, 4f); Kinds("lantern", 1, 7f, 20f, 60f, 6f); Kinds("bush", 2, 9f, 26f, 95f, 8f);
             Kinds("stone", 4, 6f, 18f, 70f, 6f, shadow: true); Kinds("crag", 6, 9f, 26f, 190f, 7f, shadow: true, shrinks: false); Kinds("vine", 4, 6f, 20f, 85f, 6f); Kinds("root", 3, 8f, 24f, 80f, 7f); Kinds("tree", 5, 9f, 30f, 200f, 6f, shadow: true, shrinks: false); Kinds("ledgetree", 3, 8f, 26f, 170f, 6f, shadow: true, shrinks: false);
-            Farm(); for (var side = 0; side < 2; side++) Wall(side == 1); Decks();
+            Farm(); for (var side = 0; side < 2; side++) Wall(side == 1); Decks(); Below();
             // Mixed once, so that a cell that is thinned afar loses copies evenly.
             _dice = new System.Random(1); var order = _spots.OrderBy(_ => _dice.Next()).ToArray(); var path = made + "Field.bytes"; using (var w = new BinaryWriter(File.Create(path))) { w.Write(order.Length); foreach (var s in order) { w.Write((ushort)s.kind); w.Write(s.at.x); w.Write(s.at.y); w.Write(s.at.z); w.Write(s.turn.x); w.Write(s.turn.y); w.Write(s.turn.z); w.Write(s.turn.w); w.Write(s.size); } }
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); green.Field = AssetDatabase.LoadAssetAtPath<TextAsset>(path); green.Kinds = _kinds.ToArray(); Debug.Log("[Gorge] field: " + string.Join(", ", _spots.GroupBy(s => _kinds[s.kind].Id.TrimEnd("0123456789".ToCharArray())).Select(g => g.Key + " " + g.Count())));
@@ -73,9 +73,9 @@ namespace StorybookFarm.Gorge
         private void Wall(bool far)
         {
             _dice = new System.Random(far ? 31 : 17); var out_ = far ? Vector3.back : Vector3.forward; var look = Quaternion.LookRotation(out_); var crags = 0;
-            for (var gx = -94f; gx < 84f; gx += 3.1f) for (var gy = far ? 27f : 1.5f; gy > -128f; gy -= 2.9f)
+            for (var gx = -94f; gx < 84f; gx += 3.1f) for (var gy = far ? 27f : 1.5f; gy > -204f; gy -= gy > -122f ? 2.9f : 3.8f)
             {
-                float x = gx + R(-1.4f, 1.4f), y = gy + R(-1.3f, 1.3f); if (!far && y > -1.6f && Mathf.Abs(x) < 22f) continue; if (Mathf.Abs(x) > 52f && Chance(.35f)) continue; var z = _rock.Front(x, y, far); var damp = Mathf.InverseLerp(-78f, -8f, y);
+                float x = gx + R(-1.4f, 1.4f), y = gy + R(-1.3f, 1.3f); if (!far && y > -1.6f && Mathf.Abs(x) < 22f) continue; if (Mathf.Abs(x) > 52f && Chance(.35f)) continue; var z = _rock.Front(x, y, far); var damp = GorgeRock.Damp(y);
                 for (var tries = 0; tries < 3; tries++)
                 {
                     var size = R(.65f, 1.7f) * (Mathf.Abs(x) > 50f ? 1.6f : 1f) * (1f - .28f * tries); var at = new Vector3(x, y, z) - out_ * (size * R(.25f, .6f)); if (!Clear(at + out_ * size * .6f, 2.1f * size, 1.9f * size, 1.7f * size, 1.0f * size)) continue;
@@ -85,9 +85,9 @@ namespace StorybookFarm.Gorge
                     for (var k = 0; k < 2; k++) if (Chance(.8f * damp)) { var l = _dice.Next(4); var q = at + Vector3.up * (size * R(.5f, 1.1f)) + out_ * (size * R(.85f, 1.15f)) + Vector3.right * (size * R(-1.2f, 1.2f)); if (Clear(q + Vector3.down * 2f, .3f, 1.5f + l, 2f, .3f)) Put("vine" + l, q, look * Quaternion.Euler(0f, R(-25f, 25f), 0f), R(.8f, 1.3f)); } break;
                 }
             }
-            for (var k = 0; k < 5200; k++)
+            for (var k = 0; k < 8600; k++)
             {
-                float x = R(-70f, 66f), y = far ? R(-96f, 26f) : R(-96f, -.6f); var damp = Mathf.InverseLerp(-80f, -6f, y); if (!Chance(.12f + .88f * damp)) continue; var z = _rock.Front(x, y, far); var at = new Vector3(x, y, z); var g = _dice.Next(20);
+                float x = R(-70f, 66f), y = k < 5200 ? far ? R(-96f, 26f) : R(-96f, -.6f) : k < 8000 ? R(-122f, -80f) : R(-206f, -196f); var damp = GorgeRock.Damp(y); if (!Chance(.12f + .88f * damp)) continue; var z = _rock.Front(x, y, far); var at = new Vector3(x, y, z); var g = _dice.Next(20);
                 if (g < 9) { if (Clear(at, .35f, .3f, .5f, .4f)) Put((g < 6 ? "fern" + _dice.Next(4) : "broad" + _dice.Next(3)), at - out_ * .05f, Quaternion.FromToRotation(Vector3.up, (Vector3.up + out_ * .9f).normalized) * Quaternion.Euler(0f, R(0f, 360f), 0f), R(.8f, 1.7f)); }
                 else if (g < 17) { var l = _dice.Next(4); var long_ = new[] { 1f, 2f, 3.7f, 5.5f }[l]; if (Clear(at + out_ * .15f, .3f, long_, .1f, .3f)) Put("vine" + l, at + out_ * .10f, look * Quaternion.Euler(0f, R(-25f, 25f), 0f), R(.85f, 1.25f)); }
                 else if (g < 19) { if (Clear(at, .8f, 2.6f, .3f, .4f)) Put("root" + _dice.Next(3), at, look, R(.8f, 1.5f)); } else if (Clear(at, .7f, .4f, .8f, .8f)) Put("bush" + _dice.Next(2), at, look * Quaternion.Euler(40f, R(0f, 360f), 0f), R(.7f, 1.5f));
@@ -98,12 +98,23 @@ namespace StorybookFarm.Gorge
             if (!far) return; for (var k = 0; k < 90; k++) { var x = R(-84f, 78f); var d = R(1f, 22f); Put("tree" + (Chance(.5f) ? 1 : _dice.Next(5)), new Vector3(x, _rock.Top(x) + d * .1f - .3f, _rock.Front(x, _rock.Top(x) - .4f, true) + d), Quaternion.Euler(R(-4f, 4f), R(0f, 360f), R(-4f, 4f)), R(.8f, 1.5f)); }
         }
 
+        // The forest hangs: the same trees as above, turned over. At the bottom the farm's own field grows once more, thinner.
+        private void Below()
+        {
+            _dice = new System.Random(91); var hung = 0; foreach (var limb in _timber.Limbs.OrderBy(_ => _dice.Next()).ToArray()) { if (hung > 95) break; var k = _dice.Next(5); var size = R(.85f, 1.7f); for (var tries = 0; tries < 3; tries++, size *= .72f) { var tall = _kinds[_index["tree" + k]].Levels[0].Mesh.bounds.max.y * size; if (!Clear(limb + Vector3.down * (tall * .5f + .8f), 1.5f * size, tall * .5f - .4f, tall * .5f - .6f, 1.5f * size)) continue; Put("tree" + k, limb + Vector3.up * .3f, Quaternion.Euler(180f + R(-6f, 6f), R(0f, 360f), 0f), size); hung++; break; } }
+            foreach (var limb in _timber.Limbs) for (var k = 0; k < 3; k++) { var at = limb + new Vector3(R(-1.2f, 1.2f), R(-.1f, .3f), R(-1.4f, 1.4f)); if (Clear(at + Vector3.down * 2f, .3f, 2f, 1.6f, .3f)) Put(k == 0 ? "root" + _dice.Next(3) : "vine" + (1 + _dice.Next(3)), at, Quaternion.Euler(0f, R(0f, 360f), 0f), R(.9f, 1.8f)); }
+            foreach (var d in _place.Decks.Where(d => d.Look == "rock")) for (var k = 0; k < d.HalfX * d.HalfZ * .7f; k++) { var w = d.World(R(-1f, 1f) * d.HalfX, R(-1f, 1f) * d.HalfZ); if (_place.Spots.Any(s => Mathf.Abs(s.At.y - w.y) < 1f && P3.Flat(s.At, w) < .8f)) continue; Put(Chance(.4f) ? "stone" + _dice.Next(4) : Chance(.45f) ? "mushroom" + _dice.Next(2) : Chance(.4f) ? "lantern0" : "grass" + _dice.Next(4), GorgeRock.V(w) + Vector3.down * .03f, Quaternion.Euler(0f, R(0f, 360f), 0f), R(.4f, .85f)); }
+            foreach (var d in _place.Decks.Where(d => d.Look == "nest")) for (var k = 0; k < d.HalfX * d.HalfZ * 3.4f; k++) { var w = d.World(R(-1f, 1f) * d.HalfX, R(-1f, 1f) * d.HalfZ); if (_place.Spots.Any(s => Mathf.Abs(s.At.y - w.y) < 1f && P3.Flat(s.At, w) < .8f)) continue; Put(Chance(.45f) ? "clover" + _dice.Next(2) : Chance(.4f) ? "mushroom" + _dice.Next(2) : Chance(.3f) ? "lantern0" : "fern" + _dice.Next(4), GorgeRock.V(w), Quaternion.Euler(0f, R(0f, 360f), 0f), R(.5f, .95f)); }
+            var low = GorgeTimber.Down; foreach (var s in _spots.Where(s => s.at.y > -1.2f && s.at.y < 9f && s.at.z > -30f && s.at.z < 3f && Mathf.Abs(s.at.x) < 46f).ToArray()) { var at = s.at + low; if (at.z < _rock.Front(at.x, at.y, false) - .2f || at.z > GorgeTimber.Edge(at.x) - .15f || _kinds[s.kind].Id.StartsWith("vine")) continue; if (_kinds[s.kind].Id.StartsWith("tree") ? at.z > 12f : Chance(.5f)) _spots.Add((s.kind, at, s.turn, s.size)); }
+            Debug.Log($"[Gorge] {hung} trees hang in the forest");
+        }
+
         // Threads of green under the edges of the town's floors: people have lived there long enough for it to grow.
         private void Decks()
         {
             _dice = new System.Random(77); foreach (var d in _place.Decks)
             {
-                if (d.Y > -5f || d.Shift != null || d.Look == "earth" || d.Look == "moss" || d.Look == "stairs") continue; var share = d.Y < -40f ? .12f : .55f;
+                if (d.Y > -5f || d.Y < -120f || d.Shift != null || d.Look == "nest" || d.Look == "bough" || d.Look == "earth" || d.Look == "moss" || d.Look == "stairs") continue; var share = d.Y < -40f ? .12f : .55f;
                 foreach (var s in new[] { -1f, 1f }) for (var t = -d.HalfZ + .3f; t < d.HalfZ; t += .8f) if (Chance(share)) Hang(d, s * (d.HalfX + .02f), t); foreach (var s in new[] { -1f, 1f }) for (var t = -d.HalfX + .3f; t < d.HalfX; t += .8f) if (Chance(share)) Hang(d, t, s * (d.HalfZ + .02f));
             }
             void Hang(Deck d, float x, float z) { var w = d.World(x, z); var l = _dice.Next(3); var at = new Vector3(w.x, w.y - .10f, w.z); if (!_rock.Free(at.x - .12f, at.x + .12f, at.y - new[] { .9f, 1.8f, 3.2f }[l] - .8f, at.y - .75f, at.z - .12f, at.z + .12f)) return; Put("vine" + l, at, Quaternion.Euler(0f, R(0f, 360f), 0f), R(.6f, 1f)); }

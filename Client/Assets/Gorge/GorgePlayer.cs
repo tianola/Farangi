@@ -11,7 +11,7 @@ using UnityEngine.InputSystem.LowLevel;
 namespace StorybookFarm.Gorge
 {
     /// <summary>
-    /// Plays the built game without a person. -gorgeDay farmer|courier|explorer lives whole days ([-gorgeDays n] [-gorgeSpeed n]);
+    /// Plays the built game without a person. -gorgeDay farmer|courier|explorer|diver lives whole days ([-gorgeDays n] [-gorgeSpeed n] [-gorgeWish cut|tug]);
     /// -gorgeFriend name -gorgeServer address -gorgeCode file [-gorgeFound] lives a day on a shared farm (Art/Gorge/friends.ps1);
     /// -gorgeThumbs does it by touching the glass;
     /// -gorgeHands walks to each thing and uses it with real key presses. Both take [-gorgePictures folder].
@@ -28,7 +28,7 @@ namespace StorybookFarm.Gorge
         }
 
         private void Check(bool ok, string what) { Debug.Log($"[Gorge] {(ok ? "ok" : "WRONG")} {what}"); if (!ok) _wrong++; }
-        private IEnumerator Start() { QualitySettings.vSyncCount = 0; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
+        private IEnumerator Start() { QualitySettings.vSyncCount = 0; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier, Wish = GorgeClient.Arg("-gorgeWish") }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
 
         private void Update() { if (Time.unscaledTime > 4f) _frames.Add(Time.unscaledDeltaTime); }
         private void Rates() { var s = _frames.OrderBy(v => v).ToArray(); if (s.Length > 20) Debug.Log($"[Gorge] {s.Length} frames, middle {1f / s[s.Length / 2]:0} fps, slow twentieth {1f / s[s.Length * 95 / 100]:0} fps, slow hundredth {1f / s[s.Length * 99 / 100]:0} fps, slowest {s[^1] * 1000f:0} ms, {Screen.width}x{Screen.height}, drawn at {((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline).renderScale:0.00}"); }
@@ -40,7 +40,7 @@ namespace StorybookFarm.Gorge
             var b = Me.body; if (b.mode != Mode.Walk) return; var self = _client.Look.Actor(_client.Link.Me); if (self == null) return; _looked++; if (Physics.Raycast(self.At + Vector3.up * .9f, Vector3.down, out var hit, 3f)) { if (Mathf.Abs(hit.point.y - self.At.y) > .35f) { _under++; if (_under < 12) Debug.Log($"[Gorge] stands {self.At.y - hit.point.y:0.00} m off the {hit.collider.transform.parent.name}/{hit.collider.name} at {self.At}"); } } else { _under++; if (_under < 12) Debug.Log($"[Gorge] nothing under {self.At}"); }
         }
 
-        private string Scene() { var b = Me.body; var y = b.y; return b.mode + " " + (y > -1f ? (b.x > 8f && b.z < -14f ? "house" : b.x < -8f && b.z < -10f ? "field" : "farm") : y > -14f ? "stairs" : y > -20f ? b.z > 24f ? "across" : "square" : y > -38f ? b.z > 24f ? "far town" : "lane" : y > -60f ? b.z > 24f ? "far fronts" : "fronts" : "low"); }
+        private string Scene() { var b = Me.body; var y = b.y; return b.mode + " " + (y > -1f ? (b.x > 8f && b.z < -14f ? "house" : b.x < -8f && b.z < -10f ? "field" : "farm") : y > -14f ? "stairs" : y > -20f ? b.z > 24f ? "across" : "square" : y > -38f ? b.z > 24f ? "far town" : "lane" : y > -60f ? b.z > 24f ? "far fronts" : "fronts" : y > -80f ? "low" : y > -118f ? "forest " + (int)(-y / 5f) : y > -158f ? "stage " + (int)(-y / 6f) : y > -180f ? "sea " + (b.x < -8f ? "west" : b.x > 14f ? "east" : "middle") : "bottom"); }
 
         private IEnumerator Days()
         {
@@ -50,7 +50,7 @@ namespace StorybookFarm.Gorge
                 var day = State.day; var plan = _bot.Day().GetEnumerator(); var over = false; _client.Puppet = () => { if (over) return new GorgeInput { yaw = Me.body.yaw }; if (!plan.MoveNext()) { over = true; return new GorgeInput { yaw = Me.body.yaw }; } return plan.Current; };
                 var began = Time.unscaledTime; while (!over && Time.unscaledTime - began < 900f)
                 {
-                    Watch(); var s = Scene(); if (s != _scene) { _scene = s; _took = Time.unscaledTime + 1.2f; } if (_took > 0f && Time.unscaledTime > _took) { _took = 0f; if (Scene() == _scene) yield return Picture(_scene.Replace(' ', '-').ToLowerInvariant()); } yield return null;
+                    Watch(); if (_client.Hud.Reading) { yield return new WaitForSecondsRealtime(1f); yield return Picture("note"); _client.Hud.Close(); } var s = Scene(); if (s != _scene) { _scene = s; _took = Time.unscaledTime + 1.2f; } if (_took > 0f && Time.unscaledTime > _took) { _took = 0f; if (Scene() == _scene) yield return Picture(_scene.Replace(' ', '-').ToLowerInvariant()); } yield return null;
                 }
                 Check(over && State.day == day + 1, $"day {day} ended after {(Time.unscaledTime - began):0} s, {State.coins} coins, {_bot.Parcels} parcels, {_bot.Finds} finds"); 
             }

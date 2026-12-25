@@ -105,7 +105,7 @@ namespace StorybookFarm.Gorge
                 // A late packet is caught up with two steps in one tick, never more.
                 do { if (q.Count > 0) { input = q.Dequeue(); _last[p.key] = input; p.ack = input.seq; } Move(p, input); had++; } while (q.Count > 3 && had < 2);
             }
-            Watch(); Voices(); Other(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
+            Watch(); Voices(); Seen(); Other(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
         }
 
         private void Move(PlayerState p, GorgeInput input)

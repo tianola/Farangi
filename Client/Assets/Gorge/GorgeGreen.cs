@@ -21,7 +21,7 @@ namespace StorybookFarm.Gorge
     {
         public TextAsset Field; public GreenKind[] Kinds = new GreenKind[0]; public Camera Eye;
         /// <summary>How far the detail reaches: 1 on a computer, less on a phone.</summary>
-        public static float Rich = 1f;
+        public static float Rich = 1f; private const float Tall = 90f; // the air hides everything higher or lower than this
         public int Copies { get; private set; } public int Drawn { get; private set; } public long Triangles { get; private set; }
 
         private struct Patch { public int Kind, Start, Count; }
@@ -54,7 +54,7 @@ namespace StorybookFarm.Gorge
             if (Field == null) return; if (_cells == null) Read(); var from = eye.transform.position; GeometryUtility.CalculateFrustumPlanes(eye, _planes); foreach (var h in _heaps) h.Count = 0; Drawn = 0; Triangles = 0;
             foreach (var c in _cells)
             {
-                var far = c.Box.SqrDistance(from); var most = c.Far * Rich; if (far > most * most || !Seen(c)) continue; far = Mathf.Sqrt(far);
+                if (Mathf.Abs(c.Box.center.y - from.y) > Tall) continue; var far = c.Box.SqrDistance(from); var most = c.Far * Rich; if (far > most * most || !Seen(c)) continue; far = Mathf.Sqrt(far);
                 foreach (var p in c.Patches)
                 {
                     var k = Kinds[p.Kind]; if (far > k.Far * Rich) continue; var level = far < k.Near * Rich ? 0 : far < k.Middle * Rich ? 1 : 2; var count = level == 2 ? Mathf.CeilToInt(p.Count * k.Keep) : p.Count; if (count == 0) continue;

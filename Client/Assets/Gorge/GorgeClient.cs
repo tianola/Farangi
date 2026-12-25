@@ -97,6 +97,7 @@ namespace StorybookFarm.Gorge
         private void Happened(GorgeEvent e)
         {
             Look.Happened(e); var mine = e.who == null || e.who == Link.Me; var thing = e.kind == "join" || e.kind == "leave" ? Game.Find(e.who)?.name : e.key;
+            if (e.kind == "end") { Hud.Note(GorgeText.Of("end." + e.key), Key + "Δίπλωσέ το"); return; } if (e.kind == "voice") { if (mine) Hud.Say(GorgeText.Of(e.key, Game.Here.FirstOrDefault(p => p.key != Link.Me)?.name ?? Me.name), 3.5f); return; }
             if (e.kind == "morning") { if (Game.State.rain) Hud.Say(GorgeText.Of("is.rain")); return; } if (e.kind == "join" && mine || !GorgeText.Has("is." + e.kind) || !mine && e.kind != "join" && e.kind != "leave") return; Hud.Say(GorgeText.Of("is." + e.kind, thing));
         }
 
@@ -112,7 +113,7 @@ namespace StorybookFarm.Gorge
         private string Key => _touch.On ? "" : "E  ";
         private void Words(float step)
         {
-            var s = Game.State; var minutes = (int)s.clock % 1440; var d = s.debt; var left = d.day - s.day; var due = d.left < 1 ? "Χωρίς χρέος" : d.due < 1 ? "Δόση πληρωμένη" : $"Δόση {d.due}, " + (left <= 0 ? "ως απόψε" : left == 1 ? "ως αύριο" : $"σε {left} μέρες"); Hud.Day($"Μέρα {s.day}   {minutes / 60:00}:{minutes / 10 * 10 % 60:00}   {s.coins} λεφτά", due, d.due > 0 && left <= 0);
+            var s = Game.State; var minutes = (int)s.clock % 1440; var d = s.debt; var left = d.day - s.day; var due = d.left < 1 ? "Χωρίς χρέος" : d.due < 1 ? "Δόση πληρωμένη" : $"Δόση {d.due}, " + (left <= 0 ? "ως απόψε" : left == 1 ? "ως αύριο" : $"σε {left} μέρες"); Hud.Day(Kept($"Μέρα {s.day}   {minutes / 60:00}:{minutes / 10 * 10 % 60:00}") + $"   {s.coins} λεφτά", due, d.due > 0 && left <= 0);
             _dark = Mathf.MoveTowards(_dark, 0f, step * .55f); Hud.Shade(Mathf.Max(Mathf.Clamp01(_dark), Hud.Open ? .45f : 0f)); var b = Me.body; Hud.Breath(b.breath / GorgeWalk.FullBreath, b.mode == Mode.Climb || b.breath < GorgeWalk.MostBreath(b) - 25f);
             string hint = null; if (Me.holding != null) hint = Key + "Άφησε το σκοινί"; else if (b.mode == Mode.Climb) hint = b.slipping ? "Γλιστράς" : b.breath < 25f ? "Η ανάσα σου τελειώνει" : null; else if (Offer != null) hint = Key + Say(Offer); _touch.Offer = Me.holding != null || b.mode == Mode.Walk ? hint : null; Hud.Hint(_touch.On && (Me.holding != null || b.mode == Mode.Walk) ? null : hint);
         }
@@ -121,7 +122,7 @@ namespace StorybookFarm.Gorge
         {
             _friends.Clear(); if (!Link.Alone) foreach (var p in Game.State.players)
             {
-                if (!p.here || p.key == Link.Me || !(Look.Actor(p.key) is { } a)) continue; var at = Look.View.WorldToScreenPoint(a.At + Vector3.up * (p.body.mode == Mode.Sleep ? 1f : 1.75f)); if (at.z < .5f || at.z > 60f) continue; _friends.Add((at, p.name, Mathf.Lerp(1f, .35f, Mathf.InverseLerp(12f, 45f, at.z))));
+                if (!p.here || p.key == Link.Me || !(Look.Actor(p.key) is { } a)) continue; var at = Look.View.WorldToScreenPoint(a.At + Vector3.up * (p.body.mode == Mode.Sleep ? 1f : 1.75f)); if (at.z < .5f || at.z > 60f) continue; _friends.Add((at, Kept(p.name), Mathf.Lerp(1f, .35f, Mathf.InverseLerp(12f, 45f, at.z))));
             }
             Hud.Names(_friends);
         }
@@ -129,6 +130,7 @@ namespace StorybookFarm.Gorge
         public string Say(GorgeOffer o)
         {
             if (o.Verb == "climb") { var c = Game.Place.Climb(o.Target); return GorgeText.Of(Mathf.Abs(Me.body.y - c.Foot.y) < 1f ? "do.climbUp" : "do.climbDown") + (c.Kind == "rope" ? " από το σκοινί" : " τη σκάλα"); }
+            if (o.Verb == "ride" && Game.Place.Car(o.Target) is { } car && GorgeText.Has("do." + car.Look)) return GorgeText.Of("do." + car.Look); if (o.Verb == "lever" && o.Target == "bell") return GorgeText.Of("do.bell"); if (o.Verb == "grab" && o.Item != null) return GorgeText.Of("do.grab") + ": " + Kept(GorgeText.Of(o.Item));
             var words = GorgeText.Of("do." + o.Verb); if (o.Item == GorgeItems.Coffee) return words + " έναν ζεστό καφέ, 9 λεφτά"; return o.Item != null ? words + ": " + GorgeText.Of(o.Item) : words;
         }
 
@@ -137,7 +139,7 @@ namespace StorybookFarm.Gorge
         public void Use()
         {
             if (Me.holding != null) { Act("holdRope", Me.holding); return; } var o = Offer; if (o == null) return; if (!o.Ok) { Hud.Say(GorgeText.Of(o.Why), 2.5f); return; }
-            switch (o.Verb) { case "chest": Chest(o.Target); return; case "shop": Shop(o.Target); return; case "cook": Stove(o.Target); return; case "hoist": Hoist(o.Target); return; case "pay": Lender(o.Target); return; default: Act(o.Verb, o.Target, o.Item); return; }
+            switch (o.Verb) { case "chest": Chest(o.Target); return; case "shop": Shop(o.Target); return; case "cook": Stove(o.Target); return; case "hoist": Hoist(o.Target); return; case "pay": Lender(o.Target); return; case "rope": Rope(o.Target); return; default: Act(o.Verb, o.Target, o.Item); return; }
         }
 
         private void Act(string verb, string target = null, string item = null, int n = 1, Action then = null) => Link.Do(new GorgeAct { verb = verb, target = target, item = item, n = n }, r =>
@@ -177,6 +179,14 @@ namespace StorybookFarm.Gorge
             var rows = new List<PanelRow>(); foreach (var d in GorgeItems.Dishes) { var id = d.Id; var short_ = d.Needs.Any(n => GorgeItems.Count(Me.basket, n.id) + GorgeItems.Count(Game.State.chest, n.id) < n.n); rows.Add(new PanelRow { Text = GorgeText.Of(id), Value = string.Join(", ", d.Needs.Select(n => n.n + " " + GorgeText.Of(n.id))), Off = short_, Do = () => Act("cook", at, id, 1, () => Stove(at)) }); } Panel("stove", "Κουζίνα", "Παίρνεις τα υλικά από το καλάθι και το μπαούλο.", rows);
         }
 
+        private void Rope(string at) => Panel("rope", "Το σκοινί", "Ανεβαίνει ως τη φάρμα.", new List<PanelRow> { new PanelRow { Text = GorgeText.Of("do.tug"), Do = () => { Hud.Close(); Act("tug", at); } }, new PanelRow { Text = GorgeText.Of("do.cut"), Do = () => { Hud.Close(); Act("cut", at); } } });
+
+        // Whoever has lost names reads them with holes: always the same holes, so that it feels like forgetting.
+        private string Kept(string words)
+        {
+            var lost = Me.body.loss[Sense.Names]; if (lost < .06f) return words; var c = words.ToCharArray(); for (var i = 0; i < c.Length; i++) if (char.IsLetterOrDigit(c[i]) && ((i * 7919 + c[i] * 104729 + c.Length * 31) % 1000 + 1000) % 1000 < lost * 900f) c[i] = '·'; return new string(c);
+        }
+
         private void Hoist(string at)
         {
             var h = Game.State.hoists.First(x => x.id == at); if (h.left > 0f) { Hud.Close(); return; } var rows = new List<PanelRow>(); if (h.load.Count > 0) rows.Add(new PanelRow { Text = "Στείλε το πάνω", Value = string.Join(", ", h.load.Select(s => GorgeText.Of(s.id))), Do = () => Act("send", at, null, 1, Hud.Close) });
@@ -213,7 +223,7 @@ namespace StorybookFarm.Gorge
                 new PanelRow { Text = "Μπες στη φάρμα", Do = () => { Keep(); if (string.IsNullOrWhiteSpace(_code)) Hud.Say("Γράψε τον κωδικό της φάρμας."); else Call(_server, _code, _name); Hud.Close(); } }, new PanelRow { Text = "Άνοιξε καινούρια κοινή φάρμα", Do = () => { Keep(); Call(_server, null, _name); Hud.Close(); } }
             });
         }
-        private static string Where(Body b) => b.mode == Mode.Sleep ? "κοιμάται" : b.mode == Mode.Climb ? "σκαρφαλώνει" : b.mode == Mode.Ride ? "στο τελεφερίκ" : GorgePlace.LayerAt(b.y) switch { 0 => "στη φάρμα", 1 => "στην πόλη", 2 => "στις προσόψεις", _ => "πιο κάτω" };
+        private static string Where(Body b) => b.mode == Mode.Sleep ? "κοιμάται" : b.mode == Mode.Climb ? "σκαρφαλώνει" : b.mode == Mode.Ride ? "στο τελεφερίκ" : GorgePlace.LayerAt(b.y) switch { 0 => "στη φάρμα", 1 => "στην πόλη", 2 => "στις προσόψεις", 3 => "στο δάσος", 4 => "στα παρασκήνια", 5 => "στη θάλασσα", _ => "στον πάτο" };
 
         // On a phone the farm at home is written the moment the game goes out of sight. A shared one is written by its host.
         private void OnApplicationPause(bool away) { if (away) _home?.Save(); }

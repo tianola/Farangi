@@ -23,6 +23,11 @@ namespace StorybookFarm.Rim
             hero.Body = body; hero.Coat = a["coat"]; hero.Head = a["head"]; hero.Scarf = a["scarf"]; a["scarf"].localPosition += new Vector3(0f, -.035f, -.012f); hero.Basket = a["basket"]; hero.ArmL = a["armL"]; hero.ArmR = a["armR"]; hero.LegL = a["legL"]; hero.LegR = a["legR"]; hero.Lamp = a["lamp"]; var flame = new GameObject("Flame").AddComponent<Light>(); flame.transform.SetParent(a["lamp"], false); flame.transform.localPosition = new Vector3(0f, -.14f, .306f); flame.type = LightType.Point; flame.color = new Color(1f, .72f, .42f); flame.range = 7.5f; flame.intensity = 3.2f; flame.shadows = LightShadows.Soft; flame.shadowStrength = .85f; flame.shadowNearPlane = .16f; hero.Flame = flame; var fill = new GameObject("Soft light behind").AddComponent<Light>(); fill.transform.SetParent(hero.transform, false); fill.transform.localPosition = new Vector3(-.7f, 1.75f, -1.5f); fill.type = LightType.Point; fill.color = new Color(.80f, .90f, .86f); fill.range = 2.9f; fill.intensity = 1.9f; a["lamp"].GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; return hero;
         }
 
+        internal static RimCreature Creature(JsonNode info)
+        {
+            var c = new GameObject("Creature").AddComponent<RimCreature>(); var b = Body("creature", c.transform, info["actors"]["creature"], k => k.StartsWith("foot") || k == "body" ? null : "body"); c.Body = b["body"]; c.EarL = b["earL"]; c.EarR = b["earR"]; c.FootL = b["footL"]; c.FootR = b["footR"]; c.EyeL = b["eyeL"]; c.EyeR = b["eyeR"]; c.PupilL = b["pupilL"]; c.PupilR = b["pupilR"]; c.Tail = b["tail"]; return c;
+        }
+
         private static void Life(RimGame game, JsonNode info, JsonNode spots, Transform world)
         {
             float[] Floats(string f) { var b = File.ReadAllBytes(Path.Combine(Raw, f)); var r = new float[b.Length / 4]; Buffer.BlockCopy(b, 0, r, 0, b.Length); return r; }
@@ -34,7 +39,7 @@ namespace StorybookFarm.Rim
             var hero = Hero(info); game.Air.Lamps = new[] { hero.Flame }.Concat(game.Air.Lamps).ToArray(); game.Lamp = 0; game.Hero = hero; game.Air.Courier = hero.transform;
             var start = new Vector3(.25f, 0f, -.6f); start.y = game.Walk.Ground(start.x, start.z); hero.transform.position = start; game.Start_ = start;
 
-            var c = new GameObject("Creature").AddComponent<RimCreature>(); var b = Body("creature", c.transform, info["actors"]["creature"], k => k.StartsWith("foot") || k == "body" ? null : "body"); c.Body = b["body"]; c.EarL = b["earL"]; c.EarR = b["earR"]; c.FootL = b["footL"]; c.FootR = b["footR"]; c.EyeL = b["eyeL"]; c.EyeR = b["eyeR"]; c.PupilL = b["pupilL"]; c.PupilR = b["pupilR"]; c.Tail = b["tail"]; var cp = new Vector3(-.75f, 0f, .55f); cp.y = game.Walk.Ground(cp.x, cp.z); c.transform.SetPositionAndRotation(cp, Quaternion.Euler(0f, 200f, 0f)); game.Friend = c;
+            var c = Creature(info); var cp = new Vector3(-.75f, 0f, .55f); cp.y = game.Walk.Ground(cp.x, cp.z); c.transform.SetPositionAndRotation(cp, Quaternion.Euler(0f, 200f, 0f)); game.Friend = c;
 
             var people = new List<RimPerson>(); RimPerson Paper(int k, Vector3 at, Vector3 look, float size = 1f, Vector3[] places = null) { var o = Put("paper@" + k, world, at, true, "Paper " + k); var d = look - at; d.y = 0f; o.transform.rotation = Quaternion.LookRotation(d); o.transform.localScale = Vector3.one * size; var p = o.AddComponent<RimPerson>(); p.Places = places ?? new Vector3[0]; p.Card = o.GetComponent<Renderer>(); people.Add(p); return p; }
             var walk = spots["people"].List.Select(At).ToArray(); Paper(1, walk[0], start, .92f, walk); Paper(4, At(spots["child"]), start); var watch = spots["watch"].List.Select(At).ToArray(); var who = new[] { 0, 5, 2, 4, 6, 3, 1 }; for (var i = 0; i < 7; i++) { var q = watch[3 + i]; Paper(who[i], q + new Vector3(.25f * Mathf.Sin(i * 5f), -.05f, -.35f), new Vector3(0f, 0f, 0f), 1.15f); } game.People = people.ToArray(); Debug.Log("[Rim] watchers at " + string.Join(" ", watch.Skip(3).Take(7).Select(v => v.ToString("0.0"))));

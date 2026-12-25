@@ -34,6 +34,7 @@ Shader "Rim/Solid"
         CBUFFER_START(UnityPerMaterial)
         float4 _Mean, _MossMean, _Light, _Dark, _Edge, _Moss, _MossDark; float _Scale, _Depth, _Paint, _MossOn, _Wrap, _Spec, _Gloss, _Line, _Twist, _Sway, _Direct;
         CBUFFER_END
+        float _RimFaces;
         ENDHLSL
         Pass
         {
@@ -57,7 +58,8 @@ Shader "Rim/Solid"
             {
                 float3 on = normalize(i.on), n = normalize(i.n); if (!face) { n = -n; on = -on; } float3 b = pow(abs(on), 5.); b /= b.x + b.y + b.z; float4 c; float3 bump;
                 #ifdef _UVMAP
-                float2 uv = i.uv.xy * _Scale; c = SAMPLE_TEXTURE2D(_Map, sampler_Map, uv); float2 r = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, uv)).xy * _Depth;
+                float2 uv = i.uv.xy * _Scale; c = SAMPLE_TEXTURE2D_BIAS(_Map, sampler_Map, uv, _Direct * _RimFaces * 5.5); // faces run together for whoever has lost them
+                float2 r = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, uv)).xy * _Depth;
                 float3 dx = ddx(i.w), dy = ddy(i.w); float2 ux = ddx(uv), uy = ddy(uv); float3 px = cross(dy, n), py = cross(n, dx), t = px * ux.x + py * uy.x, q = px * ux.y + py * uy.y; float k = rsqrt(max(1e-12, max(dot(t, t), dot(q, q)))); bump = (t * r.x + q * r.y) * k;
                 #else
                 float3 p = i.o * _Scale; c = Tri(TEXTURE2D_ARGS(_Map, sampler_Map), p, b); float2 x = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, p.zy)).xy, y = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, p.xz)).xy, z = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, p.xy)).xy;

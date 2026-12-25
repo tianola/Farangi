@@ -36,10 +36,12 @@ namespace StorybookFarm.Gorge
         public static Vector3 V(P3 p) => new Vector3(p.x, p.y, p.z);
         private void Way(Vector3 a, Vector3 b, float wide, float tall) { var n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 1.5f)); for (var i = 0; i <= n; i++) { var p = Vector3.Lerp(a, b, i / (float)n); _rooms.Add(new Room { X0 = p.x - wide, X1 = p.x + wide, Y0 = p.y - 1f, Y1 = p.y + tall, Z0 = p.z - wide, Z1 = p.z + wide }); } }
         private static float[] Steps(float from, float to, float step, float end) { var r = new List<float>(); for (var x = from; x <= to + .01f; x += step) r.Add(x); var s = step; for (var x = to; x < end;) { s *= 1.16f; x += s; r.Add(x); } s = step; for (var x = from; x > -end;) { s *= 1.16f; x -= s; r.Insert(0, x); } return r.ToArray(); }
-        private static float[] Down() { var r = new List<float> { 0f, .12f, .35f, .7f }; for (var y = 1.2f; y < 88f; y += .55f) r.Add(y); var s = .55f; for (var y = 88f; y < 170f; y += s) { r.Add(y); s *= 1.2f; } return r.ToArray(); }
+        private static float[] Down() { var r = new List<float> { 0f, .12f, .35f, .7f }; for (var y = 1.2f; y < 88f; y += .55f) r.Add(y); for (var y = 88f; y < 212f; y += .8f) r.Add(y); var s = .8f; for (var y = 212f; y < 260f; y += s) { r.Add(y); s *= 1.2f; } return r.ToArray(); }
         // The far wall starts higher, so its rows are stretched over the part above the farm.
         private float Y(int i, int j, bool far) { var d = Ys[j]; var top = far ? _farTop[i] : _nearTop[i]; return far ? top - d * (1f + (top / 88f) * Mathf.Clamp01(1f - d / 200f)) : top * Mathf.Clamp01(1f - d / 6f) - d; }
 
+        /// <summary>How much grows on the rock at a height: a lot at the top, little by the fronts, a lot again in the forest.</summary>
+        public static float Damp(float y) => Mathf.Max(Mathf.InverseLerp(-78f, -8f, y), .85f * Smooth(-77f, -84f, y) * Smooth(-124f, -114f, y), .5f * Smooth(-196f, -203f, y));
         public static float Noise(float x, float y) => Mathf.PerlinNoise(x + 131.7f, y + 217.3f) * 2f - 1f;
         private static float Ridge(float x, float y) => 1f - Mathf.Abs(Noise(x, y)) * 2f;
         private static float Smooth(float a, float b, float v) { var t = Mathf.Clamp01((v - a) / (b - a)); return t * t * (3f - 2f * t); }
@@ -93,7 +95,7 @@ namespace StorybookFarm.Gorge
                     int i0 = a, j0 = b, nx = Mathf.Min(wide, Xs.Length - 1 - a) + 1, ny = Mathf.Min(tall, Ys.Length - 1 - b) + 1; var pile = new Pile(); pile.Grid("wall", nx, ny, (u, v) =>
                     {
                         int i = i0 + u, j = j0 + v; var p = P(i, j); var n = Vector3.Cross(P(i, j + 1) - P(i, j - 1), P(i + 1, j) - P(i - 1, j)).normalized; if (n.z < 0f != far) n = -n; var mid = (P(i - 2, j).z + P(i + 2, j).z + P(i, j - 2).z + P(i, j + 2).z) * .25f; var stands = (p.z - mid) * (far ? -1f : 1f);
-                        var wet = Smooth(-70f, 6f, p.y); return (p, n, Mathf.Clamp01(.82f + stands * .9f + n.y * .25f), Mathf.Clamp01(.5f + stands * .55f), Mathf.Clamp01((.02f + n.y * 1.5f + .38f * Noise(p.x * .25f, p.y * .2f)) * (.35f + .65f * wet)));
+                        var wet = Mathf.Max(Smooth(-70f, 6f, p.y), Damp(p.y)); return (p, n, Mathf.Clamp01(.82f + stands * .9f + n.y * .25f), Mathf.Clamp01(.5f + stands * .55f), Mathf.Clamp01((.02f + n.y * 1.5f + .38f * Noise(p.x * .25f, p.y * .2f)) * (.35f + .65f * wet)));
                     }, null, far); yield return ((far ? "Far cliff " : "Near cliff ") + a + " " + b, pile);
                 }
             }

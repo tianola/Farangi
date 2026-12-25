@@ -81,6 +81,9 @@ namespace StorybookFarm.Gorge
         /// <summary>A flat piece with its picture from corner to corner: a lit window, a painted one, a sheet of paper.</summary>
         public void Pane(string mat, Vector3 at, Quaternion turn, float wide, float tall, float kind = 0f, float seed = -1f) { var s = S(mat); if (seed < 0f) seed = R(0f, 1f); var first = s.P.Count; for (var k = 0; k < 4; k++) { float x = k == 0 || k == 3 ? -.5f : .5f, y = k < 2 ? -.5f : .5f; Add(s, at + turn * new Vector3(x * wide, y * tall, 0f), turn * Vector3.forward, new Vector2(x + .5f, y + .5f), seed, kind, 0f, 1f, .5f, 0f); } Tri(s, first, first + 1, first + 2, false); Tri(s, first, first + 2, first + 3, false); }
 
+        /// <summary>A round piece cut out of the middle of a picture.</summary>
+        public void Disc(string mat, Vector3 at, Quaternion turn, float radius, float share = .43f, float kind = 0f) { const int n = 40; var s = S(mat); var first = Add(s, at, turn * Vector3.forward, new Vector2(.5f, .5f), .5f, kind, 0f, 1f, .5f, 0f); for (var i = 0; i < n; i++) { var a = i * 6.28318f / n; float x = Mathf.Cos(a), y = Mathf.Sin(a); Add(s, at + turn * new Vector3(x * radius, y * radius, 0f), turn * Vector3.forward, new Vector2(.5f + x * share, .5f + y * share), .5f, kind, 0f, 1f, .5f, 0f); } for (var i = 0; i < n; i++) Tri(s, first, first + 1 + i, first + 1 + (i + 1) % n, false); }
+
         /// <summary>A free grid of points, for rock and ground.</summary>
         public void Grid(string mat, int nx, int ny, Func<int, int, (Vector3 p, Vector3 n, float air, float edge, float moss)> at, Func<int, int, bool> hole = null, bool flip = false)
         {

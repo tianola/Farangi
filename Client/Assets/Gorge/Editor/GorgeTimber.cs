@@ -6,7 +6,7 @@ using UnityEngine;
 namespace StorybookFarm.Gorge
 {
     /// <summary>Everything people built: decks, stairs, bridges, ladders, cable cars, houses and painted fronts.</summary>
-    internal sealed class GorgeTimber
+    internal sealed partial class GorgeTimber
     {
         public readonly List<(Vector3 at, float reach, float power, Color colour)> Lamps = new List<(Vector3, float, float, Color)>(); private static readonly Color Warm = new Color(1f, .66f, .34f), Stage = new Color(.92f, .80f, .62f); public readonly List<Bounds> Homes = new List<Bounds>();
         private readonly GorgePlace _place; private readonly GorgeRock _rock; private static float R(float a, float b) => Pile.R(a, b);
@@ -17,7 +17,7 @@ namespace StorybookFarm.Gorge
         public void Deck(Pile p, Deck d)
         {
             var turn = Quaternion.Euler(0f, d.Yaw, 0f); Vector3 W(float x, float up, float z) { var v = d.World(x, z); return new Vector3(v.x, v.y + up, v.z); } float wide = d.HalfX * 2f, long_ = d.HalfZ * 2f; var far = d.Z > 25f; var stage = d.Look == "stage";
-            if (d.Look == "earth" || d.Look == "moss") return; if (d.Look == "rock") { Ledge(p, d); return; }
+            if (d.Look == "earth" || d.Look == "moss") return; if (d.Look == "rock") { Ledge(p, d); return; } if (Lower(p, d, turn, W)) return;
             if (d.Look == "stairs")
             {
                 var n = Mathf.Max(2, Mathf.RoundToInt(Mathf.Abs(d.Slope) * long_ / .2f)); for (var i = 0; i < n; i++) { var z = -d.HalfZ + long_ * (i + .5f) / n; p.Box("wood", W(R(-.02f, .02f), -.035f, z), turn * Quaternion.Euler(R(-1f, 1f), R(-1f, 1f), R(-1.2f, 1.2f)), new Vector3(wide + R(-.05f, .08f), .065f, long_ / n + .05f), .14f); }
@@ -93,6 +93,7 @@ namespace StorybookFarm.Gorge
 
         public void Cable(Pile p, Car c)
         {
+            if (c.Look != "cabin") { Lines(p, c); return; }
             for (var i = 0; i + 1 < c.Stops.Length; i++) { Vector3 a = GorgeRock.V(c.Stops[i]) + Vector3.up * 2.75f, b = GorgeRock.V(c.Stops[i + 1]) + Vector3.up * 2.75f; var d = (b - a).normalized; var side = Vector3.Cross(Vector3.up, d).normalized; p.Rope(a - d * 1.6f, b + d * 1.6f, 0f, .03f, "iron", 2); foreach (var (at, out_) in new[] { (a - d * 1.5f, -1f), (b + d * 1.5f, 1f) }) { foreach (var s in new[] { -.75f, .75f }) p.Beam("wood#trim", at + side * s + Vector3.down * 3.1f, at + side * s * .5f + Vector3.up * .3f, .15f, .15f, .4f); p.Beam("wood#trim", at + side * -.6f + Vector3.up * .15f, at + side * .6f + Vector3.up * .15f, .15f, .17f, .3f); p.Lump("iron", at, new Vector3(.36f, .36f, .36f), 0f, 0f, 12); Lantern(p, at + side * .5f + Vector3.up * .1f, side); } }
         }
         // The moving part of a cable car. Its floor is at zero.

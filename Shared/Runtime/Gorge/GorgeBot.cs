@@ -111,10 +111,10 @@ namespace StorybookFarm.Gorge
         {
             foreach (var stop in new[] { "lever3", "lever4", "bell", "table" })
             {
-                if (S.clock > until) break; var day = S.day; foreach (var i in Go(stop)) yield return i; if (S.day != day) yield break; var spot = _game.Place.Spot(stop); Deepest = Math.Max(Deepest, spot.Layer); if (spot.Kind == "lever") Do("lever", stop); else Do("read", stop);
+                if (S.clock > until || new GorgeRoute(_game.Place, Variant, _game.Open).Find(Me.body.At, _game.Place.Spot(stop).At) == null) break; var day = S.day; foreach (var i in Go(stop)) yield return i; if (S.day != day) yield break; var spot = _game.Place.Spot(stop); Deepest = Math.Max(Deepest, spot.Layer); if (spot.Kind == "lever") Do("lever", stop); else Do("read", stop);
                 for (var n = 0; n < 2; n++) { var next = S.finds.Select(f => _game.Place.Spot(f.spot)).Where(s => s.Layer == spot.Layer && MathF.Abs(s.At.y - Me.body.y) < 1f && P3.Flat(s.At, Me.body.At) < 22f).OrderBy(s => P3.Flat(s.At, Me.body.At)).FirstOrDefault(); if (next == null) break; foreach (var i in Go(next.Id)) yield return i; if (Do("grab", next.Id).Ok) Finds++; else break; }
             }
-            if (Deepest == 6 && Wish != null) { foreach (var i in Go("theRope")) yield return i; Do(Wish, "theRope"); yield return Still(); yield break; }
+            if (Deepest == 6 && GorgePlace.LayerAt(Me.body.y) == 6 && Wish != null) { foreach (var i in Go("theRope")) yield return i; Do(Wish, "theRope"); yield return Still(); yield break; }
             if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) > 0) Do("drink");
         }
 

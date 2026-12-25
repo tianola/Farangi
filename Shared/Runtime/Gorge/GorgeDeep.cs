@@ -14,9 +14,14 @@ namespace StorybookFarm.Gorge
         public string Ending => State.Has("end." + Cut) ? Cut : State.Has("end." + Tug) ? Tug : null;
         public bool Open(string car) { var c = Place.Car(car); return c != null && (!c.Opened || State.Has("on." + car)); }
 
+        private static string Shut(string car) => GorgeText.Has("no.still." + car) ? "no.still." + car : "no.carStill";
+
+        // The deep is not walked in one day. What somebody saw or touched there is ready the next morning, as if a crew worked at night.
+        private void Seen() { if (!State.Has("backstage") && Here.Any(p => GorgePlace.LayerAt(p.body.y) == 4)) State.Flag("backstage"); }
+
         private GorgeReply Lever(PlayerState p, string target)
         {
-            if (At(p, target, "lever") is not { } s) return GorgeReply.No("no.far"); if (State.Has("on." + s.Data)) return GorgeReply.No("no.leverDone"); State.Flag("on." + s.Data); return GorgeReply.Yes("yes.on." + s.Data);
+            if (At(p, target, "lever") is not { } s) return GorgeReply.No("no.far"); if (State.Has("on." + s.Data) || State.Has("rung") && s.Id == "bell") return GorgeReply.No("no.leverDone"); if (s.Id == "bell") { State.Flag("rung"); return GorgeReply.Yes("yes.rung"); } State.Flag("on." + s.Data); return GorgeReply.Yes("yes.on." + s.Data);
         }
 
         // ---- the forest ----
@@ -69,7 +74,7 @@ namespace StorybookFarm.Gorge
         // Before the new day: what the other one carried up is in the chest, and a lamp brought home is hung in the window.
         private void Overnight()
         {
-            var o = State.other; if (o.kept.Count > 0) { foreach (var s in o.kept) GorgeItems.Add(State.chest, s.id, s.n); o.kept.Clear(); State.Flag("doubled"); } Gone(o); _choice.Clear();
+            if (State.Has("backstage")) State.Flag("on.moon"); if (State.Has("rung")) State.Flag("on.boat3"); var o = State.other; if (o.kept.Count > 0) { foreach (var s in o.kept) GorgeItems.Add(State.chest, s.id, s.n); o.kept.Clear(); State.Flag("doubled"); } Gone(o); _choice.Clear();
             var found = GorgeItems.Count(State.chest, Lamp) > 0; GorgeItems.Add(State.chest, Lamp, -GorgeItems.Count(State.chest, Lamp)); foreach (var p in Here) { var n = GorgeItems.Count(p.basket, Lamp); if (n < 1) continue; found = true; GorgeItems.Add(p.basket, Lamp, -n); }
             if (found && !State.Has("lamp")) { State.Flag("lamp"); Tell("end", null, default, "lamp"); }
         }

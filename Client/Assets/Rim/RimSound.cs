@@ -14,17 +14,30 @@ namespace StorybookFarm.Rim
             Compose(); for (var i = 0; i < _pool.Length; i++) _pool[i] = Source("One", null, 16f, 1f); Loop("leaves", Ears, .34f, 1f, 0f); Loop("deep", null, .55f, 70f, .75f).transform.position = new Vector3(0f, -16f, 17f); if (Water != null) { var s = Loop("water", null, .5f, 26f, 1f); s.transform.position = Water.position; }
         }
         private AudioSource Source(string name, AudioClip clip, float far, float space) { var s = new GameObject("Sound " + name).AddComponent<AudioSource>(); s.transform.SetParent(transform, false); s.clip = clip; s.playOnAwake = false; s.spatialBlend = space; s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = .8f; s.maxDistance = far; s.dopplerLevel = 0f; return s; }
-        private AudioSource Loop(string clip, Transform at, float volume, float far, float space) { var s = Source(clip, _clips[clip], far, space); if (at != null) s.transform.SetParent(at, false); s.loop = true; s.volume = volume; s.Play(); return s; }
-        private void At(string clip, Vector3 p, float volume, float far = 16f, float pitch = 1f) { var s = _pool[_next++ % _pool.Length]; s.transform.position = p; s.maxDistance = far; s.pitch = pitch * UnityEngine.Random.Range(.93f, 1.07f); s.PlayOneShot(_clips[clip], volume); }
+        private AudioSource Loop(string clip, Transform at, float volume, float far, float space) { var s = Source(clip, _clips[clip], far, space); if (at != null) s.transform.SetParent(at, false); s.loop = true; s.volume = volume; s.Play(); _loops.Add((s, volume)); return s; }
+        private void At(string clip, Vector3 p, float volume, float far = 16f, float pitch = 1f) { if (_hush > .9f && clip != "breath") volume *= .06f; var s = _pool[_next++ % _pool.Length]; s.transform.position = p; s.maxDistance = far; s.pitch = pitch * UnityEngine.Random.Range(.93f, 1.07f); s.PlayOneShot(_clips[clip], volume); }
 
         public void Step(bool wood, float speed) { At(wood ? "plank" : "moss" + UnityEngine.Random.Range(0, 3), Ears.position + Ears.forward * 2f + Vector3.down, wood ? .5f : .42f, 12f); if (UnityEngine.Random.value < .35f) At("bell", Ears.position + Ears.forward * 2f, .05f + .02f * speed, 10f); }
         public void Hop(Vector3 p) => At("hop", p, .35f, 9f); public void Card(Vector3 p) => At("card", p, .55f, 13f); public void Call() => At("voice", Ears.position + Ears.forward, .7f, 9f);
 
+        /// <summary>A handle that has not been moved for years, then the wheel it holds.</summary>
+        public void Lever(Vector3 p) { At("plank", p, .9f, 20f, .55f); At("creak", p, .6f, 26f, .7f); At("creak", p + Vector3.up * 4f, .5f, 40f, .45f); }
+        /// <summary>A voice that somebody has learned by heart.</summary>
+        public void Voice(Vector3 p) => At("voice", p, .8f, 22f, 1.12f);
+
+        private int _layer; private float _hush, _breath; private readonly List<(AudioSource, float)> _loops = new List<(AudioSource, float)>();
+        /// <summary>What can be heard at a depth. On the sea nothing makes a sound, except whoever walks behind.</summary>
+        public void Place(int layer, Transform behind, float step)
+        {
+            _layer = layer; _hush = Mathf.MoveTowards(_hush, layer == 5 ? 1f : 0f, step * .5f); foreach (var (s, v) in _loops) s.volume = v * (1f - _hush); if (behind == null || (_breath -= step) > 0f) return; _breath = 3.6f; At("breath", behind.position + Vector3.up * 1.3f, .5f, 14f);
+        }
+
         private void Update()
         {
+            if (_layer == 5) return; if (_layer == 4) _creak -= Time.deltaTime * 2f; if (_layer == 3) _call -= Time.deltaTime * .6f;
             if ((_drop -= Time.deltaTime) < 0f) { _drop = UnityEngine.Random.Range(.8f, 4.5f); var d = UnityEngine.Random.insideUnitSphere * 7f; d.y = -1.5f; At("drop", Ears.position + d, .22f, 14f, UnityEngine.Random.Range(.7f, 1.5f)); }
             if ((_creak -= Time.deltaTime) < 0f) { _creak = UnityEngine.Random.Range(6f, 14f); At("creak", Ears.position + new Vector3(UnityEngine.Random.Range(-6f, 6f), 2f, 6f), .28f, 22f); }
-            if ((_call -= Time.deltaTime) < 0f) { _call = UnityEngine.Random.Range(16f, 34f); At("beast", new Vector3(UnityEngine.Random.Range(-8f, 8f), -14f, 20f), .7f, 60f, UnityEngine.Random.Range(.8f, 1.15f)); }
+            if ((_call -= Time.deltaTime) < 0f) { _call = UnityEngine.Random.Range(16f, 34f); At("beast", new Vector3(UnityEngine.Random.Range(-8f, 8f), _layer < 3 ? -14f : Ears.position.y - 18f, 20f), _layer < 3 ? .7f : .4f, 60f, UnityEngine.Random.Range(.8f, 1.15f)); }
         }
 
         private float White() => (float)_random.NextDouble() * 2f - 1f;
@@ -46,6 +59,7 @@ namespace StorybookFarm.Rim
             Add("hop", .22f, d => { Tick(d, 0f, 210f, .02f, .8f, .2f); Band(d, t => 1300f, t => .2f * Mathf.Exp(-t * 26f), .6f); }); Add("card", .7f, d => { Band(d, t => 1700f + 900f * t, t => Mathf.Exp(-Mathf.Pow((t - .15f) * 13f, 2f)) + .6f * Mathf.Exp(-Mathf.Pow((t - .42f) * 15f, 2f)), .7f); Tick(d, .5f, 180f, .02f, .8f, .4f); });
             Add("drop", .5f, d => { for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; d[i] = Mathf.Sin(6.283f * (900f * t + 2600f * t * t)) * Mathf.Exp(-t * 26f); } }); Add("creak", 1.6f, d => { for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; var f = 95f + 46f * Mathf.Sin(t * 2.6f); d[i] = (Mathf.Repeat(t * f, 1f) < .16f ? 1f : -.12f) * Mathf.Sin(Mathf.Clamp01(t / 1.6f) * 3.14f); } var was = 0f; for (var i = 0; i < d.Length; i++) { was += (d[i] - was) * .22f; d[i] = was; } });
             Add("beast", 5f, d => { for (var i = 0; i < d.Length; i++) { var t = i / (float)Rate; var f = 118f + 42f * Mathf.Sin(t * 1.25f) - 7f * t; var p = t * f * 6.283f; d[i] = (Mathf.Sin(p) + .5f * Mathf.Sin(p * 2.02f) + .25f * Mathf.Sin(p * 3.01f)) * Mathf.Pow(Mathf.Sin(Mathf.Clamp01(t / 5f) * 3.14f), 2f) * (.8f + .2f * Mathf.Sin(t * 31f)); } }, false, .6f);
+            Add("breath", 2.4f, d => { Band(d, t => 700f + 500f * Mathf.Sin(t * 2.2f), t => Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 2.6f)), 2f) * (t < 1.2f ? .5f : .8f), .7f); }, false, .4f);
             Add("voice", 4.6f, d => { Band(d, t => 1500f, t => .10f, .4f); var a = .3f; while (a < 4f) { var f = 150f + 60f * (float)_random.NextDouble(); var l = .07f + .11f * (float)_random.NextDouble(); var o = 500f + 1200f * (float)_random.NextDouble(); var s = (int)(a * Rate); for (var i = 0; i < l * Rate && s + i < d.Length; i++) { var t = i / (float)Rate; d[s + i] += (Mathf.Repeat(t * f, 1f) - .5f) * Mathf.Sin(t * o * 6.283f) * Mathf.Sin(t / l * 3.14f) * 1.3f; } a += l + .03f + (_random.NextDouble() < .2 ? .35f : 0f); } });
         }
     }

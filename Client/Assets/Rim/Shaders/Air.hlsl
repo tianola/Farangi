@@ -16,6 +16,15 @@ float4 AirAlong(float3 o, float3 d, float l, float grain)
     }
     return float4(sum, through);
 }
+// A flat sea of fog between two heights: nothing on top of it is hidden, everything under it is.
+#define SEA_TOP -168.55
+#define SEA_LOW -181.
+float4 _AirSea; // colour, a: thickness per metre
+float4 AirSea(float3 o, float3 d, float l, out float reach) // reach: how far the eye gets before the fog has closed
+{
+    reach = l;     if (_AirSea.a <= 0.) return float4(0, 0, 0, 1); float slope = abs(d.y) < 1e-4 ? 1e-4 : d.y, t = _AirSun.w; float first = clamp((SEA_TOP - o.y) / slope, 0., l); float3 at = o + d * first; float swell = (AirNoise(float3(at.x * .16 + t * .05, 3.1, at.z * .22 - t * .03)) - .5) * 1.1 + (AirNoise(float3(at.x * .7 - t * .09, 8.7, at.z * .9)) - .5) * .3;
+    float a = (SEA_TOP + swell * smoothstep(1., 7., first) - o.y) / slope, b = (SEA_LOW - o.y) / slope; float from = max(0., min(a, b)), to = min(l, max(a, b)); float k = exp(-max(0., to - from) * _AirSea.a); if (to > from) reach = min(l, from + 4. / _AirSea.a); float lit = .72 + .55 * saturate(swell + .5) * smoothstep(-.02, -.3, d.y) + .25 * saturate(swell); return float4(_AirSea.rgb * lit * (1. - k), k);
+}
 // A quick stand-in for the arctangent; nobody can tell inside a soft glow.
 float2 AirArc(float2 x) { float2 a = abs(x), k = a / (1. + a), r = k * (1. + k * .5708); return sign(x) * min(r, 1.5708); }
 float3 AirLamps(float3 o, float3 d, float l)

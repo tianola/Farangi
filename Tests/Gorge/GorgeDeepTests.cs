@@ -13,22 +13,29 @@ public class GorgeDeepTests(ITestOutputHelper output)
     private static void Run(GorgeGame g, float seconds, Action? each = null) { for (var t = 0; t < seconds / GorgeGame.Tick; t++) { each?.Invoke(); g.Step(); } }
 
     [Fact]
-    public void The_first_descent_needs_no_lever_and_the_last_boat_needs_the_bell()
+    public void The_stage_needs_no_lever_the_sea_needs_the_moon_and_the_bottom_needs_the_bell()
     {
-        var p = GorgeMap.Place; var shut = new GorgeRoute(p, _ => 0, _ => false).All(p.Spot("bed").At); var rung = new GorgeRoute(p, _ => 0, c => c == "boat3").All(p.Spot("bed").At);
-        foreach (var s in p.Spots) { Assert.Equal(s.Layer < 6, shut.Any(q => (q - s.At).Length < 1.2f)); Assert.True(rung.Any(q => (q - s.At).Length < 1.2f), s.Id); }
+        var p = GorgeMap.Place; P3[] All(params string[] open) => [.. new GorgeRoute(p, _ => 0, c => open.Contains(c)).All(p.Spot("bed").At)]; P3[] first = All(), second = All("moon"), third = All("moon", "boat3");
+        foreach (var s in p.Spots) { bool In(P3[] all) => all.Any(q => (q - s.At).Length < 1.2f); Assert.Equal(s.Layer < 5, In(first)); Assert.Equal(s.Layer < 6, In(second)); Assert.True(In(third), s.Id); }
+    }
+
+    [Fact]
+    public void The_deep_takes_three_days_at_least()
+    {
+        var g = Fresh("a"); void Sleep() { Stand(g, "a", "bed"); Assert.True(Do(g, "a", "sleep", "bed").Ok); } Sleep(); Assert.False(g.Open("moon")); Stand(g, "a", "script"); Run(g, .2f); Assert.False(g.Open("moon")); g.Find("a").body.At = g.Place.Car("moon").Stops[0]; Assert.Equal("no.still.moon", g.Offer("a").Why); Sleep(); Assert.True(g.Open("moon"));
+        Stand(g, "a", "bell"); Assert.Equal("yes.rung", Do(g, "a", "lever", "bell").Key); Assert.Equal("no.leverDone", Do(g, "a", "lever", "bell").Key); Assert.False(g.Open("boat3")); Sleep(); Assert.True(g.Open("boat3")); Assert.False(g.Open("car3"));
     }
 
     [Fact]
     public void Nobody_is_caught_in_the_deep_when_the_boughs_turn()
     {
-        var p = GorgeMap.Place; foreach (var turned in new[] { 0, 1 }) foreach (var from in p.Spots.Where(s => s.Layer >= 3)) Assert.True(new GorgeRoute(p, _ => turned, c => c == "boat3").Find(from.At, p.Spot("bed").At) != null, from.Id);
+        var p = GorgeMap.Place; foreach (var turned in new[] { 0, 1 }) foreach (var from in p.Spots.Where(s => s.Layer >= 3)) Assert.True(new GorgeRoute(p, _ => turned, c => c is "moon" or "boat3").Find(from.At, p.Spot("bed").At) != null, from.Id);
     }
 
     [Theory, InlineData("cut"), InlineData("tug"), InlineData(null)]
     public void A_diver_reaches_the_bottom_and_wakes_at_home(string? wish)
     {
-        var g = Fresh("a"); var bot = new GorgeBot(g, "a") { Style = GorgeBot.Diver, Wish = wish }; var ends = new List<string>(); var lines = new List<string>(); for (var day = 1; day <= 4; day++) { var low = 0f; var clock = 0f; float[] loss = []; foreach (var i in bot.Day()) { clock = g.State.clock; g.Input("a", i); g.Step(); low = MathF.Min(low, g.Find("a").body.y); if (g.State.clock > 400f) loss = [.. g.Find("a").body.loss]; foreach (var e in g.Events) { if (e.kind == "end") ends.Add(e.key); if (e.kind is "collapse" or "metTook" or "met" or "mimicked" or "lost") lines.Add(day + " " + e.kind); } g.Events.Clear(); } output.WriteLine($"{wish} day {day}: to bed {clock / 60:0.0}h, lowest {low:0}, deepest layer {bot.Deepest}, finds {bot.Finds}, coins {g.State.coins}, loss {string.Join(" ", loss.Select(x => x.ToString("0.00")))}"); }
+        var g = Fresh("a"); var bot = new GorgeBot(g, "a") { Style = GorgeBot.Diver, Wish = wish }; var ends = new List<string>(); var lines = new List<string>(); for (var day = 1; day <= 4; day++) { var low = 0f; var clock = 0f; float[] loss = []; foreach (var i in bot.Day()) { clock = g.State.clock; g.Input("a", i); g.Step(); low = MathF.Min(low, g.Find("a").body.y); if (g.State.clock > 400f) loss = [.. g.Find("a").body.loss]; foreach (var e in g.Events) { if (e.kind == "end") { Assert.True(day >= 3); ends.Add(e.key); } if (e.kind is "collapse" or "metTook" or "met" or "mimicked" or "lost") lines.Add(day + " " + e.kind); } g.Events.Clear(); } output.WriteLine($"{wish} day {day}: to bed {clock / 60:0.0}h, lowest {low:0}, deepest layer {bot.Deepest}, finds {bot.Finds}, coins {g.State.coins}, loss {string.Join(" ", loss.Select(x => x.ToString("0.00")))}"); }
         output.WriteLine(string.Join("; ", lines.Concat(bot.Trouble))); Assert.Empty(bot.Trouble); Assert.Equal(6, bot.Deepest); Assert.DoesNotContain(lines, l => l.EndsWith("collapse")); Assert.Equal(5, g.State.day); Assert.Equal(wish, g.Ending); if (wish != null) Assert.Contains(wish, ends);
     }
 
@@ -71,7 +78,7 @@ public class GorgeDeepTests(ITestOutputHelper output)
     [Fact]
     public void Every_line_of_the_deep_is_written()
     {
-        foreach (var b in GorgeStory.Beats) Assert.True(GorgeText.Has((GorgeMap.Place.Spot(b.At).Kind == "phone" ? "call." : "note.") + b.Id), b.Id); foreach (var c in GorgeMap.Place.Cars.Where(c => c.Opened)) Assert.True(GorgeText.Has("yes.on." + c.Id), c.Id); for (var i = 0; i < GorgeGame.Lines; i++) Assert.True(GorgeText.Has("voice." + i)); foreach (var e in new[] { "cut", "tug", "lamp" }) Assert.True(GorgeText.Has("end." + e)); foreach (var i in GorgeItems.All) Assert.True(GorgeText.Has(i.Id), i.Id);
+        foreach (var b in GorgeStory.Beats) Assert.True(GorgeText.Has((GorgeMap.Place.Spot(b.At).Kind == "phone" ? "call." : "note.") + b.Id), b.Id); foreach (var c in GorgeMap.Place.Cars.Where(c => c.Opened)) Assert.True(GorgeText.Has("yes.on." + c.Id) || GorgeText.Has("no.still." + c.Id), c.Id); for (var i = 0; i < GorgeGame.Lines; i++) Assert.True(GorgeText.Has("voice." + i)); foreach (var e in new[] { "cut", "tug", "lamp" }) Assert.True(GorgeText.Has("end." + e)); foreach (var i in GorgeItems.All) Assert.True(GorgeText.Has(i.Id), i.Id);
     }
 
     [Fact]
