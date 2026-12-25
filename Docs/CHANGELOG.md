@@ -7,6 +7,14 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-25 - the base of the gorge game, playable alone
+
+- `Shared/Runtime/Gorge/`: rules, map, words and saving, with no Unity in them; `Tests/Gorge/` lives whole days with three styles of play.
+- `Client/Assets/Gorge/`: the game around them: input, camera, menus, look by name, and a builder that makes the scene from the map.
+- `Client/Assets/Rim/`: small openings so the gorge can reuse the corner's materials, hero, air and sky. The corner's pictures were made again and look the same.
+- `Tests/Gorge/GorgeHeavy.cs`: heavy tests run apart; beside them `A_stalled_request_body…` failed once for lack of processor time.
+- Checked: server tests 660/660 twice, EditMode 240/240, built program with keys and over whole days with 0 wrong.
+
 ## 2026-12-25 - one corner in the look the owner asked for
 
 - `Art/Rim/`: scripts that sculpt a mossy balcony over the abyss: rock, tree, plants, houses, courier, creature, paper people, telephone.

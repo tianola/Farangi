@@ -24,7 +24,7 @@ namespace StorybookFarm.Rim
             p.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(asset); AssetDatabase.SaveAssets(); return asset;
         }
 
-        private static VolumeProfile Grade()
+        internal static VolumeProfile Grade()
         {
             AssetDatabase.DeleteAsset(GradePath); var profile = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(profile, GradePath);
             T Add<T>() where T : VolumeComponent { var c = profile.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, profile); return c; }
@@ -34,14 +34,14 @@ namespace StorybookFarm.Rim
         }
 
         // Kept as paths: Unity unloads the assets themselves when another scene opens, and an unloaded one would be written back as nothing.
-        private static (string, string[]) Swap()
+        internal static (string, string[]) Swap()
         {
             var asset = Pipeline(); var levels = new string[QualitySettings.names.Length]; var now = QualitySettings.GetQualityLevel(); var before = AssetDatabase.GetAssetPath(GraphicsSettings.defaultRenderPipeline); if (string.IsNullOrEmpty(before) || before == PipelinePath) throw new Exception("The project's own render settings are missing: git checkout -- Client/ProjectSettings");
             for (var i = 0; i < levels.Length; i++) { levels[i] = AssetDatabase.GetAssetPath(QualitySettings.GetRenderPipelineAssetAt(i)); QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = asset; }
             QualitySettings.SetQualityLevel(now, true); GraphicsSettings.defaultRenderPipeline = asset; return (before, levels);
         }
 
-        private static void Restore((string main, string[] levels) before)
+        internal static void Restore((string main, string[] levels) before)
         {
             RenderPipelineAsset At(string path) => string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(path);
             var now = QualitySettings.GetQualityLevel(); for (var i = 0; i < before.levels.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = At(before.levels[i]); }

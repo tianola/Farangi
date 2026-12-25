@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Gorge.Editor",
+  "rootNamespace": "StorybookFarm.Gorge",
+  "references": ["StorybookFarm.Gorge", "StorybookFarm.Gorge.Client", "StorybookFarm.Rim", "StorybookFarm.Rim.Editor", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.Editor", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"]
+}

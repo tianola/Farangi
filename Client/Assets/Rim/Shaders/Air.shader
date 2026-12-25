@@ -14,6 +14,7 @@ Shader "Rim/Air"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Air.hlsl"
+            float _RimGrey; // how much colour the way up has taken; the red of the telephone stays
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 uv = i.texcoord; float raw = SampleSceneDepth(uv); float3 colour = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb;
@@ -21,7 +22,7 @@ Shader "Rim/Air"
                 raw = lerp(UNITY_NEAR_CLIP_VALUE, 1, raw);
                 #endif
                 bool sky = raw < 1e-6; float3 p = ComputeWorldSpacePosition(uv, sky ? .00001 : raw, UNITY_MATRIX_I_VP), o = _WorldSpaceCameraPos, d = normalize(p - o); float l = sky ? 90. : length(p - o); float grain = InterleavedGradientNoise(i.positionCS.xy, 0);
-                float4 a = AirAlong(o, d, l, grain); return half4(colour * a.a + a.rgb + AirLamps(o, d, l), 1);
+                float4 a = AirAlong(o, d, l, grain); float3 all = colour * a.a + a.rgb + AirLamps(o, d, l); float red = smoothstep(.30, .16, max(colour.g, colour.b) / max(.004, colour.r)) * smoothstep(.004, .02, colour.r); float grey = dot(all, float3(.30, .56, .14)); return half4(lerp(all, grey * float3(.98, 1, 1.01), _RimGrey * (1. - red)), 1);
             }
             ENDHLSL
         }

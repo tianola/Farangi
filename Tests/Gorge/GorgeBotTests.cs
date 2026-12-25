@@ -4,6 +4,7 @@ using Xunit.Abstractions;
 
 namespace StorybookFarm.Tests.Gorge;
 
+[Collection(GorgeHeavy.Name)]
 public class GorgeBotTests(ITestOutputHelper output)
 {
     private sealed record Life(GorgeGame Game, GorgeBot Bot, List<float> Ends, List<int> Worth, int Missed);

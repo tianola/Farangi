@@ -4,6 +4,7 @@ using Xunit;
 
 namespace StorybookFarm.Tests.Gorge;
 
+[Collection(GorgeHeavy.Name)]
 public class GorgeRulesTests
 {
     internal static GorgeGame Alone(uint seed = 7) { var g = new GorgeGame(GorgeGame.Fresh(seed)); Assert.True(g.Join("a", "Άννα").Ok); return g; }

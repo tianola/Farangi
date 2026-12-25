@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StorybookFarm.Tests.Gorge;
 
+[Collection(GorgeHeavy.Name)]
 public class GorgeMapTests
 {
     private static readonly P3 Bed = GorgeMap.Place.Spot("bed").At;

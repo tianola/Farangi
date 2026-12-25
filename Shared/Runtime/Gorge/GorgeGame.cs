@@ -32,7 +32,8 @@ namespace StorybookFarm.Gorge
         // Adds what a newer map has and an older save does not know, and drops what is gone.
         private void Mend()
         {
-            var s = State;
+            var s = State; string Some(string text) => string.IsNullOrEmpty(text) ? null : text; // Unity writes an absent word as an empty one
+            foreach (var b in s.beds) b.crop = Some(b.crop); foreach (var x in s.parcels) x.by = Some(x.by); foreach (var p in s.players) { p.holding = Some(p.holding); p.body.on = Some(p.body.on); }
             foreach (var p in Place.Kind("soil")) if (s.beds.All(b => b.id != p.Id)) s.beds.Add(new BedState { id = p.Id });
             foreach (var p in Place.Kind("hoist")) if (s.hoists.All(h => h.id != p.Id)) s.hoists.Add(new HoistState { id = p.Id });
             foreach (var c in Place.Cars) if (s.cars.All(x => x.id != c.Id)) s.cars.Add(new CarState { id = c.Id });

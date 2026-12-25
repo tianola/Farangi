@@ -14,7 +14,7 @@ namespace StorybookFarm.Gorge
         /// <summary>Does it, or says why not. Nothing else changes the game apart from time.</summary>
         public GorgeReply Do(string key, GorgeAct act)
         {
-            var p = Find(key); if (p == null || !p.here) return GorgeReply.No("no.gone"); if (act == null || act.verb == null || act.n < 1 || act.n > 999) return GorgeReply.No("no.what");
+            var p = Find(key); if (p == null || !p.here) return GorgeReply.No("no.gone"); if (act == null || act.verb == null || act.n < 1 || act.n > 999) return GorgeReply.No("no.what"); if (act.item == "") act.item = null; if (act.target == "") act.target = null;
             var reply = Act(p, act, act.verb); if (reply.Ok) { Revision++; Tell("did", p, p.body.At, act.verb); } return reply;
         }
 

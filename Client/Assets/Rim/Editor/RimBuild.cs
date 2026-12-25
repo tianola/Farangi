@@ -9,20 +9,21 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("StorybookFarm.Gorge.Editor")]
 namespace StorybookFarm.Rim
 {
     /// <summary>Puts the corner together from the meshes Blender wrote. Nothing in the scene is placed by hand.</summary>
     public static partial class RimBuild
     {
         public const string Folder = "Assets/Rim/", Made = Folder + "Made/", TexturesFolder = Folder + "Textures/", ScenePath = Folder + "Scene/Rim.unity";
-        private static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
+        internal static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
         [StructLayout(LayoutKind.Sequential)] private struct Point { public Vector3 P; public uint N, C; public ushort U, V, S, T; }
         [Serializable] private class Lamp { public float[] p, c; public float r, i; public int plant; }
-        private static string Arg(string name, string other = null) { var a = Environment.GetCommandLineArgs(); var i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : other; }
-        private static string Raw => Arg("-rimRaw");
-        private static Material M(string n) { if (!Mats.TryGetValue(n, out var m) || m == null) Mats[n] = m = Surface(n); return m; }
+        internal static string Arg(string name, string other = null) { var a = Environment.GetCommandLineArgs(); var i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : other; }
+        internal static string Raw => Arg("-rimRaw");
+        internal static Material M(string n) { if (!Mats.TryGetValue(n, out var m) || m == null) Mats[n] = m = Surface(n); return m; }
 
-        private static (Mesh, Material[]) Load(string name)
+        internal static (Mesh, Material[]) Load(string name)
         {
             using var f = new BinaryReader(File.OpenRead(Path.Combine(Raw, name + ".msh"))); var parts = f.ReadInt32(); var points = new List<Point>(); var index = new List<int[]>(); var mats = new List<Material>();
             uint Snorm(Vector3 v) { uint B(float x) => (byte)(sbyte)Mathf.RoundToInt(Mathf.Clamp(x, -1f, 1f) * 127f); return B(v.x) | B(v.y) << 8 | B(v.z) << 16; }
@@ -37,9 +38,9 @@ namespace StorybookFarm.Rim
             mesh.SetVertexBufferParams(data.Length, new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float16, 2)); mesh.SetVertexBufferData(data, 0, 0, data.Length);
             mesh.subMeshCount = index.Count; for (var i = 0; i < index.Count; i++) mesh.SetTriangles(index[i], i, false); mesh.RecalculateBounds(); var b2 = mesh.bounds; b2.Expand(.3f); mesh.bounds = b2; mesh.UploadMeshData(true); AssetDatabase.AddObjectToAsset(mesh, _store); return (mesh, mats.ToArray());
         }
-        private static UnityEngine.Object _store;
+        internal static UnityEngine.Object _store;
 
-        private static GameObject Put(string mesh, Transform parent, Vector3 at, bool shadow = true, string name = null)
+        internal static GameObject Put(string mesh, Transform parent, Vector3 at, bool shadow = true, string name = null)
         {
             var (m, mats) = Load(mesh); var o = new GameObject(name ?? mesh); o.transform.SetParent(parent, false); o.transform.localPosition = at; o.AddComponent<MeshFilter>().sharedMesh = m; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterials = mats; r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion; return o;
         }

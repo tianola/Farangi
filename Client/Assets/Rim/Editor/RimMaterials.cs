@@ -9,11 +9,11 @@ namespace StorybookFarm.Rim
     // Every surface by the name it was sculpted with.
     public static partial class RimBuild
     {
-        private static Dictionary<string, Color> _means;
+        internal static Dictionary<string, Color> _means;
         // Too small for their shadow to be seen, and there are millions of them.
         private static readonly string[] Shadowless = { "stem", "coil", "grass", "clover", "foot", "gill", "fur#moss", "moon", "rope" };
-        private static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
-        private static Color Bright(string h, float k) { var c = Hex(h).linear * k; c.a = 1f; return c; }
+        internal static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
+        internal static Color Bright(string h, float k) { var c = Hex(h).linear * k; c.a = 1f; return c; }
 
         private static Texture2D Tex(string name, bool relief = false)
         {
@@ -21,13 +21,13 @@ namespace StorybookFarm.Rim
             var type = relief ? TextureImporterType.NormalMap : TextureImporterType.Default; if (import.textureType != type || import.anisoLevel != 6) { import.textureType = type; import.anisoLevel = 6; import.wrapMode = TextureWrapMode.Repeat; import.mipmapEnabled = true; import.SaveAndReimport(); } return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static Material Mat(string name, string shader, Action<Material> set = null)
+        internal static Material Mat(string name, string shader, Action<Material> set = null)
         {
             var path = Made + "Materials/" + name.Replace('#', '-') + ".mat"; Directory.CreateDirectory(Made + "Materials"); var found = Shader.Find("Rim/" + shader); if (found == null) throw new Exception("no shader " + shader);
             var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(found); AssetDatabase.CreateAsset(m, path); } else m.shader = found; set?.Invoke(m); m.SetShaderPassEnabled("ShadowCaster", Array.IndexOf(Shadowless, name) < 0); EditorUtility.SetDirty(m); return m;
         }
 
-        private static Material Solid(string name, string map, string light, string dark, string edge, float scale, bool uv, float moss = 0f, float paint = .35f, float relief = 1f, float spec = .04f, float gloss = 20f, float wrap = .25f, float line = 1f, float twist = 0f, bool two = false, bool direct = false) => Mat(name, "Solid", m =>
+        internal static Material Solid(string name, string map, string light, string dark, string edge, float scale, bool uv, float moss = 0f, float paint = .35f, float relief = 1f, float spec = .04f, float gloss = 20f, float wrap = .25f, float line = 1f, float twist = 0f, bool two = false, bool direct = false) => Mat(name, "Solid", m =>
         {
             m.SetTexture("_Map", Tex(map)); m.SetTexture("_Relief", Tex(map.StartsWith("person") ? "card" : map, true)); m.SetFloat("_Direct", direct ? 1 : 0); m.SetTexture("_MossMap", Tex("moss_wood")); m.SetColor("_Mean", Mean(map)); m.SetColor("_MossMean", Mean("moss_wood")); m.SetColor("_Light", Hex(light)); m.SetColor("_Dark", Hex(dark)); m.SetColor("_Edge", Hex(edge)); m.SetColor("_Moss", Hex("7A8A38")); m.SetColor("_MossDark", Hex("172E22"));
             m.SetFloat("_Scale", scale); m.SetFloat("_Depth", relief); m.SetFloat("_Paint", paint); m.SetFloat("_MossOn", moss); m.SetFloat("_Wrap", wrap); m.SetFloat("_Spec", spec); m.SetFloat("_Gloss", gloss); m.SetFloat("_Line", line); m.SetFloat("_Twist", twist); m.SetFloat("_Cull", two ? 0 : 2); m.SetFloat("_UvMap", uv ? 1 : 0); if (uv) m.EnableKeyword("_UVMAP"); else m.DisableKeyword("_UVMAP");

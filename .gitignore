@@ -55,3 +55,7 @@ Client/Assets/Ledge/Scene*
 Client/Assets/Rim/Made*
 Client/Assets/Rim/Textures*
 Client/Assets/Rim/Scene*
+
+# The gorge: its scene and meshes come back from the map through Client/Assets/Gorge/Editor.
+Client/Assets/Gorge/Made*
+Client/Assets/Gorge/Scene*

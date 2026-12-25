@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Gorge.Client",
+  "rootNamespace": "StorybookFarm.Gorge",
+  "references": ["StorybookFarm.Gorge", "StorybookFarm.Rim", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime", "UnityEngine.UI"],
+  "autoReferenced": true
+}
