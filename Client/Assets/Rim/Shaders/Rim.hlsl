@@ -50,5 +50,12 @@ float3 RimLit(Clay s, float3 w, float2 screen)
     #endif
     return sum + s.glow;
 }
+// Where the player's chest is, and how wide a hole to open in whatever stands between it and the eye. Width 0: none.
+float4 _RimPeek;
+void RimPeek(float3 w, float2 pixel)
+{
+    if (_RimPeek.w <= 0) return; float3 e = _WorldSpaceCameraPos, d = _RimPeek.xyz - e; float l = length(d); d /= max(l, .001); float t = dot(w - e, d), away = length(w - e - d * t);
+    clip(InterleavedGradientNoise(pixel, 0) - .9 * saturate((_RimPeek.w - away) / (.45 * _RimPeek.w)) * saturate((l - .7 - t) * 4.));
+}
 float2 RimScreen(float4 h) { return GetNormalizedScreenSpaceUV(h); }
 #endif

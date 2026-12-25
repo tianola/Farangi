@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace StorybookFarm.Gorge
 {
     /// <summary>A line of a list. With Write it is a line to write on, and Value is what stands there already.</summary>
-    public sealed class PanelRow { public string Text, Value; public Action Do; public Action<string> Write; public int Most = 40; public bool Off; }
+    public sealed class PanelRow { public string Text, Value, Small; public Action Do; public Action<string> Write; public int Most = 40; public bool Off; }
 
     /// <summary>Words on the screen: the day, what is within reach, a list to choose from, a note to read. Rows are tall enough for a thumb.</summary>
     public sealed class GorgeHud : MonoBehaviour
@@ -43,7 +43,7 @@ namespace StorybookFarm.Gorge
 
         public void Day(string day, string due, bool urgent) { if (_day.text != day) _day.text = day; if (_due.text != due) _due.text = due; _due.color = urgent ? Red : Quiet; }
         public void Hint(string words) => _want = words;
-        public void Say(string words, float seconds = 4f) { if (string.IsNullOrEmpty(words) || _lineGroup.alpha > .5f && _line.text == words && Time.unscaledTime < _until) return; if (_lines.Count < 4) _lines.Enqueue((words, seconds)); }
+        public void Say(string words, float seconds = 4f, bool now = false) { if (now) { _lines.Clear(); _until = 0f; _lineGroup.alpha = 0f; } if (string.IsNullOrEmpty(words) || _lineGroup.alpha > .5f && _line.text == words && Time.unscaledTime < _until) return; if (_lines.Count < 4) _lines.Enqueue((words, seconds)); }
         public void Breath(float share, bool show) { var on = show && !Open && !Reading; if (_breathBack.gameObject.activeSelf != on) _breathBack.gameObject.SetActive(on); if (on) { _breath.rectTransform.sizeDelta = new Vector2(320f * Mathf.Clamp01(share), 6f); _breath.color = share < .22f ? Red : Bone; } }
 
         public void List(string title, string under, List<PanelRow> rows, Action close)
@@ -52,7 +52,7 @@ namespace StorybookFarm.Gorge
             foreach (var row in rows)
             {
                 var b = Box("Row", _rows, Color.white, true); var r = b.rectTransform; r.anchorMin = new Vector2(0f, 1f); r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, 1f); r.anchoredPosition = new Vector2(0f, -y); r.sizeDelta = new Vector2(0f, tall - 4f); y += tall; _made.Add(b.gameObject); var button = b.gameObject.AddComponent<Button>(); button.interactable = !row.Off && (row.Do != null || row.Write != null); var k = button.colors; k.normalColor = new Color(.06f, .12f, .13f, .85f); k.highlightedColor = k.selectedColor = Lit; k.pressedColor = new Color(.16f, .30f, .30f, 1f); k.disabledColor = new Color(.04f, .07f, .08f, .55f); k.fadeDuration = .06f; button.colors = k; var act = row.Do; if (act != null) button.onClick.AddListener(() => act());
-                Words("Name", r, new Vector2(0f, .5f), new Vector2(24f, 0f), new Vector2(560f, 60f), 32, TextAnchor.MiddleLeft, row.Off ? Quiet * new Color(1f, 1f, 1f, .7f) : Bone, false); r.GetChild(0).GetComponent<Text>().text = row.Text; if (row.Write != null) Pen(r, row, button); else if (row.Value != null) { var v = Words("Value", r, new Vector2(1f, .5f), new Vector2(-24f, 0f), new Vector2(330f, 60f), 28, TextAnchor.MiddleRight, Quiet, false); v.text = row.Value; }
+                Words("Name", r, new Vector2(0f, .5f), new Vector2(24f, row.Small == null ? 0f : 13f), new Vector2(560f, 60f), 32, TextAnchor.MiddleLeft, row.Off ? Quiet * new Color(1f, 1f, 1f, .7f) : Bone, false); r.GetChild(0).GetComponent<Text>().text = row.Text; if (row.Small != null) Words("Small", r, new Vector2(0f, .5f), new Vector2(24f, -19f), new Vector2(690f, 34f), 22, TextAnchor.MiddleLeft, Quiet, false).text = row.Small; if (row.Write != null) Pen(r, row, button); else if (row.Value != null) { var v = Words("Value", r, new Vector2(1f, .5f), new Vector2(-24f, 0f), new Vector2(330f, 60f), 28, TextAnchor.MiddleRight, Quiet, false); v.text = row.Value; }
             }
             _rows.sizeDelta = new Vector2(0f, y); Canvas.ForceUpdateCanvases(); _scroll.verticalNormalizedPosition = kept; if (_made.Count > 0 && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_made[Mathf.Clamp(chosen, 0, _made.Count - 1)]);
         }

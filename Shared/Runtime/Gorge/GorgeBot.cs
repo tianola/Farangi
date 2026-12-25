@@ -10,16 +10,17 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public sealed class GorgeBot
     {
-        public const string Farmer = "farmer", Courier = "courier", Explorer = "explorer", Diver = "diver";
+        public const string Farmer = "farmer", Courier = "courier", Explorer = "explorer", Diver = "diver", Runner = "runner";
         private readonly GorgeGame _game; private readonly string _key; private readonly Func<GorgeAct, GorgeReply> _do; private int _seq;
-        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds, Patience = 60, Deepest; public string Wish; // Wish: what to do with the rope at the bottom
+        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds, Patience = 60, Deepest, Boxes; public bool Hurry; public string Wish; // Wish: what to do with the rope at the bottom
 
         public GorgeBot(GorgeGame game, string key, Func<GorgeAct, GorgeReply> act = null) { _game = game; _key = key; _do = act ?? (a => game.Do(key, a)); }
 
         private PlayerState Me => _game.Find(_key);
         private GorgeState S => _game.State;
         private GorgeReply Do(string verb, string target = null, string item = null, int n = 1) => _do(new GorgeAct { verb = verb, target = target, item = item, n = n });
-        private GorgeInput Still() => new GorgeInput { seq = ++_seq, yaw = Me.body.yaw };
+        // Whoever waits with a closed box keeps an eye on the one behind.
+        private GorgeInput Still() => new GorgeInput { seq = ++_seq, yaw = S.hunt.on && S.hunt.by == _key ? MathF.Atan2(S.hunt.at.x - Me.body.x, S.hunt.at.z - Me.body.z) * 180f / MathF.PI : Me.body.yaw };
         private int Variant(string id) => S.shifts.FirstOrDefault(s => s.id == id)?.now ?? 0;
 
         public IEnumerable<GorgeInput> Day()
@@ -27,6 +28,7 @@ namespace StorybookFarm.Gorge
             var day = S.day; foreach (var i in Morning()) yield return i;
             foreach (var i in Town()) yield return i;
             if (Style == Courier) foreach (var i in Deliver(15 * 60f)) yield return i;
+            if (Style == Runner) foreach (var i in Box()) yield return i;
             if (Style == Explorer && S.clock < 14 * 60f) foreach (var i in Explore(19 * 60f)) yield return i;
             if (Style == Diver && S.clock < 14 * 60f) { foreach (var i in Dive(18 * 60f)) yield return i; if (S.day != day) yield break; }
             if (Me.basket.Any(s => _game.Price(s.id) > 0 && Sellable(s.id))) foreach (var i in Town()) yield return i;
@@ -43,7 +45,7 @@ namespace StorybookFarm.Gorge
             {
                 var crop = GorgeItems.Crops.FirstOrDefault(c => c.Id == bed.crop); if (crop != null && bed.days >= crop.Days)
                 {
-                    if (!GorgeItems.Fits(Me.basket, crop.Id, crop.Yield)) foreach (var i in Store()) yield return i;
+                    if (!_game.Fits(Me.basket, crop.Id, crop.Yield)) foreach (var i in Store()) yield return i;
                     foreach (var i in Go(bed.id)) yield return i; Do("pick", bed.id); crop = null;
                 }
                 if (crop == null)
@@ -57,7 +59,7 @@ namespace StorybookFarm.Gorge
             }
             foreach (var i in Store()) yield return i;
             foreach (var i in Go("stove")) yield return i;
-            foreach (var dish in new[] { "pumpkinStew", "tomatoSoup", "onionPie" }) while (GorgeItems.Fits(Me.basket, dish, 3) && Do("cook", "stove", dish).Ok) yield return Still();
+            foreach (var dish in new[] { "pumpkinStew", "tomatoSoup", "onionPie" }) while (_game.Fits(Me.basket, dish, 3) && Do("cook", "stove", dish).Ok) yield return Still();
             if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) < 1) Do("cook", "stove", GorgeItems.Coffee);
             var meal = Me.basket.Select(s => s.id).Where(id => GorgeItems.Of(id)?.Kind is "food" or "crop").OrderBy(id => _game.Price(id)).FirstOrDefault();
             if (meal == null) { foreach (var i in Go("chest")) yield return i; meal = S.chest.Select(s => s.id).Where(id => GorgeItems.Of(id)?.Kind is "food" or "crop").OrderBy(id => _game.Price(id)).FirstOrDefault(); if (meal != null) Do("take", "chest", meal); }
@@ -95,10 +97,23 @@ namespace StorybookFarm.Gorge
             }
         }
 
+        // The closed box: take it and run, without looking back.
+        private IEnumerable<GorgeInput> Box()
+        {
+            if (S.hunt.to == null) yield break; foreach (var i in Store()) yield return i; foreach (var i in Go("fixer")) yield return i; var to = S.hunt.to; if (!Do("job", "fixer").Ok) { Trouble.Add("the box is not given"); yield break; }
+            Hurry = true; foreach (var i in Go(to)) yield return i; Hurry = false; if (Do("deliver", to).Ok) Boxes++; else Trouble.Add("the box to " + to);
+        }
+
+        // What can be paid without touching the next instalment.
+        private IEnumerable<GorgeInput> Build()
+        {
+            foreach (var w in GorgeGame.Works) { if (_game.Built(w.Id) || S.coins < w.Cost + S.debt.due + 30 || w.Needs != null && GorgeItems.Count(Me.basket, w.Needs) + GorgeItems.Count(S.chest, w.Needs) < 1) continue; foreach (var i in Go("bench")) yield return i; if (!Do("build", "bench", w.Id).Ok) Trouble.Add("cannot build " + w.Id); }
+        }
+
         private IEnumerable<GorgeInput> Explore(float until)
         {
             var given = new HashSet<string>();
-            while (S.clock < until && GorgeItems.Weight(Me.basket) < GorgeItems.Room - 3)
+            while (S.clock < until && GorgeItems.Weight(Me.basket) < _game.Room - 3)
             {
                 var next = S.finds.Where(f => !given.Contains(f.spot)).Select(f => _game.Place.Spot(f.spot)).Where(s => s.Layer <= 2).OrderBy(s => (s.At - Me.body.At).Length + (s.Layer == 1 ? 25f : 0f)).FirstOrDefault(); if (next == null) break;
                 given.Add(next.Id); foreach (var i in Go(next.Id)) yield return i; if (Do("grab", next.Id).Ok) Finds++;
@@ -120,7 +135,7 @@ namespace StorybookFarm.Gorge
 
         private IEnumerable<GorgeInput> Evening()
         {
-            foreach (var i in Store()) yield return i; foreach (var i in Go("bed")) yield return i; Do("sleep", "bed");
+            foreach (var i in Store()) yield return i; foreach (var i in Build()) yield return i; foreach (var i in Go("bed")) yield return i; Do("sleep", "bed");
         }
 
         // ---- the way ----
@@ -151,7 +166,7 @@ namespace StorybookFarm.Gorge
                 for (var t = 0; t < 45; t++)
                 {
                     float dx = leg.To.x - b.x, dz = leg.To.z - b.z, far = MathF.Sqrt(dx * dx + dz * dz); if (far < .12f) { done(); yield break; }
-                    var yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI; yield return new GorgeInput { seq = ++_seq, mx = dx / far, mz = dz / far, yaw = yaw }; if (S.day != day) yield break;
+                    var yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI; yield return new GorgeInput { seq = ++_seq, mx = dx / far, mz = dz / far, yaw = yaw, run = Hurry }; if (S.day != day) yield break;
                 }
                 yield break;
             }

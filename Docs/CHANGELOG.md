@@ -7,6 +7,19 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-25 - the gorge down to the bottom, and an ending
+
+- `Shared/Runtime/Gorge/GorgeDeep.cs`, `GorgeMap.cs`, `GorgeText.cs`: a forest that speaks, a backstage, a mute sea with somebody who wears your face, the other farm, two endings. Names and faces are now lost too.
+- The first version let an automatic player end the game on day one. The moon and the last boat now come overnight, so it takes three days at least.
+- `Client/Assets/Gorge/Editor/GorgeBelow.cs`, `GorgeField.cs`, `GorgeBuild.cs`: the shapes, plants, lights and fog of the four places, and things left behind on the low ledges.
+- `Client/Assets/Rim/Shaders/`: a flat sea of fog, faces that run together, and a soft hole in whatever stands between the camera and the player.
+- `GorgeActor.cs`, `GorgeLook.cs`: riders stand on the car as it is drawn. In the built program their feet hung under a sinking boat.
+- `GorgePlayer.cs`: a diver for the automatic player, and key presses for the lever, the moon, the bell, the rope and the ending.
+- `Shared/Runtime/Gorge/GorgeHome.cs`: a workbench with six improvements for the house, and a closed box with somebody who follows only while nobody looks. Tests in `Tests/Gorge/GorgeHomeTests.cs`.
+- `GorgeThings.cs`, `GorgeBuild.cs`, `GorgeLook.cs`, `GorgeActor.cs`, `GorgeClient.cs`, `GorgeHud.cs`: their shapes, what a body wears of them, and their menus. The wire version is 3.
+- The follower showed his back to whoever turned around, because he faced along the footprints. He now faces the carrier; a rule test and the key-press check hold it.
+- Checked: server tests 700/700, EditMode 240/240; key presses, touch, a runner for three days, a diver to the bottom and two programs on one farm, all with 0 wrong. No phone, no internet, no person.
+
 ## 2026-12-25 - the gorge with friends, with thumbs, and with three levels of detail
 
 - `Server/Gorge/`, `Shared/Runtime/Gorge/GorgeWire.cs`, `GorgeGuest.cs`: shared farms for up to four on an authoritative host, on this computer only.

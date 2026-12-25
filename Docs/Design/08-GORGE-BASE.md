@@ -20,6 +20,20 @@ Farm at the rim, hanging town at -16 to -34 m, the fronts at -52 m and a ledge a
 parcels; buy and sell; pay the instalment; read notes; answer the telephones; climb ladders and ropes; ride two cable cars; send finds
 up by basket. Going up costs breath from the town and colours from the fronts. Food of one's own and sleep give them back.
 
+## Below the town
+
+Rules in `GorgeDeep.cs`, places in `GorgeMap.cs`, shapes in `Editor/GorgeBelow.cs`.
+
+| Height | Place | What happens | What the way up takes |
+| --- | --- | --- | --- |
+| -86 to -112 m | upside-down forest | animals speak with voices you know; food keeps them quiet; a lever moves the lift | sounds |
+| -120 to -155 m | backstage | the moon hangs on wires; crew props, notes, a table | names, on signs and in the day line too |
+| -168 m | mute sea | boats on fog; somebody with your face takes the dearest find from the basket and carries it home | faces |
+| -205 m | the other farm | the same farm again, a lit house, the rope: pull it or cut it | |
+
+The bottom takes three days at least. The moon comes down the night after somebody has first stood backstage, and the last boat
+comes the night after the bell was pulled. Until then both say why they stand still. Everybody on the farm shares what was set in motion.
+
 ## A shared farm
 
 `Server --gorge` hosts it (`--Gorge:SavePath folder`, `--urls`, default `http://127.0.0.1:5280`, socket path `/gorge`). It refuses to
@@ -47,15 +61,34 @@ In the editor `GorgeGreen.Draw` has to be called before every single picture req
 ## Checking it
 
 `Art/Gorge/gorge.ps1` makes the scene and its pictures (`-Method Windows` builds the program). `Art/Gorge/play.ps1` plays the built
-program: `-Mode -gorgeHands` uses each thing with real key presses, `-Mode -gorgeDay -Style farmer|courier|explorer -Days n -Speed n`
-lives whole days, `-Mode -gorgeThumbs` plays by touching the glass. The sculpted hero, paper people and handset come from `Artifacts/rim-source` in the main checkout.
+program: `-Mode -gorgeHands` uses each thing with real key presses, `-Mode -gorgeDay -Style farmer|courier|explorer|diver|runner -Days n -Speed n [-Wish cut|tug]`
+lives whole days (a diver goes as deep as is open; the wish is what it does with the rope), `-Mode -gorgeThumbs` plays by touching the glass. The sculpted hero, paper people and handset come from `Artifacts/rim-source` in the main checkout.
 
 Heavy tests (`Tests/Gorge`) run in the xunit collection `Gorge heavy`, apart from the rest: beside them the 408 timing test starves.
 
+## Money after the debt: the bench and the closed box
+
+`GorgeHome.cs` holds both. The workbench stands at the wall of the house. Six works, each built once for the whole farm and stored as the flag `home.<id>`:
+
+| Work | Cost | Needs | What it does |
+| --- | --- | --- | --- |
+| pot | 80 | | a hot coffee for each player in the chest every morning |
+| barrel | 110 | | four beds are wet every morning |
+| quilt | 180 | | a night without own food gives back three quarters, not half |
+| window | 90 | painted window | half as much is stolen from the hoist |
+| frame | 160 | pulley | the basket holds four more |
+| coat | 240 | feather leaf | the way up takes a quarter less |
+
+From the second day a man on the pier has a closed box, one a day, for about the price of an instalment. Fourteen seconds after it is taken somebody
+follows in the carrier's own steps: faster than a walk (2.6 m/s against 1.9), slower than a run, and only while no player looks at him. Friends can hold him by looking.
+He appears no closer than eight metres and never in plain sight; after a ride or a door he comes six seconds late. If he arrives he takes the box and 40 coins, never the farm. He is flat, so his face is always turned to the carrier.
+There is no jump scare: one hears paper. The box ends with the day, when its carrier leaves, or when he takes it.
+
 ## Known gaps, 2026-12-25
 
-- The ledges far below (-68 to -78 m) are still bare rock. Houses share one plank style.
+- Houses share one plank style. The plants of the deep are the same 46 shapes, hung upside down.
 - No phone build yet (the Android module is not installed) and no run on a phone. Touch was checked with simulated fingers on a PC.
 - Two players were checked on one computer. Never over the internet, never with three or four real programs.
-- Layers 3 to 6, the ending, home improvements, shady jobs and chases are not built.
+- After the ending the days simply go on.
+- The follower is one figure with one behaviour, and the closed box has one kind of job.
 - The sound has not been heard by a person in this scene. The numbers have been balanced by an automatic player only.

@@ -40,11 +40,11 @@ namespace StorybookFarm.Gorge
         public string mode = Mode.Walk, on;   // on: the climb or the car
         public float along;                   // metres up from the foot of the climb
         public bool slipping; public float slid;
-        public float breath = 100f, strain, warm; public bool loose; // loose: nothing pulls from below any more
+        public float breath = 100f, strain, warm; public bool loose, coat; // loose: nothing pulls from below any more. coat: feathers in the lining
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; loss = (float[])b.loss.Clone(); }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
     }
 
@@ -67,7 +67,9 @@ namespace StorybookFarm.Gorge
     [Serializable] public sealed class FindState { public string spot, item; }
     [Serializable] public sealed class HoistState { public string id; public List<Stack> load = new List<Stack>(); public float left; public bool taken; }
     [Serializable] public sealed class CarState { public string id; public float at; public int to; }
-    [Serializable] public sealed class ParcelState { public string id, to, by; public float left; public int pay; public bool shady; }
+    [Serializable] public sealed class ParcelState { public string id, to, by; public float left; public int pay; }
+    /// <summary>The closed box of the day, and the one who walks after whoever carries it.</summary>
+    [Serializable] public sealed class HuntState { public string to, by; public int pay; public bool on; public P3 at; public float yaw, wait; }
     [Serializable] public sealed class PersonState { public string id; public int place; public float unseen; }
     [Serializable] public sealed class VoiceState { public string id; public bool quiet; public float near, wait; }
     /// <summary>Somebody on the mute sea who walks where you walked. What they take from you they bring home, and are there before you.</summary>
@@ -95,7 +97,7 @@ namespace StorybookFarm.Gorge
         public List<ParcelState> parcels = new List<ParcelState>();
         public List<PersonState> people = new List<PersonState>();
         public List<ShiftState> shifts = new List<ShiftState>();
-        public List<VoiceState> voices = new List<VoiceState>(); public DoubleState other = new DoubleState();
+        public List<VoiceState> voices = new List<VoiceState>(); public DoubleState other = new DoubleState(); public HuntState hunt = new HuntState();
         public List<string> flags = new List<string>();
         public List<string> notes = new List<string>();
         public List<PlayerState> players = new List<PlayerState>();

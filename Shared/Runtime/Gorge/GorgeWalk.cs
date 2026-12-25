@@ -77,7 +77,7 @@ namespace StorybookFarm.Gorge
     public static class GorgeToll
     {
         // One layer climbed in a hurry takes everything. Calm, about half. Calm and warm, about a quarter.
-        public const float Calm = .42f, Hurry = .85f, Warm = .5f;
+        public const float Calm = .42f, Hurry = .85f, Warm = .5f, Coat = .75f;
 
         public static int SenseOf(int layer) => layer >= 1 && layer <= Sense.Count ? layer - 1 : -1;
 
@@ -87,7 +87,7 @@ namespace StorybookFarm.Gorge
             if (metresUp > 0f)
             {
                 var sense = SenseOf(GorgePlace.LayerAt(height));
-                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (body.warm > 0f ? Warm : 1f) * (body.loose ? .5f : 1f), 0f, 1f);
+                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (body.warm > 0f ? Warm : 1f) * (body.loose ? .5f : 1f) * (body.coat ? Coat : 1f), 0f, 1f);
                 body.strain = MathF.Min(1f, body.strain + metresUp * .06f);
             }
             else body.strain = MathF.Max(0f, body.strain - (still ? .09f : .02f) * seconds);
@@ -95,10 +95,10 @@ namespace StorybookFarm.Gorge
             if (still && metresUp <= 0f) body.loss[Sense.Breath] = MathF.Max(0f, body.loss[Sense.Breath] - .03f * seconds); // only the breath comes back by itself
         }
 
-        /// <summary>A night at home. With something home-grown in the stomach everything returns, without it half.</summary>
-        public static void Sleep(Body body, bool fed)
+        /// <summary>A night at home. With something home-grown in the stomach everything returns, without it half, or three quarters under a good quilt.</summary>
+        public static void Sleep(Body body, bool fed, bool quilt = false)
         {
-            for (var i = 0; i < body.loss.Length; i++) body.loss[i] = fed ? 0f : body.loss[i] * .5f;
+            for (var i = 0; i < body.loss.Length; i++) body.loss[i] = fed ? 0f : body.loss[i] * (quilt ? .25f : .5f);
             body.strain = 0f; body.warm = 0f; body.breath = GorgeWalk.MostBreath(body);
         }
     }
@@ -107,10 +107,10 @@ namespace StorybookFarm.Gorge
     public static class GorgeSight
     {
         public const float Far = 45f, HalfWide = 62f, HalfTall = 48f, Close = 3f;
-        public static bool Sees(P3 eye, float yaw, float pitch, P3 at)
+        public static bool Sees(P3 eye, float yaw, float pitch, P3 at, float close = Close)
         {
             float dx = at.x - eye.x, dy = at.y - eye.y, dz = at.z - eye.z, flat = MathF.Sqrt(dx * dx + dz * dz), far = MathF.Sqrt(flat * flat + dy * dy);
-            if (far > Far) return false; if (far < Close) return true;
+            if (far > Far) return false; if (far < close) return true;
             var side = MathF.Atan2(dx, dz) * 180f / MathF.PI - yaw; side -= 360f * MathF.Round(side / 360f); var tall = -MathF.Atan2(dy, flat) * 180f / MathF.PI - pitch;
             return MathF.Abs(side) < HalfWide && MathF.Abs(tall) < HalfTall;
         }

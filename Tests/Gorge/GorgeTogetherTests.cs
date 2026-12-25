@@ -62,6 +62,17 @@ public sealed class GorgeTogetherTests : IDisposable
     }
 
     [Fact]
+    public void A_friend_far_away_sees_the_follower_and_holds_him_by_looking()
+    {
+        var table = Table(); var a = new Line(table, "a", 2); var b = new Line(table, "b", 4); var now = 0; void Run(int ticks, GorgeInput ia, GorgeInput ib) { for (var end = now + ticks; now < end; now++) { table.Step(); a.Step(now, ia); b.Step(now, ib); } }
+        Run(10, default, default); var g = table.Game; foreach (var k in new[] { "a", "b" }) { g.Find(k)!.body.At = g.Place.Spot("bed").At; Assert.True(g.Do(k, new GorgeAct { verb = "sleep", target = "bed" }).Ok); } Assert.Equal(2, g.State.day);
+        g.Find("a")!.body.At = g.Place.Spot("fixer").At; Assert.True(g.Do("a", new GorgeAct { verb = "job", target = "fixer" }).Ok); g.Find("a")!.body.At = new P3(-5f, -34f, 4f); g.Find("b")!.body.At = new P3(-14f, -34f, 4f);
+        GorgeInput away = new() { yaw = -90f }, walk = new() { yaw = -90f, mx = -1f }, back = new() { yaw = 90f }; Run((int)((GorgeGame.HuntLead + 1f) / GorgeGame.Tick), away, away); for (var t = 0; t < 300 && !g.State.hunt.on; t++) Run(1, walk, away); Assert.True(g.State.hunt.on);
+        Run(20, away, back); var seen = b.Guest.Game.State.hunt; Assert.True(seen.on); Assert.True((seen.at - g.State.hunt.at).Length < .3f, $"{seen.at} against {g.State.hunt.at}"); var stood = g.State.hunt.at; Run(90, away, back); Assert.True((g.State.hunt.at - stood).Length < .01f, "he walked while a friend looked");
+        Run(180, away, away); Assert.False(g.State.hunt.on); Assert.False(b.Guest.Game.State.hunt.on); Assert.Empty(a.Guest.Game.Find("a")!.basket);
+    }
+
+    [Fact]
     public void Night_comes_when_everybody_sleeps_and_a_lost_friend_does_not_hold_it_up_for_ever()
     {
         var table = Table(); var a = new Line(table, "a", 1); Action<string> gone = _ => { }; Assert.Null(table.Sit("b", "b", gone, _ => { })); var now = 0; for (; now < 10; now++) { table.Step(); a.Step(now, default); }

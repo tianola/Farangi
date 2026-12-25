@@ -43,7 +43,7 @@ namespace StorybookFarm.Gorge
         private GorgeReply Feed(PlayerState p, GorgeAct a)
         {
             if (At(p, a.target, "mimic") == null) return GorgeReply.No("no.far"); var v = State.voices.First(x => x.id == a.target); if (v.quiet) return GorgeReply.No("no.quiet"); if (!Meal(a.item) || GorgeItems.Count(p.basket, a.item) < 1) return GorgeReply.No("no.foodForIt");
-            GorgeItems.Add(p.basket, a.item, -1); GorgeItems.Add(GorgeItems.Fits(p.basket, "echoPod") ? p.basket : State.chest, "echoPod"); v.quiet = true; return GorgeReply.Yes("yes.feed");
+            GorgeItems.Add(p.basket, a.item, -1); GorgeItems.Add(Fits(p.basket, "echoPod") ? p.basket : State.chest, "echoPod"); v.quiet = true; return GorgeReply.Yes("yes.feed");
         }
 
         // ---- the sea ----
@@ -54,7 +54,7 @@ namespace StorybookFarm.Gorge
             var o = State.other; if (Ending == Cut || o.met == State.day) { Gone(o); return; } bool Out(PlayerState p) => p != null && p.here && p.body.mode != Mode.Sleep && GorgePlace.LayerAt(p.body.y) == 5;
             var who = Find(o.of); if (!Out(who)) { Gone(o); who = State.players.FirstOrDefault(Out); if (who == null) return; o.of = who.key; }
             var b = who.body; if (_trail.Count == 0 || (_trail[_trail.Count - 1] - b.At).Length > .35f) _trail.Add(b.At); if (!o.on) { if (_trail.Count < Head) return; o.on = true; o.at = _trail[0]; _trail.RemoveAt(0); Tell("other", who, o.at); }
-            for (var left = OtherPace * Tick; left > 0f && _trail.Count > 1;) { var to = _trail[0] - o.at; var far = to.Length; if (far > .01f) o.yaw = MathF.Atan2(to.x, to.z) * 180f / MathF.PI; if (far <= left || far > 4f) { o.at = _trail[0]; _trail.RemoveAt(0); left -= far; } else { o.at += new P3(to.x * left / far, to.y * left / far, to.z * left / far); left = 0f; } }
+            Follow(_trail, ref o.at, ref o.yaw, OtherPace);
             if (b.mode != Mode.Walk || (b.At - o.at).Length > 1.1f) return;
             var best = who.basket.Where(s => GorgeItems.Of(s.id)?.Kind == "find" && s.id != Lamp).OrderByDescending(s => GorgeItems.Of(s.id).Price).FirstOrDefault(); if (best != null) { GorgeItems.Add(o.kept, best.id); GorgeItems.Add(who.basket, best.id, -1); }
             b.loss[Sense.Faces] = MathF.Min(1f, b.loss[Sense.Faces] + .25f); o.met = State.day; Tell(best == null ? "met" : "metTook", who, o.at, best?.id); Gone(o); Revision++;

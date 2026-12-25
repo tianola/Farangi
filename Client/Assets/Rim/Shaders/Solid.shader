@@ -56,7 +56,7 @@ Shader "Rim/Solid"
             float4 Tri(TEXTURE2D_PARAM(t, s), float3 p, float3 b) { return SAMPLE_TEXTURE2D(t, s, p.zy) * b.x + SAMPLE_TEXTURE2D(t, s, p.xz) * b.y + SAMPLE_TEXTURE2D(t, s, p.xy) * b.z; }
             half4 Frag(Mid i, bool face : SV_IsFrontFace) : SV_Target
             {
-                float3 on = normalize(i.on), n = normalize(i.n); if (!face) { n = -n; on = -on; } float3 b = pow(abs(on), 5.); b /= b.x + b.y + b.z; float4 c; float3 bump;
+                RimPeek(i.w, i.h.xy); float3 on = normalize(i.on), n = normalize(i.n); if (!face) { n = -n; on = -on; } float3 b = pow(abs(on), 5.); b /= b.x + b.y + b.z; float4 c; float3 bump;
                 #ifdef _UVMAP
                 float2 uv = i.uv.xy * _Scale; c = SAMPLE_TEXTURE2D_BIAS(_Map, sampler_Map, uv, _Direct * _RimFaces * 5.5); // faces run together for whoever has lost them
                 float2 r = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, uv)).xy * _Depth;
@@ -97,8 +97,9 @@ Shader "Rim/Solid"
             #pragma target 4.5
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling
-            #pragma vertex DepthVert
-            #pragma fragment Black
+            #pragma vertex PeekVert
+            #pragma fragment PeekBlack
+            #define RIM_PEEK
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             #include "RimShadow.hlsl"
             ENDHLSL

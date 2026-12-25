@@ -56,7 +56,7 @@ namespace StorybookFarm.Gorge
 
         public static int Count(List<Stack> pile, string id) { foreach (var s in pile) if (s.id == id) return s.n; return 0; }
         public static int Weight(List<Stack> pile) { var w = 0; foreach (var s in pile) w += (Of(s.id)?.Weight ?? 0) * s.n; return w; }
-        public static bool Fits(List<Stack> basket, string id, int n = 1) => Weight(basket) + (Of(id)?.Weight ?? 0) * n <= Room;
+        public static bool Fits(List<Stack> basket, string id, int n = 1, int room = Room) => Weight(basket) + (Of(id)?.Weight ?? 0) * n <= room;
         public static void Add(List<Stack> pile, string id, int n = 1)
         {
             if (n == 0) return; for (var i = 0; i < pile.Count; i++) if (pile[i].id == id) { pile[i].n += n; if (pile[i].n <= 0) pile.RemoveAt(i); return; }

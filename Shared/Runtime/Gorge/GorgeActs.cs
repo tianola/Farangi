@@ -47,7 +47,7 @@ namespace StorybookFarm.Gorge
                 case "takeParcel": case "deliver": return Parcel(p, a, verb);
                 case "read": return Read(p, a.target);
                 case "answer": return Answer(p, a.target);
-                case "lever": return Lever(p, a.target); case "feed": return Feed(p, a); case Cut: case Tug: return End(p, a, verb);
+                case "lever": return Lever(p, a.target); case "feed": return Feed(p, a); case Cut: case Tug: return End(p, a, verb); case "build": return Build(p, a); case "job": return Job(p, a.target);
                 default: return GorgeReply.No("no.what");
             }
         }
@@ -64,7 +64,7 @@ namespace StorybookFarm.Gorge
             }
             if (crop == null) return GorgeReply.No("no.empty");
             if (verb == "water") { if (bed.wet) return GorgeReply.No("no.wet"); if (bed.days >= crop.Days) return GorgeReply.No("no.ripe"); if (p.water < 1) return GorgeReply.No("no.canEmpty"); p.water--; bed.wet = true; return GorgeReply.Yes(); }
-            if (bed.days < crop.Days) return GorgeReply.No("no.green"); if (!GorgeItems.Fits(p.basket, crop.Id, crop.Yield)) return GorgeReply.No("no.heavy");
+            if (bed.days < crop.Days) return GorgeReply.No("no.green"); if (!Fits(p.basket, crop.Id, crop.Yield)) return GorgeReply.No("no.heavy");
             GorgeItems.Add(p.basket, crop.Id, crop.Yield); bed.crop = null; bed.days = 0; bed.wet = false; return GorgeReply.Yes();
         }
 
@@ -76,7 +76,7 @@ namespace StorybookFarm.Gorge
         {
             if (At(p, a.target, "stove") == null) return GorgeReply.No("no.far"); var dish = GorgeItems.Dishes.FirstOrDefault(d => d.Id == a.item); if (dish == null) return GorgeReply.No("no.dish");
             if (dish.Needs.Any(n => Got(p, n.id) < n.n)) return GorgeReply.No("no.needs"); foreach (var n in dish.Needs) Spend(p, n.id, n.n);
-            GorgeItems.Add(GorgeItems.Fits(p.basket, dish.Id) ? p.basket : State.chest, dish.Id); return GorgeReply.Yes();
+            GorgeItems.Add(Fits(p.basket, dish.Id) ? p.basket : State.chest, dish.Id); return GorgeReply.Yes();
         }
 
         private GorgeReply Eat(PlayerState p, string item)
@@ -87,8 +87,8 @@ namespace StorybookFarm.Gorge
 
         private GorgeReply Chest(PlayerState p, GorgeAct a, bool put)
         {
-            if (At(p, a.target, "chest") == null) return GorgeReply.No("no.far"); var from = put ? p.basket : State.chest; if (a.item == GorgeItems.Parcel) return GorgeReply.No("no.parcel");
-            if (GorgeItems.Of(a.item) == null || GorgeItems.Count(from, a.item) < a.n) return GorgeReply.No("no.have"); if (!put && !GorgeItems.Fits(p.basket, a.item, a.n)) return GorgeReply.No("no.heavy");
+            if (At(p, a.target, "chest") == null) return GorgeReply.No("no.far"); var from = put ? p.basket : State.chest; if (GorgeItems.Of(a.item)?.Kind == "parcel") return GorgeReply.No("no.parcel");
+            if (GorgeItems.Of(a.item) == null || GorgeItems.Count(from, a.item) < a.n) return GorgeReply.No("no.have"); if (!put && !Fits(p.basket, a.item, a.n)) return GorgeReply.No("no.heavy");
             GorgeItems.Add(from, a.item, -a.n); GorgeItems.Add(put ? State.chest : p.basket, a.item, a.n); return GorgeReply.Yes();
         }
 
@@ -107,7 +107,7 @@ namespace StorybookFarm.Gorge
             if (Price(d.Id) < 1) return GorgeReply.No("no.buyer"); if (GorgeItems.Count(p.basket, d.Id) < a.n) return GorgeReply.No("no.have"); GorgeItems.Add(p.basket, d.Id, -a.n); Earn(Price(d.Id) * a.n); return GorgeReply.Yes();
         }
 
-        private GorgeReply Buy(PlayerState p, string id, int n, int cost) { if (State.coins < cost * n) return GorgeReply.No("no.coins"); if (!GorgeItems.Fits(p.basket, id, n)) return GorgeReply.No("no.heavy"); State.coins -= cost * n; GorgeItems.Add(p.basket, id, n); return GorgeReply.Yes(); }
+        private GorgeReply Buy(PlayerState p, string id, int n, int cost) { if (State.coins < cost * n) return GorgeReply.No("no.coins"); if (!Fits(p.basket, id, n)) return GorgeReply.No("no.heavy"); State.coins -= cost * n; GorgeItems.Add(p.basket, id, n); return GorgeReply.Yes(); }
         private void Earn(int coins) { State.coins = Math.Min(999999, State.coins + coins); }
 
         private GorgeReply Pay(PlayerState p, GorgeAct a)
@@ -128,9 +128,9 @@ namespace StorybookFarm.Gorge
             if (verb == "takeParcel")
             {
                 if (At(p, a.target, "depot") == null) return GorgeReply.No("no.far"); if (State.clock > 21 * 60f) return GorgeReply.No("no.closed"); var next = State.parcels.FirstOrDefault(x => x.by == null && (a.item == null || x.id == a.item)); if (next == null) return GorgeReply.No("no.parcels");
-                if (!GorgeItems.Fits(p.basket, GorgeItems.Parcel)) return GorgeReply.No("no.heavy"); next.by = p.key; GorgeItems.Add(p.basket, GorgeItems.Parcel); return GorgeReply.Yes("yes.parcel");
+                if (!Fits(p.basket, GorgeItems.Parcel)) return GorgeReply.No("no.heavy"); next.by = p.key; GorgeItems.Add(p.basket, GorgeItems.Parcel); return GorgeReply.Yes("yes.parcel");
             }
-            if (At(p, a.target, "house") == null) return GorgeReply.No("no.far"); var mine = State.parcels.FirstOrDefault(x => x.by == p.key && x.to == a.target); if (mine == null) return GorgeReply.No("no.address");
+            if (At(p, a.target, "house") == null) return GorgeReply.No("no.far"); if (State.hunt.by == p.key && State.hunt.to == a.target) return Delivered(p); var mine = State.parcels.FirstOrDefault(x => x.by == p.key && x.to == a.target); if (mine == null) return GorgeReply.No("no.address");
             State.parcels.Remove(mine); GorgeItems.Add(p.basket, GorgeItems.Parcel, -1); Earn(mine.left > 0f ? mine.pay * 14 / 10 : mine.pay * 6 / 10); return GorgeReply.Yes(mine.left > 0f ? "yes.onTime" : "yes.late");
         }
 
@@ -138,18 +138,18 @@ namespace StorybookFarm.Gorge
 
         private GorgeReply Grab(PlayerState p, string target)
         {
-            if (At(p, target, "find") == null) return GorgeReply.No("no.far"); var f = State.finds.FirstOrDefault(x => x.spot == target); if (f == null) return GorgeReply.No("no.empty"); if (!GorgeItems.Fits(p.basket, f.item)) return GorgeReply.No("no.heavy");
+            if (At(p, target, "find") == null) return GorgeReply.No("no.far"); var f = State.finds.FirstOrDefault(x => x.spot == target); if (f == null) return GorgeReply.No("no.empty"); if (!Fits(p.basket, f.item)) return GorgeReply.No("no.heavy");
             State.finds.Remove(f); GorgeItems.Add(p.basket, f.item); return GorgeReply.Yes("got." + f.item);
         }
 
         /// <summary>The chance that a thing is missing when the hoist arrives. Nobody dares while a friend waits at the top.</summary>
-        public float Risk(string hoist) => Here.Any(o => P3.Flat(o.body.At, Place.Spot("hoist0").At) < 6f && o.body.y > -1f) ? 0f : MathF.Min(.6f, .10f * GorgePlace.LayerAt(Place.Spot(hoist).At.y));
+        public float Risk(string hoist) => Here.Any(o => P3.Flat(o.body.At, Place.Spot("hoist0").At) < 6f && o.body.y > -1f) ? 0f : MathF.Min(.6f, .10f * GorgePlace.LayerAt(Place.Spot(hoist).At.y)) * (Built("window") ? .5f : 1f);
 
         private GorgeReply Hoist(PlayerState p, GorgeAct a, string verb)
         {
             if (At(p, a.target, "hoist") == null) return GorgeReply.No("no.far"); var h = State.hoists.First(x => x.id == a.target); if (h.left > 0f) return GorgeReply.No("no.hoistAway");
             if (verb == "send") { if (h.load.Count == 0) return GorgeReply.No("no.hoistEmpty"); h.taken = State.Chance() < Risk(h.id); h.left = 10f - Place.Spot(h.id).At.y / 1.2f; return GorgeReply.Yes("yes.sent"); }
-            var from = verb == "load" ? p.basket : h.load; var to = verb == "load" ? h.load : p.basket; if (a.item == GorgeItems.Parcel) return GorgeReply.No("no.parcel"); if (GorgeItems.Of(a.item) == null || GorgeItems.Count(from, a.item) < a.n) return GorgeReply.No("no.have"); if (!GorgeItems.Fits(to, a.item, a.n)) return GorgeReply.No("no.heavy");
+            var from = verb == "load" ? p.basket : h.load; var to = verb == "load" ? h.load : p.basket; if (GorgeItems.Of(a.item)?.Kind == "parcel") return GorgeReply.No("no.parcel"); if (GorgeItems.Of(a.item) == null || GorgeItems.Count(from, a.item) < a.n) return GorgeReply.No("no.have"); if (!Fits(to, a.item, a.n)) return GorgeReply.No("no.heavy");
             GorgeItems.Add(from, a.item, -a.n); GorgeItems.Add(to, a.item, a.n); return GorgeReply.Yes();
         }
 
@@ -198,10 +198,10 @@ namespace StorybookFarm.Gorge
                 case "soil":
                     var bed = State.beds.First(x => x.id == s.Id); var crop = GorgeItems.Crops.FirstOrDefault(c => c.Id == bed.crop);
                     if (crop == null) { var seed = GorgeItems.Crops.Select(c => c.Seed).FirstOrDefault(i => Got(p, i) > 0); return O("sow", seed == null ? "no.seed" : null, seed); }
-                    return bed.days >= crop.Days ? O("pick", GorgeItems.Fits(p.basket, crop.Id, crop.Yield) ? null : "no.heavy") : bed.wet ? null : O("water", p.water < 1 ? "no.canEmpty" : null);
+                    return bed.days >= crop.Days ? O("pick", Fits(p.basket, crop.Id, crop.Yield) ? null : "no.heavy") : bed.wet ? null : O("water", p.water < 1 ? "no.canEmpty" : null);
                 case "well": return p.water >= CanHolds ? null : O("fill"); case "stove": return O("cook"); case "bed": return O("sleep"); case "chest": return O("chest"); case "shop": return O("shop"); case "cafe": return O("buy", null, GorgeItems.Coffee);
-                case "lender": return State.debt.left < 1 ? null : O("pay"); case "depot": return State.parcels.Any(x => x.by == null) ? O("takeParcel") : null; case "house": return State.parcels.Any(x => x.by == p.key && x.to == s.Id) ? O("deliver") : null;
-                case "find": var f = State.finds.FirstOrDefault(x => x.spot == s.Id); return f == null ? null : O("grab", GorgeItems.Fits(p.basket, f.item) ? null : "no.heavy", f.item);
+                case "lender": return State.debt.left < 1 ? null : O("pay"); case "depot": return State.parcels.Any(x => x.by == null) ? O("takeParcel") : null; case "house": return State.parcels.Any(x => x.by == p.key && x.to == s.Id) || State.hunt.by == p.key && State.hunt.to == s.Id ? O("deliver") : null; case "bench": return O("bench"); case "fixer": return State.hunt.to == null || State.hunt.by != null ? null : O("job", Fits(p.basket, GorgeItems.Box) ? null : "no.heavy");
+                case "find": var f = State.finds.FirstOrDefault(x => x.spot == s.Id); return f == null ? null : O("grab", Fits(p.basket, f.item) ? null : "no.heavy", f.item);
                 case "hoist": return O("hoist", State.hoists.First(x => x.id == s.Id).left > 0f ? "no.hoistAway" : null); case "door": return O("pass"); case "notes": return Waiting(s.Id) == null ? null : O("read"); case "phone": return O("answer"); case "lever": return State.Has("on." + s.Data) ? null : O("lever"); case "rope": return Ending != null ? null : O("rope");
                 case "mimic": if (State.voices.First(v => v.id == s.Id).quiet) return null; var meal = Cheapest(p); return O("feed", meal == null ? "no.foodForIt" : null, meal); default: return null;
             }

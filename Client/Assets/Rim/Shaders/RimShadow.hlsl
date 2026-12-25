@@ -10,3 +10,8 @@ Dark ShadowVert(In i) { Dark o; UNITY_SETUP_INSTANCE_ID(i); float own; float3 q 
     return o; }
 Dark DepthVert(In i) { Dark o; UNITY_SETUP_INSTANCE_ID(i); float own; float3 q = RimPlace(i, own); o.h = TransformWorldToHClip(RimSway(q, i.c.r * _Sway, frac(i.e.x + own))); return o; }
 half4 Black(Dark i) : SV_Target { return 0; }
+#ifdef RIM_PEEK
+struct Peeked { float4 h : SV_POSITION; float3 w : TEXCOORD0; };
+Peeked PeekVert(In i) { Peeked o; UNITY_SETUP_INSTANCE_ID(i); float own; float3 q = RimPlace(i, own); o.w = RimSway(q, i.c.r * _Sway, frac(i.e.x + own)); o.h = TransformWorldToHClip(o.w); return o; }
+half4 PeekBlack(Peeked i) : SV_Target { RimPeek(i.w, i.h.xy); return 0; }
+#endif

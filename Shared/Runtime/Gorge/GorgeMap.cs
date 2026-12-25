@@ -16,6 +16,7 @@ namespace StorybookFarm.Gorge
             // the house: four walls with a door gap to the south
             p.Solid(13f, 0f, -22f, 5f, .12f, 0f, "wall", 3f); p.Solid(8f, 0f, -18f, .12f, 4f, 0f, "wall", 3f); p.Solid(18f, 0f, -18f, .12f, 4f, 0f, "wall", 3f); p.Solid(9.9f, 0f, -14f, 1.9f, .12f, 0f, "wall", 3f); p.Solid(16.1f, 0f, -14f, 1.9f, .12f, 0f, "wall", 3f);
             p.Put("bed", "bed", 10.6f, 0f, -20f); p.Solid(9.2f, 0f, -20.6f, .8f, 1f, 0f, "bed", .6f); p.Put("stove", "stove", 16.2f, 0f, -20.2f); p.Solid(17.2f, 0f, -20.4f, .5f, .6f, 0f, "stove", 1.2f); p.Put("chest", "chest", 16.4f, 0f, -16.4f); p.Solid(17.3f, 0f, -16.4f, .4f, .6f, 0f, "chest", .7f);
+            p.Put("bench", "bench", 6.2f, 0f, -18f); p.Solid(7.35f, 0f, -18f, .42f, 1.1f, 0f, "bench", .9f); p.Solid(-6.4f, 0f, -18.8f, .42f, 0f, 0f, "stone", .2f);
             p.Put("phone0", "phone", 3.8f, 0f, 2.2f); p.Put("hoist0", "hoistTop", -8f, 0f, -1f); p.Cable("car1", new P3(-16.5f, 0f, 1.5f), new P3(-21f, -16f, 10.2f));
         }
 
@@ -30,7 +31,7 @@ namespace StorybookFarm.Gorge
             p.Run("stairs4", new P3(3f, -12f, 41.5f), new P3(17f, -22f, 41.5f), 2f); p.Flat("far2", 17f, 40f, 29f, 45f, -22f); Door(p, "houseC", 26f, -22f);
             p.Run("bridge2", new P3(20f, -22f, 40f), new P3(20f, -26f, 5.4f), 2f, "bridge"); p.Flat("lane", 8f, .2f, 26f, 5.4f, -26f); House(p, 24f, -26f, 1.2f, 1.4f, 1f); p.Put("houseD", "house", 23.6f, -26f, 3f);
             p.Run("stairs5", new P3(-6f, -16f, 4.2f), new P3(8f, -26f, 4.2f), 2f); p.Run("stairs6", new P3(8f, -26f, 1.7f), new P3(-4f, -34f, 1.7f), 2f);
-            p.Flat("pier", -16f, .2f, -4f, 8f, -34f); p.Put("hoist1", "hoist", -14.4f, -34f, 6.8f); p.Put("phone1", "phone", -6f, -34f, 5f);
+            p.Flat("pier", -16f, .2f, -4f, 8f, -34f); p.Put("hoist1", "hoist", -14.4f, -34f, 6.8f); p.Put("phone1", "phone", -6f, -34f, 5f); p.Put("fixer", "fixer", -8.6f, -34f, 1.9f); p.Paper("fixer", new P3(-8.6f, -34f, .9f));
             p.Cable("car2", new P3(-11f, -34f, 7.6f), new P3(-11f, -30f, 40.6f)); p.Flat("far3", -20f, 40f, -6f, 45f, -30f); Door(p, "houseE", -18f, -30f);
             p.Flat("nook", 27f, 40f, 32f, 45f, -30f, "rock"); p.Rope("rope1", new P3(29.6f, -30f, 42.5f), new P3(28.7f, -22f, 42.5f));
             Finds(p, 1, new P3(16.8f, -6f, 4.8f), new P3(1f, -12f, .9f), new P3(-22.2f, -16f, 1f), new P3(2.2f, -12f, 40.8f), new P3(28f, -22f, 44.4f), new P3(25.2f, -26f, 4.6f), new P3(-15.2f, -34f, 1f), new P3(-7f, -30f, 44.2f), new P3(31f, -30f, 43.8f));
@@ -109,7 +110,7 @@ namespace StorybookFarm.Gorge
             const float y = -205f, z = 34f; p.Flat("farm6", -20f, z - 24f, 20f, z, y, "home"); p.Flat("rim6", -5f, z - .4f, 5f, z + 3f, y, "home"); p.Flat("station6", -18.5f, z - .4f, -14.5f, z + 2f, y);
             p.Solid(-4.5f, y, z - 16.9f, .7f, 0f, 0f, "well", 1.2f); foreach (var (a, b) in new[] { (-7.6f, -6.2f), (19.2f, -11f), (-19.2f, -21f) }) p.Solid(a, y, z + b, .5f, 0f, 0f, "tree", 4f);
             p.Solid(13f, y, z - 22f, 5f, .12f, 0f, "wall", 3f); p.Solid(8f, y, z - 18f, .12f, 4f, 0f, "wall", 3f); p.Solid(18f, y, z - 18f, .12f, 4f, 0f, "wall", 3f); p.Solid(9.9f, y, z - 14f, 1.9f, .12f, 0f, "wall", 3f); p.Solid(16.1f, y, z - 14f, 1.9f, .12f, 0f, "wall", 3f);
-            p.Solid(9.2f, y, z - 20.6f, .8f, 1f, 0f, "bed", .6f); p.Solid(17.2f, y, z - 20.4f, .5f, .6f, 0f, "stove", 1.2f); p.Solid(17.3f, y, z - 16.4f, .4f, .6f, 0f, "chest", .7f);
+            p.Solid(9.2f, y, z - 20.6f, .8f, 1f, 0f, "bed", .6f); p.Solid(17.2f, y, z - 20.4f, .5f, .6f, 0f, "stove", 1.2f); p.Solid(17.3f, y, z - 16.4f, .4f, .6f, 0f, "chest", .7f); p.Solid(7.35f, y, z - 18f, .42f, 1.1f, 0f, "bench", .9f); p.Solid(-6.4f, y, z - 18.8f, .42f, 0f, 0f, "stone", .2f);
             p.Put("find6_0", "find", 13f, y, z - 20.4f); p.Put("table", "notes", 16.4f, y, z - 16.4f); p.Put("phone6", "phone", 3.8f, y, z + 2.2f); p.Put("theRope", "rope", -1.4f, y, z + 2f);
         }
 

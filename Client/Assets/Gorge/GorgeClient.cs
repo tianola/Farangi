@@ -98,14 +98,14 @@ namespace StorybookFarm.Gorge
         {
             Look.Happened(e); var mine = e.who == null || e.who == Link.Me; var thing = e.kind == "join" || e.kind == "leave" ? Game.Find(e.who)?.name : e.key;
             if (e.kind == "end") { Hud.Note(GorgeText.Of("end." + e.key), Key + "Δίπλωσέ το"); return; } if (e.kind == "voice") { if (mine) Hud.Say(GorgeText.Of(e.key, Game.Here.FirstOrDefault(p => p.key != Link.Me)?.name ?? Me.name), 3.5f); return; }
-            if (e.kind == "morning") { if (Game.State.rain) Hud.Say(GorgeText.Of("is.rain")); return; } if (e.kind == "join" && mine || !GorgeText.Has("is." + e.kind) || !mine && e.kind != "join" && e.kind != "leave") return; Hud.Say(GorgeText.Of("is." + e.kind, thing));
+            if (e.kind == "morning") { if (Game.State.rain) Hud.Say(GorgeText.Of("is.rain")); return; } if (e.kind == "join" && mine || !GorgeText.Has("is." + e.kind) || !mine && e.kind != "join" && e.kind != "leave") return; Hud.Say(GorgeText.Of("is." + e.kind, thing), 4f, e.kind == "hunted" || e.kind == "caught"); // what cannot wait its turn
         }
 
         private void Eyes(float step)
         {
             var self = Look.Actor(Link.Me); if (self == null) return; var b = Me.body; var view = Look.View.transform; var turn = Quaternion.Euler(Pitch, Yaw, 0f); self.Hide(Close_ && b.mode != Mode.Sleep);
-            var head = self.At + Vector3.up * (b.mode == Mode.Sleep ? .8f : 1.25f); if ((head - _eye).sqrMagnitude > 9f) _eye = head; _eye = Vector3.Lerp(_eye, head, 1f - Mathf.Exp(-16f * step)); if (Close_ && b.mode != Mode.Sleep) { view.SetPositionAndRotation(_eye + Vector3.up * .08f, turn); return; }
-            var side = turn * Vector3.right; var room = Free(_eye, side, .5f); _aside = Mathf.Lerp(_aside, Mathf.Min(.42f, room), 1f - Mathf.Exp(-8f * step)); var centre = _eye + side * _aside; var wish = Mathf.Lerp(b.mode == Mode.Climb ? 3.9f : 3.2f, 2.2f, self.Courier.Raise) * (Pitch < 0f ? 1f + Pitch / 90f : 1f); var free = Free(centre, turn * Vector3.back, wish); _distance = free < _distance ? free : Mathf.Lerp(_distance, free, 1f - Mathf.Exp(-3.5f * step)); view.SetPositionAndRotation(centre + turn * Vector3.back * _distance, turn);
+            var head = self.At + Vector3.up * (b.mode == Mode.Sleep ? .8f : 1.25f); if ((head - _eye).sqrMagnitude > 9f) _eye = head; _eye = Vector3.Lerp(_eye, head, 1f - Mathf.Exp(-16f * step)); if (Close_ && b.mode != Mode.Sleep) { view.SetPositionAndRotation(_eye + Vector3.up * .08f, turn); Shader.SetGlobalVector("_RimPeek", Vector4.zero); return; }
+            var side = turn * Vector3.right; var room = Free(_eye, side, .5f); _aside = Mathf.Lerp(_aside, Mathf.Min(.42f, room), 1f - Mathf.Exp(-8f * step)); var centre = _eye + side * _aside; var wish = Mathf.Lerp(b.mode == Mode.Climb ? 3.9f : 3.2f, 2.2f, self.Courier.Raise) * (Pitch < 0f ? 1f + Pitch / 90f : 1f); var free = Free(centre, turn * Vector3.back, wish); _distance = free < _distance ? free : Mathf.Lerp(_distance, free, 1f - Mathf.Exp(-3.5f * step)); view.SetPositionAndRotation(centre + turn * Vector3.back * _distance, turn); var chest = _eye + Vector3.down * .4f; Shader.SetGlobalVector("_RimPeek", new Vector4(chest.x, chest.y, chest.z, .62f));
         }
         private static float Free(Vector3 from, Vector3 way, float wish) => Physics.SphereCast(from, .17f, way, out var hit, wish) ? Mathf.Max(.05f, hit.distance - .03f) : wish;
 
@@ -139,7 +139,7 @@ namespace StorybookFarm.Gorge
         public void Use()
         {
             if (Me.holding != null) { Act("holdRope", Me.holding); return; } var o = Offer; if (o == null) return; if (!o.Ok) { Hud.Say(GorgeText.Of(o.Why), 2.5f); return; }
-            switch (o.Verb) { case "chest": Chest(o.Target); return; case "shop": Shop(o.Target); return; case "cook": Stove(o.Target); return; case "hoist": Hoist(o.Target); return; case "pay": Lender(o.Target); return; case "rope": Rope(o.Target); return; default: Act(o.Verb, o.Target, o.Item); return; }
+            switch (o.Verb) { case "chest": Chest(o.Target); return; case "shop": Shop(o.Target); return; case "cook": Stove(o.Target); return; case "hoist": Hoist(o.Target); return; case "pay": Lender(o.Target); return; case "rope": Rope(o.Target); return; case "bench": Bench(o.Target); return; case "job": Job(o.Target); return; default: Act(o.Verb, o.Target, o.Item); return; }
         }
 
         private void Act(string verb, string target = null, string item = null, int n = 1, Action then = null) => Link.Do(new GorgeAct { verb = verb, target = target, item = item, n = n }, r =>
@@ -148,7 +148,7 @@ namespace StorybookFarm.Gorge
         });
 
         private void Panel(string id, string title, string under, List<PanelRow> rows) { _open = id; if (rows.Count == 0) rows.Add(new PanelRow { Text = "Δεν υπάρχει τίποτα εδώ.", Off = true }); rows.Add(new PanelRow { Text = "Κλείσε", Do = Hud.Close }); Hud.List(title, under, rows, () => { _open = null; _paused = false; AudioListener.pause = false; }); }
-        private string Load => $"Καλάθι {GorgeItems.Weight(Me.basket)} από {GorgeItems.Room}"; private static string Times(int n) => n > 1 ? "×" + n : null;
+        private string Load => $"Καλάθι {GorgeItems.Weight(Me.basket)} από {Game.Room}"; private static string Times(int n) => n > 1 ? "×" + n : null;
         private static bool Food(string id) { var k = GorgeItems.Of(id)?.Kind; return k == "food" || k == "crop"; }
 
         public void Bag()
@@ -156,7 +156,7 @@ namespace StorybookFarm.Gorge
             var rows = new List<PanelRow>(); foreach (var s in Me.basket.ToArray())
             {
                 var id = s.id; if (Food(id)) rows.Add(new PanelRow { Text = "Φάε: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("eat", null, id, 1, Bag) }); else if (id == GorgeItems.Coffee) rows.Add(new PanelRow { Text = "Πιες: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("drink", null, id, 1, Bag) });
-                else if (id == GorgeItems.Parcel) foreach (var x in Game.State.parcels) { if (x.by == Link.Me) rows.Add(new PanelRow { Text = "Δέμα: " + House(x.to), Value = x.left > 0f ? $"{Mathf.CeilToInt(x.left)} λεπτά" : "άργησε", Off = true }); } else rows.Add(new PanelRow { Text = GorgeText.Of(id), Value = Times(s.n), Off = true });
+                else if (id == GorgeItems.Parcel) foreach (var x in Game.State.parcels) { if (x.by == Link.Me) rows.Add(new PanelRow { Text = "Δέμα: " + House(x.to), Value = x.left > 0f ? $"{Mathf.CeilToInt(x.left)} λεπτά" : "άργησε", Off = true }); } else if (id == GorgeItems.Box) rows.Add(new PanelRow { Text = "Κλειστό κουτί: " + House(Game.State.hunt.to), Value = $"{Game.State.hunt.pay} λεφτά", Off = true }); else rows.Add(new PanelRow { Text = GorgeText.Of(id), Value = Times(s.n), Off = true });
             }
             Panel("bag", "Το καλάθι σου", Load + (Me.fed ? ". Έχεις φάει δικό σου φαγητό σήμερα." : ". Σήμερα δεν έχεις φάει κάτι δικό σου."), rows);
         }
@@ -164,7 +164,7 @@ namespace StorybookFarm.Gorge
 
         private void Chest(string at)
         {
-            var rows = new List<PanelRow>(); foreach (var s in Me.basket.ToArray()) { var id = s.id; if (id == GorgeItems.Parcel) continue; var n = s.n; rows.Add(new PanelRow { Text = "Βάλε: " + GorgeText.Of(id), Value = Times(n), Do = () => Act("put", at, id, n, () => Chest(at)) }); }
+            var rows = new List<PanelRow>(); foreach (var s in Me.basket.ToArray()) { var id = s.id; if (GorgeItems.Of(id)?.Kind == "parcel") continue; var n = s.n; rows.Add(new PanelRow { Text = "Βάλε: " + GorgeText.Of(id), Value = Times(n), Do = () => Act("put", at, id, n, () => Chest(at)) }); }
             foreach (var s in Game.State.chest.ToArray()) { var id = s.id; rows.Add(new PanelRow { Text = "Πάρε: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("take", at, id, 1, () => Chest(at)) }); } Panel("chest", "Μπαούλο", Load, rows);
         }
 
@@ -179,6 +179,18 @@ namespace StorybookFarm.Gorge
             var rows = new List<PanelRow>(); foreach (var d in GorgeItems.Dishes) { var id = d.Id; var short_ = d.Needs.Any(n => GorgeItems.Count(Me.basket, n.id) + GorgeItems.Count(Game.State.chest, n.id) < n.n); rows.Add(new PanelRow { Text = GorgeText.Of(id), Value = string.Join(", ", d.Needs.Select(n => n.n + " " + GorgeText.Of(n.id))), Off = short_, Do = () => Act("cook", at, id, 1, () => Stove(at)) }); } Panel("stove", "Κουζίνα", "Παίρνεις τα υλικά από το καλάθι και το μπαούλο.", rows);
         }
 
+        private void Bench(string at)
+        {
+            var rows = new List<PanelRow>(); foreach (var w in GorgeGame.Works)
+            {
+                var id = w.Id; var built = Game.Built(id); var lacks = w.Needs != null && GorgeItems.Count(Me.basket, w.Needs) + GorgeItems.Count(Game.State.chest, w.Needs) < 1; var small = built || w.Needs == null ? GorgeText.Of("why." + id) : GorgeText.Of("why." + id) + (lacks ? " Σου λείπει: " : " Θέλει: ") + GorgeText.Of(w.Needs) + ".";
+                rows.Add(new PanelRow { Text = GorgeText.Of("home." + id), Small = small, Value = built ? "το έχεις" : $"{w.Cost} λεφτά", Off = built || lacks || Game.State.coins < w.Cost, Do = () => Act("build", at, id, 1, () => Bench(at)) });
+            }
+            Panel("bench", "Ο πάγκος", $"Έχεις {Game.State.coins} λεφτά.", rows);
+        }
+
+        private void Job(string at) { var h = Game.State.hunt; if (h.to == null) return; Panel("job", "Ένα κλειστό κουτί", GorgeText.Of("job.what"), new List<PanelRow> { new PanelRow { Text = "Πάρε το κουτί", Small = "Για " + House(h.to) + ".", Value = $"{h.pay} λεφτά", Do = () => { Hud.Close(); Act("job", at); } } }); }
+
         private void Rope(string at) => Panel("rope", "Το σκοινί", "Ανεβαίνει ως τη φάρμα.", new List<PanelRow> { new PanelRow { Text = GorgeText.Of("do.tug"), Do = () => { Hud.Close(); Act("tug", at); } }, new PanelRow { Text = GorgeText.Of("do.cut"), Do = () => { Hud.Close(); Act("cut", at); } } });
 
         // Whoever has lost names reads them with holes: always the same holes, so that it feels like forgetting.
@@ -190,7 +202,7 @@ namespace StorybookFarm.Gorge
         private void Hoist(string at)
         {
             var h = Game.State.hoists.First(x => x.id == at); if (h.left > 0f) { Hud.Close(); return; } var rows = new List<PanelRow>(); if (h.load.Count > 0) rows.Add(new PanelRow { Text = "Στείλε το πάνω", Value = string.Join(", ", h.load.Select(s => GorgeText.Of(s.id))), Do = () => Act("send", at, null, 1, Hud.Close) });
-            foreach (var s in Me.basket.ToArray()) { var id = s.id; if (id == GorgeItems.Parcel) continue; rows.Add(new PanelRow { Text = "Φόρτωσε: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("load", at, id, 1, () => Hoist(at)) }); } foreach (var s in h.load.ToArray()) { var id = s.id; rows.Add(new PanelRow { Text = "Βγάλε: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("unload", at, id, 1, () => Hoist(at)) }); }
+            foreach (var s in Me.basket.ToArray()) { var id = s.id; if (GorgeItems.Of(id)?.Kind == "parcel") continue; rows.Add(new PanelRow { Text = "Φόρτωσε: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("load", at, id, 1, () => Hoist(at)) }); } foreach (var s in h.load.ToArray()) { var id = s.id; rows.Add(new PanelRow { Text = "Βγάλε: " + GorgeText.Of(id), Value = Times(s.n), Do = () => Act("unload", at, id, 1, () => Hoist(at)) }); }
             var risk = Game.Risk(at); Panel("hoist", "Αναβατόριο", risk > 0f ? "Φτάνει μόνο του στη φάρμα. Στον δρόμο μπορεί κάποιος να πάρει κάτι." : "Κάποιος δικός σου περιμένει πάνω. Θα φτάσουν όλα.", rows);
         }
 

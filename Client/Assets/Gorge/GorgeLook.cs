@@ -62,18 +62,26 @@ namespace StorybookFarm.Gorge
             }
         }
 
+        // Riders stand on the car as it is drawn, side by side when there are more than one.
+        private Vector3? Seat(PlayerState p)
+        {
+            if (p.body.mode != Mode.Ride || Part("car/" + p.body.on) is not { } car) return null; int all = 0, own = 0; foreach (var o in _game.State.players) if (o.here && o.body.mode == Mode.Ride && o.body.on == p.body.on) { if (o == p) own = all; all++; }
+            return car.transform.position + (all < 2 ? Vector3.zero : new Vector3(own % 2 == 0 ? -.38f : .38f, 0f, all < 3 ? 0f : own < 2 ? .38f : -.38f));
+        }
+
         public void Show(string me, float part, float step, float yaw, float pitch, bool raise)
         {
-            var s = _game.State; foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a)) { var mine = p.key == me; a.Show(p.body, _game.Place.Climb(p.body.on), part, step, mine ? yaw : p.body.yaw, mine ? pitch : 8f, mine && raise); }
-            foreach (var x in s.shifts) for (var v = 0; Part("shift/" + x.id + "/" + v) is { } o; v++) if (o.activeSelf != (x.now == v)) o.SetActive(x.now == v);
+            var s = _game.State;
             foreach (var x in s.cars) { var o = Part("car/" + x.id); if (o != null) { var at = _game.CarAt(x); var to = new Vector3(at.x, at.y, at.z); var q = o.transform.position; o.transform.position = (to - q).sqrMagnitude > 9f ? to : Vector3.Lerp(q, to, 1f - Mathf.Exp(-14f * step)); o.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f); } }
+            foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a)) { var mine = p.key == me; a.Show(p.body, _game.Place.Climb(p.body.on), part, step, mine ? yaw : p.body.yaw, mine ? pitch : 8f, mine && raise, Seat(p)); a.Wear(_game.Built("frame"), s.hunt.by == p.key, _game.Built("coat")); }
+            foreach (var x in s.shifts) for (var v = 0; Part("shift/" + x.id + "/" + v) is { } o; v++) if (o.activeSelf != (x.now == v)) o.SetActive(x.now == v);
             foreach (var x in s.hoists) { var o = Part("hoist/" + x.id); if (o == null) continue; var way = HoistWay(_game.Place, x.id); var whole = 10f + -way[0].y / 1.2f; o.transform.position = Along(way, x.left > 0f ? Mathf.SmoothStep(0f, 1f, 1f - x.left / whole) : 0f); }
             foreach (var x in s.people) { var o = Part("person/" + x.id); if (o == null) continue; foreach (var d in _game.Place.People) if (d.Id == x.id) { var at = d.Places[Mathf.Min(x.place, d.Places.Length - 1)]; var to = new Vector3(at.x, at.y, at.z); if ((o.transform.position - to).sqrMagnitude > .01f || Time.frameCount < 5) { o.transform.position = to; if (_actors.TryGetValue(me, out var a)) { var f = a.At - to; f.y = 0f; if (f.sqrMagnitude > .1f) o.transform.rotation = Quaternion.LookRotation(f); } } } }
             foreach (var b in s.beds) { var crop = System.Array.Find(GorgeItems.Crops, c => c.Id == b.crop); var stage = crop == null ? null : "crop/" + b.crop + "/" + (b.days >= crop.Days ? 2 : b.days > 0 ? 1 : 0); Put("bed/" + b.id, stage, b.id); var wet = Part("wet/" + b.id); if (wet != null && wet.activeSelf != b.wet) wet.SetActive(b.wet); }
             foreach (var f in _game.Place.Spots) if (f.Kind == "find") { string item = null; foreach (var x in s.finds) if (x.spot == f.Id) item = x.item; Put(f.Id, item == null ? null : "find/" + item, f.Id); }
             foreach (var v in s.voices) if (Part("mimic/" + v.id) is { } o && o.TryGetComponent<RimCreature>(out var animal) && _actors.TryGetValue(me, out var who)) { var to = who.At - o.transform.position; to.y = 0f; var far = to.magnitude; if (far < 40f) { animal.Stare.Tick(!v.quiet && far < 6f, step); if (far < 14f && far > .2f) o.transform.rotation = Quaternion.Slerp(o.transform.rotation, Quaternion.LookRotation(to), 1f - Mathf.Exp(-(v.quiet ? 1f : 3f) * step)); animal.Pose(step, who.At + Vector3.up * 1.3f); } }
             foreach (var l in _game.Place.Spots) if (l.Kind == "lever" && Part("lever/" + l.Id) is { } o) { var on = s.Has("on." + l.Data) || l.Id == "bell" && s.Has("rung"); var to = l.Id == "bell" ? Quaternion.Euler(Mathf.Sin(Time.time * (on ? 2.6f : .7f)) * (on ? 22f : 3f), 0f, 0f) : Quaternion.Euler(on ? 42f : -42f, 0f, 0f); o.transform.rotation = Quaternion.Slerp(o.transform.rotation, to, 1f - Mathf.Exp(-6f * step)); }
-            Lit_("car/boat3", _game.Open("boat3")); Lit_("rope/whole", _game.Ending != GorgeGame.Cut); Lit_("rope/cut", _game.Ending == GorgeGame.Cut); Lit_("home/lamp", s.Has("lamp")); if (_other != null) _other.Show(_double, null, part, step, _double.yaw, 8f, false);
+            Lit_("car/boat3", _game.Open("boat3")); Lit_("rope/whole", _game.Ending != GorgeGame.Cut); Lit_("rope/cut", _game.Ending == GorgeGame.Cut); Lit_("home/lamp", s.Has("lamp")); foreach (var w in GorgeGame.Works) Lit_("home/" + w.Id, _game.Built(w.Id)); Lit_("job/box", s.hunt.to != null && s.hunt.by == null); Hunter(); if (_other != null) _other.Show(_double, null, part, step, _double.yaw, 8f, false);
             var swing = Quaternion.Euler(Mathf.Sin(Time.time * 1.3f) * 3f, 0f, Mathf.Sin(Time.time * .9f) * 7f); foreach (var r in _rest) _parts[r.Key].transform.rotation = swing * r.Value;
             if (Crowd != null) Crowd.Show(s.clock, _now = Mathf.Abs(s.day * 1440f + s.clock - _now) > .5f ? s.day * 1440f + s.clock : Mathf.Lerp(_now + step, s.day * 1440f + s.clock, .05f), step, _actors.TryGetValue(me, out var near) ? near.At : Vector3.down * 999f);
             var own = _game.Find(me); if (own != null) { Toll(own.body, step); if (Sound != null) Sound.Place(GorgePlace.LayerAt(own.body.y), _other != null ? _other.transform : null, step); } Settle(View.transform.position.y, _game.State.clock);
@@ -89,6 +97,15 @@ namespace StorybookFarm.Gorge
             var d = _game.State.other; if (!d.on) { if (_other != null) { Destroy(_other.gameObject); _other = null; } return; } _double.At = d.at; _double.yaw = d.yaw; _double.mode = Mode.Walk;
             if (_other == null) { var o = Instantiate(_templates["player"], transform); o.name = "The other one"; o.SetActive(true); _other = o.GetComponent<GorgeActor>(); foreach (var l in o.GetComponentsInChildren<Light>(true)) l.enabled = false; var pale = new MaterialPropertyBlock(); pale.SetColor("_Light", new Color(.62f, .66f, .68f)); pale.SetColor("_Dark", new Color(.13f, .15f, .17f)); pale.SetColor("_Edge", new Color(.86f, .88f, .88f)); pale.SetFloat("_Paint", 0f); pale.SetColor("_Core", new Color(.05f, .06f, .07f)); pale.SetColor("_Rim", Color.black); foreach (var r in o.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(pale); }
             _other.Next(_double);
+        }
+
+        // A tall paper man in one dark colour. He is only ever seen standing; what one hears is his paper, when nobody looks.
+        private Vector3 _heard; private bool _dark;
+        private void Hunter()
+        {
+            var h = _game.State.hunt; Lit_("hunter", h.on); if (!h.on || Part("hunter") is not { } o) return; var at = new Vector3(h.at.x, h.at.y, h.at.z);
+            if (!_dark) { _dark = true; var ink = new MaterialPropertyBlock(); ink.SetColor("_Light", new Color(.36f, .36f, .40f)); ink.SetColor("_Dark", new Color(.02f, .02f, .03f)); ink.SetColor("_Edge", new Color(.62f, .62f, .64f)); var r = o.GetComponent<Renderer>(); for (var i = 0; i < r.sharedMaterials.Length; i++) if (r.sharedMaterials[i].name != "edge") r.SetPropertyBlock(ink, i); }
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, h.yaw, 0f)); if ((at - _heard).sqrMagnitude > 1f) { _heard = at; if (Sound != null) Sound.Card(at + Vector3.up); }
         }
 
         private void Put(string id, string what, string spot)
@@ -118,8 +135,8 @@ namespace StorybookFarm.Gorge
         public void Happened(GorgeEvent e)
         {
             if (Sound == null) return; var at = new Vector3(e.at.x, e.at.y + 1f, e.at.z);
-            if (e.kind == "paper" || e.kind == "turn") Sound.Card(at); else if (e.kind == "land") Sound.Hop(at); else if (e.kind == "did" && e.key == "answer") Sound.Call(); else if (e.kind == "did" && e.key == "lever") Sound.Lever(at); else if (e.kind == "voice") Sound.Voice(at); else if (e.kind == "did" && e.key == "feed") Sound.Hop(at);
+            if (e.kind == "paper" || e.kind == "turn") Sound.Card(at); else if (e.kind == "land") Sound.Hop(at); else if (e.kind == "did" && e.key == "answer") Sound.Call(); else if (e.kind == "did" && e.key == "lever") Sound.Lever(at); else if (e.kind == "voice") Sound.Voice(at); else if (e.kind == "did" && e.key == "build") { Sound.Hop(at); Sound.Card(at); } else if (e.kind == "caught") { Sound.Card(at); Sound.Hop(at); } else if (e.kind == "did" && e.key == "feed") Sound.Hop(at);
         }
-        private void OnDestroy() { Shader.SetGlobalFloat("_RimGrey", 0f); Shader.SetGlobalFloat("_RimFaces", 0f); }
+        private void OnDestroy() { Shader.SetGlobalFloat("_RimGrey", 0f); Shader.SetGlobalFloat("_RimFaces", 0f); Shader.SetGlobalVector("_RimPeek", Vector4.zero); }
     }
 }
