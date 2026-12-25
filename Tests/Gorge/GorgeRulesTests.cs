@@ -12,7 +12,7 @@ public class GorgeRulesTests
     internal static void Stand(GorgeGame g, string spot, string key = "a") { var b = Me(g, key).body; b.mode = Mode.Walk; b.on = null; b.At = g.Place.Spot(spot).At; }
     internal static GorgeReply Do(GorgeGame g, string verb, string? target = null, string? item = null, int n = 1, string key = "a") => g.Do(key, new GorgeAct { verb = verb, target = target!, item = item!, n = n });
     internal static string Text(GorgeState s) => JsonSerializer.Serialize(s, new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true });
-    private static void Run(GorgeGame g, float seconds, GorgeInput input = default) { for (var t = 0f; t < seconds; t += GorgeGame.Tick) { g.Input("a", input); g.Step(); } }
+    internal static void Run(GorgeGame g, float seconds, GorgeInput input = default) { for (var t = 0f; t < seconds; t += GorgeGame.Tick) { g.Input("a", input); g.Step(); } }
 
     [Fact]
     public void Walking_stops_at_the_edge_of_the_world()

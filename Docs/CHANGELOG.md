@@ -7,6 +7,17 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-25 - leaping, a cloth to glide with, a whistle, and six people who come back
+
+- `Shared/Runtime/Gorge/GorgeAir.cs`, `GorgeNames.cs`: a leap, a cloth that carries one across the gorge, a whistle that hidden things answer, six forgotten names on nails and the neighbours who return for them. Windy days, and one thing a day the shop pays more for.
+- `GorgeActor.cs`, `GorgeLook.cs`, `RimSound.cs`, `Editor/GorgeThings.cs`: their figure, shapes and sounds. With the own eyes one now sees the hand with the lamp, and both hands under the cloth.
+- `GorgeClient.cs`, `GorgeTouch.cs`: keys, two more buttons on the glass, and a way to close panels with a gamepad.
+- `GorgeGame.cs`, `GorgeGuest.cs`, `GorgeTogether.cs`: a friend left on a bridge that had turned away stood on nothing; leaving and losing the line are handled too. Found by random play in `Tests/Gorge/GorgeFuzzTests.cs`, held by `GorgeBugTests.cs`.
+- `GorgeActs.cs`, `GorgeState.cs`: the question of what is near made a small object for everything on the map thirty times a second. It now does so only for what is near.
+- `GorgeCost.cs`: says what the slowest frames were busy with, only while an automatic player runs.
+- The wire version is 4. Two programs of different versions cannot share a farm.
+- Checked: 240 of 240 tests in the editor, 753 of 753 .NET tests, and the built program: two copies on one farm through the real server, keys, touch, a courier, a runner and a diver, none with an error, 70 to 81 frames a second at 1920x1080 on this computer. The first check with two copies failed because both opened the file with the farm's code at once; the check writes it whole now. Not checked: a person playing, a phone, play over the internet. The hands under the cloth bend past the cord instead of closing on it.
+
 ## 2026-12-25 - the gorge down to the bottom, and an ending
 
 - `Shared/Runtime/Gorge/GorgeDeep.cs`, `GorgeMap.cs`, `GorgeText.cs`: a forest that speaks, a backstage, a mute sea with somebody who wears your face, the other farm, two endings. Names and faces are now lost too.

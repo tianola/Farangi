@@ -33,7 +33,8 @@ namespace StorybookFarm.Gorge
         public void Save()
         {
             _since = 0f; _day = Game.State.day; if (_save == null) return;
-            try { _save.Store(Game.State); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Trouble = "Δεν μπόρεσα να αποθηκεύσω: " + e.Message; Debug.LogWarning(e); }
+            var began = GorgeCost.Begin(); try { _save.Store(Game.State); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Trouble = "Δεν μπόρεσα να αποθηκεύσω: " + e.Message; Debug.LogWarning(e); }
+            GorgeCost.End("save", began);
         }
         public void Close() => Save();
     }

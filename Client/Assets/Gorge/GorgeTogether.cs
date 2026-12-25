@@ -34,7 +34,7 @@ namespace StorybookFarm.Gorge
         {
             if (_closed || Over) return; while (_in.TryDequeue(out var f)) { _guest.Heard(f); if (f[0] == 's') { _broken = -1f; _tries = 0; Trouble = null; _code = _guest.Farm; } }
             if (_guest.Gone != null) { Trouble = GorgeText.Of(_guest.Gone); Over = true; _line.Stop(false); return; }
-            if (!_line.Down) return; if (_broken < 0f) { _broken = now; _next = now + 1f; _tries = 0; Trouble = "Χάθηκε η σύνδεση. Προσπαθώ ξανά."; }
+            if (!_line.Down) return; if (_broken < 0f) { _guest.Lost(); _broken = now; _next = now + 1f; _tries = 0; Trouble = "Χάθηκε η σύνδεση. Προσπαθώ ξανά."; }
             if (_guest.Game == null || now - _broken > GiveUp) { Trouble = _guest.Game == null ? "Ο διακομιστής δεν απαντάει." : "Η σύνδεση δεν γύρισε. Η φάρμα είναι αποθηκευμένη εκεί."; Over = true; return; }
             if (now >= _next) { _tries++; _next = now + Mathf.Min(8f, 1f + _tries * 1.5f); Dial(); }
         }

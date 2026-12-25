@@ -29,7 +29,7 @@ namespace StorybookFarm.Gorge
 
     public static class Mode
     {
-        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep";
+        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air";
     }
 
     /// <summary>Where a body is and what it has left. The client predicts its own copy with the same code.</summary>
@@ -40,11 +40,12 @@ namespace StorybookFarm.Gorge
         public string mode = Mode.Walk, on;   // on: the climb or the car
         public float along;                   // metres up from the foot of the climb
         public bool slipping; public float slid;
-        public float breath = 100f, strain, warm; public bool loose, coat; // loose: nothing pulls from below any more. coat: feathers in the lining
+        public float breath = 100f, strain, warm; public bool loose, coat, knots; // loose: nothing pulls from below any more. coat: feathers in the lining. knots: somebody showed them how to hold a rope
+        public P3 leap; public float top, rise, vx, vz; public bool open; // in the air: where they leapt, how high they were, how fast they go, and whether the cloth is open
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; loss = (float[])b.loss.Clone(); }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
     }
 
@@ -61,6 +62,7 @@ namespace StorybookFarm.Gorge
         public float deepest;       // the lowest height ever reached
         public List<string> read = new List<string>();
         [NonSerialized] public bool here; // in the game right now
+        [NonSerialized] public float hush; // seconds until they can whistle again
     }
 
     [Serializable] public sealed class BedState { public string id, crop; public int days; public bool wet; }
@@ -87,7 +89,7 @@ namespace StorybookFarm.Gorge
         public int version = Current;
         public uint dice = 1;
         public int day = 1; public float clock = 6 * 60f; // minutes since midnight; runs past 1440 until 02:00
-        public bool rain; public int coins;
+        public bool rain, wind; public int coins; public string wanted;
         public DebtState debt = new DebtState();
         public List<Stack> chest = new List<Stack>();
         public List<BedState> beds = new List<BedState>();
@@ -107,6 +109,8 @@ namespace StorybookFarm.Gorge
         public int Roll(int sides) => (int)(Roll() % (uint)sides);
         public float Chance() => Roll(10000) / 10000f;
         public bool Has(string flag) => flags.Contains(flag);
+        /// <summary>The same for a flag in two parts. It is asked in every tick and every frame, so the parts are not joined into a new string.</summary>
+        public bool Has(string kind, string id) { foreach (var f in flags) if (f.Length == kind.Length + id.Length && f.StartsWith(kind, StringComparison.Ordinal) && f.EndsWith(id, StringComparison.Ordinal)) return true; return false; }
         public void Flag(string flag) { if (!flags.Contains(flag)) flags.Add(flag); }
     }
 
@@ -117,7 +121,7 @@ namespace StorybookFarm.Gorge
         public int seq;
         public float mx, mz;   // wanted direction on the ground, at most 1 long
         public float up;       // on a rope or ladder: 1 up, -1 down
-        public bool run;
+        public bool run, jump; // jump: pressed during this tick. In the air it opens and folds the cloth
         public float yaw, pitch; // where the eyes look; decides what counts as seen
     }
 

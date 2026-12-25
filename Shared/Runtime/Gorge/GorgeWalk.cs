@@ -13,8 +13,10 @@ namespace StorybookFarm.Gorge
         public static float MostBreath(Body b) => FullBreath * (1f - .5f * b.loss[Sense.Breath]);
 
         /// <summary>Returns the metres won upwards by own strength.</summary>
-        public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds)
+        public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds) => Step(ground, body, input, load, held, seconds, out _);
+        public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds, out float hit)
         {
+            hit = 0f; if (body.mode == Mode.Air) return GorgeAir.Step(ground, body, input, load, seconds, out hit); if (input.jump && GorgeAir.Rise(body, input, load)) return 0f;
             if (body.mode == Mode.Climb) return Climb(ground, body, input, load, held, seconds);
             if (body.mode != Mode.Walk) return 0f;
             var wish = MathF.Sqrt(input.mx * input.mx + input.mz * input.mz); var before = body.y;
@@ -56,7 +58,7 @@ namespace StorybookFarm.Gorge
             {
                 var way = input.up > .1f ? 1 : input.up < -.1f ? -1 : 0;
                 body.along += way > 0 ? (ladder ? LadderUp : RopeUp) * seconds : way < 0 ? -(ladder ? LadderDown : RopeDown) * seconds : 0f;
-                var cost = (way > 0 ? ladder ? 4.2f : 5f : way < 0 ? 1.2f : ladder ? -3f : 1.5f) * (way > 0 ? 1f + load / 24f : 1f) * (held ? .5f : 1f);
+                var cost = (way > 0 ? ladder ? 4.2f : 5f : way < 0 ? 1.2f : ladder ? -3f : 1.5f) * (way > 0 ? 1f + load / 24f : 1f) * (held ? .5f : 1f) * (body.knots && way > 0 ? .75f : 1f);
                 body.breath = Math.Clamp(body.breath - cost * seconds, 0f, MostBreath(body));
                 if (body.breath <= 0f && way >= 0) { if (ladder) body.along = MathF.Min(body.along, before); else { body.slipping = true; body.slid = 0f; } }
             }
