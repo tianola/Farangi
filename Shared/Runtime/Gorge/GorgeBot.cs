@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace StorybookFarm.Gorge
+{
+    /// <summary>
+    /// Lives whole days by the same rules as a person: it only sends inputs and actions. Each yielded input is one tick.
+    /// Tests use it to weigh money and time, the client uses it to play by itself.
+    /// </summary>
+    public sealed class GorgeBot
+    {
+        public const string Farmer = "farmer", Courier = "courier", Explorer = "explorer";
+        private readonly GorgeGame _game; private readonly string _key; private readonly Func<GorgeAct, GorgeReply> _do; private int _seq;
+        public string Style = Courier; public readonly List<string> Trouble = new List<string>(); public int Slips, Parcels, Finds;
+
+        public GorgeBot(GorgeGame game, string key, Func<GorgeAct, GorgeReply> act = null) { _game = game; _key = key; _do = act ?? (a => game.Do(key, a)); }
+
+        private PlayerState Me => _game.Find(_key);
+        private GorgeState S => _game.State;
+        private GorgeReply Do(string verb, string target = null, string item = null, int n = 1) => _do(new GorgeAct { verb = verb, target = target, item = item, n = n });
+        private GorgeInput Still() => new GorgeInput { seq = ++_seq, yaw = Me.body.yaw };
+        private int Variant(string id) => S.shifts.FirstOrDefault(s => s.id == id)?.now ?? 0;
+
+        public IEnumerable<GorgeInput> Day()
+        {
+            var day = S.day; foreach (var i in Morning()) yield return i;
+            foreach (var i in Town()) yield return i;
+            if (Style == Courier) foreach (var i in Deliver(15 * 60f)) yield return i;
+            if (Style == Explorer && S.clock < 14 * 60f) foreach (var i in Explore(19 * 60f)) yield return i;
+            if (Me.basket.Any(s => _game.Price(s.id) > 0 && Sellable(s.id))) foreach (var i in Town()) yield return i;
+            foreach (var i in Evening()) yield return i;
+            for (var t = 0; S.day == day && t < 60; t++) yield return Still();
+            if (S.day == day) Trouble.Add("day " + day + " did not end");
+        }
+
+        private static bool Sellable(string id) { var k = GorgeItems.Of(id)?.Kind; return k == "find" || k == "food" || k == "crop"; }
+
+        private IEnumerable<GorgeInput> Morning()
+        {
+            foreach (var bed in S.beds.ToArray())
+            {
+                var crop = GorgeItems.Crops.FirstOrDefault(c => c.Id == bed.crop); if (crop != null && bed.days >= crop.Days)
+                {
+                    if (!GorgeItems.Fits(Me.basket, crop.Id, crop.Yield)) foreach (var i in Store()) yield return i;
+                    foreach (var i in Go(bed.id)) yield return i; Do("pick", bed.id); crop = null;
+                }
+                if (crop == null)
+                {
+                    var seed = GorgeItems.Crops.Select(c => c.Seed).LastOrDefault(s => GorgeItems.Count(Me.basket, s) + GorgeItems.Count(S.chest, s) > 0); if (seed == null) continue;
+                    foreach (var i in Go(bed.id)) yield return i; Do("sow", bed.id, seed);
+                }
+                if (bed.wet) continue;
+                if (Me.water < 1) { foreach (var i in Go("well")) yield return i; Do("fill", "well"); }
+                foreach (var i in Go(bed.id)) yield return i; Do("water", bed.id);
+            }
+            foreach (var i in Store()) yield return i;
+            foreach (var i in Go("stove")) yield return i;
+            foreach (var dish in new[] { "pumpkinStew", "tomatoSoup", "onionPie" }) while (GorgeItems.Fits(Me.basket, dish, 3) && Do("cook", "stove", dish).Ok) yield return Still();
+            if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) < 1) Do("cook", "stove", GorgeItems.Coffee);
+            var meal = Me.basket.Select(s => s.id).Where(id => GorgeItems.Of(id)?.Kind is "food" or "crop").OrderBy(id => _game.Price(id)).FirstOrDefault();
+            if (meal == null) { foreach (var i in Go("chest")) yield return i; meal = S.chest.Select(s => s.id).Where(id => GorgeItems.Of(id)?.Kind is "food" or "crop").OrderBy(id => _game.Price(id)).FirstOrDefault(); if (meal != null) Do("take", "chest", meal); }
+            if (meal != null) Do("eat", item: meal);
+            if (S.chest.All(s => !Sellable(s.id))) yield break;
+            foreach (var i in Go("chest")) yield return i;
+            foreach (var s in S.chest.Where(s => Sellable(s.id)).OrderByDescending(s => _game.Price(s.id) / GorgeItems.Of(s.id).Weight).ToArray()) for (var n = s.n - (GorgeItems.Of(s.id).Kind == "crop" ? 1 : 0); n > 0 && Do("take", "chest", s.id).Ok; n--) { }
+        }
+
+        private IEnumerable<GorgeInput> Store()
+        {
+            if (Me.basket.Count == 0) yield break; foreach (var i in Go("chest")) yield return i;
+            foreach (var s in Me.basket.ToArray()) if (s.id != GorgeItems.Parcel && s.id != GorgeItems.Coffee) Do("put", "chest", s.id, s.n);
+        }
+
+        private IEnumerable<GorgeInput> Town()
+        {
+            foreach (var i in Go("shop")) yield return i;
+            foreach (var s in Me.basket.ToArray()) if (Sellable(s.id)) Do("sell", "shop", s.id, s.n);
+            var seeds = GorgeItems.Crops.Sum(c => GorgeItems.Count(Me.basket, c.Seed) + GorgeItems.Count(S.chest, c.Seed)); var beds = S.beds.Count;
+            var saving = S.day >= S.debt.day ? S.debt.due : 0; var turn = 0;
+            while (seeds < beds) { var seed = GorgeItems.Crops[turn++ % 3].Seed; if (S.coins - GorgeItems.Of(seed).Cost < saving || !Do("buy", "shop", seed).Ok) { if (seed == "seedOnion") break; continue; } seeds++; }
+            if (S.coins > saving + 20 && GorgeItems.Count(Me.basket, GorgeItems.Beans) < 1) Do("buy", "shop", GorgeItems.Beans);
+            if (S.debt.due > 0 && S.coins >= S.debt.due) { foreach (var i in Go("lender")) yield return i; Do("pay", "lender", n: S.debt.due); }
+            if (_game.Waiting("basket") != null) { foreach (var i in Go("basket")) yield return i; Do("read", "basket"); }
+        }
+
+        private IEnumerable<GorgeInput> Deliver(float until)
+        {
+            while (S.clock < until && S.parcels.Any(p => p.by == null))
+            {
+                foreach (var i in Go("depot")) yield return i; for (var n = 0; n < 2; n++) Do("takeParcel", "depot");
+                var mine = S.parcels.Where(p => p.by == _key).ToArray(); if (mine.Length == 0) yield break;
+                foreach (var p in mine) { foreach (var i in Go(p.to)) yield return i; if (Do("deliver", p.to).Ok) Parcels++; else Trouble.Add("parcel to " + p.to); }
+            }
+        }
+
+        private IEnumerable<GorgeInput> Explore(float until)
+        {
+            var given = new HashSet<string>();
+            while (S.clock < until && GorgeItems.Weight(Me.basket) < GorgeItems.Room - 3)
+            {
+                var next = S.finds.Where(f => !given.Contains(f.spot)).Select(f => _game.Place.Spot(f.spot)).Where(s => s.Layer <= 2).OrderBy(s => (s.At - Me.body.At).Length + (s.Layer == 1 ? 25f : 0f)).FirstOrDefault(); if (next == null) break;
+                given.Add(next.Id); foreach (var i in Go(next.Id)) yield return i; if (Do("grab", next.Id).Ok) Finds++;
+            }
+            if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) > 0) Do("drink");
+        }
+
+        private IEnumerable<GorgeInput> Evening()
+        {
+            foreach (var i in Store()) yield return i; foreach (var i in Go("bed")) yield return i; Do("sleep", "bed");
+        }
+
+        // ---- the way ----
+
+        /// <summary>Goes there, however often the way changes in the meantime.</summary>
+        public IEnumerable<GorgeInput> Go(string spot)
+        {
+            var goal = _game.Place.Spot(spot).At; var day = S.day;
+            for (var tries = 0; tries < 60 && S.day == day; tries++)
+            {
+                if ((Me.body.At - goal).Length < 1.1f) yield break;
+                var way = new GorgeRoute(_game.Place, Variant).Find(Me.body.At, goal); if (way == null) { for (var t = 0; t < 30; t++) yield return Still(); continue; }
+                var turned = string.Join(",", S.shifts.Select(s => s.now));
+                foreach (var leg in way)
+                {
+                    var ok = false; foreach (var i in Take(leg, () => ok = true)) yield return i;
+                    if (!ok || S.day != day || turned != string.Join(",", S.shifts.Select(s => s.now))) break;
+                }
+            }
+            if (S.day == day && (Me.body.At - goal).Length >= 1.1f) Trouble.Add("no way to " + spot + " from " + Me.body.At);
+        }
+
+        private IEnumerable<GorgeInput> Take(Leg leg, Action done)
+        {
+            var b = Me.body; var day = S.day;
+            if (leg.Verb == "walk")
+            {
+                for (var t = 0; t < 45; t++)
+                {
+                    float dx = leg.To.x - b.x, dz = leg.To.z - b.z, far = MathF.Sqrt(dx * dx + dz * dz); if (far < .12f) { done(); yield break; }
+                    var yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI; yield return new GorgeInput { seq = ++_seq, mx = dx / far, mz = dz / far, yaw = yaw }; if (S.day != day) yield break;
+                }
+                yield break;
+            }
+            if (leg.Verb == "pass") { if (Do("pass", leg.Target).Ok) done(); yield return Still(); yield break; }
+            if (leg.Verb == "ride")
+            {
+                for (var t = 0; t < 30 * 60 && b.mode == Mode.Walk && S.day == day; t++) { if (t % 30 == 0) Do("ride", leg.Target, leg.Way.ToString()); yield return Still(); }
+                for (var t = 0; t < 30 * 60 && b.mode == Mode.Ride && S.day == day; t++) yield return Still(); if ((b.At - leg.To).Length < .5f) done(); yield break;
+            }
+            // Before a climb it catches its breath, and on a ladder it stops to rest.
+            for (var t = 0; t < 30 * 40 && leg.Way > 0 && (b.breath < 97f || b.strain > .25f) && S.day == day; t++) yield return Still();
+            if (!Do("climb", leg.Target).Ok) { yield return Still(); yield break; }
+            var ladder = _game.Place.Climb(leg.Target).Kind != "rope"; var resting = false; var slipped = false;
+            for (var t = 0; t < 30 * 120 && b.mode == Mode.Climb && S.day == day; t++)
+            {
+                if (b.slipping && !slipped) { slipped = true; Slips++; } if (ladder && b.breath < 20f) resting = true; if (b.breath > 60f) resting = false;
+                yield return new GorgeInput { seq = ++_seq, up = resting ? 0f : leg.Way, yaw = b.yaw };
+            }
+            if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done();
+        }
+    }
+}

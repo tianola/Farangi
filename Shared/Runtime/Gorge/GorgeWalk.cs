@@ -1,0 +1,118 @@
+using System;
+
+namespace StorybookFarm.Gorge
+{
+    /// <summary>Moves a body: on foot, on ropes and ladders. Feet never leave a deck by accident; only an empty breath lets go of a rope.</summary>
+    public static class GorgeWalk
+    {
+        public const float Pace = 1.9f, Run = 3.6f, RopeUp = .85f, RopeDown = 1.5f, LadderUp = 1.25f, LadderDown = 1.7f, Slide = 4f;
+        public const float FullBreath = 100f, Reach = 1.3f;
+        private static readonly float[] Aside = { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 75f, -75f };
+
+        /// <summary>The most breath a body can hold. What the town took comes back with rest.</summary>
+        public static float MostBreath(Body b) => FullBreath * (1f - .5f * b.loss[Sense.Breath]);
+
+        /// <summary>Returns the metres won upwards by own strength.</summary>
+        public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds)
+        {
+            if (body.mode == Mode.Climb) return Climb(ground, body, input, load, held, seconds);
+            if (body.mode != Mode.Walk) return 0f;
+            var wish = MathF.Sqrt(input.mx * input.mx + input.mz * input.mz); var before = body.y;
+            if (wish > .05f)
+            {
+                var k = MathF.Min(1f, wish) / wish; float dx = input.mx * k, dz = input.mz * k; body.yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI;
+                var speed = (input.run ? Run : Pace) * (1f - MathF.Min(.3f, load / 60f)); Feet(ground, body, dx * speed * seconds, dz * speed * seconds);
+            }
+            var rest = wish > .05f ? input.run ? 0f : 7f : 14f; body.breath = MathF.Min(MostBreath(body), body.breath + rest * seconds);
+            return MathF.Max(0f, body.y - before);
+        }
+
+        private static void Feet(GorgeGround ground, Body body, float dx, float dz)
+        {
+            var left = MathF.Sqrt(dx * dx + dz * dz);
+            while (left > 1e-5f)
+            {
+                var part = MathF.Min(.12f, left); left -= part; var way = MathF.Atan2(dx, dz); var moved = false;
+                foreach (var turn in Aside)
+                {
+                    var a = way + turn * MathF.PI / 180f; var step = part * MathF.Cos(turn * MathF.PI / 180f); float x = body.x + MathF.Sin(a) * step, z = body.z + MathF.Cos(a) * step;
+                    if (!ground.Stand(x, body.y, z, out var h)) continue;
+                    body.x = x; body.z = z; body.y = h; moved = true; break;
+                }
+                if (!moved) return;
+            }
+        }
+
+        private static float Climb(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds)
+        {
+            var climb = ground.Place.Climb(body.on); if (climb == null) { body.mode = Mode.Walk; return 0f; }
+            var ladder = climb.Kind != "rope"; var before = body.along;
+            if (body.slipping)
+            {
+                body.along -= Slide * seconds; body.slid += Slide * seconds;
+                if (held && body.slid >= 2f) { body.slipping = false; body.slid = 0f; body.breath = MathF.Max(body.breath, 30f); } // whoever holds the rope stops the fall
+            }
+            else
+            {
+                var way = input.up > .1f ? 1 : input.up < -.1f ? -1 : 0;
+                body.along += way > 0 ? (ladder ? LadderUp : RopeUp) * seconds : way < 0 ? -(ladder ? LadderDown : RopeDown) * seconds : 0f;
+                var cost = (way > 0 ? ladder ? 4.2f : 5f : way < 0 ? 1.2f : ladder ? -3f : 1.5f) * (way > 0 ? 1f + load / 24f : 1f) * (held ? .5f : 1f);
+                body.breath = Math.Clamp(body.breath - cost * seconds, 0f, MostBreath(body));
+                if (body.breath <= 0f && way >= 0) { if (ladder) body.along = MathF.Min(body.along, before); else { body.slipping = true; body.slid = 0f; } }
+            }
+            var t = Math.Clamp(body.along / climb.Tall, 0f, 1f); body.At = P3.Between(climb.Foot, climb.Head, t);
+            if (body.along >= climb.Tall || body.along <= 0f) { body.along = Math.Clamp(body.along, 0f, climb.Tall); body.mode = Mode.Walk; body.on = null; }
+            return MathF.Max(0f, MathF.Min(body.along, climb.Tall) - before);
+        }
+
+        public static bool Hold(GorgeGround ground, Body body, Climb climb)
+        {
+            var low = P3.Flat(body.At, climb.Foot) < Reach && MathF.Abs(body.y - climb.Foot.y) < .8f; var high = P3.Flat(body.At, climb.Head) < Reach && MathF.Abs(body.y - climb.Head.y) < .8f;
+            if (body.mode != Mode.Walk || !low && !high || !ground.There(climb.Shift, climb.Variant)) return false;
+            body.mode = Mode.Climb; body.on = climb.Id; body.along = low ? .02f : climb.Tall - .02f; body.slipping = false; body.slid = 0f; body.At = P3.Between(climb.Foot, climb.Head, body.along / climb.Tall); return true;
+        }
+    }
+
+    /// <summary>The price of going up. Going down is free; every metre won upwards takes a little of what that layer takes.</summary>
+    public static class GorgeToll
+    {
+        // One layer climbed in a hurry takes everything. Calm, about half. Calm and warm, about a quarter.
+        public const float Calm = .42f, Hurry = .85f, Warm = .5f;
+
+        public static int SenseOf(int layer) => layer >= 1 && layer <= Sense.Count ? layer - 1 : -1;
+
+        /// <summary>Tiredness follows how fast the height was won, by legs or by cable.</summary>
+        public static void Step(Body body, float height, float metresUp, bool still, float seconds)
+        {
+            if (metresUp > 0f)
+            {
+                var sense = SenseOf(GorgePlace.LayerAt(height));
+                if (sense >= 0) body.loss[sense] = Math.Clamp(body.loss[sense] + metresUp / GorgePlace.LayerTall * (Calm + Hurry * body.strain) * (body.warm > 0f ? Warm : 1f), 0f, 1f);
+                body.strain = MathF.Min(1f, body.strain + metresUp * .06f);
+            }
+            else body.strain = MathF.Max(0f, body.strain - (still ? .09f : .02f) * seconds);
+            body.warm = MathF.Max(0f, body.warm - seconds);
+            if (still && metresUp <= 0f) body.loss[Sense.Breath] = MathF.Max(0f, body.loss[Sense.Breath] - .03f * seconds); // only the breath comes back by itself
+        }
+
+        /// <summary>A night at home. With something home-grown in the stomach everything returns, without it half.</summary>
+        public static void Sleep(Body body, bool fed)
+        {
+            for (var i = 0; i < body.loss.Length; i++) body.loss[i] = fed ? 0f : body.loss[i] * .5f;
+            body.strain = 0f; body.warm = 0f; body.breath = GorgeWalk.MostBreath(body);
+        }
+    }
+
+    /// <summary>Whether somebody looks at a point. Turning parts and paper people only move when nobody does.</summary>
+    public static class GorgeSight
+    {
+        public const float Far = 45f, HalfWide = 62f, HalfTall = 48f, Close = 3f;
+        public static bool Sees(P3 eye, float yaw, float pitch, P3 at)
+        {
+            float dx = at.x - eye.x, dy = at.y - eye.y, dz = at.z - eye.z, flat = MathF.Sqrt(dx * dx + dz * dz), far = MathF.Sqrt(flat * flat + dy * dy);
+            if (far > Far) return false; if (far < Close) return true;
+            var side = MathF.Atan2(dx, dz) * 180f / MathF.PI - yaw; side -= 360f * MathF.Round(side / 360f); var tall = -MathF.Atan2(dy, flat) * 180f / MathF.PI - pitch;
+            return MathF.Abs(side) < HalfWide && MathF.Abs(tall) < HalfTall;
+        }
+    }
+}
