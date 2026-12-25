@@ -54,3 +54,7 @@ These follow from the approved plan or can be undone in one file, so the build m
 
 - The first finished corner, beside its target picture, before more models are made or bought.
 - A yes before each purchase or download.
+
+## The gorge game
+
+- `08-GORGE-BASE.md`: what is built. `09-GORGE-PLAN.md`: the plan for the whole game, in Greek for the owner, and how the work is split.
