@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Same.cs for the Burst compiler. UnityData is the Editor/Data folder of the Unity that builds the game. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>BURST</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+    <UnityData Condition="'$(UnityData)' == ''">G:/Unity/Editors/6000.7.1f1/Editor/Data</UnityData>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Same.cs" />
+    <Reference Include="$(UnityData)/Managed/UnityEngine/UnityEngine.BurstModule.dll" />
+    <Reference Include="$(UnityData)/Managed/UnityEngine/UnityEngine.CoreModule.dll" />
+  </ItemGroup>
+</Project>
