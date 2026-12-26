@@ -6,6 +6,7 @@ import numpy as np
 import soundfile as sf
 import pedalboard as pb
 from pedalboard import Pedalboard
+import mood
 
 RATE = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,7 +45,7 @@ def mix(length, *layers):
     return out
 
 def finish(path, a, how, peak=.8, fade=.004):
-    a = a.copy(); top = float(np.max(np.abs(a))) or 1.
+    a, coloured = mood.apply(path.replace("\\", "/"), a); how = dict(how, mood=coloured); top = float(np.max(np.abs(a))) or 1.
     a *= peak / top; k = int(fade * RATE); a[-k:] *= np.linspace(1, 0, k); a[:8] *= np.linspace(0, 1, 8)
     full = os.path.join(OUT, path); os.makedirs(os.path.dirname(full), exist_ok=True); sf.write(full, a, RATE, subtype="PCM_16")
     book = json.load(open(BOOK)) if os.path.exists(BOOK) else {}

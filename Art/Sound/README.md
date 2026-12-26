@@ -9,4 +9,5 @@ Made from our own VST3 instruments through Pedalboard (a tool only, never shippe
   Kinds follow the `foot` event: `land` and `push` (walk and run, 4 variants), `skid` and `drop` (4 variants). `wet` should raise the wet set and lower the highs at play time.
 - `things.py`: the clips `RimSound.cs` asks for, doors, ropes, work, abilities, enemies, menus.
 - `demo.py`, `demo_things.py`: listening files under `Art/Sound/demo/` (ignored).
+- `mood.py`: the dark, surreal finish every file gets on its way out (`sound.finish`). Change `CHAINS` there and render again. `demo_mood.py` plays before and after.
 - Only instruments that synthesize from scratch are used. No sample libraries (Kontakt, Nexus, Omnisphere) until their terms are read.

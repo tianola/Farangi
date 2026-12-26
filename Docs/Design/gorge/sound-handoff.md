@@ -12,6 +12,7 @@ Branch `sound/own-sounds` of the private `tianola/Farangi`. Update this file wit
 - All wavs now sit in `Client/Assets/Gorge/Sound/Resources/GorgeSound/` so `Resources.Load` finds them. Paths below `Sound/` in this file mean that folder.
 - `things.py`: `Rim/<name>.wav` replaces every clip `RimSound.cs` makes (same names); `Things/` doors, latch, chest, bell, telephone, well rope, cable car, lamp, field and kitchen work; `Abilities/` hook, brush, echo, beat, stage lever, paper face; `Fight/` enemy call, hit, steal, taken back, paper follower; `Ui/`. Variants end in `_0.._n`, loops in `_loop`.
 - Loader `Client/Assets/Gorge/Sound/GorgeSounds.cs`: returns null when a file is missing. Compiled alone against the Unity 6000.6.7f1 dlls (the only editor found in Unity Hub here; the project asks for 6000.7.1f1). Not yet called by the game, never run in Unity, no `.meta` files yet (commit them after the first import).
+- Mood, asked by the user 2026-12-26 ("genika dark kai soyreal"): every file, music and air included, passes through `Art/Sound/mood.py`; the themes are slower, lower, on darker scales, with a drone and notes heard backwards. To remake: run the five generators again. Do not feed finished wavs through it a second time.
 - Nothing has been listened to by a person yet, only measured. The user's ears decide.
 
 ## Rule for the freetekno music (one version, two sources)
