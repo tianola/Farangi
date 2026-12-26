@@ -168,7 +168,7 @@ namespace StorybookFarm.Gorge
         // Against a wall the lantern is so near that every facet of the rock would shade the next one, in sharp triangles.
         private bool _close; private void Close(bool on)
         {
-            if (_close == on) return; _close = on; var more = Courier.Flame.GetUniversalAdditionalLightData(); more.usePipelineSettings = !on; Courier.Flame.shadowBias = on ? 6f : .1f; Courier.Flame.shadowNormalBias = on ? 2f : .5f;
+            if (_close == on) return; _close = on; var more = Courier.Flame.GetUniversalAdditionalLightData(); more.usePipelineSettings = !on; Courier.Flame.shadowBias = on ? .5f : .1f; Courier.Flame.shadowNormalBias = .5f; Courier.Flame.shadowNearPlane = on ? .11f : .075f; Courier.Flame.shadowStrength = on ? .4f : 1f; // more bias than this and the lantern's own frame shades everything
         }
 
         /// <summary>From inside one sees the own hands, the lamp and the cloth; the rest of the body only throws its shadow.</summary>
