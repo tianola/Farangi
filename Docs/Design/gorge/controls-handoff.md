@@ -66,7 +66,16 @@ The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Asset
 - 16:43, code of 234aaf2: `-gorgeRow` 0 wrong, 14 pictures looked at, 104 fps in the middle, no hint covers a line. `-gorgeStride` 2 wrong: a planted foot moved 9,7 cm when the first step after a skid began. Fixed in b1f7349.
 - 17:05, code of 14e5b22 (merged with main 421643c): 379 of 379 Gorge, Rides, Cast and sound tests pass, `Windows` succeeded. `-gorgeStride` 0 wrong and `-gorgeTug` 0 wrong with the body of the Gatherer, sheets and pictures looked at: skids, both stairs, the lean and the line of the pull.
 - 66f2619 merges main 04f9c69, which brought sounds only, no game code. The suite runs once more on it, then it goes to main. The boat's sounds in `Hands/` are the sound thread's to wire, see `sound-handoff.md`.
+- 17:43, code of d6c4a7e: 393 of 393 tests, `Windows` succeeded, `-gorgeLedge` 0 wrong, 22 pictures looked at: three leaps end in both hands and are pulled up in .7 s, the hands move .88 m along the gallery and let go, a run goes over the bench and the barrel. At the bench the camera of the check stood against the house, so its pictures show only the hood. The barrel shows the pose.
 
-## Next: edges and low things (step 8)
+## Edges and low things (step 8, first half)
 
-Written in a scratch copy and passing its tests, on this branch with the next commit: `GorgeLedge` (`Mode.Hang`: catch an edge up to 1.1 m above the floor one leapt from, pull up, move along it, let go, or hang from above with the verb `lower`) and `GorgeVault` (`Mode.Over`: a run goes over a block up to 1.15 m high with a hand on top). In-game check: `-gorgeLedge`. After that: rock (`GorgeCrag`). Ducking under a beam and a narrow crack have nothing in the map to try them on.
+On main with d6c4a7e.
+
+- `GorgeLedge` (`Mode.Hang`): a leap that falls short catches an edge up to 1.1 m above the floor it left. Forward pulls up, sideways moves along, back lets go. The verb `lower` hangs from an edge from above, where there is something below to land on.
+- `GorgeVault` (`Mode.Over`): a run faster than `Fast` goes over a block up to 1.15 m high with a hand on top and keeps its speed.
+- Ducking under a beam and a narrow crack have nothing in the map to try them on.
+
+## Next: rock (step 8, second half)
+
+`GorgeCrag` with its tests, the drawn face and the hands come with the next commit on this branch. In-game check: `-gorgeCrag`. After that the rope, the wall ladder and the rope lift, hand over hand.

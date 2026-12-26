@@ -52,7 +52,7 @@ namespace StorybookFarm.Gorge
             {
                 if (p.body.loss == null || p.body.loss.Length != Sense.Count) { var old = p.body.loss ?? new float[0]; p.body.loss = new float[Sense.Count]; Array.Copy(old, p.body.loss, Math.Min(old.Length, Sense.Count)); }
                 if (p.far == 0) p.far = GorgePlace.LayerAt(p.deepest); if (p.body.even == 0f) p.body.even = p.body.y; if (p.rest != null && Refuge(p.rest) == null) p.rest = null; if (p.body.mode == Mode.Led) { p.body.At = p.body.leap; Free(p.body); }
-                p.body.pose = 0; p.body.dazed = p.body.swing = 0f; if (p.body.mode == Mode.Air) { p.body.At = p.body.leap; Free(p.body); } if (p.body.mode == Mode.Grip && Aboard(p.body) == null) { if (Place.Grip(p.body.on) == null) Free(p.body); else LetGo(p); }
+                p.body.pose = 0; p.body.dazed = p.body.swing = 0f; if (Mode.Aloft(p.body.mode)) { p.body.At = p.body.leap; Free(p.body); } if (p.body.mode == Mode.Grip && Aboard(p.body) == null) { if (Place.Grip(p.body.on) == null) Free(p.body); else LetGo(p); }
                 if (p.body.mode == Mode.Climb && Place.Climb(p.body.on) == null || p.body.mode == Mode.Ride && Place.Car(p.body.on) == null || p.body.mode == Mode.Walk && !Ground.Stand(p.body.x, p.body.y, p.body.z, out _)) Home(p);
             }
         }
@@ -71,7 +71,7 @@ namespace StorybookFarm.Gorge
         /// <summary>A guest's guess at what the host will make of an input. It moves the body and nothing else.</summary>
         public void Foresee(PlayerState p, GorgeInput input)
         {
-            var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && b.mode != Mode.Air) return; b.pace = Pace(p); Manners(b, ref input); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
+            var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && !Mode.Aloft(b.mode)) return; b.pace = Pace(p); Manners(b, ref input); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
             GorgeToll.Step(b, Place.LayerAt(b.At), up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
         }
 
@@ -79,7 +79,7 @@ namespace StorybookFarm.Gorge
         {
             var body = player.body;
             if (ReferenceEquals(body, projection) ||
-                (body.mode != Mode.Walk && body.mode != Mode.Climb && body.mode != Mode.Air))
+                (body.mode != Mode.Walk && body.mode != Mode.Climb && !Mode.Aloft(body.mode)))
                 return false;
 
             projection.Set(body);
@@ -140,7 +140,7 @@ namespace StorybookFarm.Gorge
         {
             var b = p.body; if (b.mode == Mode.Sleep) return; if (b.mode == Mode.Ride) { if (input.jump) StepOff(p); b.hx = 0f; if (b.mode == Mode.Ride && RideOf(b.on) is { } hull) b.hx = Math.Clamp(MathF.Cos(hull.boat.yaw) * input.mx - MathF.Sin(hull.boat.yaw) * input.mz, -1f, 1f); b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 14f * Tick); return; }
             if (b.mode == Mode.Grip) { Handle(p, input); GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); return; } if (b.mode == Mode.Led) { Lead(p, input); if (b.y < p.deepest) p.deepest = b.y; return; } b.pace = Pace(p); var from = b.At; var walked = b.mode == Mode.Walk;
-            if (Manners(b, ref input)) Strike(p, input); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick, out var hit); if (p.hush > 0f) p.hush -= Tick;
+            if (Manners(b, ref input)) Strike(p, input); var was = b.mode; var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick, out var hit); if (b.mode != was && (b.mode == Mode.Hang || b.mode == Mode.Over)) Tell("ledge", p, b.mode == Mode.Over ? b.At : b.leap); if (p.hush > 0f) p.hush -= Tick;
             var still = b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f; GorgeToll.Step(b, Place.LayerAt(b.At), up, still, Tick); if (b.y < p.deepest) p.deepest = b.y; if (Named(Own)) b.loss[Sense.Names] = 0f; Song(p, still); Party(p); if (hit < 0f) { Tell("fetched", p, b.At); Tip(p); } else if (hit > 0f) { Tell(hit > GorgeAir.Hard ? "land" : "touch", p, b.At, hit > GorgeAir.Hard ? GorgeAir.Rolled(b, hit) ? "roll" : "hand" : null); if (hit > GorgeAir.Spill) Tip(p); }
             Treads(p, from, walked, MathF.Max(0f, hit));
             if (p.holding != null && P3.Flat(b.At, Place.Climb(p.holding).Head) > GorgeWalk.Reach) p.holding = null;
@@ -224,7 +224,7 @@ namespace StorybookFarm.Gorge
             foreach (var p in State.players)
             {
                 if (!p.here) continue; if (p.holding != null && Place.Climb(p.holding).Shift == shift) return true;
-                if (p.body.mode == Mode.Climb && Place.Climb(p.body.on).Shift == shift || p.body.mode == Mode.Walk && Ground.Under(p.body.x, p.body.y, p.body.z, out _)?.Shift == shift || p.body.mode == Mode.Air && Ground.Under(p.body.leap.x, p.body.leap.y, p.body.leap.z, out _)?.Shift == shift) return true;
+                if (p.body.mode == Mode.Climb && Place.Climb(p.body.on).Shift == shift || p.body.mode == Mode.Walk && Ground.Under(p.body.x, p.body.y, p.body.z, out _)?.Shift == shift || Mode.Aloft(p.body.mode) && Ground.Under(p.body.leap.x, p.body.leap.y, p.body.leap.z, out _)?.Shift == shift) return true;
             }
             return false;
         }
