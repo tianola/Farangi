@@ -14205,6 +14205,82 @@
   "sha": "aded96e337e1",
   "tool": "pedalboard"
  },
+ "Hands/hull_0.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.402,
+  "sha": "ebb1608cb105",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/hull_1.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.8,
+  "sha": "868318a1d92e",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/hull_2.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.564,
+  "sha": "0a8ebb6b8904",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/hull_3.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.447,
+  "sha": "725944fbf23f",
+  "tool": "pedalboard",
+  "variant": 3
+ },
  "Hands/oar_in_0.wav": {
   "instrument": "MembraneSynth",
   "kind": "oar.in",
@@ -14790,8 +14866,9 @@
    "shift_mix": 0.0,
    "wet": 0.04
   },
+  "rms_db": -8,
   "seconds": 21.333,
-  "sha": "945333c0cec0",
+  "sha": "dbd6f1f9d91d",
   "tool": "pedalboard"
  },
  "Levels/rave/1_broken.wav": {
@@ -14811,8 +14888,9 @@
    "shift_mix": 0.0,
    "wet": 0.04
   },
+  "rms_db": -10,
   "seconds": 21.333,
-  "sha": "1a82f26b20de",
+  "sha": "52013614b317",
   "tool": "pedalboard"
  },
  "Levels/rave/2_bass.wav": {
@@ -14832,8 +14910,9 @@
    "shift_mix": 0.0,
    "wet": 0.04
   },
+  "rms_db": -9,
   "seconds": 21.333,
-  "sha": "094f87ba04c9",
+  "sha": "bc8bbcdd527a",
   "tool": "pedalboard"
  },
  "Levels/rave/3_metal.wav": {
@@ -14853,8 +14932,9 @@
    "shift_mix": 0.4,
    "wet": 0.3
   },
+  "rms_db": -20,
   "seconds": 21.333,
-  "sha": "8333537e365d",
+  "sha": "0bff66c3467b",
   "tool": "pedalboard"
  },
  "Levels/rave/4_acid.wav": {
@@ -14874,8 +14954,9 @@
    "shift_mix": 0.0,
    "wet": 0.3
   },
+  "rms_db": -10,
   "seconds": 21.333,
-  "sha": "97df04a19b57",
+  "sha": "244918d010db",
   "tool": "pedalboard"
  },
  "Levels/rave/5_mental.wav": {
@@ -14895,8 +14976,9 @@
    "shift_mix": 0.0,
    "wet": 0.3
   },
+  "rms_db": -15,
   "seconds": 21.333,
-  "sha": "68948c293901",
+  "sha": "2370546cba88",
   "tool": "pedalboard"
  },
  "Levels/rave/6_voices.wav": {
@@ -14916,8 +14998,9 @@
    "shift_mix": 0.4,
    "wet": 0.3
   },
+  "rms_db": -13,
   "seconds": 21.333,
-  "sha": "c9b3510cf144",
+  "sha": "122bd547f18e",
   "tool": "pedalboard"
  },
  "Levels/rave/7_heart.wav": {
@@ -14937,8 +15020,9 @@
    "shift_mix": 0.0,
    "wet": 0.3
   },
+  "rms_db": -13,
   "seconds": 21.333,
-  "sha": "41469fdd01d7",
+  "sha": "1dd4334131a6",
   "tool": "pedalboard"
  },
  "Levels/sea_air.wav": {

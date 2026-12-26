@@ -69,6 +69,15 @@ def bottom(L=24.): # the other farm: the same wind as the top, a little too slow
     cre = band(shape(noise(r, 1.2), .2, .4), 120, 600) * np.sin(2 * np.pi * 150 * tt(1.2)); at(out, cre, 11, .22)  # somebody pulls the rope, slowly
     return loop(out.astype(np.float32), 1.0), dict(instrument="EnvelopedSine+MembraneSynth")
 
+def body(note, secs, drop, decay):
+    """The weight under a drum or a bass note: a sine at its pitch that falls into place."""
+    t = tt(secs); f = 440 * 2 ** ((note - 69 - 7) / 12) if note > 40 else 49. * 2 ** ((note - 38) / 12)
+    ph = 2 * np.pi * np.cumsum(f + drop * np.exp(-t * 30)) / R
+    return (np.sin(ph) * np.exp(-t * decay) * np.minimum(1, t * 600) * np.clip((secs - t) * 80, 0, 1)).astype(np.float32)
+# layer: loudness against the instrument, length s, pitch fall Hz, decay
+BODY = {"0_kick": (1.6, .30, 120, 5.), "1_broken": (1.4, .18, 120, 9.), "2_bass": (1.2, .16, 0, 6.), "7_heart": (1.3, .30, 40, 9.)}
+# mean level of each layer at peak .9, near what the code's own layers had, so that the hall is felt
+WEIGHT = {"0_kick": -8, "1_broken": -10, "2_bass": -9, "3_metal": -20, "4_acid": -10, "5_mental": -15, "6_voices": -13, "7_heart": -13}
 BPM, BEATS = 180, 64; BEAT = 60 / BPM; BAR = BEAT * 4; TOT = int(round(BEATS * BEAT * R))
 def rave():
     """Eight layers, same length, same start, so the game can bring them in and pull them out. The kick sits at 49 Hz (G1), since the hall's corridors come from it."""
@@ -76,6 +85,8 @@ def rave():
     def lay(name, events, inst, fx=None, g=1.):
         a = np.zeros(TOT + 3 * R, np.float32)
         for t, note, vel in events: at(a, hit(*inst[:1], note, vel, inst[1], fx, tail=.4), t, 1.)
+        for t, note, vel in events:
+            if name in BODY: at(a, body(note, *BODY[name][1:]), t, BODY[name][0] * vel / 127 * np.abs(a).max())
         tail = a[TOT:]; a = a[:TOT]; a[:len(tail[:TOT])] += tail[:TOT]  # let tails wrap into the start
         out[name] = (a * g, inst[0])
     B = lambda i: i * BEAT
@@ -99,7 +110,7 @@ if __name__ == "__main__":
     want = sys.argv[1:] or list(DAY) + ["rave"]
     for k in want:
         if k == "rave":
-            for name, (a, inst) in rave().items(): S.finish(f"Levels/rave/{name}.wav", a, dict(kind="rave.layer", bpm=BPM, beats=BEATS, kick_hz=49, instrument=inst, tool="pedalboard"), peak=.7, fade=.0005)
+            for name, (a, inst) in rave().items(): S.finish(f"Levels/rave/{name}.wav", a, dict(kind="rave.layer", bpm=BPM, beats=BEATS, kick_hz=49, instrument=inst, tool="pedalboard"), peak=.9, fade=.0005, rms_db=WEIGHT[name])
         else:
             a, how = DAY[k](); S.finish(f"Levels/{k}_air.wav", a, dict(how, kind="level.air", level=k, tool="pedalboard"), peak=.5, fade=.001)
         print("done", k, flush=True)

@@ -17,6 +17,8 @@ This page describes the work. It gives no permission: what you may do comes from
 
 `C:/DATA/Games/Farangi-Codex` still has the original uncommitted files of Codex. Do not clean or reset that folder. Before you take a piece from this table, look at the newest commits of its branch: a thread may have moved on since this page was written.
 
+**Sound on this PC, 2026-12-26.** Voicemeeter was installed at 12:57 without a restart. Every run after that logs `FMOD failed to initialize the output device` and plays into nothing. Checks from that time prove which sounds are chosen, not that they come out. Search the player log for `FMOD failed` before you trust a check of sound, and leave the sound settings of the PC to the user.
+
 ## If you have just taken over
 
 1. Read this page, then `Docs/Design/gorge-base-handover.md`. It says what the base holds and how a piece starts.

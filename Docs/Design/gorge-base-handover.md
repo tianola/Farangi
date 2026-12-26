@@ -55,7 +55,7 @@
 3. Οι οδηγοί στο `.claude/skills/` περιγράφονται στο `gorge/skills.md`.
 4. Η σειρά των κομματιών είναι στο `farangi-continuation.md`.
 
-Το `Play/Farangi` έχει την έκδοση του `fdc2f64`. Νέα έκδοση: `Art/Gorge/hand-over.ps1 -To C:/DATA/Games/StorybookFarm/Play/Farangi`.
+Το `Play/Farangi` έχει την έκδοση του `48e6d9b` (2026-12-26, 16:45), με τους δικούς μας ήχους, χωρίς ακόμα τη βάρκα και την κονσόλα. Νέα έκδοση: `Art/Gorge/hand-over.ps1 -To C:/DATA/Games/StorybookFarm/Play/Farangi`.
 
 Μένουν στο νήμα του χειρισμού: `rides` και `GorgeRides`, φάση βήματος και πόδι, τα νούμερα του `GorgeSway`, `Crag`, `Skid`, `GorgeHabits`, οι πράξεις `board` και `leave`.
 Στην πρόοδο: `behind`, `late`, `foreign`, η λίστα αποστολών.

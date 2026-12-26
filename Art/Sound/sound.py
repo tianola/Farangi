@@ -44,9 +44,19 @@ def mix(length, *layers):
         if n: out[i:i + n] += a[:n] * gain
     return out
 
-def finish(path, a, how, peak=.8, fade=.004):
+def weigh(a, rms_db, peak):
+    """Presses the sound until its mean level is rms_db at the given peak. Sample by sample, so a loop still closes."""
+    x = a / (np.abs(a).max() + 1e-9); want = 10 ** (rms_db / 20) / peak; lo, hi = .01, 200.
+    for _ in range(40):
+        g = (lo * hi) ** .5; y = np.tanh(g * x) / np.tanh(g)
+        lo, hi = (g, hi) if np.sqrt(np.mean(y * y)) < want else (lo, g)
+    return (y * peak).astype(np.float32)
+
+def finish(path, a, how, peak=.8, fade=.004, rms_db=None):
     a, coloured = mood.apply(path.replace("\\", "/"), a); how = dict(how, mood=coloured); top = float(np.max(np.abs(a))) or 1.
-    a *= peak / top; k = int(fade * RATE); a[-k:] *= np.linspace(1, 0, k); a[:8] *= np.linspace(0, 1, 8)
+    if rms_db is None: a *= peak / top
+    else: a = weigh(a, rms_db, peak); how = dict(how, rms_db=rms_db)
+    k = int(fade * RATE); a[-k:] *= np.linspace(1, 0, k); a[:8] *= np.linspace(0, 1, 8)
     full = os.path.join(OUT, path); os.makedirs(os.path.dirname(full), exist_ok=True); sf.write(full, a, RATE, subtype="PCM_16")
     book = json.load(open(BOOK)) if os.path.exists(BOOK) else {}
     book[path.replace("\\", "/")] = dict(how, sha=hashlib.sha1(open(full, "rb").read()).hexdigest()[:12], seconds=round(len(a) / RATE, 3))
