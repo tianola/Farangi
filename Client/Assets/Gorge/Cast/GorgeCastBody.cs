@@ -10,6 +10,13 @@ namespace StorybookFarm.Gorge
 
         private static Vector3 V(N.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
 
+        /// <summary>The painted material of a plain figure. Its first part can be a bulb, which only glows and takes no paint.</summary>
+        public static Material Cloth(GameObject plain)
+        {
+            foreach (var r in plain.GetComponentsInChildren<Renderer>(true)) foreach (var m in r.sharedMaterials) if (m != null && m.shader.name == "Rim/Solid") return m;
+            return null;
+        }
+
         /// <param name="like">A material of the gorge whose shader and textures the figure borrows.</param>
         public static GorgeCastBody Make(string name, Material like)
         {

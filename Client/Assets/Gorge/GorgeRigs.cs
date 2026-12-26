@@ -47,7 +47,7 @@ namespace StorybookFarm.Gorge
         private Transform Body(string kind)
         {
             var plain = _look.Copy("foe"); if (plain == null) return null;
-            if (Bodies.TryGetValue(kind, out var make) && make(plain.GetComponentInChildren<Renderer>(true).sharedMaterial) is { } own) { Object.Destroy(plain); own.transform.SetParent(_look.transform, false); return own.transform; }
+            if (Bodies.TryGetValue(kind, out var make) && make(GorgeCastBody.Cloth(plain)) is { } own) { Object.Destroy(plain); own.transform.SetParent(_look.transform, false); return own.transform; }
             plain.SetActive(true); if (kind == GorgeGame.Giant) plain.transform.localScale *= 2.4f; return plain.transform;
         }
 
