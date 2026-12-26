@@ -30,7 +30,7 @@ namespace StorybookFarm.Gorge
     public struct GorgeSwing
     {
         public float x, y, vx, vy, ox, oy, px, py; public bool spent; // the head and how fast it goes, where this stroke began, where the hand was a tick ago, and whether the head has landed already
-        private const int Parts = 8; private const float Pull = 24f, Loss = .8f, Slow = 1.4f, Least = 3.2f, Brisk = 8f, Wind = .5f, Low = -.35f;
+        private const int Parts = 8; private const float Pull = 24f, Loss = .8f, Slow = 1.4f, Least = 3.2f, Brisk = 8f, Wind = .5f, Low = -.35f, Back = .3f, Jab = 5.5f;
 
         /// <summary>Takes the tool up where the hand is, at rest.</summary>
         public void Rest(float hx, float hy) { x = ox = px = hx; y = oy = py = hy; vx = vy = 0f; spent = false; }
@@ -43,7 +43,8 @@ namespace StorybookFarm.Gorge
             {
                 var k = (i + 1f) / Parts; float toX = px + (hx - px) * k, toY = py + (hy - py) * k, fromX = x, fromY = y; vx += ((toX - x) * w - 2f * Loss * vx) * w * dt; vy += ((toY - y) * w - 2f * Loss * vy) * w * dt; x += vx * dt; y += vy * dt;
                 var speed = MathF.Sqrt(vx * vx + vy * vy); float gx = x - ox, gy = y - oy; if (speed < Slow || gx * vx + gy * vy < 0f) { ox = x; oy = y; spent = false; continue; } if (spent || speed < Least) continue;
-                var gone = MathF.Sqrt(gx * gx + gy * gy); if (gone < 1e-4f) continue; float dx = gx / gone, dy = gy / gone; var need = MathF.Max(Wind, -(ox * dx + oy * dy)); if (gone < need) continue;
+                var gone = MathF.Sqrt(gx * gx + gy * gy); if (gone < 1e-4f) continue; float dx = gx / gone, dy = gy / gone; var back = -(ox * dx + oy * dy); var need = MathF.Max(Wind, back); if (gone < need) continue;
+                if (back < Back && (dy < MathF.Abs(dx) || speed < Jab)) continue; // out from the middle is only lifting the tool, unless it is a quick jab forward
                 var before = (fromX - ox) * dx + (fromY - oy) * dy; var part = gone - before > 1e-5f ? Math.Clamp((need - before) / (gone - before), 0f, 1f) : 1f;
                 spent = hit = true; blow = new GorgeBlow { Way = Name(dx, dy, oy), Push = tool.Mass * speed / Brisk * MathF.Min(1f, .55f + .45f * need), Ago = (Parts - i - part) * dt };
             }
