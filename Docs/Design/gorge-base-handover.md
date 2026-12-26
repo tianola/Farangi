@@ -1,8 +1,8 @@
 # Κομμάτι 0: πού σταμάτησε
 
-2026-12-26, 07:25. Οι κανόνες και ο πελάτης του Unity είναι γραμμένοι, και το πρόγραμμα χτίζει και παίζει. **Λείπουν οι τελευταίοι έλεγχοι**, και μετά μπαίνει στο `main`. Μην ξεκινήσετε κώδικα επιπέδου πριν μπει.
+2026-12-26. **Η βάση τελείωσε και είναι στο `farangi/main`.** Τα επίπεδα και τα άλλα κομμάτια ξεκινάνε από εκεί.
 
-**Κλάδος:** `claude/project-thread-rqnc5y` στο `tianola/Farangi`. Κάθε βήμα που τελειώνει είναι ένα commit εκεί. Στο `main` μπαίνει μόνο όταν χτίζει το Unity και περνούν οι έλεγχοι μέσα στο παιχνίδι: `git push farangi HEAD:main`.
+**Κλάδος:** `claude/project-thread-rqnc5y` στο `tianola/Farangi`. Ό,τι διορθώνεται στη βάση γράφεται εκεί, περνάει τους ελέγχους και μετά `git push farangi HEAD:main`.
 
 **Έγιναν, με τη σειρά:** κανόνες (`adb2533`), δόσεις και σημείο εκκίνησης (`9aacb17`), σκηνή ανά επίπεδο με χέρια, σήμα, ουρά και πίνακα ιδιοκτησίας (`03dc8af`), στόμιο σπηλιάς και νέος έλεγχος επιπέδων (`5abfe08`), skills (`f795141`), έξι λάθη που βρήκε δεύτερη ανάγνωση (`a21c811`), τελικές διορθώσεις (`fdc2f64`).
 
@@ -33,9 +33,7 @@
 | Ιστορία, στοιχεία, κρυμμένα | `LevelStory`, `Learn`, `Uncover` |
 | Το φεγγάρι δεν κατεβαίνει μόνο του | Προσωρινός μοχλός `leverMoon`, ώσπου να γράψουν τα παρασκήνια τη δοκιμασία τους |
 
-## Τι λείπει για να μπει στο main
-
-Το πρόγραμμα στο `Artifacts/Farangi` είναι χτισμένο από το `fdc2f64`. Από εκεί και πέρα άλλαξαν μόνο έγγραφα και το `ci.yml`, άρα δεν χρειάζεται νέο χτίσιμο.
+## Τι ελέγχθηκε πριν μπει στο main
 
 | Έλεγχος | Αποτέλεσμα |
 | --- | --- |
@@ -45,20 +43,19 @@
 | `-gorgeHands`, `-gorgeThumbs`, `friends.ps1` | 0 λάθη. Έτρεξαν στο προηγούμενο χτίσιμο. Μετά άλλαξε μόνο το `GorgePlayerLevels.cs`, που είναι έλεγχος |
 | `-gorgeDay -Style courier` και `runner` | 0 λάθη |
 | `Tools/Check-Client.ps1` | 814 αρχεία, κανένα λάθος |
-| `-gorgeDay -Style diver -Wish tug -Days 4` | **τρέχει τώρα** στο Unity, ξεκίνησε 07:16 |
-| `Art/Gorge/tests.ps1` (δοκιμές στον editor) | **απομένει**, ξεκινάει μόνο του μετά τον δύτη |
-
-**Επόμενο βήμα:**
-
-1. Τρέξε όσα από τα δύο τελευταία λείπουν: `powershell -File Art/Gorge/play.ps1 -Mode -gorgeDay -Style diver -Wish tug -Days 4 -Limit 700` και `powershell -File Art/Gorge/tests.ps1`. Πρέπει να γράψουν `0 wrong` και `failed 0`.
-2. `git checkout -- Client/ProjectSettings Client/Assets/Settings`.
-3. Στο `Docs/CHANGELOG.md`, στη γραμμή «Checked» της 2026-12-26, γράψε τι πέρασε.
-4. Commit με ονόματα αρχείων, `git push farangi HEAD:claude/project-thread-rqnc5y`, και μετά `git push farangi HEAD:main`. Το `main` είναι ακόμα στο `6aa7dbf`, άρα μπαίνει χωρίς συγχώνευση. Ποτέ με force.
-5. Ενημέρωσε τις γραμμές για τη βάση εδώ και στο `farangi-continuation.md`.
+| `-gorgeDay -Style diver -Wish tug -Days 4` | 0 λάθη |
+| `Art/Gorge/tests.ps1` (δοκιμές στον editor) | 240 στις 240 |
 
 Δεν έχει δοκιμαστεί: άνθρωπος να παίζει, τηλέφωνο, παιχνίδι μέσα από το διαδίκτυο, τρεις ή τέσσερις μαζί.
 
-Τα skills μπήκαν στο `.claude/skills/` και περιγράφονται στο `gorge/skills.md`. Δεν κρατάει το main: νέα έκδοση στο `Play/Farangi`.
+## Τι κάνει όποιος ξεκινάει κομμάτι
+
+1. Δικό του worktree και κλάδος. `git fetch farangi` και `git merge farangi/main`.
+2. Διαβάζει την ενότητα 8 του `09-GORGE-PLAN.md`: τα αρχεία του, και το «Πώς φτιάχνεις ένα επίπεδο».
+3. Οι οδηγοί στο `.claude/skills/` περιγράφονται στο `gorge/skills.md`.
+4. Η σειρά των κομματιών είναι στο `farangi-continuation.md`.
+
+Μένει στη βάση: νέα έκδοση στο `Play/Farangi` (`Art/Gorge/hand-over.ps1 -To C:/DATA/Games/StorybookFarm/Play/Farangi`).
 
 Μένουν στο νήμα του χειρισμού: `rides` και `GorgeRides`, φάση βήματος και πόδι, τα νούμερα του `GorgeSway`, `Crag`, `Skid`, `GorgeHabits`, οι πράξεις `board` και `leave`.
 Στην πρόοδο: `behind`, `late`, `foreign`, η λίστα αποστολών.

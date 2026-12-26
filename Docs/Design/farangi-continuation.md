@@ -6,10 +6,10 @@ This page describes the work. It gives no permission: what you may do comes from
 
 ## If you have just taken over
 
-1. Read this page, then `Docs/Design/gorge-base-handover.md`. Its section "Τι λείπει για να μπει στο main" holds the exact next step.
-2. Look whether the base has reached the main branch: `git fetch farangi` and `git log --oneline -3 farangi/main`. If the newest commit there is still `6aa7dbf`, finishing the base comes before everything else.
+1. Read this page, then `Docs/Design/gorge-base-handover.md`. It says what the base holds and how a piece starts.
+2. The base is finished and in `farangi/main`. The next work is step 1 of "Order after the base".
 3. See who has Unity: `powershell -File Tools/Unity-Turn.ps1 -Show`. Wait for the turn, never close another agent's Unity.
-4. Once the base is in main, take the next piece from "Order after the base", in its own worktree and branch, and merge `farangi/main` into that branch first.
+4. Take the next piece from "Order after the base", in its own worktree and branch, and merge `farangi/main` into that branch first.
 
 ## The pieces
 
@@ -17,26 +17,26 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 
 | Piece | Branch | Read | State | Waits for |
 | --- | --- | --- | --- | --- |
-| 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Almost done.** Rules, client, one scene for each level, Unity queue, file ownership and skills are written and pushed. The last checks run | nothing. Everybody else waits for it |
-| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` | Plan | piece 0 |
-| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md` | Plan | piece 0 |
-| Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | piece 0 |
-| Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | piece 0 |
-| False fronts | `gorge/fronts` | `Docs/Design/gorge/fronts.md` | Plan | piece 0 |
-| Freetekno | `claude/project-thread-t9nlj8` | `Docs/Design/gorge/rave.md` | Plan. **Before building it, read all the shared plans in full** (story, progression, characters, combat, controls, magic): its writer had read only parts of them | piece 0, sounds, Rust music |
-| Upside-down forest | `claude/project-thread-f2qequ` | `Docs/Design/gorge/forest.md` | Plan | piece 0 |
-| Backstage | `claude/project-thread-4pwxlf` | `Docs/Design/gorge/stage.md`, `stage-handoff.md` | Plan. Codex's changes were checked, its three open choices are decided, all committed | piece 0 |
-| Mute sea | `gorge/sea` | `Docs/Design/gorge/sea.md` | Plan | piece 0, the boat of the controls piece |
-| Bottom and endings | `claude/project-thread-np0ka6` | `Docs/Design/gorge/bottom.md` | Plan | piece 0, the other levels |
-| Cliff houses (new) | `claude/project-thread-b4yqbx` | `Docs/Design/gorge/houses.md`, `houses-handoff.md` | Plan: a way between the houses of the cliff, through hatches and passages in the rock. One new story fact in it still needs an answer (its handoff) | piece 0 |
-| Story | `claude/project-thread-8cb5bd` | `Docs/Design/gorge/story.md` | Plan, the source for every name and secret | piece 0 |
-| Missions, tools, difficulty | `claude/project-thread-wck555` | `Docs/Design/gorge/progression.md` | Plan | piece 0 |
-| Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md` | Plan | piece 0 |
-| Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | piece 0 |
-| Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | piece 0 |
-| Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | Made, in a dark and surreal version. **Not in the game yet**, never run in Unity | piece 0, for connecting them |
-| Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI still fails at random, cause unknown | piece 0 |
-| Phone build | `claude/gorge-10-mobile` | `Docs/Design/gorge/mobile.md` | Plan | the user at the Windows admin prompt, and piece 0 |
+| 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
+| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` | Plan | nothing |
+| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md` | Plan | nothing |
+| Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
+| Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
+| False fronts | `gorge/fronts` | `Docs/Design/gorge/fronts.md` | Plan | nothing |
+| Freetekno | `claude/project-thread-t9nlj8` | `Docs/Design/gorge/rave.md` | Plan. **Before building it, read all the shared plans in full** (story, progression, characters, combat, controls, magic): its writer had read only parts of them | the controls and the first steps of the fights |
+| Upside-down forest | `claude/project-thread-f2qequ` | `Docs/Design/gorge/forest.md` | Plan | nothing |
+| Backstage | `claude/project-thread-4pwxlf` | `Docs/Design/gorge/stage.md`, `stage-handoff.md` | Plan. Codex's changes were checked, its three open choices are decided, all committed | nothing |
+| Mute sea | `gorge/sea` | `Docs/Design/gorge/sea.md` | Plan | the boat of the controls piece |
+| Bottom and endings | `claude/project-thread-np0ka6` | `Docs/Design/gorge/bottom.md` | Plan | the other levels |
+| Cliff houses (new) | `claude/project-thread-b4yqbx` | `Docs/Design/gorge/houses.md`, `houses-handoff.md` | Plan: a way between the houses of the cliff, through hatches and passages in the rock. One new story fact in it still needs an answer (its handoff) | nothing |
+| Story | `claude/project-thread-8cb5bd` | `Docs/Design/gorge/story.md` | Plan, the source for every name and secret | nothing |
+| Missions, tools, difficulty | `claude/project-thread-wck555` | `Docs/Design/gorge/progression.md` | Plan | nothing |
+| Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md` | Plan | nothing |
+| Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | nothing |
+| Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | nothing |
+| Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | Made, in a dark and surreal version. **Not in the game yet**, never run in Unity | nothing. Next is connecting them |
+| Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI still fails at random, cause unknown | nothing |
+| Phone build | `claude/gorge-10-mobile` | `Docs/Design/gorge/mobile.md` | Plan | the user at the Windows admin prompt |
 
 ## Order after the base
 

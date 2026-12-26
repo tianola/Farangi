@@ -28,7 +28,7 @@ Client, `Client/Assets/Gorge/`:
 
 Tools:
 - `Tools/Unity-Turn.ps1`: one Unity at a time for all worktrees, in order. `gorge.ps1`, `play.ps1`, `friends.ps1`, `tests.ps1`, `rim.ps1` and `ledge.ps1` queue by themselves.
-- Checked: 238 of 238 gorge rule tests, the client compiles, and every scene builds without an error. Not checked yet: the built program with these changes, a person playing, a phone, play over the internet.
+- Checked: 240 of 240 tests in the editor; every .NET test (783), three HTTP tests of the old game only on a second run, because requests to the test server sometimes hang for seconds (cause open, see `gorge-base-handover.md`); and the built program: every level scene three times, keys, touch, two copies on one farm, a courier, a runner and a four-day diver, none with an error, 96 to 142 frames a second at 1920x1080 on this computer. Not checked: a person playing, a phone, play over the internet, three or four together.
 
 ## 2026-12-25 - leaping, a cloth to glide with, a whistle, and six people who come back
 

@@ -113,7 +113,7 @@
 | **Παρασκήνια** | `Levels/Stage` |
 | **Βουβή θάλασσα** | `Levels/Sea` |
 | **Πάτος και τέλη** | `Levels/Bottom` |
-| **Σπιτάκια του γκρεμού** | `S/Houses`, και ό,τι δικό του ορίζει το `houses.md`. Τα σπίτια που ζωγραφίζει σήμερα το `E/GorgeTimber` μένουν στη βάση ώσπου να τα πάρει |
+| **Σπιτάκια του γκρεμού** | `Houses` σε `S/`, `C/`, `E/`, `T/`. Τα σπίτια που ζωγραφίζει σήμερα το `E/GorgeTimber` μένουν στη βάση ώσπου να τα πάρει |
 | **Ιστορία** | `S/GorgeJournal`, `GorgeBuffs`, `GorgeSecrets`, `GorgeNames`, `GorgeHome`, `C/GorgeJournal`. Αυτή ορίζει κάθε όνομα και μυστικό |
 | **Αποστολές, εργαλεία, δυσκολία** | `S/GorgeProgress`, `GorgeDepth`, `GorgeCamp`, `GorgeTools`, `GorgeOwed`, `C/GorgeDepthFeel`, `C/GorgeCampView`, `T/Progress` |
 | **Χειρισμός και φυσική** | `S/GorgeRides`, `GorgeWalk`, `GorgeAir`, και τα νέα `GorgeBoat`, `GorgeWater`, `GorgeWinch`, `GorgeHaul`, `GorgeLatch`, `GorgeGait`, `GorgeCrag`, `GorgeSway`, `GorgeHabits`. `C/GorgeActor`, `GorgeClient`, `GorgeTouch`, `GorgeHud`, και τα νέα `GorgeKeys`, `GorgeFeel`, `GorgeBody`, `GorgeDoorView`. `Rim/RimCourier`. `T/Rides` |
