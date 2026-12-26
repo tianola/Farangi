@@ -6,7 +6,7 @@ namespace StorybookFarm.Gorge
     /// <summary>A figure from Art/Cast on the screen: one skinned mesh, posed every frame from what the rules say it is doing.</summary>
     public sealed class GorgeCastBody : MonoBehaviour, IGorgeFoeBody
     {
-        private CastRig _rig; private CastPose _pose; private Transform[] _bones; private Vector3 _was; private float _walked, _speed, _clock, _since; private string _act; private GathererStance _from, _now;
+        private CastRig _rig; private CastPose _pose; private Transform[] _bones; private Vector3 _was; private float _walked, _speed, _clock, _since; private string _act; private GathererStance _from, _now; private HandsStance _handsFrom, _handsNow;
 
         private static Vector3 V(N.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
 
@@ -86,6 +86,7 @@ namespace StorybookFarm.Gorge
             var moved = transform.position - _was; _was = transform.position; moved.y = 0f; var far = moved.magnitude;
             if (far > 3f) far = 0f; // it was put somewhere else, it did not run there
             _speed = Mathf.Lerp(_speed, far / step, 1f - Mathf.Exp(-10f * step)); _walked += far; _clock += step; _since += step;
+            if (_rig.Names[0] == "core") { ShowHands(f, beat); return; }
             if (act != _act) { _from = _act == null ? CastGatherer.Of(act, 0f, false) : _now; _robbed = _act == "tug" && act == "miss"; _act = act; _since = 0f; }
             var drawn = act == "tug" ? Mathf.InverseLerp(.2f, GorgeGame.TugLong, f.pull) : 0f;
             var look = act == "tug" ? CastGatherer.Tugged(drawn, f.speed, _clock) : _robbed ? CastGatherer.Lost(_since) : CastGatherer.Of(act, _since, _speed > .12f);
@@ -93,6 +94,16 @@ namespace StorybookFarm.Gorge
             CastGatherer.Pose(_pose, _now, _walked, _speed, beat, _clock);
             Apply();
             Stolen(act == "tug" ? drawn : -1f);
+        }
+
+        private void ShowHands(FoeState f, float beat)
+        {
+            var act = f.act; var moving = _speed > .12f;
+            if (act != _act) { _handsFrom = _act == null ? CastHands.Of(act, 0f, false) : _handsNow; _act = act; _since = 0f; }
+            var drawn = act == "tug" ? Mathf.InverseLerp(.2f, GorgeGame.TugLong, f.pull) : 0f;
+            _handsNow = HandsStance.Mix(_handsFrom, CastHands.Of(act, _since, moving, drawn), Mathf.SmoothStep(0f, 1f, _since / .16f));
+            CastHands.Pose(_pose, _handsNow, _walked, _speed, beat, _clock);
+            Apply();
         }
 
         private bool _robbed; private Transform _stolen; private Mesh _shard; private Material _shine;

@@ -32,6 +32,17 @@ namespace StorybookFarm.Gorge
                         Photo(look, cam, eye, at + Vector3.up * .9f, hour * 60f, Path.Combine(folder, $"cast-{hour:00}-{act}.png"));
                         Object.DestroyImmediate(body.gameObject);
                     }
+                foreach (var hour in new[] { 12f, 20f })
+                    foreach (var act in new[] { "idle", "walk", "wind", "press", "tug", "open", "hurt" })
+                    {
+                        var body = GorgeCastBody.Make("hands", like); body.GetComponent<SkinnedMeshRenderer>().forceMatrixRecalculationPerRender = true;
+                        var walking = act == "walk"; var turn = Quaternion.LookRotation(walking ? Vector3.Cross(Vector3.up, eye - at).normalized : new Vector3(eye.x - at.x, 0f, eye.z - at.z).normalized);
+                        body.transform.SetPositionAndRotation(at, turn); var state = new FoeState { kind = GorgeGame.Hand, act = walking ? "come" : act == "idle" ? "come" : act, pull = act == "tug" ? 1.1f : 0f };
+                        for (var i = 0; i < 40; i++) { if (walking) body.transform.position += turn * Vector3.forward * .05f; body.Show(state, .1f, .05f); }
+                        body.transform.position = at;
+                        Photo(look, cam, eye, at + Vector3.up * .7f, hour * 60f, Path.Combine(folder, $"hands-{hour:00}-{act}.png"));
+                        Object.DestroyImmediate(body.gameObject);
+                    }
                 // the people with names, where the made scene put them: the crowd gives them their bodies, as in the game
                 var homes = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 foreach (var t in homes) if (t.name.StartsWith("Back ")) t.gameObject.SetActive(true);
