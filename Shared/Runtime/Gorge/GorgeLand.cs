@@ -90,10 +90,14 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public sealed class Realm
     {
-        public GorgeLevel Level; public P3 Low, High; public float Soft = 8f;
+        public GorgeLevel Level; public P3 Low, High; public float Soft = 8f, Under; // Under: metres of the border from below, only where people come up or leave through the bottom
         public bool Holds(P3 p) => p.x >= Low.x && p.x <= High.x && p.y >= Low.y && p.y <= High.y && p.z >= Low.z && p.z <= High.z;
-        /// <summary>0 outside and at the border, 1 when Soft metres deep inside.</summary>
-        public float Weight(P3 p) => GorgeShape.Smooth(0f, Soft, MathF.Min(MathF.Min(MathF.Min(p.x - Low.x, High.x - p.x), MathF.Min(p.y - Low.y, High.y - p.y)), MathF.Min(p.z - Low.z, High.z - p.z)));
+        /// <summary>0 outside and at the border, 1 when Soft metres deep inside. The bottom is rock unless Under says otherwise: everybody stands close to it, and would never be deep inside.</summary>
+        public float Weight(P3 p)
+        {
+            if (!Holds(p)) return 0f; var deep = MathF.Min(MathF.Min(MathF.Min(p.x - Low.x, High.x - p.x), High.y - p.y), MathF.Min(p.z - Low.z, High.z - p.z));
+            var w = GorgeShape.Smooth(0f, Soft, deep); return Under > 0f ? MathF.Min(w, GorgeShape.Smooth(0f, Under, p.y - Low.y)) : w;
+        }
         /// <summary>Metres from the nearest point of it, 0 inside. The screen loads a level before anybody sees it.</summary>
         public float Away(P3 p) { float x = MathF.Max(0f, MathF.Max(Low.x - p.x, p.x - High.x)), y = MathF.Max(0f, MathF.Max(Low.y - p.y, p.y - High.y)), z = MathF.Max(0f, MathF.Max(Low.z - p.z, p.z - High.z)); return MathF.Sqrt(x * x + y * y + z * z); }
         internal float Size => (High.x - Low.x) * (High.y - Low.y) * (High.z - Low.z);
