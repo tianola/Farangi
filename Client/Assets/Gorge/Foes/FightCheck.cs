@@ -14,7 +14,7 @@ namespace StorybookFarm.Gorge
     [DefaultExecutionOrder(1000)] // after the game has placed its camera
     internal sealed class FightCheck : MonoBehaviour
     {
-        private GorgeClient _client; private GorgeDrill _drill; private string _folder; private int _wrong, _shots; private bool _side;
+        private GorgeClient _client; private GorgeDrill _drill; private string _folder; private int _wrong, _shots; private bool _side; private readonly System.Collections.Generic.List<float> _frames = new System.Collections.Generic.List<float>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Join() { if (GorgeClient.Has("-gorgeFight")) new GameObject("Fight check").AddComponent<FightCheck>(); }
@@ -22,12 +22,17 @@ namespace StorybookFarm.Gorge
         private static string Said(string name) { var a = GorgeClient.Arg(name); return string.IsNullOrEmpty(a) || a[0] == '-' ? null : a; }
         private void Check(bool ok, string what) { if (!ok) _wrong++; Debug.Log($"[Gorge] {(ok ? "ok" : "WRONG")}: {what}"); }
 
+        private void Update() { GorgeCost.On = true; if (GorgeCost.Frame(Time.unscaledDeltaTime * 1000f, "fight")) _frames.Add(Time.unscaledDeltaTime); }
+        private void Rates(string when) { var s = _frames.OrderBy(v => v).ToArray(); _frames.Clear(); if (s.Length > 0) Debug.Log($"[Gorge] {when}: {s.Length} frames, middle {1f / s[s.Length / 2]:0} fps, slow twentieth {1f / s[s.Length * 95 / 100]:0} fps, vsync {QualitySettings.vSyncCount}, focus {Application.isFocused}"); }
+
         private IEnumerator Start()
         {
             yield return new WaitForSecondsRealtime(3f); _client = FindAnyObjectByType<GorgeClient>(); var game = _client.Link.Game; var me = game.Find(_client.Link.Me); _folder = GorgeClient.Arg("-gorgePictures"); if (_folder != null) Directory.CreateDirectory(_folder);
             var kind = Said("-gorgeFight") ?? GorgeGame.Thief; if (!game.Knows(kind)) { Check(false, "nobody has written the foe " + kind); Application.Quit(1); yield break; }
             var home = game.HomeOf(kind); var spot = Said("-gorgeAt") ?? game.Place.Spots.FirstOrDefault(s => (s.Kind == "phone" || s.Kind == "wake") && s.Level == home)?.Id ?? "phone1"; if (game.Place.Spot(spot) == null) { Check(false, "there is no place called " + spot); Application.Quit(1); yield break; }
             game.State.clock = 60f * (float.TryParse(Said("-gorgeHour"), out var hour) ? hour : 10f); me.body.mode = Mode.Walk; me.body.At = game.Place.Spot(spot).At; var limit = Time.unscaledTime + 30f; yield return new WaitForSecondsRealtime(1f); while (_client.Look.Stream != null && !_client.Look.Stream.Ready(game, me.body.At) && Time.unscaledTime < limit) yield return null; yield return new WaitForSecondsRealtime(2f);
+            // A window that nobody sees waits for a screen that does not draw, so the check does not wait for it.
+            _frames.Clear(); yield return new WaitForSecondsRealtime(3f); Rates("waiting for the screen"); QualitySettings.vSyncCount = 0; yield return new WaitForSecondsRealtime(1f); _frames.Clear(); yield return new WaitForSecondsRealtime(3f); Rates("not waiting"); _frames.Clear();
 
             // A keyboard and a mouse that belong to nobody, so that whoever sits here does not take part.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; foreach (var real in InputSystem.devices.ToArray()) InputSystem.DisableDevice(real); InputSystem.AddDevice<Keyboard>().MakeCurrent(); InputSystem.AddDevice<Mouse>().MakeCurrent();
@@ -40,7 +45,7 @@ namespace StorybookFarm.Gorge
                 if (_drill.Reaches) { _client.Puppet = null; yield return Haul(game, me); _client.Puppet = walks; }
                 yield return null;
             }
-            _client.Puppet = null; if (over && _drill.Trouble.Count == 0 && kind == GorgeGame.Thief) yield return Strokes(game, me, kind, game.Place.Spot(spot).At); Check(over, "the fight came to an end"); foreach (var t in _drill.Trouble) Check(false, t); foreach (var m in GorgeDrill.Moments) if (!_drill.Seen.Contains(m)) Check(false, "never came to: " + m);
+            Rates("the fight"); _client.Puppet = null; if (over && _drill.Trouble.Count == 0 && kind == GorgeGame.Thief) yield return Strokes(game, me, kind, game.Place.Spot(spot).At); Rates("the strokes"); foreach (var line in GorgeCost.Slowest(6)) Debug.Log("[Gorge] slow " + line); Check(over, "the fight came to an end"); foreach (var t in _drill.Trouble) Check(false, t); foreach (var m in GorgeDrill.Moments) if (!_drill.Seen.Contains(m)) Check(false, "never came to: " + m);
             if (GorgeRigs.Bodies.ContainsKey(kind)) Check(off < 1.5f, $"its own body stands where the rules say, at most {off:0.00} m off"); else Debug.Log($"[Gorge] {kind} has no body of its own yet and was drawn as the dark figure");
             Check(_drill.Trouble.Count == 0 && _drill.Part != null, $"{_drill.Part} was taken, caught after {_drill.Chased:0.0} s and pulled back in {_drill.Pulled:0.0} s"); Debug.Log($"[Gorge] the fight with {kind} at {spot}: {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 1);
         }
