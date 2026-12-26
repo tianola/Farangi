@@ -63,6 +63,30 @@ namespace StorybookFarm.Gorge
         }
 
         /// <summary>
+        /// Somebody has hold of the thread in its chest. drawn: 0 when they have just taken hold, 1 when the thing is all but out;
+        /// speed: metres a second it is coming out, below zero while the Gatherer wins it back.
+        /// </summary>
+        public static GathererStance Tugged(float drawn, float speed, float time)
+        {
+            var dug = Of("tug", 0f, false);
+            // hauled along: chest first, ribs prised open, one heel skidding and both hands on what is leaving it
+            var hauled = dug; hauled.Hips = V(0f, -.24f, -.12f); hauled.Lean = 32f; hauled.Neck = 6f; hauled.Nod = -30f; hauled.Tilt = 10f;
+            hauled.HandL = V(-.12f, .84f, .56f); hauled.HandR = V(.12f, .76f, .60f); hauled.FootL = FootL + V(-.06f, 0f, .46f); hauled.FootR = FootR + V(.07f, 0f, -.08f); hauled.Ribs = 76f; hauled.Claw = 62f; hauled.Swell = 1.3f;
+            var s = GathererStance.Mix(dug, hauled, Smooth(drawn));
+            var winning = Math.Clamp(-speed * 2f, 0f, 1f); s.Lean -= 12f * winning; s.Hips.Z -= .06f * winning; s.Ribs -= 14f * winning;
+            var strain = .35f + Math.Clamp(drawn, 0f, 1f); s.Hips.X += .016f * strain * MathF.Sin(time * 23f); s.Tilt += 6f * strain * MathF.Sin(time * 7.3f);
+            return s;
+        }
+
+        /// <summary>The thing has come out. It is thrown back, then folds over the place where it was. time: seconds since.</summary>
+        public static GathererStance Lost(float time)
+        {
+            var flung = Of("tug", 0f, false); flung.Hips = V(0f, -.04f, -.32f); flung.Lean = -26f; flung.Neck = -10f; flung.Nod = 22f; flung.HandL = V(-.76f, 1.34f, .02f); flung.HandR = V(.70f, 1.12f, -.10f); flung.FootL = FootL + V(-.08f, 0f, .24f); flung.Ribs = 96f; flung.Claw = -30f; flung.Swell = .8f;
+            var empty = flung; empty.Hips = V(0f, -.28f, -.14f); empty.Lean = 46f; empty.Neck = -24f; empty.Nod = -36f; empty.Tilt = -14f; empty.HandL = V(-.06f, .58f, .34f); empty.HandR = V(.07f, .54f, .36f); empty.FootL = FootL; empty.Ribs = 2f; empty.Claw = 54f; empty.Swell = .62f;
+            return GathererStance.Mix(flung, empty, Smooth((time - .3f) / .45f));
+        }
+
+        /// <summary>
         /// Puts the body into a look. walked: metres covered so far; speed: metres a second; beat: 0 to 1 within the pulse of the fight.
         /// Returns which of the four limbs carry weight, one bit each: left foot, left hand, right foot, right hand.
         /// </summary>

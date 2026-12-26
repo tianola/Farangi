@@ -86,10 +86,39 @@ namespace StorybookFarm.Gorge
             var moved = transform.position - _was; _was = transform.position; moved.y = 0f; var far = moved.magnitude;
             if (far > 3f) far = 0f; // it was put somewhere else, it did not run there
             _speed = Mathf.Lerp(_speed, far / step, 1f - Mathf.Exp(-10f * step)); _walked += far; _clock += step; _since += step;
-            if (act != _act) { _from = _act == null ? CastGatherer.Of(act, 0f, false) : _now; _act = act; _since = 0f; }
-            _now = GathererStance.Mix(_from, CastGatherer.Of(act, _since, _speed > .12f), Mathf.SmoothStep(0f, 1f, _since / .16f));
+            if (act != _act) { _from = _act == null ? CastGatherer.Of(act, 0f, false) : _now; _robbed = _act == "tug" && act == "miss"; _act = act; _since = 0f; }
+            var drawn = act == "tug" ? Mathf.InverseLerp(.2f, GorgeGame.TugLong, f.pull) : 0f;
+            var look = act == "tug" ? CastGatherer.Tugged(drawn, f.speed, _clock) : _robbed ? CastGatherer.Lost(_since) : CastGatherer.Of(act, _since, _speed > .12f);
+            _now = GathererStance.Mix(_from, look, Mathf.SmoothStep(0f, 1f, _since / .16f));
             CastGatherer.Pose(_pose, _now, _walked, _speed, beat, _clock);
             Apply();
+            Stolen(act == "tug" ? drawn : -1f);
+        }
+
+        private bool _robbed; private Transform _stolen; private Mesh _shard; private Material _shine;
+
+        // What it took shows between its ribs, comes out as far as it has been pulled, and flies off when it is lost.
+        private void Stolen(float drawn)
+        {
+            var heart = _rig["heart"]; var flying = _robbed && _since < .8f;
+            if (drawn < 0f && !flying) { if (_stolen != null) _stolen.gameObject.SetActive(false); return; }
+            if (_stolen == null && !Shard()) return;
+            var away = flying ? 1.1f + _since * 2.4f : .18f + .85f * drawn;
+            _stolen.gameObject.SetActive(true);
+            _stolen.position = _bones[heart].position + transform.forward * away + Vector3.up * (flying ? _since * (2.6f - 2f * _since) : .03f * Mathf.Sin(_clock * 11f));
+            _stolen.rotation = Quaternion.Euler(_clock * 140f, _clock * 230f, 0f);
+            _stolen.localScale = Vector3.one * (flying ? .11f * (1f - _since / .8f) : .05f + .06f * drawn);
+        }
+
+        private bool Shard()
+        {
+            var lit = Shader.Find("Rim/Glow"); if (lit == null) return false;
+            var tips = new[] { Vector3.up * 1.5f, Vector3.right, Vector3.forward, Vector3.left, Vector3.back, Vector3.down * 1.5f };
+            var faces = new[] { 0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 1, 4, 5, 1, 2, 5, 2, 3, 5, 3, 4, 5, 4, 1 };
+            var places = new Vector3[faces.Length]; var order = new int[faces.Length]; for (var i = 0; i < faces.Length; i++) { places[i] = tips[faces[i]]; order[i] = i; }
+            _shard = new Mesh { name = "Taken", vertices = places, triangles = order }; _shard.RecalculateNormals();
+            _shine = new Material(lit) { name = "Taken" }; _shine.SetColor("_Core", new Color(3f, 2.6f, 2f)); _shine.SetColor("_Rim", new Color(1f, .5f, .2f));
+            var o = new GameObject("Taken"); o.transform.SetParent(transform, false); o.AddComponent<MeshFilter>().sharedMesh = _shard; o.AddComponent<MeshRenderer>().sharedMaterial = _shine; _stolen = o.transform; return true;
         }
 
         private float _close, _grip;
@@ -114,6 +143,7 @@ namespace StorybookFarm.Gorge
 
         private void OnDestroy()
         {
+            if (_shard != null) { Destroy(_shard); Destroy(_shine); }
             var skin = GetComponent<SkinnedMeshRenderer>(); if (skin == null) return; Destroy(skin.sharedMesh); foreach (var m in skin.sharedMaterials) Destroy(m);
         }
     }

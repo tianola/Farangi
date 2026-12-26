@@ -36,3 +36,10 @@ The movement maths is in `S/Cast` (tested with dotnet), not `C/Cast`. There is n
 2. Steps 5 to 10 of `characters.md` 9 and the six magic deliverables.
 
 A portable Blender 4.5.18 exists at `E:\10-TOOLS-UTILITIES\farangi-tools\` (runs with `--background`); these scripts do not need it.
+
+## The Gatherer and the pull of the thread (2026-12-26)
+
+- `CastGatherer.Tugged(drawn, speed, time)`: chest hauled forward as `foe.pull` grows to `GorgeGame.TugLong`, braced back while `foe.speed` is below zero, trembling with the strain. `CastGatherer.Lost(time)`: thrown back, then folded over an empty chest.
+- `GorgeCastBody` plays Lost when the rules go from `tug` to `miss` (it was won). The stolen thing is a small lit shard ("Taken") that comes out between the ribs and flies off when lost.
+- Photos: `GorgeBuild.CastShots` writes cast-12-hauled.png and cast-12-lost.png. Not yet seen in a played fight (`-gorgeTug` player check).
+
