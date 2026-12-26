@@ -6,13 +6,15 @@ corner at the rim but are not fully sure of it, so rules, map, words and look ar
 | Part | Where | Knows |
 | --- | --- | --- |
 | Rules | `Shared/Runtime/Gorge/` | walking, climbing, breath, the price of going up, crops, food, parcels, finds, hoist, debt, sleep, story notes, saving. No Unity |
-| Map | `GorgeMap.cs` | every deck, climb, cable car, spot and turning street, in metres. The scene is made from it |
+| Map | `GorgeMap.cs`, `Levels/<Name>/` | every deck, slope, climb, cable car, spot and turning street, in metres. Each level adds its own part. The scenes are made from it |
 | Words | `GorgeText.cs` | everything the player reads, in Greek, by key |
 | Game client | `Client/Assets/Gorge/GorgeClient.cs`, `GorgeHud.cs` | input, camera, menus. Asks the rules, never decides |
 | Look | `GorgeLook.cs`, `Editor/` | parts by name (`shift/…`, `crop/…`, `find/…`, `player`), light by height and hour. Another style is another scene that fills the same names |
 | Solo or shared | `GorgeLink.cs` | `IGorgeLink`: `GorgeAlone` with a save on disk, `GorgeTogether` for a shared farm |
 | Host of shared farms | `Server/Gorge/`, `GorgeWire.cs`, `GorgeGuest.cs` | the same rules, run by the server for up to four |
 | Thumbs, detail | `GorgeTouch.cs`, `GorgeQuality.cs` | touch controls, and three levels of detail |
+
+How to build a level, and who owns which file: section 8 of `09-GORGE-PLAN.md`. What is finished in the base and what is not: `gorge-base-handover.md`.
 
 ## What can be done today
 
@@ -60,8 +62,8 @@ In the editor `GorgeGreen.Draw` has to be called before every single picture req
 
 ## Checking it
 
-`Art/Gorge/gorge.ps1` makes the scene and its pictures (`-Method Windows` builds the program). `Art/Gorge/play.ps1` plays the built
-program: `-Mode -gorgeHands` uses each thing with real key presses, `-Mode -gorgeDay -Style farmer|courier|explorer|diver|runner -Days n -Speed n [-Wish cut|tug]`
+`Art/Gorge/gorge.ps1` makes the scenes and their pictures (`-Method MakeLevel -Level rave` only one level, `-Method Windows` builds the program). `Art/Gorge/tests.ps1` runs the tests in the editor. `Art/Gorge/play.ps1` plays the built
+program: `-Mode -gorgeLevels` enters every level that has its own scene, looks for floors that are not drawn and works one handle of each kind, `-Mode -gorgeHands` uses each thing with real key presses, `-Mode -gorgeDay -Style farmer|courier|explorer|diver|runner -Days n -Speed n [-Wish cut|tug]`
 lives whole days (a diver goes as deep as is open; the wish is what it does with the rope), `-Mode -gorgeThumbs` plays by touching the glass. The sculpted hero, paper people and handset come from `Artifacts/rim-source` in the main checkout.
 
 Heavy tests (`Tests/Gorge`) run in the xunit collection `Gorge heavy`, apart from the rest: beside them the 408 timing test starves.

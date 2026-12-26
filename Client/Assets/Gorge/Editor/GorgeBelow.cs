@@ -117,7 +117,7 @@ namespace StorybookFarm.Gorge
         /// <summary>The solid things of the deep, one drawing for each word the map uses.</summary>
         public void Things(Pile p, int layer)
         {
-            foreach (var b in _place.Blocks.Where(b => GorgePlace.LayerAt(b.Y) == layer))
+            foreach (var b in _shown.Blocks.Where(b => GorgePlace.LayerAt(b.Y) == layer))
             {
                 var at = new Vector3(b.X, b.Y, b.Z); var q = Quaternion.Euler(0f, b.Yaw, 0f); if (b.Look == "trunk") Trunk(p, at, b.HalfX);
                 else if (b.Look == "crate") { p.Box("wood", at + Vector3.up * b.Tall * .5f, q, new Vector3(b.HalfX * 2f - .06f, b.Tall - .06f, b.HalfZ * 2f - .06f), 0f); foreach (var y in new[] { .06f, b.Tall - .06f }) foreach (var s in new[] { -1f, 1f }) { p.Box("wood#trim", at + Vector3.up * y + q * new Vector3(0f, 0f, s * (b.HalfZ - .03f)), q, new Vector3(b.HalfX * 2f, .12f, .08f), 0f); p.Box("wood#trim", at + Vector3.up * y + q * new Vector3(s * (b.HalfX - .03f), 0f, 0f), q, new Vector3(.08f, .12f, b.HalfZ * 2f), 0f); } if (b.HalfX > 1f) for (var i = 0; i < 4; i++) p.Lump("sack", at + q * new Vector3(R(-.7f, .7f) * b.HalfX, b.Tall + .14f, R(-.2f, .2f)), new Vector3(.6f, .34f, .42f), .2f, 0f); }
@@ -129,7 +129,7 @@ namespace StorybookFarm.Gorge
                 else if (b.Look == "roof") House(p, at + Vector3.down * 2.55f, b.Yaw, b.HalfX * 2f - .2f, b.HalfZ * 2f - .1f, 2.7f, 4.7f, false, false, 2);
                 else if (b.Look == "post") { p.Beam("silver", at, at + Vector3.up * 2.6f, .2f, .2f, 0f); Lantern(p, at + Vector3.up * 2.4f, Vector3.right, true, 1.2f); }
             }
-            foreach (var s in _place.Spots.Where(s => s.Layer == layer))
+            foreach (var s in _shown.Spots.Where(s => s.Layer == layer))
             {
                 var at = GorgeRock.V(s.At); if (s.Kind == "lever") { if (s.Id == "bell") { foreach (var x in new[] { -.55f, .55f }) p.Beam("silver", at + new Vector3(x, 0f, .3f), at + new Vector3(x * .8f, 2.3f, .3f), .13f, .13f, 0f); p.Beam("silver", at + new Vector3(-.65f, 2.25f, .3f), at + new Vector3(.65f, 2.25f, .3f), .13f, .15f, 0f); } else { p.Box("iron", at + new Vector3(0f, .16f, .25f), Quaternion.identity, new Vector3(.5f, .32f, .6f), 0f); p.Lump("iron", at + new Vector3(0f, .38f, .25f), new Vector3(.12f, .46f, .46f), 0f, 0f, 12); } }
                 else if (s.Id == "bottle") { p.Lump("glass", at + Vector3.up * .16f, new Vector3(.18f, .32f, .18f), 0f, 0f, 10); p.Tube("glass", new[] { at + Vector3.up * .28f, at + Vector3.up * .42f }, _ => .035f, 8); p.Pane("letter", at + Vector3.up * .15f, Quaternion.Euler(0f, 30f, 8f), .08f, .2f); }
@@ -150,7 +150,7 @@ namespace StorybookFarm.Gorge
 
         public IEnumerable<(string name, Pile pile)> Fill(int layer)
         {
-            Pile.Dice = new System.Random(300 + layer); UnityEngine.Random.InitState(300 + layer); var p = new Pile(); foreach (var d in _place.Decks) if (d.Layer == layer && d.Slope == 0f && d.Shift == null && (d.Look == "grid" || d.Look == "jetty" || d.Y < -58f && (d.Look == "rock" || d.Look == "stage"))) Props(p, d); if (layer == 2) { yield return ("Left behind", p); yield break; } Things(p, layer); yield return ("Things " + layer, p); if (layer == 3) foreach (var x in Ceiling()) yield return x; if (layer == 4) foreach (var x in Loft()) yield return x; if (layer == 5) yield return ("Drowned town", Drowned()); if (layer == 6) yield return ("The other ground", Ground());
+            Pile.Dice = new System.Random(300 + layer); UnityEngine.Random.InitState(300 + layer); var p = new Pile(); foreach (var d in _shown.Decks) if (d.Layer == layer && d.Slope == 0f && d.Shift == null && (d.Look == "grid" || d.Look == "jetty" || d.Y < -58f && (d.Look == "rock" || d.Look == "stage"))) Props(p, d); if (layer == 2) { yield return ("Left behind", p); yield break; } Things(p, layer); yield return ("Things " + layer, p); if (layer == 3) foreach (var x in Ceiling()) yield return x; if (layer == 4) foreach (var x in Loft()) yield return x; if (layer == 5) yield return ("Drowned town", Drowned()); if (layer == 6) yield return ("The other ground", Ground());
         }
 
         // Boughs as thick as houses, from one cliff to the other. Everything in the forest hangs from them.

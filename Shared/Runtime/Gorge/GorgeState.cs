@@ -29,7 +29,7 @@ namespace StorybookFarm.Gorge
 
     public static class Mode
     {
-        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air";
+        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led"; // Led: a level moves this body, see GorgeLevel.Lead
     }
 
     /// <summary>Where a body is and what it has left. The client predicts its own copy with the same code.</summary>
@@ -37,15 +37,19 @@ namespace StorybookFarm.Gorge
     public sealed class Body
     {
         public float x, y, z, yaw;
-        public string mode = Mode.Walk, on;   // on: the climb or the car
+        public string mode = Mode.Walk, on;   // on: the climb, the car or the mechanism
         public float along;                   // metres up from the foot of the climb
         public bool slipping; public float slid;
         public float breath = 100f, strain, warm; public bool loose, coat, knots; // loose: nothing pulls from below any more. coat: feathers in the lining. knots: somebody showed them how to hold a rope
         public P3 leap; public float top, rise, vx, vz; public bool open; // in the air: where they leapt, how high they were, how fast they go, and whether the cloth is open
+        public int pose, flow; public float swing, dazed; public bool raised; // pose: 1 dances, 2 sits. flow: blows in a row that fell on the beat. swing: what is left of a blow. dazed: does not move yet. raised: the lamp is held up
+        public float hx, hy, reach, lx, ly, lreach; public bool loosed, left; // the hands on a mechanism, right and left: beside and above the chest, and how high they were a tick ago. loosed: the right one is open. left: the left one is closed
+        public float even; // the height the ears and the blood are used to. It follows slowly, see GorgeToll
+        [NonSerialized] public float pace = 1f; // what the ground of a level does to the feet, asked again before every step
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; loss = (float[])b.loss.Clone(); }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
     }
 
@@ -61,7 +65,11 @@ namespace StorybookFarm.Gorge
         public int ack;             // the last input that was used
         public float deepest;       // the lowest height ever reached
         public List<string> read = new List<string>();
+        public string high, camp; public float left; public bool after, twin; public List<Stack> kept = new List<Stack>(); // what they took and for how long, the tent they sleep in, whether last night still hangs on them, and whether something else wears their face and what it carries
+        public string level, rest; public int far; // the level they are in, the refuge they wake up in (null is the bed at home), and the deepest level they have stood in
+        [NonSerialized] public float since; // seconds on the other side of a border
         [NonSerialized] public bool here; // in the game right now
+        [NonSerialized] public float safe, lit, next; // seconds: left alone, lamp held up, until the next thing that is not there
         [NonSerialized] public float hush; // seconds until they can whistle again
     }
 
@@ -99,7 +107,9 @@ namespace StorybookFarm.Gorge
         public List<ParcelState> parcels = new List<ParcelState>();
         public List<PersonState> people = new List<PersonState>();
         public List<ShiftState> shifts = new List<ShiftState>();
-        public List<VoiceState> voices = new List<VoiceState>(); public DoubleState other = new DoubleState(); public HuntState hunt = new HuntState();
+        public List<VoiceState> voices = new List<VoiceState>(); public DoubleState other = new DoubleState(); public HuntState hunt = new HuntState(); public List<FoeState> foes = new List<FoeState>(); public RaveState rave = new RaveState();
+        public List<GripState> grips = new List<GripState>(); public List<MarkState> marks = new List<MarkState>(); public List<GorgeTape> tapes = new List<GorgeTape>(); public List<DeedState> deeds = new List<DeedState>(), before = new List<DeedState>(); // before: what was done yesterday
+         [NonSerialized] public List<MoverState> movers = new List<MoverState>(); // for the levels: what is turned by hand, what they remember, what they move about
         public List<string> flags = new List<string>();
         public List<string> notes = new List<string>();
         public List<PlayerState> players = new List<PlayerState>();
@@ -121,7 +131,9 @@ namespace StorybookFarm.Gorge
         public int seq;
         public float mx, mz;   // wanted direction on the ground, at most 1 long
         public float up;       // on a rope or ladder: 1 up, -1 down
-        public bool run, jump; // jump: pressed during this tick. In the air it opens and folds the cloth
+        public bool run, jump, raise, strike; // jump and strike: pressed during this tick. In the air a jump opens and folds the cloth
+        public float at;       // the clock at the moment of the blow, so that a long line to the host does not spoil the beat
+        public float hx, hy, lx, ly; public bool loosed, left; // where the right and the left hand on a mechanism want to be, at most 1 from the middle. The right one holds unless loosed, the left one only when asked
         public float yaw, pitch; // where the eyes look; decides what counts as seen
     }
 

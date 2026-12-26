@@ -14,10 +14,10 @@ namespace StorybookFarm.Gorge
     /// Plays the built game without a person. -gorgeDay farmer|courier|explorer|diver lives whole days ([-gorgeDays n] [-gorgeSpeed n] [-gorgeWish cut|tug]);
     /// -gorgeFriend name -gorgeServer address -gorgeCode file [-gorgeFound] lives a day on a shared farm (Art/Gorge/friends.ps1);
     /// -gorgeThumbs does it by touching the glass;
-    /// -gorgeHands walks to each thing and uses it with real key presses. Both take [-gorgePictures folder].
+    /// -gorgeHands walks to each thing and uses it with real key presses. -gorgeLevels: see GorgePlayerLevels. All take [-gorgePictures folder].
     /// </summary>
     [DefaultExecutionOrder(-1000)] // closes the frame before anything of the next one is counted
-    public sealed class GorgePlayer : MonoBehaviour
+    public sealed partial class GorgePlayer : MonoBehaviour
     {
         private GorgeClient _client; private string _folder; private int _wrong, _shots; private readonly List<float> _frames = new List<float>(); private IEnumerator<GorgeInput> _walk; private GorgeBot _bot; private float _took; private string _scene; private int _under, _looked, _rode, _adrift;
         private GorgeGame Game => _client.Link.Game; private PlayerState Me => Game.Find(_client.Link.Me); private GorgeState State => Game.State;
@@ -25,13 +25,13 @@ namespace StorybookFarm.Gorge
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
-            if (!GorgeClient.Has("-gorgeDay") && !GorgeClient.Has("-gorgeHands") && !GorgeClient.Has("-gorgeFriend") && !GorgeClient.Has("-gorgeThumbs")) return; var c = FindAnyObjectByType<GorgeClient>(); if (c == null) return; var p = c.gameObject.AddComponent<GorgePlayer>(); p._client = c; p._folder = GorgeClient.Arg("-gorgePictures"); if (p._folder != null) Directory.CreateDirectory(p._folder);
+            if (!GorgeClient.Has("-gorgeDay") && !GorgeClient.Has("-gorgeHands") && !GorgeClient.Has("-gorgeFriend") && !GorgeClient.Has("-gorgeThumbs") && !GorgeClient.Has("-gorgeLevels")) return; var c = FindAnyObjectByType<GorgeClient>(); if (c == null) return; var p = c.gameObject.AddComponent<GorgePlayer>(); p._client = c; p._folder = GorgeClient.Arg("-gorgePictures"); if (p._folder != null) Directory.CreateDirectory(p._folder);
         }
 
         // Looking for a way through the whole gorge takes the automatic player up to a tenth of a second. A person does that with their own head, so those frames are not the game's.
         private static bool Thinks(IEnumerator<GorgeInput> plan) { var began = Time.realtimeSinceStartupAsDouble; var more = plan.MoveNext(); if (Time.realtimeSinceStartupAsDouble - began > .003) GorgeCost.Own(); return more; }
         private void Check(bool ok, string what) { Debug.Log($"[Gorge] {(ok ? "ok" : "WRONG")} {what}"); if (!ok) _wrong++; }
-        private IEnumerator Start() { QualitySettings.vSyncCount = 0; while (_client == null) yield return null; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier, Wish = GorgeClient.Arg("-gorgeWish") }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
+        private IEnumerator Start() { QualitySettings.vSyncCount = 0; while (_client == null) yield return null; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier, Wish = GorgeClient.Arg("-gorgeWish") }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : GorgeClient.Has("-gorgeLevels") ? Levels() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
 
         private void Update() { if (Time.unscaledTime < 4f) return; GorgeCost.On = true; if (GorgeCost.Frame(Time.unscaledDeltaTime * 1000f, Scene())) _frames.Add(Time.unscaledDeltaTime); }
         private void Rates() { var s = _frames.OrderBy(v => v).ToArray(); if (s.Length > 20) Debug.Log($"[Gorge] {s.Length} frames, middle {1f / s[s.Length / 2]:0} fps, slow twentieth {1f / s[s.Length * 95 / 100]:0} fps, slow hundredth {1f / s[s.Length * 99 / 100]:0} fps, slowest {s[^1] * 1000f:0} ms, {Screen.width}x{Screen.height}, drawn at {((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline).renderScale:0.00}, {System.GC.CollectionCount(0)} sweeps"); foreach (var w in GorgeCost.Slowest(24).Concat(GorgeCost.Clocked(24))) Debug.Log("[Gorge] slow " + w); }
@@ -91,6 +91,8 @@ namespace StorybookFarm.Gorge
             yield return Tap(_client.Touch.Spot("Σφύρα")); Check(Me.hush > 0f, "a button whistles"); Finger(9, _client.Touch.Spot("Πήδα"), UnityEngine.InputSystem.TouchPhase.Began); yield return new WaitForSecondsRealtime(.2f); Check(Me.body.mode == Mode.Air, "a button leaps"); yield return Picture("thumbleap"); Finger(9, _client.Touch.Spot("Πήδα"), UnityEngine.InputSystem.TouchPhase.Ended); yield return new WaitForSecondsRealtime(1.2f); Check(Me.body.mode == Mode.Walk, "and lands");
             yield return Go("basket"); yield return Tap(_client.Touch.Spot("Use")); Check(_client.Hud.Reading, "a note opens"); yield return Tap(new Vector2(w * .5f, h * .5f)); Check(!_client.Hud.Reading, "a touch folds it"); yield return Tap(_client.Touch.Spot("Μενού")); Check(_client.Paused, "the menu opens"); yield return Picture("menu"); yield return Tap(_client.Hud.RowAt(0)); Check(_client.Hud.Open && _client.Hud.Title == "Παρέα", "the row of friends opens"); yield return Picture("company"); _client.Hud.Close();
             var climb = Game.Place.Climbs.Where(c => c.Kind != "rope" && Game.Ground.There(c.Shift, c.Variant)).OrderByDescending(c => c.Head.y).First(); Me.body.At = climb.Head; yield return new WaitForSecondsRealtime(.6f); Check(_client.Offer?.Verb == "climb", $"the ladder offers {_client.Offer?.Verb}"); yield return Tap(_client.Touch.Spot("Use")); var y = Me.body.y; yield return Drag(1, left, left + Vector2.down * h * .08f, 1f); Check(Me.body.mode == Mode.Climb && y - Me.body.y > .8f, $"the left thumb climbs down, {y - Me.body.y:0.0} m"); yield return Picture("climbs");
+            Check(!_client.Touch.Shows("Χτύπα"), "nobody to strike, no button for it"); var hall = Game.Place.Decks.First(d => d.Level == "rave" && d.Id == "hall"); var stand = hall.World(0f, -hall.HalfZ * .55f); Me.body.mode = Mode.Walk; Me.body.on = null; Me.body.At = new P3(stand.x, hall.Y, stand.z); Me.body.breath = 100f; _client.Yaw = 0f; yield return new WaitForSecondsRealtime(2.5f);
+            var thief = new FoeState { id = 999, kind = GorgeGame.Thief, at = Me.body.At + new P3(0f, 0f, 1.7f), to = Me.body.At, of = Me.key, life = 1 }; State.foes.Add(thief); yield return new WaitForSecondsRealtime(.12f); Check(_client.Touch.Shows("Χτύπα"), "somebody comes, and the button is there"); yield return Picture("strike"); yield return Tap(_client.Touch.Spot("Χτύπα")); Check(!State.foes.Contains(thief) || thief.act == "gone" || thief.act == "hurt", "the button strikes, and it is " + (State.foes.Contains(thief) ? thief.act : "gone"));
         }
 
         // ---- the same hands as a person ----
