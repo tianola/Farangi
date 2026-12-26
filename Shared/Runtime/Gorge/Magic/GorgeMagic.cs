@@ -9,6 +9,7 @@ namespace StorybookFarm.Gorge
     {
         public const float SoundPace = 14f, Held = .35f; // metres a second; the breath a hidden thing takes before it answers
         public readonly GorgeRipples Ripples;
+        public readonly GorgeThreads Threads = new GorgeThreads();
         private readonly Dictionary<string, P3> _whistled = new Dictionary<string, P3>();
 
         public GorgeMagic(int room = GorgeRipples.Full) => Ripples = new GorgeRipples(room);
@@ -25,6 +26,7 @@ namespace StorybookFarm.Gorge
                     // It answers when the whistle has reached it, so the distance is something one hears and sees.
                     var there = e.who != null && _whistled.TryGetValue(e.who, out var from) ? (e.at - from).Length / SoundPace : 0f;
                     Send(e.at, now + there + Held, SoundPace, .8f, GorgeGame.WhistleFar, GorgeMatter.Sound, true);
+                    Threads.Answered(e.at, now + there + Held); // the thread of what answered lights when the sound arrives there
                     break;
                 case "voice": Send(e.at, now, SoundPace, .5f, 16f, GorgeMatter.Sound, false); break;
                 case "loud": Send(e.at, now, SoundPace, .45f, 12f, GorgeMatter.Sound, e.who != null); break;
