@@ -1,6 +1,6 @@
 # Rust: handoff
 
-**In progress (2026-12-26). Claude goes on with this piece; Codex reached its limit and did not touch it.** `farangi/main` (4f4d9b8) is merged here. The CI fix below is confirmed and in `main` as 4f4d9b8. The user allows each piece to go to `farangi/main` by itself once its checks pass (2026-12-26). Now: the second check of the desk in the built game ("Next"), then this branch goes to `main`.
+**In progress (2026-12-26). Claude goes on with this piece; Codex reached its limit and did not touch it.** `farangi/main` (de1c32d) is merged here. The CI fix below is confirmed and in `main` as 4f4d9b8. The user allows each piece to go to `farangi/main` by itself once its checks pass (2026-12-26). Now: the second check of the desk in the built game ("Next"), then this branch goes to `main`.
 
 Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (private). Plan, decisions and measurements: [rust.md](rust.md).
 
@@ -8,7 +8,7 @@ Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (
 
 - Done: freetekno music in Rust (`Native/crates/gorge_core/src/music.rs`), live sound desk (`desk.rs`), C# side with a fallback (`Shared/Runtime/Native`), tests (`Tests/Native`), CI on Windows and Linux (`native.yml`, passes).
 - In the game: `Client/Assets/Gorge/Desk/` (own assembly). `HallDesk` joins `GorgeLook` as a `GorgeLevelView`, makes the eight layers beside the game while the hall loads, and plays them through `SoundDesk` on the clock of the farm. `DeskVoice` is the sound thread and counts late pieces. The library is in `Shared/Runtime/Native/Plugins/x86_64/`. First run in the built game, 60 s with Rust (2026-12-26): 2812 pieces of 1024 frames, 0 late, mean 0.176 ms, worst 1.307 ms of 21.3; on 0.59 s after arriving. It was far too quiet (loudest sample 0.05), see the next line. The run with C# closed after a few seconds for a reason not found, so there is no comparison in the game yet.
-- `Realm.Weight` is 0.05 on the floor of the hall, because the realm of `RaveLevel` begins a metre under the floor and fades in over 10 m from there too. `HallDesk.Deep` leaves the floor out. `GorgeAudio` (sounds) and `GorgeLook.Within` (light, base) use the same weight; both owners were told, with `Low.y = -83` in `RaveLevel` as the proposal.
+- The cause was `Realm.Weight`, 0.05 on the floor of the hall because it faded in from below too. The base fixed it for everybody in de1c32d; `HallDesk` uses `Weight` as it is.
 - It reads recorded layers from `Resources/GorgeSound/Levels/rave/` when they are there and `DecompressOnLoad`, else it works them out.
 - Agreed with the sounds piece (`sound/own-sounds`): their `GorgeAudio.Hall(...)` plays the same layers. Whoever reaches `main` second takes `Hall` and `_stems` out and checks that the layers are heard once.
 - CI: the test that made `ci.yml` fail at random runs alone now. Two full CI runs still have to confirm it. See below.

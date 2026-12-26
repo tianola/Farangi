@@ -37,7 +37,7 @@ namespace StorybookFarm.Gorge
         public override void Show(Vector3 at, float step)
         {
             if (_changed) { _changed = false; if (AudioSettings.outputSampleRate != _rate) Away(); else if (_desk != null) Voice.Play(_desk, _rate); }
-            var near = 0f; foreach (var r in Game.Place.Realms) if (r.Level.Id == Hall) near = Mathf.Max(near, Deep(r, at));
+            var p = new P3(at.x, at.y, at.z); var near = 0f; foreach (var r in Game.Place.Realms) if (r.Level.Id == Hall) near = Mathf.Max(near, r.Weight(p));
             if (near <= 0f && _client.Look.Stream != null && _client.Look.Stream.View(Hall) == null) { Away(); return; }
             if (_desk == null) { Make(); return; }
 
@@ -47,9 +47,6 @@ namespace StorybookFarm.Gorge
             GorgeMusic.Levels(Game.BarNow, _mix); if (Game.MixNow != null) GorgeMusic.Mixed(Game.MixNow, _mix);
             var knobs = new DeskKnobs { Tone = Tone, Delay = Delay, Left = Left, Right = Right }; if (runs && !Game.Quiet) for (var i = 0; i < SoundDesk.Loops; i++) knobs[i] = _mix[i] * near * Loud; _desk.Turn(knobs);
         }
-
-        // Realm.Weight fades in from the lower border too, and people stand a metre above it. A floor is no way out, so it does not count here.
-        private static float Deep(Realm r, Vector3 at) => at.y < r.Low.y ? 0f : r.Weight(new P3(at.x, Mathf.Max(at.y, r.Low.y + r.Soft), at.z));
 
         // A recorded layer is used when there is one that can be read, else the layer is worked out. Either way beside the game, so no picture waits for it.
         private void Make()
