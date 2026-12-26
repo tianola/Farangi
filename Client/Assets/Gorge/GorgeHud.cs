@@ -15,7 +15,7 @@ namespace StorybookFarm.Gorge
     {
         private static readonly Color Bone = new Color(.94f, .93f, .84f), Quiet = new Color(.72f, .76f, .72f), Red = new Color(1f, .42f, .36f), Night = new Color(.015f, .045f, .055f, .93f), Lit = new Color(.10f, .20f, .21f, 1f);
         public Font Font; public bool Open => _panel.gameObject.activeSelf; public bool Reading => _paper.gameObject.activeSelf; public string Line => _line.text; public string HintText => _hint.text; public Rect Safe => Screen.safeArea;
-        private RectTransform _root, _panel, _rows, _paper; private Text _day, _due, _hint, _line, _title, _under, _note, _noteEnd; private CanvasGroup _hintGroup, _lineGroup; private Image _breath, _breathBack, _shade; private float _until; private string _want; private readonly Queue<(string, float)> _lines = new Queue<(string, float)>(); private readonly List<GameObject> _made = new List<GameObject>(); private Action _close; private ScrollRect _scroll;
+        private RectTransform _root, _panel, _rows, _paper; private Text _day, _due, _hint, _line, _title, _under, _note, _noteEnd; private Text _sign, _signUnder; private CanvasGroup _hintGroup, _lineGroup, _signGroup; private float _signFrom = -99f; private Image _breath, _breathBack, _shade; private float _until; private string _want; private readonly Queue<(string, float)> _lines = new Queue<(string, float)>(); private readonly List<GameObject> _made = new List<GameObject>(); private Action _close; private ScrollRect _scroll;
 
         private void Awake()
         {
@@ -24,6 +24,7 @@ namespace StorybookFarm.Gorge
             _shade = Box("Shade", (RectTransform)c.transform, Color.clear); Fill(_shade.rectTransform); _root = new GameObject("Inside", typeof(RectTransform)).GetComponent<RectTransform>(); _root.SetParent(c.transform, false); Fill(_root);
             _day = Words("Day", _root, new Vector2(0f, 1f), new Vector2(44f, -34f), new Vector2(900f, 50f), 34, TextAnchor.UpperLeft, Bone); _due = Words("Due", _root, new Vector2(0f, 1f), new Vector2(44f, -78f), new Vector2(900f, 44f), 28, TextAnchor.UpperLeft, Quiet);
             _hint = Words("Hint", _root, new Vector2(.5f, 0f), new Vector2(0f, 120f), new Vector2(1300f, 60f), 34, TextAnchor.LowerCenter, Bone); _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>(); _hintGroup.alpha = 0f; _line = Words("Line", _root, new Vector2(.5f, 0f), new Vector2(0f, 205f), new Vector2(1400f, 220f), 38, TextAnchor.LowerCenter, Bone); _lineGroup = _line.gameObject.AddComponent<CanvasGroup>(); _lineGroup.alpha = 0f;
+            _sign = Words("Level", _root, new Vector2(.5f, 1f), new Vector2(0f, -190f), new Vector2(1500f, 110f), 84, TextAnchor.UpperCenter, Bone); _signUnder = Words("First words", _sign.rectTransform, new Vector2(.5f, 0f), new Vector2(0f, -72f), new Vector2(1300f, 60f), 34, TextAnchor.UpperCenter, Quiet); _signGroup = _sign.gameObject.AddComponent<CanvasGroup>(); _signGroup.alpha = 0f;
             _breathBack = Box("Breath behind", _root, new Color(0f, 0f, 0f, .45f)); At(_breathBack.rectTransform, new Vector2(.5f, 0f), new Vector2(0f, 92f), new Vector2(320f, 6f)); _breath = Box("Breath", _breathBack.rectTransform, Bone); At(_breath.rectTransform, new Vector2(0f, .5f), Vector2.zero, new Vector2(320f, 6f));
             _panel = Box("List", _root, Night, true).rectTransform; At(_panel, new Vector2(.5f, .5f), Vector2.zero, new Vector2(900f, 860f)); _title = Words("Title", _panel, new Vector2(0f, 1f), new Vector2(44f, -34f), new Vector2(812f, 56f), 42, TextAnchor.UpperLeft, Bone); _under = Words("Under", _panel, new Vector2(0f, 1f), new Vector2(44f, -92f), new Vector2(812f, 72f), 28, TextAnchor.UpperLeft, Quiet);
             var hole = Box("Hole", _panel, new Color(0f, 0f, 0f, .01f), true); At(hole.rectTransform, new Vector2(.5f, 0f), new Vector2(0f, 26f), new Vector2(852f, 660f)); hole.gameObject.AddComponent<RectMask2D>(); _rows = new GameObject("Rows", typeof(RectTransform)).GetComponent<RectTransform>(); _rows.SetParent(hole.transform, false); _rows.anchorMin = new Vector2(0f, 1f); _rows.anchorMax = Vector2.one; _rows.pivot = new Vector2(.5f, 1f); _rows.sizeDelta = Vector2.zero; _scroll = hole.gameObject.AddComponent<ScrollRect>(); _scroll.content = _rows; _scroll.horizontal = false; _scroll.movementType = ScrollRect.MovementType.Clamped; _scroll.scrollSensitivity = 40f; _panel.gameObject.SetActive(false);
@@ -44,6 +45,9 @@ namespace StorybookFarm.Gorge
         public void Day(string day, string due, bool urgent) { if (_day.text != day) _day.text = day; if (_due.text != due) _due.text = due; _due.color = urgent ? Red : Quiet; }
         public void Hint(string words) => _want = words;
         public void Say(string words, float seconds = 4f, bool now = false) { if (now) { _lines.Clear(); _until = 0f; _lineGroup.alpha = 0f; } if (string.IsNullOrEmpty(words) || _lineGroup.alpha > .5f && _line.text == words && Time.unscaledTime < _until) return; if (_lines.Count < 4) _lines.Enqueue((words, seconds)); }
+        /// <summary>The name of the level somebody has just come into, and the first time a line under it.</summary>
+        public void Sign(string name, string under) { _sign.text = name; _signUnder.text = under ?? ""; _signFrom = Time.unscaledTime; }
+        public string SignText => _signGroup.alpha > .2f ? _sign.text : null;
         public void Breath(float share, bool show) { var on = show && !Open && !Reading; if (_breathBack.gameObject.activeSelf != on) _breathBack.gameObject.SetActive(on); if (on) { _breath.rectTransform.sizeDelta = new Vector2(320f * Mathf.Clamp01(share), 6f); _breath.color = share < .22f ? Red : Bone; } }
 
         public void List(string title, string under, List<PanelRow> rows, Action close)
@@ -81,6 +85,7 @@ namespace StorybookFarm.Gorge
 
         private void Update()
         {
+            var since = Time.unscaledTime - _signFrom; var lasts = _signUnder.text.Length > 0 ? 6f : 3.6f; _signGroup.alpha = Open || Reading ? 0f : Mathf.Clamp01(since / .9f) * Mathf.Clamp01((lasts - since) / 1.2f);
             var safe = Screen.safeArea; _root.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height); _root.anchorMax = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
             var d = Time.unscaledDeltaTime; var want = Open || Reading ? null : _want; if (want != null && (_hintGroup.alpha <= .01f || _hint.text.Length == 0)) _hint.text = want; else if (want != null && _hint.text != want) { _hint.text = want; } _hintGroup.alpha = Mathf.MoveTowards(_hintGroup.alpha, want != null ? 1f : 0f, d * 6f);
             if (Time.unscaledTime > _until && _lineGroup.alpha <= .01f && _lines.Count > 0) { var (words, seconds) = _lines.Dequeue(); _line.text = words; _until = Time.unscaledTime + seconds; } _lineGroup.alpha = Mathf.MoveTowards(_lineGroup.alpha, Time.unscaledTime < _until && !Open && !Reading ? 1f : 0f, d * 4f);

@@ -11,13 +11,13 @@ namespace StorybookFarm.Gorge
         private readonly List<P3> _trail = new List<P3>(); private readonly Dictionary<string, string> _choice = new Dictionary<string, string>();
 
         /// <summary>"cut", "tug", or null while the rope still hangs as it was.</summary>
-        public string Ending => State.Has("end." + Cut) ? Cut : State.Has("end." + Tug) ? Tug : null;
-        public bool Open(string car) { var c = Place.Car(car); return c != null && (!c.Opened || State.Has("on." + car)); }
+        public string Ending => State.Has("end.", Cut) ? Cut : State.Has("end.", Tug) ? Tug : null;
+        public bool Open(string car) { var c = Place.Car(car); return c != null && Unlocked(c.Gate) && (!c.Opened || State.Has("on.", car)); }
 
-        private static string Shut(string car) => GorgeText.Has("no.still." + car) ? "no.still." + car : "no.carStill";
+        private string Shut(string car) => Place.Car(car) is { } c && !Unlocked(c.Gate) ? Locked(c.Gate) : GorgeText.Has("no.still." + car) ? "no.still." + car : "no.carStill";
 
         // The deep is not walked in one day. What somebody saw or touched there is ready the next morning, as if a crew worked at night.
-        private void Seen() { if (!State.Has("backstage") && Here.Any(p => GorgePlace.LayerAt(p.body.y) == 4)) State.Flag("backstage"); }
+        private void Seen() { if (!State.Has("backstage") && Here.Any(p => Place.LayerAt(p.body.At) == 4)) State.Flag("backstage"); }
 
         private GorgeReply Lever(PlayerState p, string target)
         {
@@ -36,7 +36,7 @@ namespace StorybookFarm.Gorge
             {
                 if (v.quiet) continue; var at = Place.Spot(v.id).At; PlayerState near = null; var least = VoiceFar; foreach (var p in State.players) { if (!p.here || p.body.mode == Mode.Sleep) continue; var far = (p.body.At - at).Length; if (far < least) { least = far; near = p; } }
                 if (near == null) { v.near = 0f; v.wait = MathF.Min(v.wait, 2f); continue; } v.wait -= Tick; if (v.wait <= 0f) { v.wait = VoiceEvery; Tell("voice", near, at, "voice." + State.Roll(Lines)); }
-                v.near = least < VoiceClose ? v.near + Tick : 0f; if (v.near < VoicePatience) continue; v.quiet = true; near.body.loss[Sense.Sound] = MathF.Min(1f, near.body.loss[Sense.Sound] + .2f); Revision++; Tell("mimicked", near, at);
+                v.near = least < VoiceClose ? v.near + Tick : 0f; if (v.near < VoicePatience * (Met(Lamper) ? 2f : 1f)) continue; v.quiet = true; near.body.loss[Sense.Sound] = MathF.Min(1f, near.body.loss[Sense.Sound] + .2f); Revision++; Tell("mimicked", near, at);
             }
         }
 
@@ -51,10 +51,10 @@ namespace StorybookFarm.Gorge
         // It walks in somebody's steps, slowly and always. Standing still lets it come.
         private void Other()
         {
-            var o = State.other; if (Ending == Cut || o.met == State.day) { Gone(o); return; } bool Out(PlayerState p) => p != null && p.here && p.body.mode != Mode.Sleep && GorgePlace.LayerAt(p.body.y) == 5;
+            var o = State.other; if (Ending == Cut || o.met == State.day) { Gone(o); return; } bool Out(PlayerState p) => p != null && p.here && p.body.mode != Mode.Sleep && Place.LayerAt(p.body.At) == 5;
             var who = Find(o.of); if (!Out(who)) { Gone(o); who = State.players.FirstOrDefault(Out); if (who == null) return; o.of = who.key; }
             var b = who.body; if (_trail.Count == 0 || (_trail[_trail.Count - 1] - b.At).Length > .35f) _trail.Add(b.At); if (!o.on) { if (_trail.Count < Head) return; o.on = true; o.at = _trail[0]; _trail.RemoveAt(0); Tell("other", who, o.at); }
-            Follow(_trail, ref o.at, ref o.yaw, OtherPace);
+            Follow(_trail, ref o.at, ref o.yaw, OtherPace * (Met(Lamper) ? .7f : 1f));
             if (b.mode != Mode.Walk || (b.At - o.at).Length > 1.1f) return;
             var best = who.basket.Where(s => GorgeItems.Of(s.id)?.Kind == "find" && s.id != Lamp).OrderByDescending(s => GorgeItems.Of(s.id).Price).FirstOrDefault(); if (best != null) { GorgeItems.Add(o.kept, best.id); GorgeItems.Add(who.basket, best.id, -1); }
             b.loss[Sense.Faces] = MathF.Min(1f, b.loss[Sense.Faces] + .25f); o.met = State.day; Tell(best == null ? "met" : "metTook", who, o.at, best?.id); Gone(o); Revision++;
@@ -67,14 +67,14 @@ namespace StorybookFarm.Gorge
         private GorgeReply End(PlayerState p, GorgeAct a, string how)
         {
             if (At(p, a.target, "rope") == null) return GorgeReply.No("no.far"); if (Ending != null) return GorgeReply.No("no.ended"); _choice[p.key] = how;
-            foreach (var o in Here) if (GorgePlace.LayerAt(o.body.y) == 6 && (!_choice.TryGetValue(o.key, out var wish) || wish != how)) return GorgeReply.Yes("yes.waitChoice");
+            foreach (var o in Here) if (Place.LayerAt(o.body.At) == 6 && (!_choice.TryGetValue(o.key, out var wish) || wish != how)) return GorgeReply.Yes("yes.waitChoice");
             _choice.Clear(); State.Flag("end." + how); foreach (var o in Here) o.fed = true; Tell("end", null, p.body.At, how); NextDay(); return GorgeReply.Yes();
         }
 
         // Before the new day: what the other one carried up is in the chest, and a lamp brought home is hung in the window.
         private void Overnight()
         {
-            if (State.Has("backstage")) State.Flag("on.moon"); if (State.Has("rung")) State.Flag("on.boat3"); var o = State.other; if (o.kept.Count > 0) { foreach (var s in o.kept) GorgeItems.Add(State.chest, s.id, s.n); o.kept.Clear(); State.Flag("doubled"); } Gone(o); _choice.Clear();
+            if (State.Has("rung")) State.Flag("on.boat3"); var o = State.other; if (o.kept.Count > 0) { foreach (var s in o.kept) GorgeItems.Add(State.chest, s.id, s.n); o.kept.Clear(); State.Flag("doubled"); } Gone(o); _choice.Clear(); NamesOvernight();
             var found = GorgeItems.Count(State.chest, Lamp) > 0; GorgeItems.Add(State.chest, Lamp, -GorgeItems.Count(State.chest, Lamp)); foreach (var p in Here) { var n = GorgeItems.Count(p.basket, Lamp); if (n < 1) continue; found = true; GorgeItems.Add(p.basket, Lamp, -n); }
             if (found && !State.Has("lamp")) { State.Flag("lamp"); Tell("end", null, default, "lamp"); }
         }

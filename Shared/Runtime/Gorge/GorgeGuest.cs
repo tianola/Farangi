@@ -12,13 +12,16 @@ namespace StorybookFarm.Gorge
     {
         private const float Behind = 4f; private const int Kept = 24, Unanswered = 90;
         private readonly IGorgeJson _json; private readonly Action<string> _send; private readonly List<GorgeInput> _pending = new List<GorgeInput>(); private readonly List<GorgeMoves> _seen = new List<GorgeMoves>(); private readonly Dictionary<int, Action<GorgeReply>> _asked = new Dictionary<int, Action<GorgeReply>>(); private readonly List<GorgeEvent> _news = new List<GorgeEvent>();
-        private int _seq, _ask; private float _view;
+        private int _seq, _ask; private bool _down; private float _view;
         public GorgeGame Game { get; private set; } public string Me { get; private set; } public string Farm { get; private set; } public string Gone { get; private set; } public bool Ready => Game != null && Gone == null;
         /// <summary>The largest correction of the own body so far, in metres. For checks.</summary>
         public float Corrected { get; private set; } public int Corrections { get; private set; }
 
         public GorgeGuest(IGorgeJson json, Action<string> send) { _json = json; _send = send; }
         public void Hello(string farm, string secret, string name) => _send("h" + _json.Write(new GorgeHello { farm = farm, secret = secret, name = name }));
+
+        /// <summary>The line is gone. Whoever still waits for an answer hears so, because it will never come.</summary>
+        public void Lost() { _down = true; var waiting = new List<Action<GorgeReply>>(_asked.Values); _asked.Clear(); foreach (var then in waiting) then?.Invoke(GorgeReply.No("no.link")); }
 
         // ---- what the host says ----
 
@@ -28,7 +31,7 @@ namespace StorybookFarm.Gorge
             switch (frame[0])
             {
                 case 'w': var w = _json.Read<GorgeWelcome>(body); Me = w.me; Farm = w.farm; break;
-                case 's': Whole(_json.Read<GorgeWhole>(body)); break;
+                case 's': _down = false; Whole(_json.Read<GorgeWhole>(body)); break;
                 case 'm': if (Game != null) Moves(_json.Read<GorgeMoves>(body)); break;
                 case 'e': _news.AddRange(_json.Read<GorgeNews>(body).events); break;
                 case 'r': var r = _json.Read<GorgeAnswer>(body); if (_asked.TryGetValue(r.id, out var then)) { _asked.Remove(r.id); then?.Invoke(new GorgeReply(r.ok, r.key)); } break;
@@ -46,14 +49,14 @@ namespace StorybookFarm.Gorge
         private void Moves(GorgeMoves m)
         {
             if (_seen.Count > 0 && _seen[_seen.Count - 1].tick == m.tick) _seen.RemoveAt(_seen.Count - 1); _seen.Add(m); if (_seen.Count > Kept) _seen.RemoveAt(0); var s = Game.State; s.clock = m.clock;
-            for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i]; s.other.on = m.other; s.other.of = m.of; s.other.at = m.at; s.other.yaw = m.yaw; s.hunt.on = m.hunt; s.hunt.at = m.hunter; s.hunt.yaw = m.turned;
+            for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i]; s.other.on = m.other; s.other.of = m.of; s.other.at = m.at; s.other.yaw = m.yaw; s.hunt.on = m.hunt; s.hunt.at = m.hunter; s.hunt.yaw = m.turned; s.rave.hush = m.hush; s.foes = m.foes ?? new List<FoeState>(); s.movers = m.movers ?? new List<MoverState>(); for (var i = 0; i < s.grips.Count && m.grips != null && i < m.grips.Length; i++) { s.grips[i].at = m.grips[i]; if (m.turning != null && i < m.turning.Length) s.grips[i].speed = m.turning[i]; }
             var said = m.players.FirstOrDefault(p => p.key == Me); var me = Game.Find(Me); if (said == null || me == null) return; _pending.RemoveAll(i => i.seq <= said.ack); if (!Own(said.body)) return;
             var was = me.body.At; var known = me.body.mode == said.body.mode; me.body.Set(said.body); me.ack = said.ack; foreach (var i in _pending) Game.Foresee(me, i);
             var off = (me.body.At - was).Length; if (known && off > .02f && off < 4f) { Corrections++; Corrected = MathF.Max(Corrected, off); }
         }
 
         // On a car or asleep the host moves the body, so it is shown like the car itself.
-        private static bool Own(Body b) => b.mode == Mode.Walk || b.mode == Mode.Climb;
+        private static bool Own(Body b) => b.mode == Mode.Walk || b.mode == Mode.Climb || b.mode == Mode.Air || b.mode == Mode.Grip || b.mode == Mode.Led;
 
         // ---- what the player does ----
 
@@ -69,7 +72,7 @@ namespace StorybookFarm.Gorge
         private void Others(GorgeMoves last)
         {
             _view += 1f; var off = last.tick - Behind - _view; _view += MathF.Abs(off) > 20f ? off : off * .06f; var b = _seen.FindIndex(m => m.tick >= _view); if (b < 0) b = _seen.Count - 1; var a = Math.Max(0, b - 1); GorgeMoves from = _seen[a], to = _seen[b]; var t = to.tick > from.tick ? Math.Clamp((_view - from.tick) / (to.tick - from.tick), 0f, 1f) : 1f;
-            for (var i = 0; i < Game.State.cars.Count && i < to.cars.Length && i < from.cars.Length; i++) Game.State.cars[i].at = from.cars[i] + (to.cars[i] - from.cars[i]) * t;
+            for (var i = 0; i < Game.State.cars.Count && i < to.cars.Length && i < from.cars.Length; i++) if (!Game.Drives(Game.Find(Me), Game.State.cars[i].id)) Game.State.cars[i].at = from.cars[i] + (to.cars[i] - from.cars[i]) * t;
             foreach (var p in to.players)
             {
                 if (p.key == Me && Own(last.players.FirstOrDefault(x => x.key == Me)?.body ?? p.body)) continue; var who = Game.Find(p.key); if (who == null) continue; var was = from.players.FirstOrDefault(x => x.key == p.key)?.body; who.body.Set(Between(was ?? p.body, p.body, t));
@@ -81,7 +84,7 @@ namespace StorybookFarm.Gorge
             if (t >= 1f || (b.At - a.At).Length > 3f) return b.Copy(); var r = (t < .5f ? a : b).Copy(); r.At = P3.Between(a.At, b.At, t); var turn = b.yaw - a.yaw; r.yaw = a.yaw + (turn - 360f * MathF.Round(turn / 360f)) * t; if (a.on == b.on) r.along = a.along + (b.along - a.along) * t; return r;
         }
 
-        public void Do(GorgeAct act, Action<GorgeReply> then) { if (!Ready) { then?.Invoke(GorgeReply.No("no.link")); return; } var id = ++_ask; _asked[id] = then; _send("a" + _json.Write(new GorgeAsk { id = id, act = act })); }
+        public void Do(GorgeAct act, Action<GorgeReply> then) { if (!Ready || _down) { then?.Invoke(GorgeReply.No("no.link")); return; } var id = ++_ask; _asked[id] = then; _send("a" + _json.Write(new GorgeAsk { id = id, act = act })); }
         public List<GorgeEvent> Take() { var e = new List<GorgeEvent>(_news); _news.Clear(); return e; }
     }
 }

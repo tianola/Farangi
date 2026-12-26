@@ -17,7 +17,7 @@ namespace StorybookFarm.Gorge
         public const int Room = 12; // what a basket carries
         public const string Coffee = "coffee", Beans = "beans", Parcel = "parcel", Box = "box";
 
-        public static readonly ItemDef[] All =
+        private static readonly ItemDef[] Common =
         {
             Seed("seedOnion", 4), Seed("seedTomato", 7), Seed("seedPumpkin", 13),
             Crop("onion", 9), Crop("tomato", 12), Crop("pumpkin", 42, 3),
@@ -29,8 +29,12 @@ namespace StorybookFarm.Gorge
             Find("echoPod", 3, 58, 1), Find("rootBell", 3, 74, 2), Find("featherLeaf", 3, 96, 3),
             Find("pulley", 4, 88, 2), Find("moonWire", 4, 120, 2), Find("cueSheet", 4, 150, 1),
             Find("fogPearl", 5, 150, 1), Find("oarlock", 5, 190, 3), Find("quietBell", 5, 240, 4),
-            Find("lampOfHome", 6, 0, 1)
+            Find("lampOfHome", 6, 0, 1),
+            Find("tape", 7, 44, 1), Find("gearTooth", 7, 52, 1), Find("lostEye", 7, 78, 2), Find("cog", 8, 320, 5),
+            new ItemDef { Id = "wax", Kind = "tool", Price = 1, Weight = 1 }, new ItemDef { Id = "moonDust", Kind = "dose", Weight = 1 }, new ItemDef { Id = "stoneMilk", Kind = "dose", Weight = 1 }, new ItemDef { Id = "backwards", Kind = "dose", Weight = 1 }
         };
+        /// <summary>Everything there is: what is known everywhere, and what the levels bring along.</summary>
+        public static readonly ItemDef[] All = Common.Concat(GorgeLevels.All.SelectMany(l => l.Items)).ToArray();
 
         public static readonly CropDef[] Crops =
         {

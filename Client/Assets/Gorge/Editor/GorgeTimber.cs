@@ -9,8 +9,8 @@ namespace StorybookFarm.Gorge
     internal sealed partial class GorgeTimber
     {
         public readonly List<(Vector3 at, float reach, float power, Color colour)> Lamps = new List<(Vector3, float, float, Color)>(); private static readonly Color Warm = new Color(1f, .66f, .34f), Stage = new Color(.92f, .80f, .62f); public readonly List<Bounds> Homes = new List<Bounds>();
-        private readonly GorgePlace _place; private readonly GorgeRock _rock; private static float R(float a, float b) => Pile.R(a, b);
-        public GorgeTimber(GorgePlace place, GorgeRock rock) { _place = place; _rock = rock; }
+        private readonly GorgePlace _place, _shown; /* everything there is, for what must stay clear, and what is drawn here */ private readonly GorgeRock _rock; private static float R(float a, float b) => Pile.R(a, b);
+        public GorgeTimber(GorgePlace place, GorgeRock rock, GorgePlace shown = null) { _place = place; _rock = rock; _shown = shown ?? place; }
 
         // ---- decks ----
 
@@ -42,7 +42,7 @@ namespace StorybookFarm.Gorge
         }
 
         // A post line is broken wherever the way goes on: another deck, a ladder, a cable car.
-        private bool Open(Deck own, Vector3 at, float reach = .55f)
+        internal bool Open(Deck own, Vector3 at, float reach = .55f)
         {
             foreach (var d in _place.Decks) { if (d == own) continue; foreach (var (dx, dz) in new[] { (0f, 0f), (reach, 0f), (-reach, 0f), (0f, reach), (0f, -reach) }) if (d.Holds(at.x + dx, at.z + dz, out var h) && Mathf.Abs(h - at.y) < .85f) return false; }
             foreach (var c in _place.Climbs) foreach (var e in new[] { c.Foot, c.Head }) if (Mathf.Abs(e.y - at.y) < 1.2f && new Vector2(e.x - at.x, e.z - at.z).magnitude < 1.25f) return false; foreach (var c in _place.Cars) foreach (var e in c.Stops) if (Mathf.Abs(e.y - at.y) < 1.2f && new Vector2(e.x - at.x, e.z - at.z).magnitude < 1.9f) return false;
