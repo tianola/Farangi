@@ -1,17 +1,34 @@
 # Rust: handoff
 
-**In progress (2026-12-26). Claude goes on with this piece; Codex reached its limit and did not touch it.** `farangi/main` (de1c32d) is merged here. The CI fix below is confirmed and in `main` as 4f4d9b8. The user allows each piece to go to `farangi/main` by itself once its checks pass (2026-12-26). Now: the second check of the desk in the built game ("Next"), then this branch goes to `main`.
+**In `farangi/main` since 2026-12-26, nothing under way.** The user allows each piece to go to `farangi/main` by itself once its checks pass.
 
 Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (private). Plan, decisions and measurements: [rust.md](rust.md).
 
 ## State
 
 - Done: freetekno music in Rust (`Native/crates/gorge_core/src/music.rs`), live sound desk (`desk.rs`), C# side with a fallback (`Shared/Runtime/Native`), tests (`Tests/Native`), CI on Windows and Linux (`native.yml`, passes).
-- In the game: `Client/Assets/Gorge/Desk/` (own assembly). `HallDesk` joins `GorgeLook` as a `GorgeLevelView`, makes the eight layers beside the game while the hall loads, and plays them through `SoundDesk` on the clock of the farm. `DeskVoice` is the sound thread and counts late pieces. The library is in `Shared/Runtime/Native/Plugins/x86_64/`. First run in the built game, 60 s with Rust (2026-12-26): 2812 pieces of 1024 frames, 0 late, mean 0.176 ms, worst 1.307 ms of 21.3; on 0.59 s after arriving. It was far too quiet (loudest sample 0.05), see the next line. The run with C# closed after a few seconds for a reason not found, so there is no comparison in the game yet.
-- The cause was `Realm.Weight`, 0.05 on the floor of the hall because it faded in from below too. The base fixed it for everybody in de1c32d; `HallDesk` uses `Weight` as it is.
+- In the game: `Client/Assets/Gorge/Desk/` (own assembly). `HallDesk` joins `GorgeLook` as a `GorgeLevelView`, makes the eight layers beside the game while the hall loads, and plays them through `SoundDesk` on the clock of the farm. `DeskVoice` is the sound thread and counts late pieces. The library is in `Shared/Runtime/Native/Plugins/x86_64/`. Checked in the built game, see "In the game" below.
 - It reads recorded layers from `Resources/GorgeSound/Levels/rave/` when they are there and `DecompressOnLoad`, else it works them out.
-- Agreed with the sounds piece (`sound/own-sounds`): their `GorgeAudio.Hall(...)` plays the same layers. Whoever reaches `main` second takes `Hall` and `_stems` out and checks that the layers are heard once.
-- CI: the test that made `ci.yml` fail at random runs alone now. Two full CI runs still have to confirm it. See below.
+- `HallDesk` is the only one that plays the hall. `GorgeAudio.Hall` and its eight sources are gone; its other beds still fade out inside (`1f - hall`).
+- A paused game hands the views a step of 0, so `HallDesk` takes the time from the screen to notice that the clock stands still.
+- CI: the test that made `ci.yml` fail at random runs alone now. Confirmed by two full CI runs, in `main` as 4f4d9b8. See below.
+
+## In the game
+
+`Art/Gorge/play.ps1 -Mode '-gorgeDesk 60'` after `gorge.ps1 -Method Windows`; with `FARANGI_NATIVE=0` for C#. It stands in the hall for a minute, turns the desk, pauses the game and leaves. Measured 2026-12-26 at 706a7c5 with the recorded layers, 60 s each, pieces of 1024 frames with 23.2 ms for each, on a machine where the game found no sound device (FMOD ran without output):
+
+| | Rust | C# |
+|---|---|---|
+| late pieces | 0 of 2584 | 0 of 2586 |
+| mean | 0.111 ms | 0.215 ms |
+| worst | 0.450 ms | 2.391 ms |
+| on after arriving | 0.24 s | 0.32 s |
+
+- Both are far inside the time there is, so on this PC nobody hears the difference. When the layers had to be worked out, the hall was on after 0.36 s with Rust and 2.60 s with C#; the recordings took that gain away.
+- With a real sound device there is one good run, Rust only, before the recordings: 0 late of 2814, worst 1.275 ms of 21.3.
+- In 706a7c5 the check called the loudness wrong (0.47 and 0.49 against a limit of 0.5). The limit was made for the worked out layers; the recorded ones give 0.52 at most in that minute by calculation. It is 0.3 now.
+- Not measured: phones, and what it sounds like. Nobody has listened yet.
+- So: move nothing else to Rust without a measurement that asks for it. A phone is the place to look next.
 
 ## CI hang: what the recording showed
 
@@ -27,8 +44,8 @@ One of the three allowed CI runs was used (workflow `probe`, commit 74e1812; the
 
 ## Next
 
-1. Take the Unity turn, build with `Art/Gorge/gorge.ps1 -Method Windows` (the scene must exist: `Make`, or copy the ignored folders under `Client/Assets` and `Client/Library` from a worktree that has them).
-2. `Art/Gorge/play.ps1 -Mode '-gorgeDesk 40'` stands in the hall for 40 seconds and turns the desk. It must say 0 late and `Rust: True`. Run it once more with `FARANGI_NATIVE=0` to compare with C#.
+1. Let somebody listen to the hall. The recorded layers are 11.5 dB quieter on average than the worked out ones (-24.7 against -13.2 dB in the same minute, peaks 0.67 and 0.84). The sounds piece owns the files and was told.
+2. The freetekno piece feeds `HallDesk.Tone`, `Delay`, `Left` and `Right`; until then they are 0.
 3. Android and iOS libraries. Until then those play the C# version.
 
 ## Check

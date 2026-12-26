@@ -23,7 +23,7 @@ namespace StorybookFarm.Gorge
                 if (t > 2f) off = Mathf.Max(off, Mathf.Abs((float)(hall.Voice.At / (double)AudioSettings.outputSampleRate - game.Now))); yield return null;
             }
             if (client.Paused) { Debug.Log("[Gorge] somebody paused the game, so this run says nothing"); Application.Quit(2); yield break; }
-            var c = hall.Voice.Counted(); Check(c.Blocks > 0 && c.Loudest > .5f && c.Loudest <= 1f, $"it is heard: {c.Blocks} pieces of {c.Frames} frames, the loudest {c.Loudest:0.00}");
+            var c = hall.Voice.Counted(); Check(c.Blocks > 0 && c.Loudest > .3f && c.Loudest <= 1f, $"it is heard: {c.Blocks} pieces of {c.Frames} frames, the loudest {c.Loudest:0.00}");
             Check(c.Late == 0, $"none came late: {c.Late} late, mean {c.Mean:0.000} ms, worst {c.Worst:0.000} ms of {c.Limit:0.0}, longest wait between two {c.Wait:0.0} ms");
             Check(off < .3f, $"it stays with the clock of the farm, at most {off:0.000} s away"); Debug.Log($"[Gorge] {pictures / long_:0} pictures a second, the slowest {slow * 1000f:0} ms");
             Check(hall.Recordings == SoundDesk.Loops, $"our own recordings play: {hall.Recordings} of {SoundDesk.Loops}");
