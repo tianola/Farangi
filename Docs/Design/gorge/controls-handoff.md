@@ -28,7 +28,7 @@ Checked: `Tests/Rides` (32 tests, with two rowers at 200 ms each way), whole day
 
 ## Owed to the fights
 
-Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in 08f00cd, compiles, not tried in the game.
+Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in 08f00cd. In-game check: `play.ps1 -Mode -gorgeTug`, see the last section.
 
 - `GorgeHand.Held(body)` says what both hands work with: a mechanism, or the thread of a foe (`Mode.Led`, `on = "foes/<id>"`). `GorgeKeys`, `GorgeTouch` and `GorgeClient` read two hands whenever it is not null. `GorgeInput.at` is the clock at which the stroke began.
 - `snatch`, `pull` and `reclaim` from `game.FightOffer(key)` go before the shared offer on the use button.
@@ -38,8 +38,6 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 
 ## Feet (step 7), begun
 
-Not tried in the game yet.
-
 - **Rules.** Walking has momentum in `body.vx, vz`: 9 m/s² to gather speed, 12 to stop, up to 26 to turn back (`GorgeWalk.Push, Brake, Plant`). It never carries a body over an edge. A soft landing keeps speed only when the player steers that way, or a blow would push people out of the level. `Tests/Rides/GorgeWeightTests.cs`.
 - **Screen.** `GorgeStride` runs `GorgeGait` over the movement that is drawn, for every figure, so a contact is seen and heard on the same frame. Planted feet stay, the other one swings to where the body will be. `RimCourier.Beat` takes its phase from there.
 - **Different from the plan:** there is no phase in `Body`. The screen and the host each run `GorgeGait` over the movement they see.
@@ -47,7 +45,8 @@ Not tried in the game yet.
 - **Leaps and landings.** `Body.again` remembers a leap asked for up to .12 s before the floor. Up to `GorgeAir.Hard` a landing runs on. Above it: a roll that keeps the speed for half the breath when one steers onwards, otherwise a hand on the ground and .25 s still. The event `land` carries `roll` or `hand`. The leap from a stand keeps its full length, because with less nobody leaves the nail of the lamplighter.
 - **Forgiveness at an edge** needs nothing: feet never leave a floor without a leap.
 - **Check.** `play.ps1 -Mode -gorgeStride -Pictures <folder>` writes side-view sheets every 33 ms and measures sliding and flight.
-- **Left:** push and landing sounds through `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` once the sound branch is on main, and then without the `Sound.Step` call in `GorgeLook`. Also skids when a run stops, leaning on slopes, the camera and wet ground.
+- **Sound.** `GorgeLook.Trod` tells of every foot on the frame where it is seen. `GorgeAudio` plays land and push by what the floor is called (`Material`), a landing as `drop`, and the oars, bucket and line from `Hands/`. `Sound.Step` is not called any more.
+- **Left:** wet ground, which no level sets yet. Skids when a run stops, leaning on slopes and a camera that does not jump on stairs are written and tested outside the worktree, and come as the next commit.
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
@@ -57,8 +56,7 @@ The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Asset
 
 ## In-game result
 
-- 2026-12-26 12:46: `Make` and `Windows` of 392fa40 succeeded, but the game crashed while it loaded: "level0 is corrupted, Position out of bounds". No check has run in the game yet.
-- The serialized fields of this build match those of a working build. The suspect is the `Client/Library` that was copied from `Farangi-Codex`. Next try: delete `Bee`, `PlayerDataCache`, `BuildPlayerData` and `ScriptAssemblies` in this worktree's own `Client/Library`, then `Make`, `Windows`, `play.ps1 -Mode -gorgeRow`, `play.ps1 -Mode -gorgeStride`. If it still crashes, delete that whole `Library` and import again.
-- 13:23: `Make` of a8b0ea2 with fresh caches succeeded. `Windows` waits in the queue and takes the landings and the host's steps with it.
-- All 340 Gorge and Rides tests pass on that code.
-- `boat/fog` asked for a surface that does not exist and was magenta. It is `paper` now, which needs a new `Make`.
+- 2026-12-26 13:42, code of 0f65f6b: `-gorgeRow` had 0 wrong and 14 pictures, 105 fps in the middle. The pictures were looked at. Long hints covered what was being said, fixed in 21c53c3.
+- 13:46: `-gorgeStride` had 5 wrong, all about planted feet that move. The measurement was unfair: the first picture of the side camera takes half a second, and a foot could lift and land again within that frame. Two real faults were behind it as well: the first step from a stand moved a foot that already stood, and after a jump in place the feet were left behind. The roll went up to the height of the head. All fixed in 21c53c3.
+- The crash "level0 is corrupted" of 12:46 came from the copied `Client/Library`. Deleting `Bee`, `PlayerDataCache`, `BuildPlayerData` and `ScriptAssemblies` in this worktree's own `Client/Library`, then `Make` and `Windows`, cured it.
+- 16:18: `Windows` of 21c53c3 runs, followed by `-gorgeStride`, `-gorgeTug` and `-gorgeRow`. Logs in `Artifacts/<name>-play.log`. When they pass together with all Gorge and Rides tests, this goes to main.
