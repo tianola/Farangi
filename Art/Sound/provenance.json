@@ -9020,7 +9020,7 @@
   "sha": "0dad0f44402d",
   "tool": "pedalboard"
  },
- "Levels/rave/1_kick.wav": {
+ "Levels/rave/0_kick.wav": {
   "beats": 64,
   "bpm": 180,
   "instrument": "MembraneSynth",
@@ -9028,6 +9028,16 @@
   "kind": "rave.layer",
   "seconds": 21.333,
   "sha": "1bdf0bd7cd0d",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/1_broken.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "MembraneSynth",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "feee40799170",
   "tool": "pedalboard"
  },
  "Levels/rave/2_bass.wav": {
@@ -9040,37 +9050,17 @@
   "sha": "f9d2e4cab322",
   "tool": "pedalboard"
  },
- "Levels/rave/3_hats.wav": {
+ "Levels/rave/3_metal.wav": {
   "beats": 64,
   "bpm": 180,
   "instrument": "GenericDrum",
   "kick_hz": 49,
   "kind": "rave.layer",
   "seconds": 21.333,
-  "sha": "1f63b0019c12",
+  "sha": "d04bb66cef63",
   "tool": "pedalboard"
  },
- "Levels/rave/4_clap.wav": {
-  "beats": 64,
-  "bpm": 180,
-  "instrument": "GenericDrum",
-  "kick_hz": 49,
-  "kind": "rave.layer",
-  "seconds": 21.333,
-  "sha": "28f1de57a3f7",
-  "tool": "pedalboard"
- },
- "Levels/rave/5_roll.wav": {
-  "beats": 64,
-  "bpm": 180,
-  "instrument": "GenericDrum",
-  "kick_hz": 49,
-  "kind": "rave.layer",
-  "seconds": 21.333,
-  "sha": "e2f695de6ef1",
-  "tool": "pedalboard"
- },
- "Levels/rave/6_acid.wav": {
+ "Levels/rave/4_acid.wav": {
   "beats": 64,
   "bpm": 180,
   "instrument": "TrapezoidSynth",
@@ -9080,7 +9070,7 @@
   "sha": "cb641821d57c",
   "tool": "pedalboard"
  },
- "Levels/rave/7_pad.wav": {
+ "Levels/rave/5_mental.wav": {
   "beats": 64,
   "bpm": 180,
   "instrument": "EnvelopedSine",
@@ -9090,14 +9080,24 @@
   "sha": "0046d0a5dd53",
   "tool": "pedalboard"
  },
- "Levels/rave/8_stolen.wav": {
+ "Levels/rave/6_voices.wav": {
   "beats": 64,
   "bpm": 180,
   "instrument": "noise+filters",
   "kick_hz": 49,
   "kind": "rave.layer",
   "seconds": 21.333,
-  "sha": "2396a7058c00",
+  "sha": "19639f8f9e01",
+  "tool": "pedalboard"
+ },
+ "Levels/rave/7_heart.wav": {
+  "beats": 64,
+  "bpm": 180,
+  "instrument": "MembraneSynth",
+  "kick_hz": 49,
+  "kind": "rave.layer",
+  "seconds": 21.333,
+  "sha": "1be2c4cfb95d",
   "tool": "pedalboard"
  },
  "Levels/sea_air.wav": {

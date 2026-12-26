@@ -79,18 +79,19 @@ def rave():
         tail = a[TOT:]; a = a[:TOT]; a[:len(tail[:TOT])] += tail[:TOT]  # let tails wrap into the start
         out[name] = (a * g, inst[0])
     B = lambda i: i * BEAT
-    lay("1_kick", [(B(i), 38, 127) for i in range(BEATS)], (M, mem(.05, .35, .08)), [pb.HighpassFilter(30), pb.Compressor(-14, 4), pb.Distortion(4)])
+    lay("0_kick", [(B(i), 38, 127) for i in range(BEATS)], (M, mem(.05, .35, .08)), [pb.HighpassFilter(30), pb.Compressor(-14, 4), pb.Distortion(4)])
+    lay("1_broken", [(B(i) + BEAT * o, 38, 110) for i in range(BEATS) for o in ((.75,) if i % 2 == 0 else (.5, .75)) if (i // 4) % 2 == 1 or i % 4 == 3], (M, mem(.05, .3, .06)), [pb.HighpassFilter(30), pb.Compressor(-14, 4), pb.Distortion(5)], .9)
     lay("2_bass", [(B(i) + BEAT / 2, 38 + [0, 0, 3, 5][(i // 16) % 4], 100) for i in range(BEATS)], (M, mem(.1, .12, .03)), [pb.LowpassFilter(220), pb.Distortion(6)], .8)
-    lay("3_hats", [(B(i) + BEAT / 2, 100, 70) for i in range(BEATS)] + [(B(i) + BEAT * .75, 100, 40) for i in range(BEATS) if i % 4 == 3], (G, {}), [pb.HighpassFilter(6000)], .5)
-    lay("4_clap", [(B(i), 61, 110) for i in range(1, BEATS, 2)], (G, {}), [pb.HighpassFilter(600), rev(.3, .25)], .7)
-    r = rng("rave-roll"); lay("5_roll", [(B(i / 2) + r.uniform(0, .01), 64 + int(r.integers(0, 6)), int(r.integers(30, 80))) for i in range(0, BEATS * 2) if r.random() < .55], (G, {}), [pb.HighpassFilter(300)], .45)
-    acid = [(B(i / 2), 43 + [0, 12, 0, 7, 0, 10, 3, 0][(i // 1) % 8], 90) for i in range(0, BEATS * 2) if (i % 8) not in (1, 4)]
-    lay("6_acid", acid, ("TrapezoidSynth", {}), [pb.LowpassFilter(1800), pb.Distortion(10), rev(.2, .12)], .6)
-    pa = pad("EnvelopedSine", [55, 62, 67, 71], BEATS * BEAT, [pb.LowpassFilter(1400), rev(.9, .4)], 50); a = np.zeros(TOT, np.float32); a[:min(TOT, len(pa))] = pa[:TOT]; out["7_pad"] = (a, "EnvelopedSine")
+    r = rng("rave-metal"); mt = [(B(i) + BEAT / 2, 100, 70) for i in range(BEATS)] + [(B(i), 61, 100) for i in range(1, BEATS, 2)] + [(B(i / 2) + r.uniform(0, .01), 64 + int(r.integers(0, 6)), int(r.integers(30, 80))) for i in range(BEATS * 2) if r.random() < .5]
+    lay("3_metal", mt, (G, {}), [pb.HighpassFilter(1200), rev(.3, .15)], .55)
+    acid = [(B(i / 2), 43 + [0, 12, 0, 7, 0, 10, 3, 0][i % 8], 90) for i in range(0, BEATS * 2) if (i % 8) not in (1, 4)]
+    lay("4_acid", acid, ("TrapezoidSynth", {}), [pb.LowpassFilter(1800), pb.Distortion(10), rev(.2, .12)], .6)
+    pa = pad("EnvelopedSine", [55, 62, 67, 71], BEATS * BEAT, [pb.LowpassFilter(1400), rev(.9, .4)], 50); a2 = np.zeros(TOT, np.float32); a2[:min(TOT, len(pa))] = pa[:TOT]; out["5_mental"] = (a2, "EnvelopedSine")
     r = rng("rave-voice"); v = np.zeros(TOT, np.float32)
     for i in range(6):
-        n = int(r.uniform(.3, .8) * R); t = np.arange(n) / R; src = noise(r, n / R); cf = r.choice([400, 800, 1600]); sp = band(src, cf * .8, cf * 1.2) * np.sin(np.pi * t / t[-1]) ** 2; at(v, sp.astype(np.float32), B(r.integers(0, BEATS)) + BEAT * .5, 1.)
-    out["8_stolen"] = (v * 1.2, "noise+filters")
+        n = int(r.uniform(.3, .8) * R); t = np.arange(n) / R; cf = r.choice([400, 800, 1600]); sp = band(noise(r, n / R), cf * .8, cf * 1.2) * np.sin(np.pi * t / t[-1]) ** 2; at(v, sp.astype(np.float32), B(r.integers(0, BEATS)) + BEAT * .5, 1.)
+    out["6_voices"] = (v * 1.2, "noise+filters")
+    lay("7_heart", [(B(i * 4) + d, 31, 90 - 20 * j) for i in range(BEATS // 4) for j, d in enumerate((0, .22))], (M, mem(.2, .5, .1)), [pb.LowpassFilter(160), rev(.7, .3)], 1.)  # two beats of the heart under the rock, every bar
     return out
 
 DAY = dict(farm=farm, town=town, fronts=fronts, forest=forest, stage=stage, sea=sea, bottom=bottom)
