@@ -34,6 +34,7 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 - `snatch`, `pull` and `reclaim` from `game.FightOffer(key)` go before the shared offer on the use button.
 - `Whistle` asks `Masked(p)` first.
 - Holding shift does not pull by itself here, as it does on a mechanism.
+- On the screen: `GorgeTugView` draws the line from the chest of the foe to the hands, `GorgeActor.Tugging` leans the body back against it. The foe itself does not react yet. Its body belongs to the characters and the fights (`GorgeRigs.Foes`).
 - Tell the coordinator when the hands are on main: step 5 of the fights waits for them.
 
 ## Feet (step 7), begun
@@ -46,7 +47,9 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 - **Forgiveness at an edge** needs nothing: feet never leave a floor without a leap.
 - **Check.** `play.ps1 -Mode -gorgeStride -Pictures <folder>` writes side-view sheets every 33 ms and measures sliding and flight.
 - **Sound.** `GorgeLook.Trod` tells of every foot on the frame where it is seen. `GorgeAudio` plays land and push by what the floor is called (`Material`), a landing as `drop`, and the oars, bucket and line from `Hands/`. `Sound.Step` is not called any more.
-- **Left:** wet ground, which no level sets yet. Skids when a run stops, leaning on slopes and a camera that does not jump on stairs are written and tested outside the worktree, and come as the next commit.
+- **Stopping, slopes, stairs** (234aaf2). Whoever stops or turns back from a run drags the feet once (`Body.skids`, `GorgeFootKind.Skid`). The body leans into a slope. The eyes follow a stair smoothly.
+- **Downhill** (`GorgeWalk.Downhill`, only on `Land`). From `Slopes` (.36 m down for a metre) a run gathers speed and needs room to stop, a walk stays a walk. From `Loose` (.7) the feet slide: one steers with the weight, leans back against the hill to brake, and standing still or climbing holds. `Fastest` is 6 m/s. In front of ground steeper than `Land.Steep` feet still stop, because the land tests of the base promise that. `Tests/Rides/GorgeDescentTests.cs`. No level has such ground yet, so it has not been seen in the game.
+- **Left:** wet ground, which no level sets yet. A switch in the settings for the sway of the camera (`PlayerPrefs gorge.sway`, step 11).
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
@@ -59,4 +62,6 @@ The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Asset
 - 2026-12-26 13:42, code of 0f65f6b: `-gorgeRow` had 0 wrong and 14 pictures, 105 fps in the middle. The pictures were looked at. Long hints covered what was being said, fixed in 21c53c3.
 - 13:46: `-gorgeStride` had 5 wrong, all about planted feet that move. The measurement was unfair: the first picture of the side camera takes half a second, and a foot could lift and land again within that frame. Two real faults were behind it as well: the first step from a stand moved a foot that already stood, and after a jump in place the feet were left behind. The roll went up to the height of the head. All fixed in 21c53c3.
 - The crash "level0 is corrupted" of 12:46 came from the copied `Client/Library`. Deleting `Bee`, `PlayerDataCache`, `BuildPlayerData` and `ScriptAssemblies` in this worktree's own `Client/Library`, then `Make` and `Windows`, cured it.
-- 16:18: `Windows` of 21c53c3 runs, followed by `-gorgeStride`, `-gorgeTug` and `-gorgeRow`. Logs in `Artifacts/<name>-play.log`. When they pass together with all Gorge and Rides tests, this goes to main.
+- 16:18, code of 21c53c3: `-gorgeStride` 0 wrong, every planted foot moves 0,0 cm, sheets looked at. `-gorgeTug` 0 wrong, 9 pictures looked at: hints and lines no longer cover each other, but the body stood still while it pulled. Fixed after 234aaf2, not seen in the game yet.
+- 16:33, code of 234aaf2 (merged with main 94ec8e0): 357 of 357 Gorge, Rides and sound tests pass, `Windows` succeeded. `-gorgeRow` and `-gorgeStride` on this build wait in the queue. When both pass, `git push farangi 234aaf2:main`, or a merge if main has moved.
+- After that: `Windows` with the newer commits, `-gorgeTug` (it turns the camera to the side for two pictures of the pull), then main again.

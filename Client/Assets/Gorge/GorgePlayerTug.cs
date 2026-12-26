@@ -14,9 +14,9 @@ namespace StorybookFarm.Gorge
             State.clock = 480f; Alone("phone1"); yield return new WaitForSecondsRealtime(3f); State.foes.Clear();
 
             var foe = Beside(9); foe.act = "open"; foe.time = -6f; yield return new WaitForSecondsRealtime(.6f); yield return Offered("pull", "off-balance"); Check(GorgeGame.TugOf(Me.body) == foe.id, "E takes hold of it");
-            var began = Time.unscaledTime; var shot = 0; var most = 0f;
-            while (Time.unscaledTime - began < 25f && GorgeGame.TugOf(Me.body) == foe.id) { var down = (Time.unscaledTime - began) % .7f < .45f; Drag(down, false, down ? -430f : 700f); most = Mathf.Max(most, foe.pull); yield return null; if (shot < 2 && Time.unscaledTime - began > .8f + shot * 1.2f) { shot++; yield return Picture("pulling"); } }
-            Drag(false, false, 0f); Check(!State.foes.Contains(foe) || foe.act == "gone", $"pulled apart after {Time.unscaledTime - began:0.0} s, {most:0.00} m came out, breath {Me.body.breath:0}, it is {foe.act}"); yield return new WaitForSecondsRealtime(.5f); yield return Picture("pulled");
+            var began = Time.unscaledTime; var shot = 0; var most = 0f; var ahead = _client.Yaw; var side = ahead + 80f;
+            while (Time.unscaledTime - began < 25f && GorgeGame.TugOf(Me.body) == foe.id) { var down = (Time.unscaledTime - began) % .7f < .45f; Drag(down, false, down ? -430f : 700f); most = Mathf.Max(most, foe.pull); yield return null; if (shot < 4 && Time.unscaledTime - began > .5f + shot * .8f) { shot++; if (shot == 2) _client.Yaw = side; yield return Picture("pulling"); } }
+            _client.Yaw = ahead; Drag(false, false, 0f); Check(!State.foes.Contains(foe) || foe.act == "gone", $"pulled apart after {Time.unscaledTime - began:0.0} s, {most:0.00} m came out, breath {Me.body.breath:0}, it is {foe.act}"); yield return new WaitForSecondsRealtime(.5f); yield return Picture("pulled");
 
             yield return Robbed("robbed"); Check(_client.Offer?.Verb == "snatch", $"what it took hangs in the air: {_client.Hud.HintText}"); yield return Press(.05f, Key.E); yield return new WaitForSecondsRealtime(.2f); Check(!Game.Missing(Me).Any(), "E snatches it back"); yield return Picture("snatched");
 

@@ -22,7 +22,7 @@ namespace StorybookFarm.Gorge
             if (climbing) wish = Mathf.Atan2(climb.Head.x - climb.Foot.x, climb.Head.z - climb.Foot.z) * Mathf.Rad2Deg; var was = _face; _face = Mathf.MoveTowardsAngle(_face, wish, step * 520f); transform.SetPositionAndRotation(_shown, Quaternion.Euler(0f, _face, 0f));
             var gone = _shown - before; gone.y = 0f; var speed = b.mode == Mode.Walk && step > 0f ? gone.magnitude / step : 0f; var look = new Vector2(Mathf.DeltaAngle(_face, lookYaw), lookPitch - 8f); if (Mathf.Abs(look.x) > 110f) look.x = 0f; var walks = b.mode == Mode.Walk && !_sits && _low <= 0f; if (walks) Stride.Walk(Courier, Ground, before, _shown, step, Load, b.skids); else Stride.Rest(Courier); Courier.Tick(step, speed, step > 0f ? Mathf.DeltaAngle(was, _face) / step : 0f, raise && !climbing, look, step > 0f ? Mathf.Clamp((_shown.y - before.y) / step, -1f, 1f) * -.3f : 0f); if (walks) { Stride.Pose(step, Load, Mathf.InverseLerp(25f, 5f, b.breath)); Falling(step); } else _fell = 0f;
             _air = Mathf.MoveTowards(_air, b.mode == Mode.Air ? 1f : 0f, step * 7f); _spread = Mathf.MoveTowards(_spread, b.mode == Mode.Air && b.open ? 1f : 0f, step * 5f); if (Cloth != null) { if (Cloth.activeSelf != _spread > 0f) Cloth.SetActive(_spread > 0f); if (_spread > 0f) { var t = Time.time; Cloth.transform.localScale = new Vector3(.25f + .75f * _spread, .5f + .5f * _spread + .04f * Mathf.Sin(t * 9f), .25f + .75f * _spread); Cloth.transform.localRotation = Quaternion.Euler(4f * Mathf.Sin(t * 2.3f), 0f, 5f * Mathf.Sin(t * 1.7f)); } }
-            Sitting(step); if (b.mode == Mode.Grip) Pulling(); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Vector3.one; } if (climbing) Climbing(b.along, b.slipping); else if (_air > 0f && b.mode != Mode.Sleep) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
+            Sitting(step); if (b.mode == Mode.Grip) Pulling(); else if (_tugs) Tugging(step); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Vector3.one; } if (climbing) Climbing(b.along, b.slipping); else if (_air > 0f && b.mode != Mode.Sleep) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
         }
 
         // The arm ends where the hand is. What is missing between the shoulder and the hand is made up by the arm, a little.
@@ -68,6 +68,18 @@ namespace StorybookFarm.Gorge
         {
             var c = Courier; _pulls = true; var low = HandR is { } r ? Mathf.Clamp((_shown.y + GorgeReach.Centre.y - r.y) / GorgeReach.Arm, -1f, 1f) : 0f; var over = HandR is { } q ? Mathf.Clamp(Vector3.Dot(q - _shown, transform.right) / GorgeReach.Arm, -1f, 1f) : 0f; if (_low <= 0f) { c.Body.localRotation = Quaternion.Euler(7f + 9f * low, 6f * over, -4f * over); c.LegL.localRotation = Quaternion.Euler(-13f, 7f, 0f); c.LegR.localRotation = Quaternion.Euler(15f, -7f, 0f); }
             if (HandR is { } right) Reach(c.ArmR, c.ArmR.position, right, transform.right); if (HandL is { } left) Reach(c.ArmL, c.ArmL.position, left, transform.right); else c.ArmL.localScale = Vector3.one; c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.22f, .12f, -.12f), transform.rotation);
+        }
+
+        private bool _tugs; private float _effort, _brace;
+        /// <summary>Pulls something out of a foe. Effort is 1 with the whole weight in it, below 0 while it drags the body along.</summary>
+        public void Tugs(bool on, float effort) { if (on && !_tugs) _brace = _effort = 0f; _tugs = on; _effort = effort; }
+
+        // One foot against the ground in front, the hips low and behind it, and the back pulls. Without a grip on it the body straightens to reach.
+        private void Tugging(float step)
+        {
+            _brace = Mathf.Lerp(_brace, _effort, 1f - Mathf.Exp(-12f * step)); Pulling(); var c = Courier; var back = Mathf.Max(0f, _brace); var down = Vector3.down * (.05f + .07f * back); c.LegL.localPosition += down; c.LegR.localPosition += down; c.Body.localPosition += down + new Vector3(0f, 0f, -.10f * back);
+            c.Body.localRotation = Quaternion.Euler(_brace > 0f ? 10f - 32f * back : 10f - 22f * _brace, 5f * Mathf.Sin(_brace * 3f), 0f); c.LegL.localRotation = Quaternion.Euler(-20f - 16f * back, 6f, 0f); c.LegR.localRotation = Quaternion.Euler(18f - 10f * back, -8f, 0f);
+            if (HandR is { } right) Reach(c.ArmR, c.ArmR.position, right, transform.right); if (HandL is { } left) Reach(c.ArmL, c.ArmL.position, left, transform.right); c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.22f, .12f, -.12f), transform.rotation);
         }
 
         // Arms out and knees up in a leap; both hands on the cloth and the legs hanging under it.

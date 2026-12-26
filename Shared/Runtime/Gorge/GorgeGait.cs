@@ -88,6 +88,7 @@ namespace StorybookFarm.Gorge
         public const float WalkFlightSpeed = 1.3f;
         private const float HalfFootSpacing = .1f;
         private const float FullLoad = 18f;
+        private const float SlideHeard = 1.3f; // metres of one long slide between two sounds
 
         // Advance with post-collision positions, and reset the state when a jump, ride or teleport takes over.
         // The sampler can project the proposed foot onto the supporting deck or fall back to the body position at an edge.
@@ -113,7 +114,7 @@ namespace StorybookFarm.Gorge
             var loudness = Math.Clamp(motion.Loudness, 0f, 1f);
             if (motion.Skids)
             {
-                if (state.skids) return;
+                if (state.skids && (state.distance += moved) < SlideHeard) return;
                 state.stepLength = state.distance = state.pushAt = 0d;
                 state.pushed = false;
                 state.skids = true;
