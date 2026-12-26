@@ -10,7 +10,7 @@ This page describes the work. It gives no permission: what you may do comes from
 
 | Who | Has | Where |
 | --- | --- | --- |
-| Claude, controls thread | Controls and physics, together with the boat, water and gait that Codex left half done | `claude/project-thread-y98yew` (`cd3ec5f` holds the draft of Codex) |
+| Claude, controls thread | Controls and physics. The rowed boat, the weight of a step and landings are in main since 17:08 (save 2, network 8). Next in its plan: steps 8, 4, 5, 9, 6, 10, 11 | `claude/project-thread-y98yew` (`cd3ec5f` holds the draft of Codex) |
 | Claude, fights thread | The fights. The rules of steps 1 to 4 are in main since 12:30, and step 5 waits for the hands of the controls | `claude/project-thread-djv5fd`, `combat-handoff.md` |
 | Claude, base thread | `main`, this page, shared files that belong to nobody else | `claude/project-thread-rqnc5y` |
 | Claude, sound thread and Rust thread | Sounds in Unity, and Rust in Unity. Both build now. The Rust thread also has the fix for the random CI failures | `sound/own-sounds`, `claude/project-thread-wlut10` |
@@ -33,7 +33,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Piece | Branch | Read | State | Waits for |
 | --- | --- | --- | --- | --- |
 | 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
-| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Separate hands and immediate movement are in main. The boat you row yourself, water and gait are half done on the plan branch, never run in Unity. They raise the save version to 2 and the network version to 8, so an old farm has to be loaded as a test before they enter main | nothing |
+| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Separate hands, immediate movement, the boat rowed and tied by hand, and a run with weight are in main. The rest of the plan is not | nothing |
 | Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `Docs/Design/gorge/combat-handoff.md`, both on main | Steps 1 to 4 done and tested without Unity: a fight in every level, rhythm, sight and sound, theft and pull. Rules only, nothing on the screen yet | steps 5 and later: the hands of the controls piece |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
@@ -46,7 +46,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Cliff houses (new) | `claude/project-thread-b4yqbx` | `Docs/Design/gorge/houses.md`, `houses-handoff.md` | Plan: a way between the houses of the cliff, through hatches and passages in the rock. One new story fact in it still needs an answer (its handoff) | nothing |
 | Story | `claude/project-thread-8cb5bd` | `Docs/Design/gorge/story.md` | Plan, the source for every name and secret | nothing |
 | Missions, tools, difficulty | `claude/project-thread-wck555` | `Docs/Design/gorge/progression.md` | Plan | nothing |
-| Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md`, `characters-handoff.md` | The Gatherer has a body and moves of its own, in the game. Argyro and the neighbours are next | nothing |
+| Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md`, `characters-handoff.md` | The Gatherer, Argyro and the six neighbours have bodies and moves, in the game. Next: the Gatherer answers the pull of the thread | nothing |
 | Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | nothing |
 | Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | nothing |
 | Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | In the game, in a dark and surreal version. Build and tests pass, nobody has listened yet | nothing |

@@ -27,16 +27,45 @@ namespace StorybookFarm.Gorge
                         body.transform.SetPositionAndRotation(at, turn); var state = new FoeState { kind = GorgeGame.Thief, act = walking ? "come" : act };
                         for (var i = 0; i < 40; i++) { if (walking) body.transform.position += turn * Vector3.forward * .05f; body.Show(state, .1f, .05f); }
                         body.transform.position = at;
-                        look.Settle(eye, hour * 60f); look.Air.Push(.5f); look.Air.Push(0f);
-                        var target = new RenderTexture(1200, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-                        var twin = Object.Instantiate(cam.gameObject).GetComponent<Camera>(); twin.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at + Vector3.up * .9f - eye)); twin.fieldOfView = 42f; twin.aspect = 4f / 3f;
-                        for (var i = 0; i < 3; i++) RenderPipeline.SubmitRenderRequest(twin, new RenderPipeline.StandardRequest { destination = target });
-                        RenderTexture.active = target; var p = new Texture2D(1200, 900, TextureFormat.RGB24, false); p.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0); p.Apply();
-                        File.WriteAllBytes(Path.Combine(folder, $"cast-{hour:00}-{act}.png"), p.EncodeToPNG());
-                        RenderTexture.active = null; Object.DestroyImmediate(p); Object.DestroyImmediate(twin.gameObject); target.Release(); Object.DestroyImmediate(body.gameObject);
+                        Photo(look, cam, eye, at + Vector3.up * .9f, hour * 60f, Path.Combine(folder, $"cast-{hour:00}-{act}.png"));
+                        Object.DestroyImmediate(body.gameObject);
                     }
+                // the people with names, where the made scene put them: the crowd gives them their bodies, as in the game
+                var homes = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                foreach (var t in homes) if (t.name.StartsWith("Back ")) t.gameObject.SetActive(true);
+                foreach (var t in homes)
+                {
+                    if (!t.name.StartsWith("Back ")) continue; var front = t.rotation * Vector3.forward; var side = t.rotation * Vector3.right; var player = t.position + front * 1.5f + side * .5f;
+                    foreach (var (name, clock, stand) in new[] { ("near", 12 * 60f, player), ("far", 20 * 60f, t.position + front * 30f), ("ten", 22 * 60f + 1f, t.position + front * 5f) })
+                    {
+                        for (var i = 0; i < 40; i++) look.Crowd.Show(clock, clock, .1f, stand);
+                        foreach (var skin in t.GetComponentsInChildren<SkinnedMeshRenderer>()) skin.forceMatrixRecalculationPerRender = true;
+                        Photo(look, cam, t.position + front * 3.4f - side * 1.1f + Vector3.up * 1.6f, t.position + Vector3.up * 1f, clock, Path.Combine(folder, $"cast-{t.name.Substring(5)}-{name}.png"));
+                    }
+                    t.gameObject.SetActive(false);
+                }
+                var argyro = look.Crowd.transform.Find("argyro");
+                if (argyro == null) Debug.LogError("[Cast] Argyro has no body");
+                else foreach (var (name, clock, ahead) in new[] { ("near", 12 * 60f, 1.5f), ("far", 20 * 60f, 30f) })
+                {
+                    var front = argyro.rotation * Vector3.forward;
+                    for (var i = 0; i < 40; i++) look.Crowd.Show(clock, clock, .1f, argyro.position + front * ahead);
+                    foreach (var skin in argyro.GetComponentsInChildren<SkinnedMeshRenderer>()) skin.forceMatrixRecalculationPerRender = true;
+                    Photo(look, cam, argyro.position + front * 4f - argyro.right * 1.2f + Vector3.up * 1.7f, argyro.position + Vector3.up * .9f, clock, Path.Combine(folder, $"cast-argyro-{name}.png"));
+                }
             }
             finally { RimBuild.Restore(before); }
+        }
+
+        private static void Photo(GorgeLook look, Camera cam, Vector3 eye, Vector3 to, float clock, string path)
+        {
+            look.Settle(eye, clock); look.Air.Push(.5f); look.Air.Push(0f);
+            var target = new RenderTexture(1200, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var twin = Object.Instantiate(cam.gameObject).GetComponent<Camera>(); twin.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); twin.fieldOfView = 42f; twin.aspect = 4f / 3f;
+            for (var i = 0; i < 3; i++) RenderPipeline.SubmitRenderRequest(twin, new RenderPipeline.StandardRequest { destination = target });
+            RenderTexture.active = target; var p = new Texture2D(1200, 900, TextureFormat.RGB24, false); p.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0); p.Apply();
+            File.WriteAllBytes(path, p.EncodeToPNG());
+            RenderTexture.active = null; Object.DestroyImmediate(p); Object.DestroyImmediate(twin.gameObject); target.Release();
         }
     }
 }
