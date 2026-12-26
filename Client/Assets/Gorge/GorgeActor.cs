@@ -20,13 +20,31 @@ namespace StorybookFarm.Gorge
             var before = _shown; _shown = projected ? new Vector3(b.x, b.y, b.z) : Vector3.Lerp(Was, Now, part); _off = carried is { } seat ? seat - _shown : Vector3.Lerp(_off, Vector3.zero, 1f - Mathf.Exp(-9f * step)); if (_off.sqrMagnitude > 9f) _off = Vector3.zero; _shown += _off; if (b.mode == Mode.Climb && climb != null) { var up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(climb.Tall - .8f, climb.Tall, _shown.y - climb.Foot.y)); _shown.x = Mathf.Lerp(climb.Foot.x, climb.Head.x, up); _shown.z = Mathf.Lerp(climb.Foot.z, climb.Head.z, up); } // outside the edge until the hands reach the top
             if ((before - _shown).sqrMagnitude > 4f) before = _shown; var wish = b.yaw; var climbing = b.mode == Mode.Climb && climb != null;
             if (climbing) wish = Mathf.Atan2(climb.Head.x - climb.Foot.x, climb.Head.z - climb.Foot.z) * Mathf.Rad2Deg; var was = _face; _face = Mathf.MoveTowardsAngle(_face, wish, step * 520f); transform.SetPositionAndRotation(_shown, Quaternion.Euler(0f, _face, 0f));
-            var gone = _shown - before; gone.y = 0f; var speed = b.mode == Mode.Walk && step > 0f ? gone.magnitude / step : 0f; var look = new Vector2(Mathf.DeltaAngle(_face, lookYaw), lookPitch - 8f); if (Mathf.Abs(look.x) > 110f) look.x = 0f; var walks = b.mode == Mode.Walk && !_sits && _low <= 0f; if (walks) Stride.Walk(Courier, Ground, before, _shown, step, Load); else Stride.Rest(Courier); Courier.Tick(step, speed, step > 0f ? Mathf.DeltaAngle(was, _face) / step : 0f, raise && !climbing, look, step > 0f ? Mathf.Clamp((_shown.y - before.y) / step, -1f, 1f) * -.3f : 0f); if (walks) Stride.Pose(step, Load);
+            var gone = _shown - before; gone.y = 0f; var speed = b.mode == Mode.Walk && step > 0f ? gone.magnitude / step : 0f; var look = new Vector2(Mathf.DeltaAngle(_face, lookYaw), lookPitch - 8f); if (Mathf.Abs(look.x) > 110f) look.x = 0f; var walks = b.mode == Mode.Walk && !_sits && _low <= 0f; if (walks) Stride.Walk(Courier, Ground, before, _shown, step, Load); else Stride.Rest(Courier); Courier.Tick(step, speed, step > 0f ? Mathf.DeltaAngle(was, _face) / step : 0f, raise && !climbing, look, step > 0f ? Mathf.Clamp((_shown.y - before.y) / step, -1f, 1f) * -.3f : 0f); if (walks) { Stride.Pose(step, Load, Mathf.InverseLerp(25f, 5f, b.breath)); Falling(step); } else _fell = 0f;
             _air = Mathf.MoveTowards(_air, b.mode == Mode.Air ? 1f : 0f, step * 7f); _spread = Mathf.MoveTowards(_spread, b.mode == Mode.Air && b.open ? 1f : 0f, step * 5f); if (Cloth != null) { if (Cloth.activeSelf != _spread > 0f) Cloth.SetActive(_spread > 0f); if (_spread > 0f) { var t = Time.time; Cloth.transform.localScale = new Vector3(.25f + .75f * _spread, .5f + .5f * _spread + .04f * Mathf.Sin(t * 9f), .25f + .75f * _spread); Cloth.transform.localRotation = Quaternion.Euler(4f * Mathf.Sin(t * 2.3f), 0f, 5f * Mathf.Sin(t * 1.7f)); } }
             Sitting(step); if (b.mode == Mode.Grip) Pulling(); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Vector3.one; } if (climbing) Climbing(b.along, b.slipping); else if (_air > 0f && b.mode != Mode.Sleep) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
         }
 
         // The arm ends where the hand is. What is missing between the shoulder and the hand is made up by the arm, a little.
         private static void Reach(Transform arm, Vector3 from, Vector3 hand, Vector3 side) { var way = hand - from; arm.localScale = new Vector3(1f, Mathf.Clamp(way.magnitude / .335f, .7f, 2.2f), 1f); arm.SetPositionAndRotation(from, Quaternion.LookRotation(Vector3.Cross(way, side), -way)); }
+
+        private const float RollTime = .5f, HandTime = .45f;
+        private float _fell; private bool _rolls;
+        /// <summary>A hard landing: over the shoulder and on, or down on one hand.</summary>
+        public void Fell(bool rolls) { _rolls = rolls; _fell = rolls ? RollTime : HandTime; }
+
+        private void Falling(float step)
+        {
+            if (_fell <= 0f) return; _fell = Mathf.Max(0f, _fell - step); var c = Courier;
+            if (!_rolls)
+            {
+                var deep = Mathf.Sin(Mathf.PI * Mathf.Sqrt(_fell / HandTime)); var down = Vector3.down * (.17f * deep); c.Body.localPosition += down; c.LegL.localPosition += down; c.LegR.localPosition += down; c.LegL.localScale = c.LegR.localScale = new Vector3(1f, 1f - .38f * deep, 1f);
+                c.Body.localRotation = Quaternion.Slerp(c.Body.localRotation, Quaternion.Euler(44f, -10f, 0f), deep); c.ArmR.localRotation = Quaternion.Slerp(c.ArmR.localRotation, Quaternion.Euler(-12f, 0f, 6f), deep); c.ArmL.localRotation = Quaternion.Slerp(c.ArmL.localRotation, Quaternion.Euler(34f, 0f, -38f), deep); return;
+            }
+            var part = 1f - _fell / RollTime; var tuck = Mathf.Sin(Mathf.PI * part); var middle = transform.position + Vector3.up * Mathf.Lerp(.55f, .34f, tuck);
+            c.Body.localRotation = Quaternion.Slerp(c.Body.localRotation, Quaternion.Euler(52f, 0f, 0f), tuck); c.LegL.localRotation = Quaternion.Slerp(c.LegL.localRotation, Quaternion.Euler(-96f, 4f, 0f), tuck); c.LegR.localRotation = Quaternion.Slerp(c.LegR.localRotation, Quaternion.Euler(-84f, -4f, 0f), tuck); c.ArmL.localRotation = Quaternion.Slerp(c.ArmL.localRotation, Quaternion.Euler(-78f, 0f, 24f), tuck); c.ArmR.localRotation = Quaternion.Slerp(c.ArmR.localRotation, Quaternion.Euler(-78f, 0f, -24f), tuck);
+            transform.position += Vector3.down * (.21f * tuck); transform.RotateAround(middle, transform.right, 360f * Mathf.SmoothStep(0f, 1f, part));
+        }
 
         private float _low, _row; private bool _sits;
         public const float Low = .40f; // how far the hips come down on a bench

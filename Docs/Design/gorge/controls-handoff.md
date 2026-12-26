@@ -38,13 +38,16 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 
 ## Feet (step 7), begun
 
-Written in e449e0c and the commit after it, not tried in the game.
+Not tried in the game yet.
 
 - **Rules.** Walking has momentum in `body.vx, vz`: 9 m/s² to gather speed, 12 to stop, up to 26 to turn back (`GorgeWalk.Push, Brake, Plant`). It never carries a body over an edge. A soft landing keeps speed only when the player steers that way, or a blow would push people out of the level. `Tests/Rides/GorgeWeightTests.cs`.
 - **Screen.** `GorgeStride` runs `GorgeGait` over the movement that is drawn, for every figure, so a contact is seen and heard on the same frame. Planted feet stay, the other one swings to where the body will be. `RimCourier.Beat` takes its phase from there.
-- **Different from the plan:** there is no phase in `Body`. The host has no foot event yet, so foes and the sea still hear steps as before.
+- **Different from the plan:** there is no phase in `Body`. The screen and the host each run `GorgeGait` over the movement they see.
+- **What the host counts.** `GorgeTreads`: the event `GorgeGame.Trod` for every step, `TraceOf(key)` for the last 4096 of them (sea, stage, the double of the fights), and `level.Noise` above `SoftStep`. A run reaches a foe's ears at about 10 m, a walk with an empty basket does not, a full basket can be heard.
+- **Leaps and landings.** `Body.again` remembers a leap asked for up to .12 s before the floor. Up to `GorgeAir.Hard` a landing runs on. Above it: a roll that keeps the speed for half the breath when one steers onwards, otherwise a hand on the ground and .25 s still. The event `land` carries `roll` or `hand`. The leap from a stand keeps its full length, because with less nobody leaves the nail of the lamplighter.
+- **Forgiveness at an edge** needs nothing: feet never leave a floor without a leap.
 - **Check.** `play.ps1 -Mode -gorgeStride -Pictures <folder>` writes side-view sheets every 33 ms and measures sliding and flight.
-- **Left:** push and landing sounds through `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` once the sound branch is on main, and then without the `Sound.Step` call in `GorgeLook`. Also skids, slopes, tiredness, the three landings, forgiving jumps, camera, the host's foot event and the trace.
+- **Left:** push and landing sounds through `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` once the sound branch is on main, and then without the `Sound.Step` call in `GorgeLook`. Also skids when a run stops, leaning on slopes, the camera and wet ground.
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
@@ -56,4 +59,6 @@ The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Asset
 
 - 2026-12-26 12:46: `Make` and `Windows` of 392fa40 succeeded, but the game crashed while it loaded: "level0 is corrupted, Position out of bounds". No check has run in the game yet.
 - The serialized fields of this build match those of a working build. The suspect is the `Client/Library` that was copied from `Farangi-Codex`. Next try: delete `Bee`, `PlayerDataCache`, `BuildPlayerData` and `ScriptAssemblies` in this worktree's own `Client/Library`, then `Make`, `Windows`, `play.ps1 -Mode -gorgeRow`, `play.ps1 -Mode -gorgeStride`. If it still crashes, delete that whole `Library` and import again.
+- 13:23: `Make` of a8b0ea2 with fresh caches succeeded. `Windows` waits in the queue and takes the landings and the host's steps with it.
+- All 340 Gorge and Rides tests pass on that code.
 - `boat/fog` asked for a surface that does not exist and was magenta. It is `paper` now, which needs a new `Make`.

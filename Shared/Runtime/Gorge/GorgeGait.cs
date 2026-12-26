@@ -4,7 +4,7 @@ namespace StorybookFarm.Gorge
 {
     public enum GorgeFootSide { Left, Right }
 
-    public enum GorgeFootKind { Land, Push }
+    public enum GorgeFootKind { Land, Push, Drop }
 
     public readonly struct GorgeFootSurface
     {
@@ -45,11 +45,12 @@ namespace StorybookFarm.Gorge
         public readonly GorgeFootSide Side;
         public readonly GorgeFootSurface Surface;
         public readonly float Speed, Force, Load, Loud;
-        public float Fall => 0f;
+        public readonly float Fall;
 
         internal GorgeFootEvent(string who, GorgeFootKind kind, GorgeFootSide side, GorgeFootSurface surface,
-            float speed, float force, float load, float loud)
+            float speed, float force, float load, float loud, float fall = 0f)
         {
+            Fall = fall;
             Who = who;
             Kind = kind;
             Side = side;

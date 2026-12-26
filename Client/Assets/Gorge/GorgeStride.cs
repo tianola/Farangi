@@ -51,7 +51,7 @@ namespace StorybookFarm.Gorge
         }
 
         /// <summary>After the pose: hips, and legs from the hips to the feet.</summary>
-        public void Pose(float step, float load)
+        public void Pose(float step, float load, float tired)
         {
             if (!_begun) return;
             var self = _body.transform; var run = Mathf.InverseLerp(GorgeWalk.Pace, GorgeWalk.Run, _speed); var bob = 0f;
@@ -65,6 +65,11 @@ namespace StorybookFarm.Gorge
             for (var i = 0; i < 2; i++) if (_down[i] && _gait.Active) _at[i] = Vector3.MoveTowards(_at[i], _to[i], Mathf.Max(5f, _speed * 3f) * step); else Swing(i, step, run);
             var hips = _body.Body.localPosition; hips.y = _bob; _body.Body.localPosition = hips;
             _body.Body.localRotation = Quaternion.Euler(Mathf.Clamp(_push * 1.3f, -13f, 13f), 0f, 0f) * _body.Body.localRotation;
+            if (tired > 0f)
+            {
+                var sway = _gait.Active ? Mathf.Sin(Mathf.PI * _gait.Phase) * (_gait.Foot == GorgeFootSide.Left ? 1f : -.45f) : 0f; // one side carries more than the other
+                _body.Body.localRotation = Quaternion.Euler(tired * (9f + 2.5f * Mathf.Sin(Time.time * 5.2f)), 0f, tired * 6f * sway) * _body.Body.localRotation;
+            }
             Hang(_body.LegL, 0, self); Hang(_body.LegR, 1, self);
         }
 

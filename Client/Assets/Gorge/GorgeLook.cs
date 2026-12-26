@@ -194,6 +194,7 @@ namespace StorybookFarm.Gorge
         public void Happened(GorgeEvent e)
         {
             foreach (var v in _views) v.Happened(e);
+            if (e.kind == "land" && e.who != null && _actors.TryGetValue(e.who, out var faller)) faller.Fell(e.key == "roll");
             var at = new Vector3(e.at.x, e.at.y + 1f, e.at.z); if (e.kind == "echo" && _templates.TryGetValue("glint", out var g)) { var o = Instantiate(g, transform); o.transform.position = at; o.SetActive(true); _glints.Add((o, Time.time)); } if (Sound == null) return;
             if (e.kind == "paper" || e.kind == "turn") Sound.Card(at); else if (e.kind == "land" || e.kind == "touch" || e.kind == "fetched") Sound.Hop(at); else if (e.kind == "whistle") Sound.Whistle(at); else if (e.kind == "oarIn" && e.loud > GorgeRides.Quiet || e.kind == "bail" || e.kind == "moor") Sound.Hop(at); else if (e.kind == "hull" || e.kind == "carStop" && _game.RideOf(e.key) != null) Sound.Lever(at); else if (e.kind == "echo") Sound.Echo(at, e.key == "voice"); else if (e.kind == "back") Sound.Card(at); else if (e.kind == "did" && e.key == "answer") Sound.Call(); else if (e.kind == "did" && e.key == "lever" || e.kind == "gripHigh" || e.kind == "gripLow") Sound.Lever(at); else if (e.kind == "voice") Sound.Voice(at); else if (e.kind == "did" && e.key == "build") { Sound.Hop(at); Sound.Card(at); } else if (e.kind == "caught") { Sound.Card(at); Sound.Hop(at); } else if (e.kind == "did" && e.key == "feed") Sound.Hop(at);
         }
