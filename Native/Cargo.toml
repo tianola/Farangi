@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/gorge_core", "crates/gorge_ffi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+# A panic must unwind, or the guard at the border cannot turn it into an error code.
+[profile.release]
+panic = "unwind"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Gorge.Desk",
+  "rootNamespace": "StorybookFarm.Gorge",
+  "references": ["StorybookFarm.Gorge", "StorybookFarm.Gorge.Client", "StorybookFarm.Native", "StorybookFarm.Rim", "Unity.RenderPipelines.Core.Runtime"],
+  "autoReferenced": true
+}
