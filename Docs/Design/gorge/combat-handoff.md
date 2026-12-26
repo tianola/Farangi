@@ -33,7 +33,7 @@ Nothing is required: every level already has a beat, a number of attackers, a wa
 - `game.Seen(foe, player)` gives 0 to 1. A level adds what it knows through its arena: `Light` (lamps, fog, moon), `Eyes` (charms), `Ears` (how far noise carries). No level writes a second rule.
 - A foe busy with its own work calls `Notice` in its `Step`. It returns a player once the foe has made them out. `Uneasy` gives the place it is suspicious of before that.
 - `HoldBreath` and `Breathe` belong to the town's magic: the rule is here, the town decides who has learned it and which button does it. `WearFace`, `Bare` and `Masked` are the same for the sea. Whistling must ask `Masked` first; that check is not in `Whistle` yet, because the file is not ours.
-- Every blow calls `Sounds`. `FoesLevel` (one added word in `GorgeLevels.All`) carries it to the foes, so levels only call `game.Sounds` as before.
+- Every blow calls `Sounds`. `FoesLevel` (one added word in `GorgeLevels.All`; it has no ground and no sign, so `GorgeLandTests` leaves it out of the check that every level has both) carries it to the foes, so levels only call `game.Sounds` as before.
 - `MayAttack` hands out turns: `Together` from the arena, one more for each friend in the level, six at most. Whoever is refused calls `Circle`.
 
 ## Theft and the pull (`GorgeTheft.cs`, `GorgeTug.cs`)
