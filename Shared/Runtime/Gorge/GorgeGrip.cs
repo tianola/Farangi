@@ -31,6 +31,9 @@ namespace StorybookFarm.Gorge
     {
         public const float Both = .75f, Stiff = 2.4f, Strong = 1.35f, Holding = .85f, Work = 5.5f, Bear = 1.1f; // breath for a metre pulled with one hand's force, and for a second of holding
 
+        /// <summary>What a body works with both its hands: a mechanism, or the thread of a foe. Null when they are free.</summary>
+        public static string Held(Body b) => b.mode == Mode.Grip || GorgeGame.TugOf(b) != 0 ? b.on : null;
+
         /// <summary>Where the handle is in front of the body: x to the right, y up, one is an arm's reach.</summary>
         public static (float x, float y) Handle(Grip g, float at)
         {

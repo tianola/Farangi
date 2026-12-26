@@ -24,7 +24,7 @@ namespace StorybookFarm.Gorge
 
         internal GorgeHands Read(GorgeTouch touch, float sensitivity, bool panelOpen, Body body)
         {
-            var on = body.mode == Mode.Grip ? body.on : null;
+            var on = GorgeHand.Held(body);
             if (on != _on) { _on = on; _gripDevice = GripDevice.Legacy; }
             var gripping = on != null;
             var hands = new GorgeHands();
