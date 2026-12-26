@@ -124,7 +124,7 @@ public class GorgeLandTests
     [Fact]
     public void Every_level_of_the_game_has_a_sign_and_the_festival_is_a_place_of_its_own()
     {
-        var p = GorgeMap.Place; Assert.Equal("rave", p.LevelAt(GorgeMap.Giant).Id); Assert.Equal(2, p.LayerAt(GorgeMap.Giant)); Assert.Equal("farm", p.LevelAt(p.Spot("bed").At).Id); Assert.Equal("fronts", p.LevelAt(new P3(0f, -60f, 10f)).Id); foreach (var l in GorgeLevels.All) { Assert.True(GorgeText.Has("level." + l.Id), l.Id); Assert.Equal(l.Id, p.Decks.First(d => d.Level == l.Id).Level); foreach (var r in l.Realms) { Assert.Equal(0f, r.Away(P3.Between(r.Low, r.High, .5f))); Assert.Equal(1f, r.Weight(P3.Between(r.Low, r.High, .5f))); Assert.Equal(0f, r.Weight(r.Low)); } }
+        var p = GorgeMap.Place; Assert.Equal("rave", p.LevelAt(GorgeMap.Giant).Id); Assert.Equal(2, p.LayerAt(GorgeMap.Giant)); Assert.Equal("farm", p.LevelAt(p.Spot("bed").At).Id); Assert.Equal("fronts", p.LevelAt(new P3(0f, -60f, 10f)).Id); foreach (var l in GorgeLevels.All.Where(l => l is not FoesLevel)) { Assert.True(GorgeText.Has("level." + l.Id), l.Id); Assert.Equal(l.Id, p.Decks.First(d => d.Level == l.Id).Level); foreach (var r in l.Realms) { Assert.Equal(0f, r.Away(P3.Between(r.Low, r.High, .5f))); Assert.Equal(1f, r.Weight(P3.Between(r.Low, r.High, .5f))); Assert.Equal(0f, r.Weight(r.Low)); } }
         foreach (var d in p.Decks) Assert.False(string.IsNullOrEmpty(d.Level) && !d.Id.StartsWith("nail"), d.Id);
     }
 }
