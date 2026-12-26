@@ -6,7 +6,7 @@ Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (
 
 - Done: freetekno music in Rust (`Native/crates/gorge_core/src/music.rs`), live sound desk (`desk.rs`), C# side with a fallback (`Shared/Runtime/Native`), tests (`Tests/Native`), CI on Windows and Linux (`native.yml`, passes).
 - Not wired into the game. That waits for piece 0 of `09-GORGE-PLAN.md` in `main`.
-- In progress: random server test failures in `ci.yml`, seen on branches without Rust too. Commit f730f68 runs the server tests and the gorge tests one after the other. Nothing is confirmed until two or three CI runs pass. If they still fail, find the real cause; do not loosen the tests.
+- CI: `ci.yml` failed at random on most branches because the tests saved on the runner's slow C: disk. They now save on D: (`TEMP` in `ci.yml`). Measured: 3 of 3 passed on D:, 0 of 2 on C:. Splitting the gorge tests from the rest did not help and was taken back. Being confirmed with three full runs.
 
 ## Next
 
