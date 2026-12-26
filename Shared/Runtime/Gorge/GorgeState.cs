@@ -29,7 +29,9 @@ namespace StorybookFarm.Gorge
 
     public static class Mode
     {
-        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led"; // Led: a level moves this body, see GorgeLevel.Lead
+        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led", Hang = "hang", Over = "over"; // Hang: by the hands at the edge of a floor. Over: a hand on something low and the legs past it. Led: a level moves this body, see GorgeLevel.Lead
+        /// <summary>No floor under the feet, and leap is one that holds.</summary>
+        public static bool Aloft(string mode) => mode == Air || mode == Hang || mode == Over;
     }
 
     /// <summary>Where a body is and what it has left. The client predicts its own copy with the same code.</summary>

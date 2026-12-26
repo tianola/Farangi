@@ -27,16 +27,13 @@ Windows build, 240 editor tests, 842 rules tests and `-gorgeLevels` pass. The lo
 
 Left:
 1. Listen, and set the volumes. Nobody has.
-2. Footsteps still follow `RimSound.Step` (render-counted). The controls piece is to call `GorgeSounds.Foot` from its `foot` event and drop that call (`controls-handoff.md`), with real materials.
-3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), oars and other hand loops, menu press and tick.
+2. Done: footsteps follow the `foot` event, see "Boat and feet" below.
+3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), hand loops (crank, rope strain, hull water), menu press and tick.
 4. Done: `Gorge/Desk/HallDesk.cs` plays the hall with the recorded layers, and `GorgeAudio` no longer does. The layers were re-rendered heavier (`WEIGHT` and `body` in `levels.py`): through the desk they are now about 2 dB under the worked out ones, computed, not heard.
 
-## Boat sounds: rendered, not wired (branch `sound/own-sounds` only)
-`Hands/oar_in_*`, `oar_out_*`, `oarlock_*`, `water_hull_loop` existed already; `hull_0..3` are new (no `.meta` yet). Wire them when the boat (`claude/project-thread-y98yew`, events `oarIn`, `oarOut`, `hull` with `e.loud` 0..1) is in `farangi/main`:
-- `GorgeAudio.Name`: `oarIn` -> `Hands/oar_in`, `oarOut` -> `Hands/oar_out`, `hull` -> `Hands/hull`.
-- Volume follows `e.loud`. An `oarIn` under 0.15 (`GorgeRides.Quiet`) is almost silent, because enemies hear a careless oar.
-- The boat branch plays `Sound.Hop` / `Sound.Lever` for these in `GorgeLook` for now; those go, or each plays twice.
-- Then Unity build (makes the `.meta` files), `Tools/Check-Client.ps1`, push to main.
+## Boat and feet: wired (2026-12-26)
+- `GorgeAudio.Name`: `oarIn`, `oarOut`, `hull` -> `Hands/oar_in`, `oar_out`, `hull`; volume follows `e.loud`, an oar under `GorgeRides.Quiet` is almost silent. `GorgeLook` plays nothing of its own for them.
+- Feet: `GorgeAudio.Step` hangs on `GorgeLook.Trod` and picks the material from the floor's look (`Material`). `RimSound.Step` is not called in the gorge.
 
 ## How the tool runs
 ```

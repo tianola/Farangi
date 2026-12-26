@@ -25,8 +25,8 @@ namespace StorybookFarm.Gorge
         {
             var b = p.body;
             if (b.mode == Mode.Sleep) { if (verb != "wake") return GorgeReply.No("no.asleep"); Free(b); return GorgeReply.Yes(); }
-            if (verb == "whistle") return b.mode == Mode.Climb ? GorgeReply.No("no.hands") : Whistle(p); if (b.mode == Mode.Air && verb != "climb") return GorgeReply.No("no.air");
-            if (b.mode == Mode.Climb && verb != "eat" && verb != "drink") return GorgeReply.No("no.hands");
+            if (verb == "whistle") return b.mode == Mode.Climb || b.mode == Mode.Hang ? GorgeReply.No("no.hands") : Whistle(p); if (b.mode == Mode.Air && verb != "climb") return GorgeReply.No("no.air");
+            if ((b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Over) && verb != "eat" && verb != "drink") return GorgeReply.No("no.hands");
             if (b.mode == Mode.Led) { foreach (var level in Place.Levels) if (level.Act(this, p, a) is { } r) return r; return GorgeReply.No("no.hands"); }
             if (b.mode == Mode.Grip) { if (verb == "letGo") { LetGo(p); return GorgeReply.Yes(); } if ((verb == "moor" || verb == "bail") && Place.Grip(b.on)?.Kind == Grip.Oar && Aboard(b) is { } hull) return Boat(p, hull, verb); return GorgeReply.No("no.hands"); }
             if (b.mode == Mode.Ride)
@@ -55,6 +55,7 @@ namespace StorybookFarm.Gorge
                 case "grip": return Take(p, a.target);
                 case "load": case "unload": case "send": return Hoist(p, a, verb);
                 case "climb": return Climb(p, a.target);
+                case "lower": return b.breath < 15f ? GorgeReply.No("no.breath") : GorgeLedge.Lower(Ground, b) ? GorgeReply.Yes() : GorgeReply.No("no.far");
                 case "holdRope": return HoldRope(p, a.target);
                 case "ride": return Ride(p, a);
                 case "board": return Place.Car(a.target) is { } boat && RideOf(boat.Id) != null ? BoardBoat(p, boat) : GorgeReply.No("no.what");
@@ -222,9 +223,10 @@ namespace StorybookFarm.Gorge
             foreach (var car in Place.Cars)
                 for (int stop = 0; stop < car.Stops.Length; stop++)
                     if (Close(car.Stops[stop], Reach)) Take(car.Stops[stop], DockOffer(car, stop));
-            return best;
+            return best ?? (GorgeLedge.MayLower(Ground, b) ? Lowers : null);
         }
 
+        private static readonly GorgeOffer Lowers = new GorgeOffer { Verb = "lower" };
         private GorgeOffer RideOffer(PlayerState p)
         {
             var on = p.body.on; if (RideOf(on) is { } ride) return BoatOffer(ride); foreach (var g in Place.Grips) if (g.On == on && HandsOn(g.Id) < g.Hands) return new GorgeOffer { Verb = "grip", Target = g.Id };

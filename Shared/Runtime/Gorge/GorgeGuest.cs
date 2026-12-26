@@ -59,7 +59,7 @@ namespace StorybookFarm.Gorge
         }
 
         // On a car or asleep the host moves the body, so it is shown like the car itself.
-        private static bool Own(Body b) => b.mode == Mode.Walk || b.mode == Mode.Climb || b.mode == Mode.Air || b.mode == Mode.Grip || b.mode == Mode.Led;
+        private static bool Own(Body b) => b.mode == Mode.Walk || b.mode == Mode.Climb || Mode.Aloft(b.mode) || b.mode == Mode.Grip || b.mode == Mode.Led;
 
         // ---- what the player does ----
 
