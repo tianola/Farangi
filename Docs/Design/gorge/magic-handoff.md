@@ -16,11 +16,10 @@ Plan: `magic.md` in this folder. Ownership and version table: `../09-GORGE-PLAN.
 
 - Step 2, first part: `Client/Assets/Gorge/Magic/` holds `GorgeMagicView` (joins `GorgeLook` as one more view, feeds the shader globals) and `Shaders/GorgeWind.hlsl` + `RimField.hlsl`. Checked: C# client compiles outside Unity (globbed copy of the csproj), `RimField.hlsl` compiles with fxc vs_5_0, constants compared by test. Not seen on screen yet.
 
-## Waiting on the look piece (owner of `Rim/Shaders/Rim.hlsl`)
-Nothing moves until this is in. After `#include "Lattice.hlsl"` add `#include "../../Gorge/Magic/Shaders/RimField.hlsl"`. In `RimSway`, put the three wind lines (from `float t = ...` to the last `w.xz += ... * .10;`) in the `else` of `if (RimFieldOn()) w = RimFieldSway(w, sway, seed);`. The courier push stays below for both.
+## Joined to the shared shader (2026-12-26, asked by the coordinator)
+`Rim.hlsl` includes `RimField.hlsl`; with the field closed the leaves render pixel for pixel as before (`Editor/Magic/GorgeMagicCheck`, method `Run`, argument `-magicShots <folder>`). Shader and rules wind differ by at most 0.00023 on the GPU. The check uses the project's own render settings, not the game's pipeline.
 
 ## Next
-1. After the include: one Unity check through `Tools/Unity-Turn.ps1` (pictures with the field on and off, a compute comparison of HLSL and C# wind), then `git push farangi HEAD:main` once checks pass (the owner approved this).
-2. Done, unseen: motes (`Shaders/GorgeMotes.hlsl`, `Resources/GorgeMotes.shader`), dust that a ripple lights and throws; 160 per ripple, 100 on a phone. Threads (hanging things) are still to do.
-3. The first whole magic with five beats: echo.
-4. Every new file and folder under `Shared/` or `Client/Assets/` needs its `.meta`.
+1. Before main (plan section 8 rule 9): merge `farangi/main`, all gorge tests, `gorge.ps1 -Method Make`, `-Method Windows`, `play.ps1 -Mode -gorgeLevels`, then `git push farangi HEAD:main`.
+2. Threads (hanging things), then the first whole magic with five beats: echo.
+3. Every new file and folder under `Shared/` or `Client/Assets/` needs its `.meta`.
