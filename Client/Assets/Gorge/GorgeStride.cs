@@ -50,7 +50,7 @@ namespace StorybookFarm.Gorge
             _push = Mathf.Lerp(_push, Mathf.Clamp((speed - _speed) / step, -14f, 14f), 1f - Mathf.Exp(-9f * step)); _speed = speed;
             if (speed < Still) before = now; else _way = gone / gone.magnitude;
             _grade = Mathf.Lerp(_grade, speed < Still ? 0f : Mathf.Clamp((now.y - before.y) / Mathf.Max(1e-4f, gone.magnitude), -1f, 1f), 1f - Mathf.Exp(-7f * step));
-            var dragged = _gait.Skids; _first = !_gait.Active && !dragged;
+            var dragged = _gait.Skids; _first = !_gait.Active; // a foot that already stands stays there when the first step begins, after a skid as well
             GorgeGait.Advance(ref _gait, new GorgeGaitMotion(null, P(before), P(now), step, load, 1f, skids), _under, _step);
             if (dragged && !_gait.Skids && !_gait.Active) for (var i = 0; i < 2; i++) _down[i] = false; // the feet come back under the body
             if (_gait.Active) body.Beat(Mathf.PI * (.5f + _gait.Phase + (_gait.Foot == GorgeFootSide.Left ? 0f : 1f))); else body.Free();
