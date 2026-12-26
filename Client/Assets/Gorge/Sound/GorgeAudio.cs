@@ -14,7 +14,7 @@ namespace StorybookFarm.Gorge
         private static readonly string[] Ground = { "dirt", "stone", "stone", "moss", "plank", "sand", "stone" };
         private const float Fade = .5f, StemVolume = .5f, Drift = .25f;
 
-        private GorgeClient _client; private Vector3 _at; private int _place; private double _was; private float _still;
+        private GorgeClient _client; private Vector3 _at; private int _place; private double _was; private float _still; private bool _walked;
         private readonly AudioSource[] _air = new AudioSource[7], _music = new AudioSource[7], _stems = new AudioSource[GorgeMusic.Count];
         private readonly AudioSource[] _pool = new AudioSource[12]; private int _next;
         private readonly float[] _mix = new float[GorgeMusic.Count];
@@ -50,7 +50,7 @@ namespace StorybookFarm.Gorge
             if (source == null)
             {
                 if (wanted <= 0f) return; var found = clip(); if (found == null) return;
-                source = Source(0f); source.clip = found; source.loop = true; source.volume = 0f;
+                Debug.Log("[Gorge] hears " + found.name); source = Source(0f); source.clip = found; source.loop = true; source.volume = 0f;
             }
             source.volume = Mathf.MoveTowards(source.volume, wanted, Fade * step);
             if (source.volume > 0f && !source.isPlaying) source.Play(); else if (source.volume <= 0f && wanted <= 0f && source.isPlaying) source.Stop();
@@ -60,6 +60,7 @@ namespace StorybookFarm.Gorge
         private void Hall(float near, float step)
         {
             if (near <= 0f) { foreach (var s in _stems) if (s != null && s.isPlaying) s.Stop(); return; }
+            if (_stems[0] == null) Debug.Log("[Gorge] hears the hall");
             if (_stems[0] == null) for (var i = 0; i < _stems.Length; i++) { _stems[i] = Source(0f); _stems[i].loop = true; _stems[i].volume = 0f; _stems[i].clip = GorgeSounds.Stem(i) ?? Made(i); }
 
             // In a pause the clock stands still, and so does the machine.
@@ -87,6 +88,7 @@ namespace StorybookFarm.Gorge
         {
             var material = wood && _place < 2 ? "plank" : Ground[_place];
             var clip = GorgeSounds.Foot(material, "land", speed > (GorgeWalk.Pace + GorgeWalk.Run) * .5f); if (clip == null) return false;
+            if (!_walked) { _walked = true; Debug.Log("[Gorge] hears feet on " + material); }
             Play(clip, _at, .55f, false); return true;
         }
 
