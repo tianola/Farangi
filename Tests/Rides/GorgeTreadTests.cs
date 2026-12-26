@@ -51,6 +51,22 @@ public sealed class GorgeTreadTests
         Assert.InRange(lands, 9, 13); Assert.InRange(pushes, lands - 1, lands); Assert.Equal(lands, g.TraceOf("a").Count); Assert.True(g.TraceOf("a")[1].At.z > g.TraceOf("a")[0].At.z);
     }
 
+    // Runs or walks for a second, then does something else for another.
+    private static (int, float, float) Drags(bool run, GorgeInput then)
+    {
+        var (g, p) = Plays(); var skids = 0; var loud = 0f; for (var t = 0; t < 30; t++) { g.Input("a", new GorgeInput { mz = 1f, run = run }); g.Step(); }
+        var from = p.body.z; var far = from; g.Trod += e => { if (e.Kind == GorgeFootKind.Skid) { skids++; loud = e.Loud; } }; for (var t = 0; t < 30; t++) { g.Input("a", then); g.Step(); far = MathF.Max(far, p.body.z); }
+        Assert.False(p.body.skids); return (skids, far - from, loud);
+    }
+
+    [Fact]
+    public void Whoever_stops_or_turns_back_from_a_run_drags_the_feet_once()
+    {
+        var (skids, far, loud) = Drags(true, default); Assert.Equal(1, skids); Assert.InRange(far, .3f, .65f); Assert.True(loud > GorgeGame.SoftStep);
+        (skids, far, _) = Drags(true, new GorgeInput { mz = -1f, run = true }); Assert.Equal(1, skids); Assert.InRange(far, .1f, .4f);
+        Assert.Equal(0, Drags(false, default).Item1); Assert.Equal(0, Drags(true, new GorgeInput { mz = 1f }).Item1); Assert.Equal(0, Drags(true, new GorgeInput { mx = 1f, run = true }).Item1);
+    }
+
     [Fact]
     public void The_trace_forgets_the_oldest_step_first()
     {

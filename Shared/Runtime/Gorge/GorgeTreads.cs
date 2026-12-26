@@ -58,7 +58,7 @@ namespace StorybookFarm.Gorge
                 Count(new GorgeFootEvent(p.key, GorgeFootKind.Drop, GorgeFootSide.Right, Surface(b.At, b.At), MathF.Sqrt(b.vx * b.vx + b.vz * b.vz), force, load, force * StepCarries * 1.6f, fell));
             }
             else if (!walked || b.mode != Mode.Walk || (b.At - from).Length > 1f) t.Gait = default;
-            else GorgeGait.Advance(ref t.Gait, new GorgeGaitMotion(p.key, from, b.At, Tick, load, StepCarries), _surface ??= Surface, _trod ??= Count);
+            else GorgeGait.Advance(ref t.Gait, new GorgeGaitMotion(p.key, from, b.At, Tick, load, StepCarries, b.skids), _surface ??= Surface, _trod ??= Count);
         }
 
         private GorgeFootSurface Surface(P3 body, P3 foot)

@@ -4,7 +4,7 @@ namespace StorybookFarm.Gorge
 {
     public enum GorgeFootSide { Left, Right }
 
-    public enum GorgeFootKind { Land, Push, Drop }
+    public enum GorgeFootKind { Land, Push, Drop, Skid }
 
     public readonly struct GorgeFootSurface
     {
@@ -26,9 +26,11 @@ namespace StorybookFarm.Gorge
         public readonly string Who;
         public readonly P3 Before, After;
         public readonly float Seconds, Load, Loudness;
+        public readonly bool Skids;
 
-        public GorgeGaitMotion(string who, P3 before, P3 after, float seconds, float load = 0f, float loudness = 1f)
+        public GorgeGaitMotion(string who, P3 before, P3 after, float seconds, float load = 0f, float loudness = 1f, bool skids = false)
         {
+            Skids = skids;
             Who = who;
             Before = before;
             After = after;
@@ -67,10 +69,12 @@ namespace StorybookFarm.Gorge
         internal double distance, stepLength, pushAt;
         internal GorgeFootSide next;
         internal GorgeFootSurface anchor;
-        internal bool pushed;
+        internal bool pushed, skids;
 
         public bool Active => stepLength > 0;
         public float Phase => Active ? (float)(distance / stepLength) : 0f;
+        /// <summary>The feet are on the ground and drag along with the body.</summary>
+        public bool Skids => skids;
         public bool InFlight => Active && pushed;
         public GorgeFootSide Foot => next == GorgeFootSide.Left ? GorgeFootSide.Right : GorgeFootSide.Left;
         public P3 Anchor => anchor.At;
@@ -98,6 +102,7 @@ namespace StorybookFarm.Gorge
             {
                 state.stepLength = state.distance = state.pushAt = 0d;
                 state.pushed = false;
+                state.skids &= motion.Skids;
                 return;
             }
 
@@ -106,6 +111,18 @@ namespace StorybookFarm.Gorge
 
             var burden = Math.Clamp(motion.Load / FullLoad, 0f, 1f);
             var loudness = Math.Clamp(motion.Loudness, 0f, 1f);
+            if (motion.Skids)
+            {
+                if (state.skids) return;
+                state.stepLength = state.distance = state.pushAt = 0d;
+                state.pushed = false;
+                state.skids = true;
+                state.anchor = sample(motion.After, motion.After);
+                Emit(state, motion, GorgeFootKind.Skid, speed, burden, loudness, emit);
+                return;
+            }
+
+            state.skids = false;
             var traveled = 0d;
             if (!state.Active)
                 Plant(ref state, motion, delta, 0d, moved, speed, burden, loudness, sample, emit);
@@ -142,7 +159,8 @@ namespace StorybookFarm.Gorge
             var walk = Math.Clamp(speed / GorgeWalk.Pace, 0f, 1f);
             var flight = .25f * Math.Clamp((speed - WalkFlightSpeed) / (GorgeWalk.Pace - WalkFlightSpeed), 0f, 1f)
                 + .25f * run;
-            state.stepLength = (.28f + .34f * walk + .43f * run) * (1f - .18f * burden);
+            var steep = Math.Min(1f, Math.Abs(delta.y) / (float)moved / .7f);
+            state.stepLength = (.28f + .34f * walk + .43f * run) * (1f - .18f * burden) * (1f - .22f * steep);
             state.pushAt = state.stepLength * (1f - flight * (1f - .4f * burden));
             state.distance = 0d;
             state.pushed = false;
@@ -160,6 +178,7 @@ namespace StorybookFarm.Gorge
         {
             var force = .18f + .5f * Math.Clamp(speed / GorgeWalk.Run, 0f, 1f) + .32f * burden;
             if (kind == GorgeFootKind.Push) force *= .55f;
+            if (kind == GorgeFootKind.Skid) force = Math.Min(1f, force * 1.25f);
             emit(new GorgeFootEvent(motion.Who, kind, state.Foot, state.anchor, speed, force, motion.Load, force * loudness));
         }
     }

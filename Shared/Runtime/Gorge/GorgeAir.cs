@@ -65,7 +65,7 @@ namespace StorybookFarm.Gorge
             if (hard) { b.breath = MathF.Max(0f, b.breath - (fell - Hard) * (runs ? 4f : 8f)); if (!runs) b.dazed = MathF.Max(b.dazed, Stunned); }
             float x = runs ? b.vx * .8f : 0f, z = runs ? b.vz * .8f : 0f; b.slid = 0f; Rest(b); b.vx = x; b.vz = z; if (again) Rise(b, input, load); return won;
         }
-        public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = b.again = false; b.rise = b.vx = b.vz = 0f; }
+        public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = b.again = b.skids = false; b.rise = b.vx = b.vz = 0f; }
 
         private static void Off(GorgeGround ground, Body b, Block s, float seconds)
         {

@@ -13,8 +13,9 @@ namespace StorybookFarm.Gorge
         private readonly bool[] _down = new bool[2];
         private GorgeGaitState _gait;
         private Vector3 _way = Vector3.forward;
-        private float _speed, _push, _bob;
+        private float _speed, _push, _bob, _grade, _drag;
         private bool _begun, _first;
+        private int _lead;
         private RimCourier _body;
         private GorgeGround _ground;
         private readonly Func<P3, P3, GorgeFootSurface> _under;
@@ -23,7 +24,9 @@ namespace StorybookFarm.Gorge
         /// <summary>A foot that came down or pushed off, on the frame where it is seen.</summary>
         public Action<GorgeFootEvent> Stepped;
         public Vector3 Foot(int side) => _at[side];
-        public bool Down(int side) => _down[side];
+        /// <summary>Whether a foot stands still on the ground. One that drags does not.</summary>
+        public bool Down(int side) => _down[side] && !_gait.Skids;
+        public float Bob => _bob;
         public bool Flies => _gait.InFlight;
 
         public GorgeStride() { _under = Under; _step = Step; }
@@ -32,12 +35,12 @@ namespace StorybookFarm.Gorge
         public void Rest(RimCourier body)
         {
             if (!_begun) return;
-            _begun = false; _gait = default; _speed = _push = _bob = 0f; body.Free();
+            _begun = false; _gait = default; _speed = _push = _bob = _grade = _drag = 0f; body.Free();
             body.LegL.localScale = body.LegR.localScale = Vector3.one;
         }
 
         /// <summary>How far the body went on this frame, before it is posed.</summary>
-        public void Walk(RimCourier body, GorgeGround ground, Vector3 before, Vector3 now, float step, float load)
+        public void Walk(RimCourier body, GorgeGround ground, Vector3 before, Vector3 now, float step, float load, bool skids = false)
         {
             _body = body; _ground = ground;
             var gone = now - before; gone.y = 0f;
@@ -46,8 +49,10 @@ namespace StorybookFarm.Gorge
             var speed = gone.magnitude / step;
             _push = Mathf.Lerp(_push, Mathf.Clamp((speed - _speed) / step, -14f, 14f), 1f - Mathf.Exp(-9f * step)); _speed = speed;
             if (speed < Still) before = now; else _way = gone / gone.magnitude;
-            _first = !_gait.Active;
-            GorgeGait.Advance(ref _gait, new GorgeGaitMotion(null, P(before), P(now), step, load), _under, _step);
+            _grade = Mathf.Lerp(_grade, speed < Still ? 0f : Mathf.Clamp((now.y - before.y) / Mathf.Max(1e-4f, gone.magnitude), -1f, 1f), 1f - Mathf.Exp(-7f * step));
+            var dragged = _gait.Skids; _first = !_gait.Active && !dragged;
+            GorgeGait.Advance(ref _gait, new GorgeGaitMotion(null, P(before), P(now), step, load, 1f, skids), _under, _step);
+            if (dragged && !_gait.Skids && !_gait.Active) for (var i = 0; i < 2; i++) _down[i] = false; // the feet come back under the body
             if (_gait.Active) body.Beat(Mathf.PI * (.5f + _gait.Phase + (_gait.Foot == GorgeFootSide.Left ? 0f : 1f))); else body.Free();
         }
 
@@ -63,9 +68,11 @@ namespace StorybookFarm.Gorge
             }
             bob -= .04f * Mathf.Clamp01(Mathf.Abs(_push) / 9f);
             _bob = Mathf.Lerp(_bob, bob, 1f - Mathf.Exp(-40f * step));
-            for (var i = 0; i < 2; i++) if (_down[i] && _gait.Active) _at[i] = Vector3.MoveTowards(_at[i], _to[i], Mathf.Max(5f, _speed * 3f) * step); else Swing(i, step, run);
+            _drag = Mathf.MoveTowards(_drag, _gait.Skids ? 1f : 0f, step * 9f); bob -= .05f * _drag;
+            if (_gait.Skids) for (var i = 0; i < 2; i++) { var heel = Beside(i) + _way * (i == _lead ? .3f : .1f); if (_ground != null && _ground.Under(heel.x, heel.y, heel.z, out var y) != null) heel.y = y; _at[i] = Vector3.MoveTowards(_at[i], heel, (_speed + 3f) * step); }
+            else for (var i = 0; i < 2; i++) if (_down[i] && _gait.Active) _at[i] = Vector3.MoveTowards(_at[i], _to[i], Mathf.Max(5f, _speed * 3f) * step); else Swing(i, step, run);
             var hips = _body.Body.localPosition; hips.y = _bob; _body.Body.localPosition = hips;
-            _body.Body.localRotation = Quaternion.Euler(Mathf.Clamp(_push * 1.3f, -13f, 13f) + 6f * run, 0f, 0f) * _body.Body.localRotation;
+            _body.Body.localRotation = Quaternion.Euler(Mathf.Clamp(_push * 1.3f, -13f, 13f) + 6f * run + _grade * (_grade > 0f ? 16f : 12f) - 12f * _drag, 0f, 0f) * _body.Body.localRotation;
             if (tired > 0f)
             {
                 var sway = _gait.Active ? Mathf.Sin(Mathf.PI * _gait.Phase) * (_gait.Foot == GorgeFootSide.Left ? 1f : -.45f) : 0f; // one side carries more than the other
@@ -111,6 +118,7 @@ namespace StorybookFarm.Gorge
         private void Step(GorgeFootEvent e)
         {
             var i = (int)e.Side;
+            if (e.Kind == GorgeFootKind.Skid) { _lead = 1 - i; _down[0] = _down[1] = true; Stepped?.Invoke(e); return; }
             if (e.Kind == GorgeFootKind.Land) { _to[i] = _first && _down[i] ? _at[i] : new Vector3(e.Surface.At.x, e.Surface.At.y, e.Surface.At.z); _first = false; _down[i] = true; if (_down[1 - i]) Lift(1 - i); _body.Stepped(); }
             else Lift(i);
             Stepped?.Invoke(e);

@@ -6,6 +6,7 @@ namespace StorybookFarm.Gorge
     public static class GorgeWalk
     {
         public const float Pace = 1.9f, Run = 3.6f, RopeUp = .85f, RopeDown = 1.5f, LadderUp = 1.25f, LadderDown = 1.7f, Slide = 4f;
+        public const float Skid = 2.4f; // from this speed on, whoever stops or turns back drags the feet
         public const float Push = 9f, Brake = 12f, Plant = 26f; // metres per second, every second
         public const float FullBreath = 100f, Reach = 1.3f;
         private static readonly float[] Aside = { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 75f, -75f };
@@ -34,8 +35,9 @@ namespace StorybookFarm.Gorge
         // A body has weight: it takes a few steps to be fast and one or two to stand. Turning back plants a foot and pushes off, so that is quicker than either.
         private static void Gather(Body b, float wx, float wz, float seconds)
         {
-            float ex = wx - b.vx, ez = wz - b.vz; var left = MathF.Sqrt(ex * ex + ez * ez); if (left < 1e-4f) { b.vx = wx; b.vz = wz; return; }
+            float ex = wx - b.vx, ez = wz - b.vz; var left = MathF.Sqrt(ex * ex + ez * ez); if (left < 1e-4f) { b.vx = wx; b.vz = wz; b.skids = false; return; }
             float now = MathF.Sqrt(b.vx * b.vx + b.vz * b.vz), want = MathF.Sqrt(wx * wx + wz * wz); var turned = now < .05f || want < .05f ? 1f : (b.vx * wx + b.vz * wz) / (now * want);
+            b.skids = now > (b.skids ? .4f : Skid) && (want < .05f || turned < -.2f);
             var k = MathF.Min(1f, (want < .05f ? Brake : Push + (Plant - Push) * (1f - turned) * .5f) * seconds / left); b.vx += ex * k; b.vz += ez * k;
         }
 
