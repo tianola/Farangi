@@ -25,7 +25,7 @@ namespace StorybookFarm.Gorge
         /// <summary>One step through the air. Returns the metres won upwards. Hit is above zero after a landing, the metres fallen, and below zero for somebody who had to be caught.</summary>
         public static float Step(GorgeGround ground, Body b, GorgeInput input, float load, float seconds, out float hit)
         {
-            hit = 0f; if (input.jump) { if (Near(ground, b)) b.again = true; else if (ground.Cloth) b.open = !b.open; } var (wx, wz) = Wish(input); if (GorgeLedge.Catch(ground, b, wx, wz)) return 0f; if (wx != 0f || wz != 0f) b.yaw = MathF.Atan2(wx, wz) * 180f / MathF.PI; var wind = ground.Wind ? Windy : 1f;
+            hit = 0f; if (input.jump) { if (Near(ground, b)) b.again = true; else if (ground.Cloth) b.open = !b.open; } var (wx, wz) = Wish(input); if (GorgeCrag.Catch(ground, b) || GorgeLedge.Catch(ground, b, wx, wz)) return 0f; if (wx != 0f || wz != 0f) b.yaw = MathF.Atan2(wx, wz) * 180f / MathF.PI; var wind = ground.Wind ? Windy : 1f;
             var speed = b.open ? Glide * wind : (input.run ? GorgeWalk.Run : GorgeWalk.Pace) * Slower(load); var turn = MathF.Min(1f, (b.open ? 1.6f : 2.4f) * seconds); b.vx += (wx * speed - b.vx) * turn; b.vz += (wz * speed - b.vz) * turn; var onward = wx * b.vx + wz * b.vz > 0f;
             if (b.open) { var sink = -Sink / wind * (1f + load / 40f); b.rise += (sink - b.rise) * MathF.Min(1f, 6f * seconds); if (b.rise > sink * 1.4f) b.top = b.y; } else { b.rise = MathF.Max(-Fastest, b.rise - Pull * seconds); if (b.rise > 0f) b.top = b.y; }
 
@@ -65,7 +65,7 @@ namespace StorybookFarm.Gorge
             if (hard) { b.breath = MathF.Max(0f, b.breath - (fell - Hard) * (runs ? 4f : 8f)); if (!runs) b.dazed = MathF.Max(b.dazed, Stunned); }
             float x = runs ? b.vx * .8f : 0f, z = runs ? b.vz * .8f : 0f; b.slid = 0f; Rest(b); b.vx = x; b.vz = z; if (again) Rise(b, input, load); return won;
         }
-        public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = b.again = b.skids = false; b.rise = b.vx = b.vz = 0f; }
+        public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = b.again = b.skids = false; b.rise = b.vx = b.vz = b.lreach = 0f; }
 
         private static void Off(GorgeGround ground, Body b, Block s, float seconds)
         {

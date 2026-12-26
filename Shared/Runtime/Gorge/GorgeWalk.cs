@@ -19,7 +19,7 @@ namespace StorybookFarm.Gorge
         public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds) => Step(ground, body, input, load, held, seconds, out _);
         public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds, out float hit)
         {
-            hit = 0f; if (body.mode == Mode.Air) return GorgeAir.Step(ground, body, input, load, seconds, out hit); if (body.mode == Mode.Hang) return GorgeLedge.Step(ground, body, input, load, seconds); if (body.mode == Mode.Over) { GorgeVault.Step(ground, body, seconds); return 0f; } if (input.jump && GorgeAir.Rise(body, input, load)) return 0f;
+            hit = 0f; if (body.mode == Mode.Air) return GorgeAir.Step(ground, body, input, load, seconds, out hit); if (body.mode == Mode.Hang) return GorgeLedge.Step(ground, body, input, load, seconds); if (body.mode == Mode.Crag) return GorgeCrag.Step(ground, body, input, load, seconds); if (body.mode == Mode.Over) { GorgeVault.Step(ground, body, seconds); return 0f; } if (input.jump && GorgeAir.Rise(body, input, load)) return 0f;
             if (body.mode == Mode.Climb) return Climb(ground, body, input, load, held, seconds);
             if (body.mode != Mode.Walk) return 0f;
             var wish = MathF.Sqrt(input.mx * input.mx + input.mz * input.mz); var before = body.y; float wx = 0f, wz = 0f;

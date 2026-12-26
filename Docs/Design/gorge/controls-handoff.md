@@ -76,6 +76,13 @@ On main with d6c4a7e.
 - `GorgeVault` (`Mode.Over`): a run faster than `Fast` goes over a block up to 1.15 m high with a hand on top and keeps its speed.
 - Ducking under a beam and a narrow crack have nothing in the map to try them on.
 
-## Next: rock (step 8, second half)
+## Rock (step 8, second half), written, not seen in the game yet
 
-`GorgeCrag` with its tests, the drawn face and the hands come with the next commit on this branch. In-game check: `-gorgeCrag`. After that the rope, the wall ladder and the rope lift, hand over hand.
+- **A level writes** `p.Rock(id, foot, yaw, wide, tall, seed)` or gives its own `Hold[]`. The edge of the floor above must lie right over the foot. Everything that is seen (`GorgeCragView`) is built out of the rules while playing, with the shapes of `GorgeCragForms`, so only a change to those needs `Make`. No level has a rock yet: the levels decide where they stand.
+- **Holds:** firm, edge (rests both hands), crack, loose (crumbles after 1.5 s of weight), wet (slips after 2.6 s, the free hand rubs it dry). `Body.gr, gl` are the holds of the two hands from 1, 0 is open. Both open for half a second is a fall.
+- **Hands:** a direction is enough and the hands find their way. While a mouse button or a trigger holds one hand, the mouse or the stick leads the other (`GorgeInput.own`). A touched hold goes in `GorgeInput.hold`. Space throws the body to what the arm does not reach.
+- **On top** the verb `tie` leaves a rope for everybody, kept in the save as the flag `gate.tied.<id>`. Beside the rope the bare rock can still be climbed.
+- **Network version 9**, because `Body` and `GorgeInput` have new fields. The save stays at 2.
+- 405 of 405 tests. In-game check: `Make`, `Windows`, then `play.ps1 -Mode -gorgeCrag`, which puts two rocks beside the rope of the nook for itself.
+
+After that: the rope, the wall ladder and the rope lift, hand over hand.

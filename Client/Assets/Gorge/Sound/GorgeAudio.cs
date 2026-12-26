@@ -89,6 +89,10 @@ namespace StorybookFarm.Gorge
         public override void Happened(GorgeEvent e)
         {
             if (e.kind == "land" || e.kind == "touch" || e.kind == "ledge") { Drop(e); return; }
+            if (e.kind == "grasp" || e.kind == "crumble")
+            {
+                var falls = e.kind == "crumble"; var hand = GorgeSounds.Foot(falls || e.key == Hold.Loose ? "scree" : e.key == Hold.Wet ? "wetstone" : "stone", falls ? "skid" : "land", false); if (hand != null) Play(hand, new Vector3(e.at.x, e.at.y, e.at.z), falls ? .8f : e.key == Hold.Loose ? .5f : .28f, e.who != _client.Link.Me); return;
+            }
             var sound = Name(e); if (sound == null) return;
             var clip = GorgeSounds.Any(sound); if (clip == null) return;
             var own = e.who != null && e.who == _client.Link.Me; var nowhere = e.at.x == 0f && e.at.y == 0f && e.at.z == 0f;

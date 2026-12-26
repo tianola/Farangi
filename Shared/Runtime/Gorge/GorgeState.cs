@@ -29,9 +29,9 @@ namespace StorybookFarm.Gorge
 
     public static class Mode
     {
-        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led", Hang = "hang", Over = "over"; // Hang: by the hands at the edge of a floor. Over: a hand on something low and the legs past it. Led: a level moves this body, see GorgeLevel.Lead
+        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led", Hang = "hang", Over = "over", Crag = "crag"; // Hang: by the hands at the edge of a floor. Crag: by the hands on a rock. Over: a hand on something low and the legs past it. Led: a level moves this body, see GorgeLevel.Lead
         /// <summary>No floor under the feet, and leap is one that holds.</summary>
-        public static bool Aloft(string mode) => mode == Air || mode == Hang || mode == Over;
+        public static bool Aloft(string mode) => mode == Air || mode == Hang || mode == Over || mode == Crag;
     }
 
     /// <summary>Where a body is and what it has left. The client predicts its own copy with the same code.</summary>
@@ -47,12 +47,13 @@ namespace StorybookFarm.Gorge
         // in the air: where they leapt, how high they were, how fast they go, whether the cloth is open, and whether they asked for the next leap just before the floor
         public int pose, flow; public float swing, dazed; public bool raised; // pose: 1 dances, 2 sits. flow: blows in a row that fell on the beat. swing: what is left of a blow. dazed: does not move yet. raised: the lamp is held up
         public float hx, hy, reach, lx, ly, lreach; public bool loosed, left; // the hands on a mechanism, right and left: beside and above the chest, and how high they were a tick ago. loosed: the right one is open. left: the left one is closed
+        public int gr, gl, seek; public long gone, dry; public float wipe; // on a rock: the holds in the right and the left hand, the one a hand is on its way to, those that crumbled, those rubbed dry, and how much was rubbed so far. See GorgeCrag
         public float even; // the height the ears and the blood are used to. It follows slowly, see GorgeToll
         [NonSerialized] public float pace = 1f; // what the ground of a level does to the feet, asked again before every step
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; gr = b.gr; gl = b.gl; seek = b.seek; gone = b.gone; dry = b.dry; wipe = b.wipe; pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
     }
 
@@ -137,7 +138,7 @@ namespace StorybookFarm.Gorge
         public float up;       // on a rope or ladder: 1 up, -1 down
         public bool run, jump, raise, strike; // jump and strike: pressed during this tick. In the air a jump opens and folds the cloth
         public float at;       // the clock at the moment of the blow, so that a long line to the host does not spoil the beat
-        public float hx, hy, lx, ly; public bool loosed, left; // where the right and the left hand on a mechanism want to be, at most 1 from the middle. The right one holds unless loosed, the left one only when asked
+        public float hx, hy, lx, ly; public bool loosed, left, own; public int hold; // own: on a rock the player moves the hands, instead of a direction. hold: the one they pointed at, from one. hx and the rest: where the right and the left hand on a mechanism want to be, at most 1 from the middle. The right one holds unless loosed, the left one only when asked
         public float yaw, pitch; // where the eyes look; decides what counts as seen
     }
 

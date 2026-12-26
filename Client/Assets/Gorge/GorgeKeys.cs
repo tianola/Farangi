@@ -69,23 +69,25 @@ namespace StorybookFarm.Gorge
                 hands.Whistle |= !gripping && hands.Back;
                 hands.Strike |= !gripping && pad.rightShoulder.wasPressedThisFrame;
             }
-            if (gripping && !panelOpen) ReadGrip(ref hands, keys, mouse, pad, sensitivity);
+            if (gripping && !panelOpen) ReadGrip(ref hands, keys, mouse, pad, sensitivity, body.mode == Mode.Crag);
             touch.Read(ref hands, sensitivity, body);
             if (gripping && !panelOpen) _gripDevice = hands.GripDevice;
             return hands;
         }
 
-        private void ReadGrip(ref GorgeHands hands, Keyboard keys, Mouse mouse, Gamepad pad, float sensitivity)
+        private void ReadGrip(ref GorgeHands hands, Keyboard keys, Mouse mouse, Gamepad pad, float sensitivity, bool rock)
         {
-            if (keys != null && (keys.aKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame))
+            if (rock) _gripDevice = GripDevice.Legacy; // on a rock a direction is enough, and a hand is only led while a button holds the other one
+            else if (keys != null && (keys.aKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame))
                 _gripDevice = GripDevice.Keys;
-            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
+            if (mouse != null && (rock ? mouse.leftButton.isPressed || mouse.rightButton.isPressed : mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
                 _gripDevice = GripDevice.Mouse;
-            if (pad != null && (pad.leftTrigger.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame))
+            if (pad != null && (rock ? pad.leftTrigger.isPressed || pad.rightTrigger.isPressed : pad.leftTrigger.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame))
                 _gripDevice = GripDevice.Pad;
 
             hands.GripDevice = _gripDevice;
             hands.Jump |= hands.Back;
+            if (rock && _gripDevice == GripDevice.Legacy) { hands.Raise = keys != null && keys.rKey.isPressed; return; }
             var keyTurn = Vector2.zero;
             if (keys != null)
             {
