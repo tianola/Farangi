@@ -53,6 +53,15 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
+## Cable cars (step 5, first part), being written
+
+Not in this branch yet. The files lie in `C:/Users/thana/AppData/Local/Temp/claude/s/888004129358/scratchpad/wip7`, a copy of 572ba4e, and come here once the rope and the lift are on main.
+
+- **Rules** (`GorgeCabin`): `p.Drum(car, fast, heavy)` gives a cable car a brake, a crank with two gears and a winch at each stop. A spring shuts the brake, a hand lifts it. The counterweight weighs the cabin and half a person. The crank and the winch take hold of the cable only while a hand pulls (`Joint.Pulled`). Arriving faster than 1 m/s throws people, faster than 2,5 m/s also tips the basket.
+- `car1`: 13 s down and 14 s up with a calm hand, 9 s down when nobody brakes. Any company of one to four reaches both stops of `car1` and `car2`.
+- **Keys:** W and S up and down, shift lets it run, F changes the gear. Verb `gear`, flag `<car>.low`. **Network version 12.** `Make` is needed for the second cable.
+- Tests `GorgeCabinTests`, in-game check `-gorgeCabin`, not run yet. After it: `car3`, `car4` with water, the moon, the hoist of the farm.
+
 ## Rebuild in a fresh worktree
 
 The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Assets/Rim/Textures` from the last working Farangi base worktree or regenerate them with the commands in `Art/Rim/README.md`. The main checkout's `Artifacts/rim-source/Textures` has the surface maps and `means.json`, but lacks the seven generated person textures. Pass the original local Rim `Made` and Gorge `Kit` directories to `gorge.ps1`. Build output stays in the worktree's `Artifacts/Farangi`. Check the Unity turn before each invocation.
@@ -89,7 +98,7 @@ On main with d6c4a7e.
 
 ## The guest was pulled back (57411c7)
 
-The host stepped a body with an empty input whenever the guest's step came late, so the guest was corrected. Now the host waits up to 6 ticks for it (`Awaits`). On an uneven line this went from dozens of corrections to 3 in a day of play, in the tests. The two-player check in the game (`friends.ps1`) has not confirmed it yet.
+The host stepped a body with an empty input whenever the guest's step came late, so the guest was corrected. Now the host waits up to 6 ticks for it (`Awaits`). On an uneven line this went from dozens of corrections to 3 in a day of play, in the tests. In the game (`friends.ps1`, code of f36e30d, 0 wrong on both sides, pictures looked at) the guest went from 24 corrections to 10, and the other side had 6 of at most 0,08 m. One of the 10 was 1,08 m. The log does not say when it happened. The check cuts the line on purpose, which is one suspect, but nobody has shown it.
 
 ## Rope, wall ladder and rope lift (step 4), written, not seen in the game yet
 
@@ -102,4 +111,5 @@ In e4e52c3, on the branch only.
 - **Screen:** `GorgeRopeView`, `GorgeWeightView`, and `GorgeWeightForms` for the models, which needs `Make`. The map also emits each rope as the part `climb/<id>`.
 - **Network version 11.** The save stays at 2.
 - Tests: `GorgeHaulTests`, `GorgeLiftTests`. In-game check: `play.ps1 -Mode -gorgeHaul`.
+- 1018 of 1018 tests on e76124c, merged with main 6f802d3.
 - **Left of step 8:** ducking and narrow cracks, moving things to climb on, a hand from above.
