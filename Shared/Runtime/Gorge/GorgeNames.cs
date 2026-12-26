@@ -41,7 +41,7 @@ namespace StorybookFarm.Gorge
         // Neither may use the dice: an older save has to go on exactly as it would have.
         private void NamesDawn()
         {
-            var s = State; var mix = (uint)s.day * 2654435761u; mix ^= mix >> 15; s.wind = s.day > 1 && !s.rain && mix % 4 == 0; var deep = s.players.Count == 0 ? 1 : Math.Max(1, s.players.Max(p => GorgePlace.LayerAt(p.deepest)));
+            var s = State; var mix = (uint)s.day * 2654435761u; mix ^= mix >> 15; s.wind = s.day > 1 && !s.rain && mix % 4 == 0; var deep = s.players.Count == 0 ? 1 : Math.Max(1, s.players.Max(p => p.far));
             var kinds = GorgeItems.All.Where(i => i.Kind == "find" && i.Price > 0 && i.Layer <= deep).ToArray(); s.wanted = s.day < 2 ? null : kinds[(int)(mix / 4 % (uint)kinds.Length)].Id;
         }
 
@@ -52,7 +52,7 @@ namespace StorybookFarm.Gorge
         {
             if (p.hush > 0f) return GorgeReply.No("no.whistle"); p.hush = WhistleEvery; var from = p.body.At; Tell("whistle", p, from); var best = default(P3); var kind = (string)null; var near = WhistleFar;
             void Try(P3 at, string what) { var far = (at - from).Length; if (far >= near || MathF.Abs(at.y - from.y) > WhistleTall) return; near = far; best = at; kind = what; }
-            foreach (var f in State.finds) Try(Place.Spot(f.spot).At, "find"); foreach (var s in Place.Spots) if (s.Kind == "name" && Hangs(s.Data)) Try(s.At, "name");
+            foreach (var f in State.finds) Try(Place.Spot(f.spot).At, "find"); foreach (var l in Place.Levels) if (l.Story is { } tale) foreach (var h in tale.Hides) if (!State.Has("found.", h.Id) && Place.Spot(h.Spot) is { } behind) Try(behind.At, "hide"); foreach (var s in Place.Spots) if (s.Kind == "name" && Hangs(s.Data)) Try(s.At, "name");
             var liar = State.voices.Where(v => !v.quiet).Select(v => Place.Spot(v.id).At).Where(at => (at - from).Length < WhistleFar).ToArray(); if (liar.Length > 0 && State.Roll(3) == 0) { best = liar[0]; kind = "voice"; } if (kind == null) return GorgeReply.Yes("yes.whistle.none"); Tell("echo", p, best, kind); return GorgeReply.Yes();
         }
 

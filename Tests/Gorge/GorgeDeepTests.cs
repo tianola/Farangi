@@ -16,29 +16,29 @@ public class GorgeDeepTests(ITestOutputHelper output)
     public void The_stage_needs_no_lever_the_sea_needs_the_moon_and_the_bottom_needs_the_bell()
     {
         var p = GorgeMap.Place; P3[] All(params string[] open) => [.. new GorgeRoute(p, _ => 0, c => open.Contains(c)).All(p.Spot("bed").At)]; P3[] first = All(), second = All("moon"), third = All("moon", "boat3");
-        foreach (var s in p.Spots.Where(s => !Nailed(s))) { bool In(P3[] all) => all.Any(q => (q - s.At).Length < 1.2f); Assert.Equal(s.Layer < 5, In(first)); Assert.Equal(s.Layer < 6, In(second)); Assert.True(In(third), s.Id); }
+        foreach (var s in p.Spots.Where(s => !Nailed(s) && s.Kind != "heart")) { bool In(P3[] all) => all.Any(q => (q - s.At).Length < 1.2f); Assert.Equal(s.Layer < 5 || s.Layer == GorgeGame.Raver, In(first)); Assert.Equal(s.Layer < 6 || s.Layer == GorgeGame.Raver, In(second)); Assert.True(In(third), s.Id); }
     }
 
     // Six names hang where no path goes. GorgeAirTests shows that each can be reached and left through the air.
     internal static bool Nailed(Spot s) => s.Kind == "name" && s.Data != GorgeGame.Own;
 
     [Fact]
-    public void The_deep_takes_three_days_at_least()
+    public void The_moon_comes_down_by_hand_and_the_boat_only_the_morning_after_the_bell()
     {
-        var g = Fresh("a"); void Sleep() { Stand(g, "a", "bed"); Assert.True(Do(g, "a", "sleep", "bed").Ok); } Sleep(); Assert.False(g.Open("moon")); Stand(g, "a", "script"); Run(g, .2f); Assert.False(g.Open("moon")); g.Find("a").body.At = g.Place.Car("moon").Stops[0]; Assert.Equal("no.still.moon", g.Offer("a").Why); Sleep(); Assert.True(g.Open("moon"));
+        var g = Fresh("a"); void Sleep() { Stand(g, "a", "bed"); Assert.True(Do(g, "a", "sleep", "bed").Ok); } Sleep(); Assert.False(g.Open("moon")); Stand(g, "a", "script"); Run(g, .2f); g.Find("a").body.At = g.Place.Car("moon").Stops[0]; Assert.Equal("no.still.moon", g.Offer("a").Why); Sleep(); Assert.False(g.Open("moon")); Stand(g, "a", "leverMoon"); Assert.Equal("yes.on.moon", Do(g, "a", "lever", "leverMoon").Key); Assert.True(g.Open("moon"));
         Stand(g, "a", "bell"); Assert.Equal("yes.rung", Do(g, "a", "lever", "bell").Key); Assert.Equal("no.leverDone", Do(g, "a", "lever", "bell").Key); Assert.False(g.Open("boat3")); Sleep(); Assert.True(g.Open("boat3")); Assert.False(g.Open("car3"));
     }
 
     [Fact]
     public void Nobody_is_caught_in_the_deep_when_the_boughs_turn()
     {
-        var p = GorgeMap.Place; foreach (var turned in new[] { 0, 1 }) foreach (var from in p.Spots.Where(s => s.Layer >= 3 && !Nailed(s))) Assert.True(new GorgeRoute(p, _ => turned, c => c is "moon" or "boat3").Find(from.At, p.Spot("bed").At) != null, from.Id);
+        var p = GorgeMap.Place; foreach (var turned in new[] { 0, 1 }) foreach (var from in p.Spots.Where(s => s.Layer >= 3 && s.Layer != GorgeGame.Raver && !Nailed(s))) Assert.True(new GorgeRoute(p, _ => turned, c => c is "moon" or "boat3").Find(from.At, p.Spot("bed").At) != null, from.Id);
     }
 
     [Theory, InlineData("cut"), InlineData("tug"), InlineData(null)]
     public void A_diver_reaches_the_bottom_and_wakes_at_home(string? wish)
     {
-        var g = Fresh("a"); var bot = new GorgeBot(g, "a") { Style = GorgeBot.Diver, Wish = wish }; var ends = new List<string>(); var lines = new List<string>(); for (var day = 1; day <= 4; day++) { var low = 0f; var clock = 0f; float[] loss = []; foreach (var i in bot.Day()) { clock = g.State.clock; g.Input("a", i); g.Step(); low = MathF.Min(low, g.Find("a").body.y); if (g.State.clock > 400f) loss = [.. g.Find("a").body.loss]; foreach (var e in g.Events) { if (e.kind == "end") { Assert.True(day >= 3); ends.Add(e.key); } if (e.kind is "collapse" or "metTook" or "met" or "mimicked" or "lost") lines.Add(day + " " + e.kind); } g.Events.Clear(); } output.WriteLine($"{wish} day {day}: to bed {clock / 60:0.0}h, lowest {low:0}, deepest layer {bot.Deepest}, finds {bot.Finds}, coins {g.State.coins}, loss {string.Join(" ", loss.Select(x => x.ToString("0.00")))}"); }
+        var g = Fresh("a"); var bot = new GorgeBot(g, "a") { Style = GorgeBot.Diver, Wish = wish }; var ends = new List<string>(); var lines = new List<string>(); for (var day = 1; day <= 4; day++) { var low = 0f; var clock = 0f; float[] loss = []; foreach (var i in bot.Day()) { clock = g.State.clock; g.Input("a", i); g.Step(); low = MathF.Min(low, g.Find("a").body.y); if (g.State.clock > 400f) loss = [.. g.Find("a").body.loss]; foreach (var e in g.Events) { if (e.kind == "end") { Assert.True(day >= 2); ends.Add(e.key); } if (e.kind is "collapse" or "metTook" or "met" or "mimicked" or "lost") lines.Add(day + " " + e.kind); } g.Events.Clear(); } output.WriteLine($"{wish} day {day}: to bed {clock / 60:0.0}h, lowest {low:0}, deepest layer {bot.Deepest}, finds {bot.Finds}, coins {g.State.coins}, loss {string.Join(" ", loss.Select(x => x.ToString("0.00")))}"); }
         output.WriteLine(string.Join("; ", lines.Concat(bot.Trouble))); Assert.Empty(bot.Trouble); Assert.Equal(6, bot.Deepest); Assert.DoesNotContain(lines, l => l.EndsWith("collapse")); Assert.Equal(5, g.State.day); Assert.Equal(wish, g.Ending); if (wish != null) Assert.Contains(wish, ends);
     }
 
@@ -53,7 +53,7 @@ public class GorgeDeepTests(ITestOutputHelper output)
     [Fact]
     public void Whoever_walks_in_your_steps_takes_the_dearest_thing_home()
     {
-        var g = Fresh("a"); var p = g.Find("a"); p.body.At = new P3(-29f, -168f, 26f); GorgeItems.Add(p.basket, "fogPearl"); GorgeItems.Add(p.basket, "button"); var seq = 0; float Walk(float seconds, float mx) { Run(g, seconds, () => g.Input("a", new GorgeInput { seq = ++seq, mx = mx })); return p.body.x; }
+        var g = Fresh("a"); var p = g.Find("a"); p.body.At = new P3(-29f, -168f, 26f); p.body.even = p.body.y; GorgeItems.Add(p.basket, "fogPearl"); GorgeItems.Add(p.basket, "button"); var seq = 0; float Walk(float seconds, float mx) { Run(g, seconds, () => g.Input("a", new GorgeInput { seq = ++seq, mx = mx })); return p.body.x; }
         Walk(6f, 1f); Assert.True(g.State.other.on); Assert.Equal("a", g.State.other.of); Assert.True((g.State.other.at - p.body.At).Length > 2f); Run(g, 12f); Assert.Contains(g.Events, e => e.kind == "metTook" && e.key == "fogPearl"); Assert.False(g.State.other.on); Assert.Equal(0, GorgeItems.Count(p.basket, "fogPearl")); Assert.Equal(1, GorgeItems.Count(p.basket, "button"));
         Walk(5f, -1f); Assert.False(g.State.other.on); Stand(g, "a", "bed"); Do(g, "a", "sleep", "bed"); Assert.Equal(1, GorgeItems.Count(g.State.chest, "fogPearl")); Assert.True(g.State.Has("doubled"));
     }

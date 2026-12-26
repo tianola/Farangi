@@ -15,7 +15,12 @@ jobs:
       - name: Build server (Release)
         run: dotnet build Server/StorybookFarm.Server.csproj -c Release -v q --nologo
       - name: Test rules, persistence, HTTP and content packs
-        run: dotnet test Tests/StorybookFarm.Tests.csproj --nologo -v q
+        # The tests save hundreds of worlds and wait for the disk each time. The runner's own temp folder is on C:, where that
+        # wait is about eight times longer and requests time out more often. This one is on D:.
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: dotnet test Tests/StorybookFarm.Tests.csproj --nologo -v q --logger "console;verbosity=minimal"
       - name: Check client asset identities and package paths
         shell: powershell
         run: ./Tools/Check-Client.ps1
