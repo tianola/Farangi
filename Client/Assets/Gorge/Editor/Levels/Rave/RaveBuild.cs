@@ -7,7 +7,7 @@ namespace StorybookFarm.Gorge
     internal sealed class RaveBuild : GorgeLevelBuild
     {
         public override string Id => "rave";
-        public override float Near => 70f; // the mouth is seen from the fronts across the gorge
+        public override float Near => 48f; // the mouth is seen from the fronts across the gorge, and from the farm nobody sees it
         public override GorgeMood? Mood => GorgeBuild.Mood(-60f, "3A3040", .55f, "2C2432", .5f, "34202A", .6f, "B890B0", .3f, "6A5A70", .05f, "1C1824", .26f, "181018", .30f, "5A2440", .24f, .0062f, .010f, "B4A8C4", .06f);
         public override IEnumerable<(string, Vector3, Vector3)> Shots => new[]
         {

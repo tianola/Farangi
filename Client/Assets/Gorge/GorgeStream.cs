@@ -9,7 +9,7 @@ namespace StorybookFarm.Gorge
     public sealed class GorgeStream : MonoBehaviour
     {
         [Serializable] public struct Piece { public string Level, Scene; public float Near; }
-        private const float Further = 25f; public Piece[] Pieces = new Piece[0]; private readonly Dictionary<string, GorgeLevelView> _here = new Dictionary<string, GorgeLevelView>(); private readonly HashSet<string> _busy = new HashSet<string>(), _lost = new HashSet<string>(); // lost: its scene cannot be opened, and nobody may wait for it in the dark
+        private const float Further = 12f; public Piece[] Pieces = new Piece[0]; private readonly Dictionary<string, GorgeLevelView> _here = new Dictionary<string, GorgeLevelView>(); private readonly HashSet<string> _busy = new HashSet<string>(), _lost = new HashSet<string>(); // lost: its scene cannot be opened, and nobody may wait for it in the dark
 
         private static float Away(GorgeGame game, string level, P3 at) { foreach (var l in game.Place.Levels) if (l.Id == level) return game.Place.Away(l, at); return float.MaxValue; }
 

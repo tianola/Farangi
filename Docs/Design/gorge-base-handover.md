@@ -35,10 +35,10 @@
 
 ## Τι λείπει για να μπει στο main
 
-1. `Make` και `Windows` με τη διόρθωση στο στόμιο της σπηλιάς του freetekno (`GorgeRock.Mouth`: τίποτα δεν στέκεται εκεί που κόπηκε ο βράχος). Κοίτα την εικόνα `72-rave-mouth`.
-2. Οι έλεγχοι μέσα στο παιχνίδι, με αυτή τη σειρά: `-gorgeLevels` (νέος, `C/GorgePlayerLevels.cs`), `-gorgeHands`, `-gorgeThumbs`, `friends.ps1`, `-gorgeDay -Style courier`, `runner`, `diver -Wish tug -Days 4`, και `Art/Gorge/tests.ps1`.
-3. Ό,τι βρει ο έλεγχος του κώδικα του `03dc8af` και είναι αληθινό λάθος.
-4. Στο `Docs/CHANGELOG.md` γράψε τι ελέγχθηκε. Μετά `git push farangi HEAD:main` και μήνυμα στον συντονιστή.
+Πέρασαν ήδη στο πρόγραμμα που τρέχει, χωρίς λάθος: `-gorgeHands`, `-gorgeThumbs` (μαζί με το νέο κουμπί «Χτύπα»), `friends.ps1`. Το `-gorgeLevels` είχε ένα λάθος στον ίδιο τον έλεγχο της μανιβέλας, που διορθώθηκε.
+
+1. Τρεις φορές το `-gorgeLevels`, μετά `-gorgeDay -Style courier`, `runner`, `diver -Wish tug -Days 4`, και `Art/Gorge/tests.ps1`.
+2. Στο `Docs/CHANGELOG.md` γράψε τι ελέγχθηκε. Μετά `git push farangi HEAD:main` και μήνυμα στον συντονιστή.
 
 Τα skills μπήκαν στο `.claude/skills/` και περιγράφονται στο `gorge/skills.md`. Δεν κρατάει το main: νέα έκδοση στο `Play/Farangi`.
 

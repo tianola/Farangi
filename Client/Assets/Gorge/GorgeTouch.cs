@@ -44,6 +44,8 @@ namespace StorybookFarm.Gorge
         /// <summary>Where a button is on the glass. For checks.</summary>
         public Vector2 Spot(string name) { foreach (var k in _knobs) if (k.Name == name) { var c = new Vector3[4]; k.Place.GetWorldCorners(c); return (c[0] + c[2]) * .5f; } return Vector2.zero; }
 
+        public bool Shows(string name) { foreach (var k in _knobs) if (k.Name == name) return k.Group.alpha > .5f; return false; }
+
         private void Show(bool on) { On = on; _all.gameObject.SetActive(on); if (!on) Let(); }
         private void Let() { _held.Clear(); _stick = _look = 0; _move = _turn = Vector2.zero; foreach (var k in _knobs) { k.Down = k.Pressed = false; if (k.Stays) k.On = false; } Rest(); }
         private void Rest() { _ring.anchoredPosition = new Vector2(230f, 230f); _thumb.anchoredPosition = Vector2.zero; }
