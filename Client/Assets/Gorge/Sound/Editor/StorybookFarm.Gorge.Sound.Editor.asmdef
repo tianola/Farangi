@@ -1,0 +1,6 @@
+{
+    "name": "StorybookFarm.Gorge.Sound.Editor",
+    "rootNamespace": "StorybookFarm.Gorge",
+    "references": [],
+    "includePlatforms": ["Editor"]
+}
