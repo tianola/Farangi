@@ -50,7 +50,7 @@ namespace StorybookFarm.Gorge
         // The nearest thing worth finding answers. Below the town another voice sometimes answers first.
         private GorgeReply Whistle(PlayerState p)
         {
-            if (p.hush > 0f) return GorgeReply.No("no.whistle"); p.hush = WhistleEvery; var from = p.body.At; Tell("whistle", p, from); var best = default(P3); var kind = (string)null; var near = WhistleFar;
+            if (Masked(p)) return GorgeReply.No("no.mask"); if (p.hush > 0f) return GorgeReply.No("no.whistle"); p.hush = WhistleEvery; var from = p.body.At; Tell("whistle", p, from); var best = default(P3); var kind = (string)null; var near = WhistleFar;
             void Try(P3 at, string what) { var far = (at - from).Length; if (far >= near || MathF.Abs(at.y - from.y) > WhistleTall) return; near = far; best = at; kind = what; }
             foreach (var f in State.finds) Try(Place.Spot(f.spot).At, "find"); foreach (var l in Place.Levels) if (l.Story is { } tale) foreach (var h in tale.Hides) if (!State.Has("found.", h.Id) && Place.Spot(h.Spot) is { } behind) Try(behind.At, "hide"); foreach (var s in Place.Spots) if (s.Kind == "name" && Hangs(s.Data)) Try(s.At, "name");
             var liar = State.voices.Where(v => !v.quiet).Select(v => Place.Spot(v.id).At).Where(at => (at - from).Length < WhistleFar).ToArray(); if (liar.Length > 0 && State.Roll(3) == 0) { best = liar[0]; kind = "voice"; } if (kind == null) return GorgeReply.Yes("yes.whistle.none"); Tell("echo", p, best, kind); return GorgeReply.Yes();
