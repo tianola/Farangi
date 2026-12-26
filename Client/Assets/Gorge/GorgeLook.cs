@@ -93,7 +93,22 @@ namespace StorybookFarm.Gorge
         public void Show(string me, float part, float step, float yaw, float pitch, bool raise, Body preview = null)
         {
             var s = _game.State;
-            foreach (var x in s.cars) { var o = Part(Of("car/", x.id)); if (o != null) { var at = _game.CarAt(x); var to = new Vector3(at.x, at.y, at.z); var q = o.transform.position; o.transform.position = (to - q).sqrMagnitude > 9f ? to : Vector3.Lerp(q, to, 1f - Mathf.Exp(-14f * step)); o.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f); } }
+            foreach (var x in s.cars)
+            {
+                var partObject = Part(Of("car/", x.id));
+                if (partObject == null) continue;
+
+                var at = GorgeReach.V(_game.CarAt(x));
+                var position = partObject.transform.position;
+                float smoothing = 1f - Mathf.Exp(-14f * step);
+                partObject.transform.position = (at - position).sqrMagnitude > 9f ? at : Vector3.Lerp(position, at, smoothing);
+                if (_game.RideOf(x.id) is { manual: true } ride)
+                {
+                    var hull = Quaternion.Euler(0f, ride.boat.yaw * Mathf.Rad2Deg, ride.boat.roll * Mathf.Rad2Deg);
+                    partObject.transform.rotation = Quaternion.Slerp(partObject.transform.rotation, hull, smoothing);
+                }
+                else partObject.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f);
+            }
             foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a))
             {
                 var mine = p.key == me;

@@ -93,7 +93,7 @@ namespace StorybookFarm.Gorge
     [Serializable]
     public sealed class GorgeState
     {
-        public const int Current = 1;
+        public const int Current = 2;
         public int version = Current;
         public uint dice = 1;
         public int day = 1; public float clock = 6 * 60f; // minutes since midnight; runs past 1440 until 02:00
@@ -104,6 +104,7 @@ namespace StorybookFarm.Gorge
         public List<FindState> finds = new List<FindState>();
         public List<HoistState> hoists = new List<HoistState>();
         public List<CarState> cars = new List<CarState>();
+        public List<RideState> rides = new List<RideState>();
         public List<ParcelState> parcels = new List<ParcelState>();
         public List<PersonState> people = new List<PersonState>();
         public List<ShiftState> shifts = new List<ShiftState>();
