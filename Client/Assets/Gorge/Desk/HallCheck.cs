@@ -21,7 +21,7 @@ namespace StorybookFarm.Gorge
                 me.body.At = game.Place.Spot("desk").At; hall.Tone = Mathf.Sin(t * .7f); hall.Delay = .02f + .018f * Mathf.Sin(t * 1.3f); hall.Left = 8f + 6f * Mathf.Sin(t * .4f); hall.Right = 8f; slow = Mathf.Max(slow, Time.unscaledDeltaTime); pictures++;
                 if (t > 2f) off = Mathf.Max(off, Mathf.Abs((float)(hall.Voice.At / (double)AudioSettings.outputSampleRate - game.Now))); yield return null;
             }
-            var c = hall.Voice.Counted(); Check(c.Blocks > 0 && c.Loudest > .05f && c.Loudest <= 1f, $"it is heard: {c.Blocks} pieces of {c.Frames} frames, the loudest {c.Loudest:0.00}");
+            var c = hall.Voice.Counted(); Check(c.Blocks > 0 && c.Loudest > .5f && c.Loudest <= 1f, $"it is heard: {c.Blocks} pieces of {c.Frames} frames, the loudest {c.Loudest:0.00}");
             Check(c.Late == 0, $"none came late: {c.Late} late, mean {c.Mean:0.000} ms, worst {c.Worst:0.000} ms of {c.Limit:0.0}, longest wait between two {c.Wait:0.0} ms");
             Check(off < .3f, $"it stays with the clock of the farm, at most {off:0.000} s away"); Debug.Log($"[Gorge] {pictures / long_:0} pictures a second, the slowest {slow * 1000f:0} ms");
             me.body.At = home; for (var end = Time.unscaledTime + 10f; hall.Open && Time.unscaledTime < end;) yield return null; Check(!hall.Open, "it is off when nobody is near"); hall.Tone = hall.Delay = hall.Left = hall.Right = 0f;
