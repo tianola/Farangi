@@ -7,6 +7,13 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-26 - our own sounds in the gorge
+
+- `Art/Sound/`, `Client/Assets/Gorge/Sound/Resources/`: 603 sounds of our own, dark and surreal, rendered with VSTs.
+- `Client/Assets/Gorge/Sound/GorgeAudio.cs`: plays them in the gorge: air and music per level, the freetekno layers on the farm clock, footsteps by level, deeds and events.
+- `Client/Assets/Rim/RimSound.cs`: takes a recorded clip when there is one, and lets the gorge replace the footstep.
+- Checked: Windows build, 240 editor tests, 842 rules tests, `-gorgeLevels` with 0 wrong (the log shows beds and hall starting). **Not checked:** nobody has listened, and the volumes are guesses.
+
 ## 2026-12-26 - the shared base that every level is built on
 
 Rules, `Shared/Runtime/Gorge/`:
