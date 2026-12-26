@@ -8,7 +8,7 @@ namespace StorybookFarm.Gorge
     public sealed class GorgeActor : MonoBehaviour
     {
         public RimCourier Courier; public Vector3 Was, Now; private float _face; private Vector3 _shown, _off; private bool _begun; private Renderer[] _skins;
-        public GameObject Taller, Box, Feathers, Cloth; private float _spread, _air; private Vector3 _shoulder; private bool _hidden, _held; private readonly List<Renderer> _own = new List<Renderer>(); // worn because of what was built or taken
+        public GameObject Taller, Box, Feathers, Cloth; private float _spread, _air; private Vector3 _shoulder; private bool _hidden, _held, _pulls; public Vector3? HandL, HandR; /* what they hold on a mechanism, in the world */ private readonly List<Renderer> _own = new List<Renderer>(); // worn because of what was built or taken
         public void Wear(bool taller, bool box, bool feathers) { void On(GameObject o, bool on) { if (o != null && o.activeSelf != on) o.SetActive(on); } On(Taller, taller); On(Box, box); On(Feathers, feathers); }
         public Vector3 At => _shown; public float Face => _face; public int Steps => Courier.Steps;
 
@@ -21,7 +21,17 @@ namespace StorybookFarm.Gorge
             if (climbing) wish = Mathf.Atan2(climb.Head.x - climb.Foot.x, climb.Head.z - climb.Foot.z) * Mathf.Rad2Deg; var was = _face; _face = Mathf.MoveTowardsAngle(_face, wish, step * 520f); transform.SetPositionAndRotation(_shown, Quaternion.Euler(0f, _face, 0f));
             var gone = _shown - before; gone.y = 0f; var speed = b.mode == Mode.Walk && step > 0f ? gone.magnitude / step : 0f; var look = new Vector2(Mathf.DeltaAngle(_face, lookYaw), lookPitch - 8f); if (Mathf.Abs(look.x) > 110f) look.x = 0f; Courier.Tick(step, speed, step > 0f ? Mathf.DeltaAngle(was, _face) / step : 0f, raise && !climbing, look, step > 0f ? Mathf.Clamp((_shown.y - before.y) / step, -1f, 1f) * -.3f : 0f);
             _air = Mathf.MoveTowards(_air, b.mode == Mode.Air ? 1f : 0f, step * 7f); _spread = Mathf.MoveTowards(_spread, b.mode == Mode.Air && b.open ? 1f : 0f, step * 5f); if (Cloth != null) { if (Cloth.activeSelf != _spread > 0f) Cloth.SetActive(_spread > 0f); if (_spread > 0f) { var t = Time.time; Cloth.transform.localScale = new Vector3(.25f + .75f * _spread, .5f + .5f * _spread + .04f * Mathf.Sin(t * 9f), .25f + .75f * _spread); Cloth.transform.localRotation = Quaternion.Euler(4f * Mathf.Sin(t * 2.3f), 0f, 5f * Mathf.Sin(t * 1.7f)); } }
-            if (climbing) Climbing(b.along, b.slipping); else if (_air > 0f && b.mode != Mode.Sleep) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
+            if (b.mode == Mode.Grip) Pulling(); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Vector3.one; } if (climbing) Climbing(b.along, b.slipping); else if (_air > 0f && b.mode != Mode.Sleep) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
+        }
+
+        // The arm ends where the hand is. What is missing between the shoulder and the hand is made up by the arm, a little.
+        private static void Reach(Transform arm, Vector3 from, Vector3 hand, Vector3 side) { var way = hand - from; arm.localScale = new Vector3(1f, Mathf.Clamp(way.magnitude / .335f, .7f, 2.2f), 1f); arm.SetPositionAndRotation(from, Quaternion.LookRotation(Vector3.Cross(way, side), -way)); }
+
+        // Both feet stand, the back leans against what the hands do.
+        private void Pulling()
+        {
+            var c = Courier; _pulls = true; var low = HandR is { } r ? Mathf.Clamp((_shown.y + GorgeReach.Centre.y - r.y) / GorgeReach.Arm, -1f, 1f) : 0f; var over = HandR is { } q ? Mathf.Clamp(Vector3.Dot(q - _shown, transform.right) / GorgeReach.Arm, -1f, 1f) : 0f; c.Body.localRotation = Quaternion.Euler(7f + 9f * low, 6f * over, -4f * over); c.LegL.localRotation = Quaternion.Euler(-13f, 7f, 0f); c.LegR.localRotation = Quaternion.Euler(15f, -7f, 0f);
+            if (HandR is { } right) Reach(c.ArmR, c.ArmR.position, right, transform.right); if (HandL is { } left) Reach(c.ArmL, c.ArmL.position, left, transform.right); else c.ArmL.localScale = Vector3.one; c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.22f, .12f, -.12f), transform.rotation);
         }
 
         // Arms out and knees up in a leap; both hands on the cloth and the legs hanging under it.
@@ -42,7 +52,11 @@ namespace StorybookFarm.Gorge
         /// </summary>
         public void Hold(Transform eye, bool lamp, float step)
         {
-            var c = Courier; var sail = !lamp && Cloth != null && _spread > .3f; if (!lamp && !sail) { Free(); return; } if (!_held) { _shoulder = c.ArmR.localPosition; _left = c.ArmL.localPosition; _held = true; }
+            var c = Courier; var sail = !lamp && Cloth != null && _spread > .3f; var pull = !lamp && !sail && _pulls; if (!lamp && !sail && !pull) { Free(); return; } if (!_held) { _shoulder = c.ArmR.localPosition; _left = c.ArmL.localPosition; _held = true; }
+            if (pull)
+            {
+                if (HandR is { } right) Reach(c.ArmR, eye.TransformPoint(new Vector3(.30f, -.34f, .05f)), right, transform.right); if (HandL is { } left) Reach(c.ArmL, eye.TransformPoint(new Vector3(-.30f, -.34f, .05f)), left, transform.right); else c.ArmL.position = eye.TransformPoint(new Vector3(-.3f, -.9f, -.2f)); return;
+            }
             if (sail)
             {
                 Cloth.transform.localPosition = new Vector3(0f, -.05f, .34f); foreach (var (arm, side) in new[] { (c.ArmL, -1f), (c.ArmR, 1f) }) { var hand = Cloth.transform.TransformPoint(new Vector3(side * .2f, 1.36f, .12f)); var from = eye.TransformPoint(new Vector3(side * .52f, -.32f, .28f)); var way = hand - from; arm.localScale = new Vector3(1f, way.magnitude / .335f, 1f); arm.SetPositionAndRotation(from, Quaternion.LookRotation(Vector3.Cross(way, transform.right), -way)); } // the shoulders stay outside the picture
