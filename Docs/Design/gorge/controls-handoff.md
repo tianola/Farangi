@@ -26,6 +26,15 @@ The implementation worktree is `C:/DATA/Games/Farangi-Codex`, branch `codex/fara
 
 Checked: `Tests/Rides` (32 tests, with two rowers at 200 ms each way), whole days of the diver, and a copy of a real version 1 farm loaded, played, saved again and crossed with all three boats. The client and editor code compile outside Unity. In-game check: `Art/Gorge/play.ps1 -Mode -gorgeRow`, see the last section for its result.
 
+## Owed to the fights
+
+Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Nothing of this is written yet.
+
+- `GorgeKeys` and `GorgeTouch` read two hands only in `Mode.Grip`. A pull is `Mode.Led` with `on = "foes/<id>"` (`GorgeGame.TugOf(body) != 0`) and needs the same two hands, plus `GorgeInput.at` set when a stroke begins.
+- `snatch`, `pull` and `reclaim` come from `game.FightOffer(key)`, not from the shared offer. The client must ask it too and show it on the use button.
+- `Whistle` must ask `Masked(p)` first.
+- Tell the coordinator when the hands are on main: step 5 of the fights waits for them.
+
 ## Next: feet (step 7)
 
 `GorgeGait` derives alternating contacts and pushes from the accepted displacement (ten tests). It is not joined to anything. Measure the displacement that `GorgeWalk.Feet` accepted. The host emits the foot event; guest replay and render projection advance only their own copy. Put a serializable phase in `Body` and copy it in `Body.Set`. When it drives sound, call `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` of the sound branch and remove the `Sound.Step` call in `GorgeLook`, so that steps do not play twice.
