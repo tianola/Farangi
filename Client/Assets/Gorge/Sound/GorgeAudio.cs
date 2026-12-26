@@ -92,7 +92,8 @@ namespace StorybookFarm.Gorge
             var sound = Name(e); if (sound == null) return;
             var clip = GorgeSounds.Any(sound); if (clip == null) return;
             var own = e.who != null && e.who == _client.Link.Me; var nowhere = e.at.x == 0f && e.at.y == 0f && e.at.z == 0f;
-            var volume = e.kind == "oarIn" || e.kind == "oarOut" || e.kind == "hull" ? .2f + .6f * Mathf.Clamp01(e.loud) : .7f;
+            // The boat is as loud as the hand was. A careful oar, which nobody hears in the rules, is next to nothing here too.
+            var volume = e.kind == "oarIn" || e.kind == "oarOut" ? e.loud < GorgeRides.Quiet ? .05f : .2f + .6f * Mathf.Clamp01(e.loud) : e.kind == "hull" ? .2f + .6f * Mathf.Clamp01(e.loud) : .7f;
             Play(clip, new Vector3(e.at.x, e.at.y + 1f, e.at.z), volume, !own && !nowhere);
         }
 
@@ -115,7 +116,7 @@ namespace StorybookFarm.Gorge
                 case "hoistTop": return "Things/basket";
                 case "oarIn": return "Hands/oar_in";
                 case "oarOut": return "Hands/oar_out";
-                case "hull": return "Hands/oarlock";
+                case "hull": return "Hands/hull";
                 case "bail": return "Hands/bucket_splash";
                 case "moor": case "castOff": return "Hands/rope_grab";
                 default: return null;
