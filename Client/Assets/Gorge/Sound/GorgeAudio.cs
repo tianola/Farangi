@@ -11,7 +11,6 @@ namespace StorybookFarm.Gorge
     public sealed class GorgeAudio : GorgeLevelView
     {
         private static readonly string[] Places = { "farm", "town", "fronts", "forest", "stage", "sea", "bottom" };
-        private static readonly string[] Ground = { "dirt", "stone", "stone", "moss", "plank", "sand", "stone" };
         private const float Fade = .5f, StemVolume = .5f, Drift = .25f;
 
         private GorgeClient _client; private Vector3 _at; private int _place; private double _was; private float _still; private bool _walked;
@@ -28,7 +27,7 @@ namespace StorybookFarm.Gorge
 
         public override void Begin(GorgeLook look, GorgeGame game)
         {
-            base.Begin(look, game); if (look.Sound != null) look.Sound.Foot = Step;
+            base.Begin(look, game); look.Trod -= Step; look.Trod += Step;
         }
 
         public override void Show(Vector3 at, float step)
@@ -84,20 +83,46 @@ namespace StorybookFarm.Gorge
             var data = GorgeMusic.Make(layer); var clip = AudioClip.Create("layer " + layer, data.Length, 1, GorgeMusic.Rate, false); clip.SetData(data, 0); return clip;
         }
 
-        private bool Step(bool wood, float speed)
+        // What a floor of the map sounds like under a shoe.
+        private static string Material(string ground)
         {
-            var material = wood && _place < 2 ? "plank" : Ground[_place];
-            var clip = GorgeSounds.Foot(material, "land", speed > (GorgeWalk.Pace + GorgeWalk.Run) * .5f); if (clip == null) return false;
-            if (!_walked) { _walked = true; Debug.Log("[Gorge] hears feet on " + material); }
-            Play(clip, _at, .55f, false); return true;
+            switch (ground)
+            {
+                case "moss": return "moss";
+                case "rock": case "hall": return "stone";
+                case "planks": case "stairs": case "home": case "jetty": return "plank";
+                case "bridge": case "stage": return "hollowplank";
+                case "grid": case "catwalk": case "scaffold": return "grate";
+                case "nest": case "bough": return "bark";
+                case "flesh": return "sap";
+                case "hole": return "scree";
+                default: return "dirt";
+            }
+        }
+
+        // A foot that comes down and one that pushes off are two sounds. A walk only whispers when it lets go.
+        private void Step(GorgeFootEvent e, bool own)
+        {
+            var land = e.Kind == GorgeFootKind.Land; var running = e.Speed > (GorgeWalk.Pace + GorgeWalk.Run) * .5f; var material = Material(e.Surface.Ground);
+            var clip = GorgeSounds.Foot(material, land ? "land" : "push", running); if (clip == null) return;
+            if (own && !_walked) { _walked = true; Debug.Log("[Gorge] hears feet on " + material); }
+            Play(clip, new Vector3(e.Surface.At.x, e.Surface.At.y + .1f, e.Surface.At.z), (land ? .25f : .12f) + .5f * e.Force, !own);
+        }
+
+        private void Drop(GorgeEvent e)
+        {
+            var own = e.who != null && e.who == _client.Link.Me; var floor = Game.Ground.Under(e.at.x, e.at.y, e.at.z, out _);
+            var clip = GorgeSounds.Foot(Material(floor?.Look), "drop", false); if (clip != null) Play(clip, new Vector3(e.at.x, e.at.y + .1f, e.at.z), e.kind == "land" ? .85f : .5f, !own);
         }
 
         public override void Happened(GorgeEvent e)
         {
+            if (e.kind == "land" || e.kind == "touch") { Drop(e); return; }
             var sound = Name(e); if (sound == null) return;
             var clip = GorgeSounds.Any(sound); if (clip == null) return;
             var own = e.who != null && e.who == _client.Link.Me; var nowhere = e.at.x == 0f && e.at.y == 0f && e.at.z == 0f;
-            Play(clip, new Vector3(e.at.x, e.at.y + 1f, e.at.z), .7f, !own && !nowhere);
+            var volume = e.kind == "oarIn" || e.kind == "oarOut" || e.kind == "hull" ? .2f + .6f * Mathf.Clamp01(e.loud) : .7f;
+            Play(clip, new Vector3(e.at.x, e.at.y + 1f, e.at.z), volume, !own && !nowhere);
         }
 
         // Paper, whistle, echo, landing, voices and being caught already have their sound in RimSound.
@@ -117,6 +142,11 @@ namespace StorybookFarm.Gorge
                 case "missed": case "late": return "Ui/no";
                 case "carStop": return "Things/cable_brake";
                 case "hoistTop": return "Things/basket";
+                case "oarIn": return "Hands/oar_in";
+                case "oarOut": return "Hands/oar_out";
+                case "hull": return "Hands/oarlock";
+                case "bail": return "Hands/bucket_splash";
+                case "moor": case "castOff": return "Hands/rope_grab";
                 default: return null;
             }
         }

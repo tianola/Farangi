@@ -14,7 +14,7 @@ namespace StorybookFarm.Gorge
         private GorgeGaitState _gait;
         private Vector3 _way = Vector3.forward;
         private float _speed, _push, _bob;
-        private bool _begun;
+        private bool _begun, _first;
         private RimCourier _body;
         private GorgeGround _ground;
         private readonly Func<P3, P3, GorgeFootSurface> _under;
@@ -46,6 +46,7 @@ namespace StorybookFarm.Gorge
             var speed = gone.magnitude / step;
             _push = Mathf.Lerp(_push, Mathf.Clamp((speed - _speed) / step, -14f, 14f), 1f - Mathf.Exp(-9f * step)); _speed = speed;
             if (speed < Still) before = now; else _way = gone / gone.magnitude;
+            _first = !_gait.Active;
             GorgeGait.Advance(ref _gait, new GorgeGaitMotion(null, P(before), P(now), step, load), _under, _step);
             if (_gait.Active) body.Beat(Mathf.PI * (.5f + _gait.Phase + (_gait.Foot == GorgeFootSide.Left ? 0f : 1f))); else body.Free();
         }
@@ -64,7 +65,7 @@ namespace StorybookFarm.Gorge
             _bob = Mathf.Lerp(_bob, bob, 1f - Mathf.Exp(-40f * step));
             for (var i = 0; i < 2; i++) if (_down[i] && _gait.Active) _at[i] = Vector3.MoveTowards(_at[i], _to[i], Mathf.Max(5f, _speed * 3f) * step); else Swing(i, step, run);
             var hips = _body.Body.localPosition; hips.y = _bob; _body.Body.localPosition = hips;
-            _body.Body.localRotation = Quaternion.Euler(Mathf.Clamp(_push * 1.3f, -13f, 13f), 0f, 0f) * _body.Body.localRotation;
+            _body.Body.localRotation = Quaternion.Euler(Mathf.Clamp(_push * 1.3f, -13f, 13f) + 6f * run, 0f, 0f) * _body.Body.localRotation;
             if (tired > 0f)
             {
                 var sway = _gait.Active ? Mathf.Sin(Mathf.PI * _gait.Phase) * (_gait.Foot == GorgeFootSide.Left ? 1f : -.45f) : 0f; // one side carries more than the other
@@ -110,7 +111,7 @@ namespace StorybookFarm.Gorge
         private void Step(GorgeFootEvent e)
         {
             var i = (int)e.Side;
-            if (e.Kind == GorgeFootKind.Land) { _to[i] = new Vector3(e.Surface.At.x, e.Surface.At.y, e.Surface.At.z); _down[i] = true; if (_down[1 - i]) Lift(1 - i); _body.Stepped(); }
+            if (e.Kind == GorgeFootKind.Land) { _to[i] = _first && _down[i] ? _at[i] : new Vector3(e.Surface.At.x, e.Surface.At.y, e.Surface.At.z); _first = false; _down[i] = true; if (_down[1 - i]) Lift(1 - i); _body.Stepped(); }
             else Lift(i);
             Stepped?.Invoke(e);
         }
