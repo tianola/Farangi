@@ -1,5 +1,5 @@
 import soundfile as sf, numpy as np, os
-R=44100; D="Client/Assets/Gorge/Sound/Footsteps/"
+R=44100; D="Client/Assets/Gorge/Sound/Resources/GorgeSound/Footsteps/"
 def ld(m,n): return sf.read(D+f"{m}/{n}.wav")[0].astype(np.float32)
 out=[]
 def add(a,at):

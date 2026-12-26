@@ -1,4 +1,356 @@
 {
+ "Abilities/beat_good_0.wav": {
+  "kind": "abilities.beat_good",
+  "seconds": 0.4,
+  "seed": "beat_good0",
+  "sha": "cd4f86622d2e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/beat_good_1.wav": {
+  "kind": "abilities.beat_good",
+  "seconds": 0.4,
+  "seed": "beat_good1",
+  "sha": "cd4f86622d2e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/beat_good_2.wav": {
+  "kind": "abilities.beat_good",
+  "seconds": 0.4,
+  "seed": "beat_good2",
+  "sha": "cd4f86622d2e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/beat_miss_0.wav": {
+  "kind": "abilities.beat_miss",
+  "seconds": 0.4,
+  "seed": "beat_miss0",
+  "sha": "a14e52371212",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/beat_miss_1.wav": {
+  "kind": "abilities.beat_miss",
+  "seconds": 0.4,
+  "seed": "beat_miss1",
+  "sha": "a14e52371212",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/beat_miss_2.wav": {
+  "kind": "abilities.beat_miss",
+  "seconds": 0.4,
+  "seed": "beat_miss2",
+  "sha": "a14e52371212",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/brush_0.wav": {
+  "kind": "abilities.brush",
+  "seconds": 1.1,
+  "seed": "brush0",
+  "sha": "80fa965a54df",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/brush_1.wav": {
+  "kind": "abilities.brush",
+  "seconds": 1.1,
+  "seed": "brush1",
+  "sha": "63b6ca6ae7b0",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/brush_2.wav": {
+  "kind": "abilities.brush",
+  "seconds": 1.1,
+  "seed": "brush2",
+  "sha": "d8f580cdde68",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/echo_show_0.wav": {
+  "kind": "abilities.echo_show",
+  "seconds": 2.0,
+  "seed": "echo_show0",
+  "sha": "dde3a70426f2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/echo_show_1.wav": {
+  "kind": "abilities.echo_show",
+  "seconds": 2.0,
+  "seed": "echo_show1",
+  "sha": "dde3a70426f2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/echo_show_2.wav": {
+  "kind": "abilities.echo_show",
+  "seconds": 2.0,
+  "seed": "echo_show2",
+  "sha": "dde3a70426f2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/hook_catch_0.wav": {
+  "kind": "abilities.hook_catch",
+  "seconds": 0.9,
+  "seed": "hook_catch0",
+  "sha": "7da15acc22ef",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/hook_catch_1.wav": {
+  "kind": "abilities.hook_catch",
+  "seconds": 0.9,
+  "seed": "hook_catch1",
+  "sha": "117040a34f67",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/hook_catch_2.wav": {
+  "kind": "abilities.hook_catch",
+  "seconds": 0.9,
+  "seed": "hook_catch2",
+  "sha": "18474e68c54b",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/hook_throw_0.wav": {
+  "kind": "abilities.hook_throw",
+  "seconds": 0.8,
+  "seed": "hook_throw0",
+  "sha": "cfce2433e758",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/hook_throw_1.wav": {
+  "kind": "abilities.hook_throw",
+  "seconds": 0.8,
+  "seed": "hook_throw1",
+  "sha": "abb01d622d06",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/hook_throw_2.wav": {
+  "kind": "abilities.hook_throw",
+  "seconds": 0.8,
+  "seed": "hook_throw2",
+  "sha": "237c9c392b11",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/paper_face_off_0.wav": {
+  "kind": "abilities.paper_face_off",
+  "seconds": 0.8,
+  "seed": "paper_face_off0",
+  "sha": "227dc20c77e3",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/paper_face_off_1.wav": {
+  "kind": "abilities.paper_face_off",
+  "seconds": 0.8,
+  "seed": "paper_face_off1",
+  "sha": "e26d926852c7",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/paper_face_off_2.wav": {
+  "kind": "abilities.paper_face_off",
+  "seconds": 0.8,
+  "seed": "paper_face_off2",
+  "sha": "631cb8f48a8d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/paper_face_on_0.wav": {
+  "kind": "abilities.paper_face_on",
+  "seconds": 1.0,
+  "seed": "paper_face_on0",
+  "sha": "0d6dfb899143",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/paper_face_on_1.wav": {
+  "kind": "abilities.paper_face_on",
+  "seconds": 1.0,
+  "seed": "paper_face_on1",
+  "sha": "5f76b6e4a8dc",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/paper_face_on_2.wav": {
+  "kind": "abilities.paper_face_on",
+  "seconds": 1.0,
+  "seed": "paper_face_on2",
+  "sha": "56cc4441fd7d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/stage_lever_0.wav": {
+  "kind": "abilities.stage_lever",
+  "seconds": 2.2,
+  "seed": "stage_lever0",
+  "sha": "f8f1d736d689",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/stage_lever_1.wav": {
+  "kind": "abilities.stage_lever",
+  "seconds": 2.2,
+  "seed": "stage_lever1",
+  "sha": "557d3eef4d95",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Abilities/stage_lever_2.wav": {
+  "kind": "abilities.stage_lever",
+  "seconds": 2.2,
+  "seed": "stage_lever2",
+  "sha": "ddf1356781ab",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_call_0.wav": {
+  "kind": "fight.foe_call",
+  "seconds": 1.4,
+  "seed": "foe_call0",
+  "sha": "d1064aeaa131",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_call_1.wav": {
+  "kind": "fight.foe_call",
+  "seconds": 1.4,
+  "seed": "foe_call1",
+  "sha": "6262ddbcda26",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_call_2.wav": {
+  "kind": "fight.foe_call",
+  "seconds": 1.4,
+  "seed": "foe_call2",
+  "sha": "ef2cc0c3e1c8",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_call_3.wav": {
+  "kind": "fight.foe_call",
+  "seconds": 1.4,
+  "seed": "foe_call3",
+  "sha": "0fddba1ba00e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_hit_0.wav": {
+  "kind": "fight.foe_hit",
+  "seconds": 0.6,
+  "seed": "foe_hit0",
+  "sha": "371dc353ce97",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_hit_1.wav": {
+  "kind": "fight.foe_hit",
+  "seconds": 0.6,
+  "seed": "foe_hit1",
+  "sha": "3ea9c063ace9",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_hit_2.wav": {
+  "kind": "fight.foe_hit",
+  "seconds": 0.6,
+  "seed": "foe_hit2",
+  "sha": "dec647934ca3",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_hit_3.wav": {
+  "kind": "fight.foe_hit",
+  "seconds": 0.6,
+  "seed": "foe_hit3",
+  "sha": "1030cd717108",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_steal_0.wav": {
+  "kind": "fight.foe_steal",
+  "seconds": 1.2,
+  "seed": "foe_steal0",
+  "sha": "da874d9716a3",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_steal_1.wav": {
+  "kind": "fight.foe_steal",
+  "seconds": 1.2,
+  "seed": "foe_steal1",
+  "sha": "13594fa5b8a2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_steal_2.wav": {
+  "kind": "fight.foe_steal",
+  "seconds": 1.2,
+  "seed": "foe_steal2",
+  "sha": "1e0013bc1fa5",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/foe_steal_3.wav": {
+  "kind": "fight.foe_steal",
+  "seconds": 1.2,
+  "seed": "foe_steal3",
+  "sha": "3fa3ce7a5d7d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/paper_near_loop.wav": {
+  "kind": "fight.paper_near",
+  "seconds": 4.0,
+  "seed": "paper_near",
+  "sha": "1ab409a41975",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/taken_back_0.wav": {
+  "kind": "fight.taken_back",
+  "seconds": 1.6,
+  "seed": "taken_back0",
+  "sha": "84940b754c6b",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/taken_back_1.wav": {
+  "kind": "fight.taken_back",
+  "seconds": 1.6,
+  "seed": "taken_back1",
+  "sha": "97cadeb1678b",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/taken_back_2.wav": {
+  "kind": "fight.taken_back",
+  "seconds": 1.6,
+  "seed": "taken_back2",
+  "sha": "18443d0d0f77",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Fight/taken_back_3.wav": {
+  "kind": "fight.taken_back",
+  "seconds": 1.6,
+  "seed": "taken_back3",
+  "sha": "21e527360c25",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
  "Footsteps/bark/drop_0.wav": {
   "decay": 0.05,
   "instrument": "GenericDrum",
@@ -9176,6 +9528,766 @@
   "level": "town",
   "seconds": 45.714,
   "sha": "84010c619ea0",
+  "tool": "pedalboard"
+ },
+ "Rim/beast.wav": {
+  "kind": "rim.beast",
+  "seconds": 5.0,
+  "seed": "rimbeast",
+  "sha": "cee5c602f5c2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/bell.wav": {
+  "kind": "rim.bell",
+  "seconds": 1.2,
+  "seed": "rimbell",
+  "sha": "47eb7b4c49ff",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/breath.wav": {
+  "kind": "rim.breath",
+  "seconds": 2.4,
+  "seed": "rimbreath",
+  "sha": "25a93bddacf9",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/card.wav": {
+  "kind": "rim.card",
+  "seconds": 0.75,
+  "seed": "rimcard",
+  "sha": "fc6bb96542c9",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/cloth.wav": {
+  "kind": "rim.cloth",
+  "seconds": 0.8,
+  "seed": "rimcloth",
+  "sha": "de5ff301f031",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/creak.wav": {
+  "kind": "rim.creak",
+  "seconds": 1.6,
+  "seed": "rimcreak",
+  "sha": "48338e17ca39",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/deep.wav": {
+  "kind": "rim.deep",
+  "seconds": 19.5,
+  "seed": "rimdeep",
+  "sha": "c4f797daa06d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/drop.wav": {
+  "kind": "rim.drop",
+  "seconds": 0.5,
+  "seed": "rimdrop",
+  "sha": "e20c732048fc",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/echo.wav": {
+  "kind": "rim.echo",
+  "seconds": 2.6,
+  "seed": "rimecho",
+  "sha": "120697a0319d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/hop.wav": {
+  "kind": "rim.hop",
+  "seconds": 0.24,
+  "seed": "rimhop",
+  "sha": "425dcc7a41fb",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/leaves.wav": {
+  "kind": "rim.leaves",
+  "seconds": 15.5,
+  "seed": "rimleaves",
+  "sha": "6850860769db",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/moss0.wav": {
+  "kind": "rim.moss0",
+  "seconds": 0.3,
+  "seed": "rimmoss0",
+  "sha": "142dfabe7d2c",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/moss1.wav": {
+  "kind": "rim.moss1",
+  "seconds": 0.3,
+  "seed": "rimmoss1",
+  "sha": "9010a071f639",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/moss2.wav": {
+  "kind": "rim.moss2",
+  "seconds": 0.3,
+  "seed": "rimmoss2",
+  "sha": "b6aea5dc54d4",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/plank.wav": {
+  "kind": "rim.plank",
+  "seconds": 0.45,
+  "seed": "rimplank",
+  "sha": "2ac2fc5506d3",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/song.wav": {
+  "kind": "rim.song",
+  "seconds": 24.0,
+  "seed": "rimsong",
+  "sha": "d8877b091cb0",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/voice.wav": {
+  "kind": "rim.voice",
+  "seconds": 4.6,
+  "seed": "rimvoice",
+  "sha": "1577c1bfce90",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/water.wav": {
+  "kind": "rim.water",
+  "seconds": 5.5,
+  "seed": "rimwater",
+  "sha": "0868a9b040f4",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Rim/whistle.wav": {
+  "kind": "rim.whistle",
+  "seconds": 0.95,
+  "seed": "rimwhistle",
+  "sha": "fd14c35cb807",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/basket_0.wav": {
+  "kind": "things.basket",
+  "seconds": 0.7,
+  "seed": "basket0",
+  "sha": "494a727c8963",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/basket_1.wav": {
+  "kind": "things.basket",
+  "seconds": 0.7,
+  "seed": "basket1",
+  "sha": "86d8eb2d6bac",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/basket_2.wav": {
+  "kind": "things.basket",
+  "seconds": 0.7,
+  "seed": "basket2",
+  "sha": "8ff7c74885e0",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/bed_0.wav": {
+  "kind": "things.bed",
+  "seconds": 1.6,
+  "seed": "bed0",
+  "sha": "200ae46130cf",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/bed_1.wav": {
+  "kind": "things.bed",
+  "seconds": 1.6,
+  "seed": "bed1",
+  "sha": "abee604710b6",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/bed_2.wav": {
+  "kind": "things.bed",
+  "seconds": 1.6,
+  "seed": "bed2",
+  "sha": "bdbd055f891c",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/big_bell_0.wav": {
+  "kind": "things.big_bell",
+  "seconds": 6.0,
+  "seed": "big_bell0",
+  "sha": "2fe9534e9f30",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/big_bell_1.wav": {
+  "kind": "things.big_bell",
+  "seconds": 6.0,
+  "seed": "big_bell1",
+  "sha": "2fe9534e9f30",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/big_bell_2.wav": {
+  "kind": "things.big_bell",
+  "seconds": 6.0,
+  "seed": "big_bell2",
+  "sha": "2fe9534e9f30",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cable_brake_0.wav": {
+  "kind": "things.cable_brake",
+  "seconds": 1.8,
+  "seed": "cable_brake0",
+  "sha": "48665d2e0087",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cable_brake_1.wav": {
+  "kind": "things.cable_brake",
+  "seconds": 1.8,
+  "seed": "cable_brake1",
+  "sha": "37371877acad",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cable_brake_2.wav": {
+  "kind": "things.cable_brake",
+  "seconds": 1.8,
+  "seed": "cable_brake2",
+  "sha": "e1fcf0320391",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cable_run_loop.wav": {
+  "kind": "things.cable_run",
+  "seconds": 4.6,
+  "seed": "cable_run",
+  "sha": "bdcca71849ca",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/chest_open_0.wav": {
+  "kind": "things.chest_open",
+  "seconds": 1.1,
+  "seed": "chest_open0",
+  "sha": "eecce10fe9d4",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/chest_open_1.wav": {
+  "kind": "things.chest_open",
+  "seconds": 1.1,
+  "seed": "chest_open1",
+  "sha": "4fa3a69ee055",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/chest_open_2.wav": {
+  "kind": "things.chest_open",
+  "seconds": 1.1,
+  "seed": "chest_open2",
+  "sha": "50a66d0ac626",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/chest_shut_0.wav": {
+  "kind": "things.chest_shut",
+  "seconds": 0.6,
+  "seed": "chest_shut0",
+  "sha": "2548348acad2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/chest_shut_1.wav": {
+  "kind": "things.chest_shut",
+  "seconds": 0.6,
+  "seed": "chest_shut1",
+  "sha": "4a6802f3ec92",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/chest_shut_2.wav": {
+  "kind": "things.chest_shut",
+  "seconds": 0.6,
+  "seed": "chest_shut2",
+  "sha": "2be68eede11d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cut_0.wav": {
+  "kind": "things.cut",
+  "seconds": 0.7,
+  "seed": "cut0",
+  "sha": "87e7a2fdcef7",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cut_1.wav": {
+  "kind": "things.cut",
+  "seconds": 0.7,
+  "seed": "cut1",
+  "sha": "5793633481aa",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/cut_2.wav": {
+  "kind": "things.cut",
+  "seconds": 0.7,
+  "seed": "cut2",
+  "sha": "15667398c05e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/door_open_0.wav": {
+  "kind": "things.door_open",
+  "seconds": 1.3,
+  "seed": "door_open0",
+  "sha": "f446900849b9",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/door_open_1.wav": {
+  "kind": "things.door_open",
+  "seconds": 1.3,
+  "seed": "door_open1",
+  "sha": "3709ac1dc199",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/door_open_2.wav": {
+  "kind": "things.door_open",
+  "seconds": 1.3,
+  "seed": "door_open2",
+  "sha": "33a50dfedf82",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/door_shut_0.wav": {
+  "kind": "things.door_shut",
+  "seconds": 0.8,
+  "seed": "door_shut0",
+  "sha": "de9bd25f81f5",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/door_shut_1.wav": {
+  "kind": "things.door_shut",
+  "seconds": 0.8,
+  "seed": "door_shut1",
+  "sha": "6ee1bda7efc2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/door_shut_2.wav": {
+  "kind": "things.door_shut",
+  "seconds": 0.8,
+  "seed": "door_shut2",
+  "sha": "cbb52ebc209e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/hammer_0.wav": {
+  "kind": "things.hammer",
+  "seconds": 0.6,
+  "seed": "hammer0",
+  "sha": "954a1f892c82",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/hammer_1.wav": {
+  "kind": "things.hammer",
+  "seconds": 0.6,
+  "seed": "hammer1",
+  "sha": "2e795c8346bb",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/hammer_2.wav": {
+  "kind": "things.hammer",
+  "seconds": 0.6,
+  "seed": "hammer2",
+  "sha": "e112d4f7161a",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/handset_0.wav": {
+  "kind": "things.handset",
+  "seconds": 0.5,
+  "seed": "handset0",
+  "sha": "99570cf5bc26",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/handset_1.wav": {
+  "kind": "things.handset",
+  "seconds": 0.5,
+  "seed": "handset1",
+  "sha": "5147f2d7ec29",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/handset_2.wav": {
+  "kind": "things.handset",
+  "seconds": 0.5,
+  "seed": "handset2",
+  "sha": "967e30bb8179",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/hoe_0.wav": {
+  "kind": "things.hoe",
+  "seconds": 0.7,
+  "seed": "hoe0",
+  "sha": "c246faba6885",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/hoe_1.wav": {
+  "kind": "things.hoe",
+  "seconds": 0.7,
+  "seed": "hoe1",
+  "sha": "be5714279b7a",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/hoe_2.wav": {
+  "kind": "things.hoe",
+  "seconds": 0.7,
+  "seed": "hoe2",
+  "sha": "cabe2f2c865d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/lamp_off_0.wav": {
+  "kind": "things.lamp_off",
+  "seconds": 0.5,
+  "seed": "lamp_off0",
+  "sha": "f71a2378bf0d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/lamp_off_1.wav": {
+  "kind": "things.lamp_off",
+  "seconds": 0.5,
+  "seed": "lamp_off1",
+  "sha": "32c709c6604b",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/lamp_off_2.wav": {
+  "kind": "things.lamp_off",
+  "seconds": 0.5,
+  "seed": "lamp_off2",
+  "sha": "bc835c07b72a",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/lamp_on_0.wav": {
+  "kind": "things.lamp_on",
+  "seconds": 0.9,
+  "seed": "lamp_on0",
+  "sha": "c3673a2da942",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/lamp_on_1.wav": {
+  "kind": "things.lamp_on",
+  "seconds": 0.9,
+  "seed": "lamp_on1",
+  "sha": "087da918b4e9",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/lamp_on_2.wav": {
+  "kind": "things.lamp_on",
+  "seconds": 0.9,
+  "seed": "lamp_on2",
+  "sha": "5ef850b33ef2",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/latch_0.wav": {
+  "kind": "things.latch",
+  "seconds": 0.3,
+  "seed": "latch0",
+  "sha": "bb1e2e5f1722",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/latch_1.wav": {
+  "kind": "things.latch",
+  "seconds": 0.3,
+  "seed": "latch1",
+  "sha": "f7c8410b0624",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/latch_2.wav": {
+  "kind": "things.latch",
+  "seconds": 0.3,
+  "seed": "latch2",
+  "sha": "f7c8410b0624",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/locked_0.wav": {
+  "kind": "things.locked",
+  "seconds": 0.6,
+  "seed": "locked0",
+  "sha": "994d076f1bb1",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/locked_1.wav": {
+  "kind": "things.locked",
+  "seconds": 0.6,
+  "seed": "locked1",
+  "sha": "994d076f1bb1",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/locked_2.wav": {
+  "kind": "things.locked",
+  "seconds": 0.6,
+  "seed": "locked2",
+  "sha": "994d076f1bb1",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/munch_0.wav": {
+  "kind": "things.munch",
+  "seconds": 1.0,
+  "seed": "munch0",
+  "sha": "0fc1a7dac842",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/munch_1.wav": {
+  "kind": "things.munch",
+  "seconds": 1.0,
+  "seed": "munch1",
+  "sha": "85fcdae5c90e",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/munch_2.wav": {
+  "kind": "things.munch",
+  "seconds": 1.0,
+  "seed": "munch2",
+  "sha": "95038f02d592",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/phone_line_loop.wav": {
+  "kind": "things.phone_line",
+  "seconds": 3.6,
+  "seed": "phone_line",
+  "sha": "dd738d44d09d",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/phone_ring_0.wav": {
+  "kind": "things.phone_ring",
+  "seconds": 3.0,
+  "seed": "phone_ring0",
+  "sha": "3f68b5759b66",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/phone_ring_1.wav": {
+  "kind": "things.phone_ring",
+  "seconds": 3.0,
+  "seed": "phone_ring1",
+  "sha": "3f68b5759b66",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/phone_ring_2.wav": {
+  "kind": "things.phone_ring",
+  "seconds": 3.0,
+  "seed": "phone_ring2",
+  "sha": "3f68b5759b66",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/pick_0.wav": {
+  "kind": "things.pick",
+  "seconds": 0.5,
+  "seed": "pick0",
+  "sha": "56b83127b6bd",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/pick_1.wav": {
+  "kind": "things.pick",
+  "seconds": 0.5,
+  "seed": "pick1",
+  "sha": "36c4f8c67e39",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/pick_2.wav": {
+  "kind": "things.pick",
+  "seconds": 0.5,
+  "seed": "pick2",
+  "sha": "dd61fe684eeb",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/pour_0.wav": {
+  "kind": "things.pour",
+  "seconds": 2.2,
+  "seed": "pour0",
+  "sha": "d2acf622facb",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/pour_1.wav": {
+  "kind": "things.pour",
+  "seconds": 2.2,
+  "seed": "pour1",
+  "sha": "5e8726b51560",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/pour_2.wav": {
+  "kind": "things.pour",
+  "seconds": 2.2,
+  "seed": "pour2",
+  "sha": "57624f6e2e7a",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sip_0.wav": {
+  "kind": "things.sip",
+  "seconds": 0.9,
+  "seed": "sip0",
+  "sha": "9254dc74a6f7",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sip_1.wav": {
+  "kind": "things.sip",
+  "seconds": 0.9,
+  "seed": "sip1",
+  "sha": "6b6c5b4839ba",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sip_2.wav": {
+  "kind": "things.sip",
+  "seconds": 0.9,
+  "seed": "sip2",
+  "sha": "fc56c425dc4c",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sizzle_loop.wav": {
+  "kind": "things.sizzle",
+  "seconds": 3.7,
+  "seed": "sizzle",
+  "sha": "61031631ed75",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sow_0.wav": {
+  "kind": "things.sow",
+  "seconds": 0.6,
+  "seed": "sow0",
+  "sha": "b452923ee758",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sow_1.wav": {
+  "kind": "things.sow",
+  "seconds": 0.6,
+  "seed": "sow1",
+  "sha": "686cd82a3d58",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/sow_2.wav": {
+  "kind": "things.sow",
+  "seconds": 0.6,
+  "seed": "sow2",
+  "sha": "138bef48beef",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Things/well_rope_loop.wav": {
+  "kind": "things.well_rope",
+  "seconds": 4.0,
+  "seed": "well_rope",
+  "sha": "a4f6c324ca05",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Ui/coin_0.wav": {
+  "kind": "ui.coin",
+  "seconds": 0.7,
+  "seed": "coin0",
+  "sha": "81eb61005bbc",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Ui/done_0.wav": {
+  "kind": "ui.done",
+  "seconds": 1.8,
+  "seed": "done0",
+  "sha": "54507a089f2f",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Ui/no_0.wav": {
+  "kind": "ui.no",
+  "seconds": 0.4,
+  "seed": "no0",
+  "sha": "dc868fb38007",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Ui/page_0.wav": {
+  "kind": "ui.page",
+  "seconds": 0.6,
+  "seed": "page0",
+  "sha": "98af633f42b6",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Ui/press_0.wav": {
+  "kind": "ui.press",
+  "seconds": 0.25,
+  "seed": "press0",
+  "sha": "bb6b9d0ef0d4",
+  "source": "Art/Sound/things.py",
+  "tool": "pedalboard"
+ },
+ "Ui/tick_0.wav": {
+  "kind": "ui.tick",
+  "seconds": 0.55,
+  "seed": "tick0",
+  "sha": "c2d2a2474090",
+  "source": "Art/Sound/things.py",
   "tool": "pedalboard"
  }
 }

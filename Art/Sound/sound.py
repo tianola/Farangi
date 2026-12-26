@@ -10,7 +10,7 @@ from pedalboard import Pedalboard
 RATE = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
 VST = "C:/Program Files/Common Files/VST3/"
-OUT = os.path.normpath(os.path.join(HERE, "..", "..", "Client", "Assets", "Gorge", "Sound"))
+OUT = os.path.normpath(os.path.join(HERE, "..", "..", "Client", "Assets", "Gorge", "Sound", "Resources", "GorgeSound"))
 BOOK = os.path.join(HERE, "provenance.json")
 _open = {}
 
