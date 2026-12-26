@@ -1,6 +1,6 @@
 # Farangi: continue here
 
-Updated 2026-12-26 by Claude. **Start here**, whichever agent you are. One line for each piece of work, then the rules. Codex's own notes of 2026-12-26 are kept unchanged at the end.
+Updated 2026-12-26 by Codex. **Start here**, whichever agent you are. The table links to the owning branch for each piece. Earlier Codex notes remain at the end for history.
 
 This page describes the work. It gives no permission: what you may do comes from what the user tells you in your own session. The user said on 2026-12-26 that Codex carries on when Claude reaches its usage limit, and asked for these pages to be kept ready for that.
 
@@ -18,7 +18,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Piece | Branch | Read | State | Waits for |
 | --- | --- | --- | --- | --- |
 | 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
-| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` | Plan | nothing |
+| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Input and render-preview checkpoint verified. Next: ride state and manual boat integration | nothing |
 | Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md` | Plan | nothing |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
@@ -40,10 +40,19 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 
 ## Order after the base
 
-1. **Controls and physics**, and **steps 1 to 4 of the fights** (`combat.md`: a fight in every level, rhythm, who sees and hears you, theft and tug). Everything else stands on these two.
-2. The rest in small groups, one Unity at a time. A sensible order: story, characters, missions and sounds with the farm and the town; then fronts, cliff houses, freetekno, the other fights, magic and textures; then forest, backstage and sea; the bottom last of the levels.
-3. The phone build when the user is at the computer for the Windows administrator prompt.
-4. At the end: a whole playthrough from the first day to every ending, alone and together, then balance, then a new version in `Play/Farangi`.
+1. Controls and physics.
+2. Combat steps 1 to 4: a fight in every level, rhythm, detection by sight and sound, theft and tug.
+3. Connect the original dark, surreal sound set in Unity.
+4. Connect the Rust sound desk in Unity.
+5. Characters and magic.
+6. Levels one at a time, keeping Bottom last among the levels. Use the linked story, mission and visual plans as each level requires them.
+7. Cliff houses, starting with `claude/project-thread-b4yqbx:Docs/Design/gorge/houses-handoff.md`.
+8. Mobile build. The Windows administrator prompt requires the user at the computer.
+9. Play from the first day to every ending alone and together, balance, then release a new version in `Play/Farangi`.
+
+The user set this order at takeover. Fetch and check the piece branch for new commits before work starts. Record each verified step in its handoff and this page in the same commit, then push the fast-forward to `farangi/main`. Routine decisions belong to the piece owner. Ask the user before changing the game's direction, story or core mechanics.
+
+Split a piece into specialist assignments with separate file ownership. Input, boat physics and gait were separate controls assignments. Coordinate their shared state and merges before running Unity. A later piece can be read in advance, but integration and publication follow the order above.
 
 Who owns which file, and how a level is built: section 8 of `Docs/Design/09-GORGE-PLAN.md`. Thirteen guides for the work are in `.claude/skills/`, described in `Docs/Design/gorge/skills.md`.
 
