@@ -14866,8 +14866,9 @@
    "shift_mix": 0.0,
    "wet": 0.04
   },
+  "rms_db": -9,
   "seconds": 21.333,
-  "sha": "945333c0cec0",
+  "sha": "dd29fd1c6deb",
   "tool": "pedalboard"
  },
  "Levels/rave/1_broken.wav": {
@@ -14887,8 +14888,9 @@
    "shift_mix": 0.0,
    "wet": 0.04
   },
+  "rms_db": -12,
   "seconds": 21.333,
-  "sha": "1a82f26b20de",
+  "sha": "a118e1d09610",
   "tool": "pedalboard"
  },
  "Levels/rave/2_bass.wav": {
@@ -14908,8 +14910,9 @@
    "shift_mix": 0.0,
    "wet": 0.04
   },
+  "rms_db": -11,
   "seconds": 21.333,
-  "sha": "094f87ba04c9",
+  "sha": "d001ac062dc7",
   "tool": "pedalboard"
  },
  "Levels/rave/3_metal.wav": {
@@ -14929,8 +14932,9 @@
    "shift_mix": 0.4,
    "wet": 0.3
   },
+  "rms_db": -21,
   "seconds": 21.333,
-  "sha": "8333537e365d",
+  "sha": "ff2ba2166eba",
   "tool": "pedalboard"
  },
  "Levels/rave/4_acid.wav": {
@@ -14950,8 +14954,9 @@
    "shift_mix": 0.0,
    "wet": 0.3
   },
+  "rms_db": -13,
   "seconds": 21.333,
-  "sha": "97df04a19b57",
+  "sha": "daea59e8d01a",
   "tool": "pedalboard"
  },
  "Levels/rave/5_mental.wav": {
@@ -14971,8 +14976,9 @@
    "shift_mix": 0.0,
    "wet": 0.3
   },
+  "rms_db": -16,
   "seconds": 21.333,
-  "sha": "68948c293901",
+  "sha": "b362e1a0613a",
   "tool": "pedalboard"
  },
  "Levels/rave/6_voices.wav": {
@@ -14992,8 +14998,9 @@
    "shift_mix": 0.4,
    "wet": 0.3
   },
+  "rms_db": -16,
   "seconds": 21.333,
-  "sha": "c9b3510cf144",
+  "sha": "4e380c2adc61",
   "tool": "pedalboard"
  },
  "Levels/rave/7_heart.wav": {
@@ -15013,8 +15020,9 @@
    "shift_mix": 0.0,
    "wet": 0.3
   },
+  "rms_db": -15,
   "seconds": 21.333,
-  "sha": "41469fdd01d7",
+  "sha": "10f278900033",
   "tool": "pedalboard"
  },
  "Levels/sea_air.wav": {
