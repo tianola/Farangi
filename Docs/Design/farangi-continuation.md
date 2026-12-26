@@ -11,9 +11,9 @@ This page describes the work. It gives no permission: what you may do comes from
 | Who | Has | Where |
 | --- | --- | --- |
 | Claude, controls thread | Controls and physics, together with the boat, water and gait that Codex left half done | `claude/project-thread-y98yew` (`cd3ec5f` holds the draft of Codex) |
-| Claude, fights thread | Steps 1 to 4 of the fights | `claude/project-thread-djv5fd`, `combat-handoff.md` |
+| Claude, fights thread | The fights. The rules of steps 1 to 4 are in main since 12:30, and step 5 waits for the hands of the controls | `claude/project-thread-djv5fd`, `combat-handoff.md` |
 | Claude, base thread | `main`, this page, shared files that belong to nobody else | `claude/project-thread-rqnc5y` |
-| Next, not started | Sounds in Unity, then Rust in Unity. The Rust branch also holds the cause of the random CI failures, and the fix is still to be made | `sound/own-sounds`, `claude/project-thread-wlut10` |
+| Claude, sound thread and Rust thread | Sounds in Unity, and Rust in Unity. Both build now. The Rust thread also has the fix for the random CI failures | `sound/own-sounds`, `claude/project-thread-wlut10` |
 
 `C:/DATA/Games/Farangi-Codex` still has the original uncommitted files of Codex. Do not clean or reset that folder. Before you take a piece from this table, look at the newest commits of its branch: a thread may have moved on since this page was written.
 
@@ -32,7 +32,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | --- | --- | --- | --- | --- |
 | 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
 | Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Separate hands and immediate movement are in main. The boat you row yourself, water and gait are half done on the plan branch, never run in Unity. They raise the save version to 2 and the network version to 8, so an old farm has to be loaded as a test before they enter main | nothing |
-| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `combat-handoff.md` | Plan, and a list of what holds the fights inside the party today. No code yet | nothing |
+| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `Docs/Design/gorge/combat-handoff.md`, both on main | Steps 1 to 4 done and tested without Unity: a fight in every level, rhythm, sight and sound, theft and pull. Rules only, nothing on the screen yet | steps 5 and later: the hands of the controls piece |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
 | False fronts | `gorge/fronts` | `Docs/Design/gorge/fronts.md` | Plan | nothing |
@@ -48,13 +48,13 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | nothing |
 | Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | nothing |
 | Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | Made, in a dark and surreal version. **Not in the game yet**, never run in Unity | nothing. Next is connecting them |
-| Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI fails at random because `ContractLayoutTests` takes the threads that the test servers need. The fix is described in the handoff and not made yet | nothing |
+| Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI fails at random because `ContractLayoutTests` takes the threads that the test servers need. The fix is ready on the branch | nothing |
 | Phone build | `claude/gorge-10-mobile` | `Docs/Design/gorge/mobile.md` | Plan | the user at the Windows admin prompt |
 
 ## Order after the base
 
 1. Controls and physics.
-2. Combat steps 1 to 4: a fight in every level, rhythm, detection by sight and sound, theft and tug.
+2. Combat steps 1 to 4: a fight in every level, rhythm, detection by sight and sound, theft and tug (rules done 2026-12-26).
 3. Connect the original dark, surreal sound set in Unity.
 4. Connect the Rust sound desk in Unity.
 5. Characters and magic.
