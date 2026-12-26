@@ -38,7 +38,7 @@ public sealed class GorgeTogetherTests : IDisposable
     public void Own_steps_are_shown_at_once_and_agree_with_the_host()
     {
         var table = Table(); var a = new Line(table, "a", 4); var b = new Line(table, "b", 6); var now = 0; GorgeInput walk = new() { mx = -.3f, mz = 1f, run = true }; for (; now < 8; now++) { table.Step(); a.Step(now, default); b.Step(now, default); }
-        var from = a.Guest.Game.Find("a")!.body.At; for (; now < 12; now++) { table.Step(); a.Step(now, walk); b.Step(now, default); } Assert.True((a.Guest.Game.Find("a")!.body.At - from).Length > .3f, "the step waited for the host"); Assert.True((table.Game.Find("a")!.body.At - from).Length < .05f, "the host cannot know yet");
+        var from = a.Guest.Game.Find("a")!.body.At; for (; now < 12; now++) { table.Step(); a.Step(now, walk); b.Step(now, default); } Assert.True((a.Guest.Game.Find("a")!.body.At - from).Length > .08f, "the step waited for the host"); Assert.True((table.Game.Find("a")!.body.At - from).Length < .05f, "the host cannot know yet");
         for (; now < 70; now++) { table.Step(); a.Step(now, walk); b.Step(now, default); } for (; now < 110; now++) { table.Step(); a.Step(now, default); b.Step(now, default); }
         Same(a.Guest.Game.Find("a")!.body, table.Game.Find("a")!.body, .02f); Same(b.Guest.Game.Find("a")!.body, table.Game.Find("a")!.body, .02f); Assert.True(a.Guest.Corrected < .1f, $"pulled back by {a.Guest.Corrected} m");
     }

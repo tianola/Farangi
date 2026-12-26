@@ -154,6 +154,31 @@ namespace StorybookFarm.Gorge
         /// <summary>One tick of a quiet hand. Way 0 holds.</summary>
         public GorgeInput Hand(Grip g, int way) { var (x, y) = GorgeHand.Steady(g, _game.GripOf(g.Id), way, Me.body.hy, GorgeGame.Tick); return new GorgeInput { seq = ++_seq, hx = x, hy = y, yaw = Me.body.yaw }; }
 
+        /// <summary>Across the fog the way a person does it: haul the boat in if it lies elsewhere, untie it, row, throw the line and pull.</summary>
+        public IEnumerable<GorgeInput> Cross(string boat, int to)
+        {
+            var from = 1 - to; var b = Me.body; var day = S.day; var car = _game.Place.Car(boat); var goal = GorgeRides.Dock(car, to); RideState ride() => _game.RideOf(boat); bool On() => S.day == day;
+            for (var t = 0; ride().dock != from && On() && t < 30 * 180; t++) { if (b.mode == Mode.Walk && !Do("grip", GorgeRides.Rope(boat, from)).Ok) { yield return Still(); continue; } yield return Haul(); }
+            if (!On()) yield break; if (b.mode == Mode.Grip) Do("letGo"); if (!Do("board", boat).Ok) { yield return Still(); yield break; }
+            while (ride().boat.water > 20f && Do("bail").Ok) yield return Still(); Do("castOff"); var up = false;
+            for (var t = 0; ride().dock < 0 && On() && t < 30 * 240; t++)
+            {
+                var hull = ride().boat; var near = _game.InReach(ride()) == to; var g = b.mode == Mode.Grip ? _game.Place.Grip(b.on) : null;
+                if (g?.Kind == Grip.Line) { yield return Haul(); continue; }
+                if (near && hull.velocity.Length < 1.6f) { if (g != null) Do("letGo"); Do("moor"); yield return Still(); continue; }
+                if (g == null) { if (!Do("grip", boat + ".oarR").Ok) Do("moor"); yield return Still(); continue; }
+                // Both hands go down closed and come up open. The one on the side that has to come round stays open.
+                if (b.hy < -.7f) up = true; else if (b.hy > .7f) up = false; var y = Math.Clamp(b.hy + (up ? .15f : -.085f), -.8f, .8f); var way = GorgeRides.Course(_game.Place, hull.at, goal) - hull.at; var off = GorgeRides.Wrap(MathF.Atan2(way.x, way.z) - hull.yaw - hull.turn * .8f);
+                var idle = up || near || b.breath < 12f; yield return new GorgeInput { seq = ++_seq, hx = .55f, hy = y, lx = -.55f, ly = y, loosed = idle || off < -.25f, left = !idle && off < .25f, yaw = b.yaw };
+            }
+            if (b.mode == Mode.Ride) Do("leave"); yield return Still();
+        }
+        // Hand over hand: down with a closed hand, up with an open one, and a short rest when the breath is low.
+        private GorgeInput Haul()
+        {
+            var b = Me.body; var down = !b.loosed && b.hy > -.7f || b.hy > .7f; var y = Math.Clamp(b.hy + (down ? -.1f : .15f), -.8f, .8f); if (b.breath < 15f) { down = false; y = b.hy; } return new GorgeInput { seq = ++_seq, hy = y, ly = -y, loosed = !down, left = !down && b.breath >= 15f, yaw = b.yaw };
+        }
+
         // Opens every gate that stands before a spot and can be reached, from the top down.
         private IEnumerable<GorgeInput> Gates(P3 to)
         {
@@ -193,6 +218,7 @@ namespace StorybookFarm.Gorge
             }
             if (leg.Verb == "pass") { if (Do("pass", leg.Target).Ok) done(); yield return Still(); yield break; }
             if (leg.Verb == "crank") { var car = _game.Place.Car(leg.Target); if (!Do("ride", car.Id).Ok) { yield return Still(); yield break; } if (!Do("grip", car.Grip).Ok) { Do("stepOff"); yield return Still(); yield break; } foreach (var i in Work(car.Grip, leg.Way / (car.Stops.Length - 1f))) yield return i; if (b.mode == Mode.Ride) Do("stepOff"); if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
+            if (leg.Verb == "ride" && _game.RideOf(leg.Target) != null) { foreach (var i in Cross(leg.Target, leg.Way)) yield return i; if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "ride")
             {
                 for (var t = 0; t < 30 * 60 && b.mode == Mode.Walk && S.day == day; t++) { if (t % 30 == 0) Do("ride", leg.Target, leg.Way.ToString()); yield return Still(); }

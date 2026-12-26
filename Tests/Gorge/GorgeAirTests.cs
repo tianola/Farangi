@@ -15,7 +15,7 @@ public class GorgeAirTests
     private static bool Fly(GorgeGround ground, Body b, P3 to, bool cloth, out string on, out float hit)
     {
         on = ""; hit = 0f; GorgeWalk.Step(ground, b, Way(b.At, to, true, true), 0f, false, GorgeGame.Tick); if (b.mode != Mode.Air) return false; if (cloth) GorgeWalk.Step(ground, b, Way(b.At, to, true, true), 0f, false, GorgeGame.Tick, out hit);
-        for (var t = 0; t < 3000 && b.mode == Mode.Air; t++) GorgeWalk.Step(ground, b, Way(b.At, to), 0f, false, GorgeGame.Tick, out hit); Assert.Equal(Mode.Walk, b.mode); on = ground.Under(b.x, b.y, b.z, out _)?.Id ?? "nothing"; Assert.NotEqual("nothing", on); return hit > 0f;
+        for (var t = 0; t < 3000 && (b.mode == Mode.Air || b.mode == Mode.Hang); t++) GorgeWalk.Step(ground, b, Way(b.At, to), 0f, false, GorgeGame.Tick, out hit); Assert.Equal(Mode.Walk, b.mode); on = ground.Under(b.x, b.y, b.z, out _)?.Id ?? "nothing"; Assert.NotEqual("nothing", on); return hit > 0f;
     }
 
     private static GorgeGame Winged(int people = 1) { var g = Alone(); if (people > 1) g.Join("b", "Νίκος"); g.State.Flag("name.tailor"); g.State.Flag("back.tailor"); g.State.Flag("met.tailor"); return g; }

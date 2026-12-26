@@ -29,7 +29,9 @@ namespace StorybookFarm.Gorge
 
     public static class Mode
     {
-        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led"; // Led: a level moves this body, see GorgeLevel.Lead
+        public const string Walk = "walk", Climb = "climb", Ride = "ride", Sleep = "sleep", Air = "air", Grip = "grip", Led = "led", Hang = "hang", Over = "over"; // Hang: by the hands at the edge of a floor. Over: a hand on something low and the legs past it. Led: a level moves this body, see GorgeLevel.Lead
+        /// <summary>No floor under the feet, and leap is one that holds.</summary>
+        public static bool Aloft(string mode) => mode == Air || mode == Hang || mode == Over;
     }
 
     /// <summary>Where a body is and what it has left. The client predicts its own copy with the same code.</summary>
@@ -41,7 +43,8 @@ namespace StorybookFarm.Gorge
         public float along;                   // metres up from the foot of the climb
         public bool slipping; public float slid;
         public float breath = 100f, strain, warm; public bool loose, coat, knots; // loose: nothing pulls from below any more. coat: feathers in the lining. knots: somebody showed them how to hold a rope
-        public P3 leap; public float top, rise, vx, vz; public bool open; // in the air: where they leapt, how high they were, how fast they go, and whether the cloth is open
+        public P3 leap; public float top, rise, vx, vz; public bool open, again, skids; // skids: stops or turns back from a run, and the feet drag along.
+        // in the air: where they leapt, how high they were, how fast they go, whether the cloth is open, and whether they asked for the next leap just before the floor
         public int pose, flow; public float swing, dazed; public bool raised; // pose: 1 dances, 2 sits. flow: blows in a row that fell on the beat. swing: what is left of a blow. dazed: does not move yet. raised: the lamp is held up
         public float hx, hy, reach, lx, ly, lreach; public bool loosed, left; // the hands on a mechanism, right and left: beside and above the chest, and how high they were a tick ago. loosed: the right one is open. left: the left one is closed
         public float even; // the height the ears and the blood are used to. It follows slowly, see GorgeToll
@@ -49,7 +52,7 @@ namespace StorybookFarm.Gorge
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
     }
 
@@ -93,7 +96,7 @@ namespace StorybookFarm.Gorge
     [Serializable]
     public sealed class GorgeState
     {
-        public const int Current = 1;
+        public const int Current = 2;
         public int version = Current;
         public uint dice = 1;
         public int day = 1; public float clock = 6 * 60f; // minutes since midnight; runs past 1440 until 02:00
@@ -104,6 +107,7 @@ namespace StorybookFarm.Gorge
         public List<FindState> finds = new List<FindState>();
         public List<HoistState> hoists = new List<HoistState>();
         public List<CarState> cars = new List<CarState>();
+        public List<RideState> rides = new List<RideState>();
         public List<ParcelState> parcels = new List<ParcelState>();
         public List<PersonState> people = new List<PersonState>();
         public List<ShiftState> shifts = new List<ShiftState>();
@@ -148,5 +152,5 @@ namespace StorybookFarm.Gorge
     }
 
     /// <summary>Something that just happened, for sound and pictures. Never saved.</summary>
-    [Serializable] public sealed class GorgeEvent { public string kind, who, key; public P3 at; }
+    [Serializable] public sealed class GorgeEvent { public string kind, who, key; public P3 at; public float loud; }
 }

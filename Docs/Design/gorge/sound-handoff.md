@@ -27,9 +27,13 @@ Windows build, 240 editor tests, 842 rules tests and `-gorgeLevels` pass. The lo
 
 Left:
 1. Listen, and set the volumes. Nobody has.
-2. Footsteps still follow `RimSound.Step` (render-counted). The controls piece is to call `GorgeSounds.Foot` from its `foot` event and drop that call (`controls-handoff.md`), with real materials.
-3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), oars and other hand loops, menu press and tick.
-4. Done: `Gorge/Desk/HallDesk.cs` plays the hall with the recorded layers, and `GorgeAudio` no longer does. The layers are 11.5 dB quieter on average than the worked out ones, see `rust-handoff.md`.
+2. Done: footsteps follow the `foot` event, see "Boat and feet" below.
+3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), hand loops (crank, rope strain, hull water), menu press and tick.
+4. Done: `Gorge/Desk/HallDesk.cs` plays the hall with the recorded layers, and `GorgeAudio` no longer does. The layers were re-rendered heavier (`WEIGHT` and `body` in `levels.py`): through the desk they are now about 2 dB under the worked out ones, computed, not heard.
+
+## Boat and feet: wired (2026-12-26)
+- `GorgeAudio.Name`: `oarIn`, `oarOut`, `hull` -> `Hands/oar_in`, `oar_out`, `hull`; volume follows `e.loud`, an oar under `GorgeRides.Quiet` is almost silent. `GorgeLook` plays nothing of its own for them.
+- Feet: `GorgeAudio.Step` hangs on `GorgeLook.Trod` and picks the material from the floor's look (`Material`). `RimSound.Step` is not called in the gorge.
 
 ## How the tool runs
 ```
