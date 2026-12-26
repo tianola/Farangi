@@ -12,11 +12,16 @@ float RimHash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 
 float RimHash3(float3 p) { p = frac(p * .1031); p += dot(p, p.zyx + 31.32); return frac((p.x + p.y) * p.z); }
 #include "Lattice.hlsl"
 #define RimNoise RimLattice
+#include "../../Gorge/Magic/Shaders/RimField.hlsl"
 float3 RimSway(float3 w, float sway, float seed)
 {
-    float t = _RimWind.w, a = dot(w.xz, float2(.31, .23)), gust = .55 + .45 * sin(t * .43 + a * .6) * sin(t * .27 + 1.7); float2 d = _RimWind.xy;
-    float slow = sin(t * 1.15 + a * 1.4 + seed * 6.28), quick = sin(t * 4.1 + seed * 40. + w.y * 5.) * .30;
-    w.xz += d * (slow * .6 + .5 + quick) * gust * sway * _RimWind.z * .16; w.y -= sway * sway * gust * _RimWind.z * .03 * (1. + slow); w.xz += float2(-d.y, d.x) * quick * sway * _RimWind.z * .10;
+    if (RimFieldOn()) w = RimFieldSway(w, sway, seed); // the gorge feeds its own wind and ripples
+    else
+    {
+        float t = _RimWind.w, a = dot(w.xz, float2(.31, .23)), gust = .55 + .45 * sin(t * .43 + a * .6) * sin(t * .27 + 1.7); float2 d = _RimWind.xy;
+        float slow = sin(t * 1.15 + a * 1.4 + seed * 6.28), quick = sin(t * 4.1 + seed * 40. + w.y * 5.) * .30;
+        w.xz += d * (slow * .6 + .5 + quick) * gust * sway * _RimWind.z * .16; w.y -= sway * sway * gust * _RimWind.z * .03 * (1. + slow); w.xz += float2(-d.y, d.x) * quick * sway * _RimWind.z * .10;
+    }
     float3 q = w - _RimTouch.xyz; float l = length(q.xz), push = saturate(1. - l / .75) * saturate(1.3 - abs(q.y - .2)) * saturate(sway * 3.) * _RimTouch.w; w.xz += q.xz / max(l, .05) * push * .22; w.y -= push * .10; return w;
 }
 float2 _RimGrow; // copies of one shape: how far they reach, and how quickly they sink into the ground on the way there
