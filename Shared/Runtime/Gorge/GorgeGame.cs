@@ -70,6 +70,22 @@ namespace StorybookFarm.Gorge
             GorgeToll.Step(b, Place.LayerAt(b.At), up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
         }
 
+        public bool Preview(PlayerState player, GorgeInput input, float seconds, Body projection)
+        {
+            var body = player.body;
+            if (ReferenceEquals(body, projection) ||
+                (body.mode != Mode.Walk && body.mode != Mode.Climb && body.mode != Mode.Air))
+                return false;
+
+            projection.Set(body);
+            projection.pace = Pace(player);
+            bool held = body.mode == Mode.Climb && Here.Any(other => other != player && other.holding == body.on);
+            Manners(projection, ref input);
+            if (seconds > 0f)
+                GorgeWalk.Step(Ground, projection, input, GorgeItems.Weight(player.basket), held, MathF.Min(seconds, Tick));
+            return true;
+        }
+
         private int Variant(string shift) { if (shift == GorgeMap.Gate) return Heard ? 1 : 0; if (shift.StartsWith("gate.", StringComparison.Ordinal)) return Unlocked(shift.Substring(5)) ? 1 : 0; foreach (var s in State.shifts) if (s.id == shift) return s.now; return 0; }
         private void Tell(string kind, PlayerState who, P3 at, string key = null) => Events.Add(new GorgeEvent { kind = kind, who = who?.key, at = at, key = key });
 

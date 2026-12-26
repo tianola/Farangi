@@ -52,6 +52,22 @@ namespace StorybookFarm.Gorge
                 yield return Press(.08f, Key.E); Check(Me.body.mode == Mode.Walk, "E lets go");
             }
             var pad = InputSystem.AddDevice<Gamepad>(); pad.MakeCurrent(); var crank = Game.Place.Grip("check." + Grip.Crank); Game.GripOf(crank.Id).at = 0f; Me.body.At = crank.At; Me.body.breath = 100f; yield return new WaitForSecondsRealtime(.6f); yield return Press(.08f, Key.E); for (var t = 0f; t < 2.4f; t += Time.unscaledDeltaTime) { var a = t * 5f; InputSystem.QueueStateEvent(pad, new GamepadState { rightStick = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * .9f }); yield return null; } InputSystem.QueueStateEvent(pad, new GamepadState()); Check(Game.Turned(crank.Id) > .1f, $"the right stick turns the crank, {Game.Turned(crank.Id):0.00}"); yield return Press(.08f, Key.E);
+            yield return Press(.08f, Key.E);
+            Check(Me.body.mode == Mode.Grip, "E takes hold for the two-hand check");
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.A));
+            yield return new WaitForSecondsRealtime(.15f);
+            Check(Me.body.left && Me.body.loosed, "A closes only the left hand");
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.D));
+            yield return new WaitForSecondsRealtime(.15f);
+            Check(!Me.body.left && !Me.body.loosed, "D closes only the right hand");
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.A, Key.D));
+            yield return new WaitForSecondsRealtime(.15f);
+            Check(Me.body.left && !Me.body.loosed, "A and D can close both hands");
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+            yield return new WaitForSecondsRealtime(.15f);
+            Check(!Me.body.left && Me.body.loosed, "releasing both keys opens both hands");
+            yield return Press(.08f, Key.Space);
+            Check(Me.body.mode == Mode.Walk, "Space leaves the mechanism");
             Me.body.even = Me.body.y + 60f; yield return new WaitForSecondsRealtime(1f); Check(_client.Hud.Line == GorgeText.Of("press.on"), "the ears say it was too fast: " + _client.Hud.Line); yield return Picture("press");
         }
 
