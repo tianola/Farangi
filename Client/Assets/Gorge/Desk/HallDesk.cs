@@ -41,8 +41,8 @@ namespace StorybookFarm.Gorge
             if (near <= 0f && _client.Look.Stream != null && _client.Look.Stream.View(Hall) == null) { Away(); return; }
             if (_desk == null) { Make(); return; }
 
-            // A clock that stands still is a paused game: the faders go down and the music waits where it is.
-            var now = Game.Now; _still = now == _was ? _still + step : 0f; _was = now; var runs = _still < .1f;
+            // A clock that stands still is a paused game: the faders go down, and nobody hunts after the clock. The game hands over a step of 0 then, so the time is taken from the screen.
+            var now = Game.Now; _still = now == _was ? _still + Time.unscaledDeltaTime : 0f; _was = now; var runs = _still < .1f;
             var due = (long)(now * _rate); if (runs && Math.Abs(Voice.At - due) > Drift * _rate) Voice.Seek(due);
             GorgeMusic.Levels(Game.BarNow, _mix); if (Game.MixNow != null) GorgeMusic.Mixed(Game.MixNow, _mix);
             var knobs = new DeskKnobs { Tone = Tone, Delay = Delay, Left = Left, Right = Right }; if (runs && !Game.Quiet) for (var i = 0; i < SoundDesk.Loops; i++) knobs[i] = _mix[i] * near * Loud; _desk.Turn(knobs);

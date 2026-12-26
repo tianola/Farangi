@@ -13,10 +13,10 @@ namespace StorybookFarm.Gorge
     [RequireComponent(typeof(AudioSource))]
     public sealed class DeskVoice : MonoBehaviour
     {
-        public struct Count { public long Blocks, Late; public int Frames; public double Mean, Worst, Limit, Wait; public float Loudest; }
+        public struct Count { public long Blocks, Late, Jumps; public int Frames; public double Mean, Worst, Limit, Wait; public float Loudest; }
 
         private volatile SoundDesk _desk; private float[] _pair = new float[0]; private int _rate;
-        private long _at, _seek = -1, _blocks, _late, _spent, _worst, _wait, _before; private int _frames; private float _loudest;
+        private long _at, _seek = -1, _blocks, _late, _jumps, _spent, _worst, _wait, _before; private int _frames; private float _loudest;
 
         /// <summary>Where the music is, in frames of the sound card.</summary>
         public long At => Interlocked.Read(ref _at);
@@ -34,13 +34,13 @@ namespace StorybookFarm.Gorge
         public Count Counted()
         {
             var ms = 1000.0 / Stopwatch.Frequency; var n = Interlocked.Read(ref _blocks);
-            return new Count { Blocks = n, Late = Interlocked.Read(ref _late), Frames = _frames, Mean = n == 0 ? 0 : Interlocked.Read(ref _spent) * ms / n, Worst = Interlocked.Read(ref _worst) * ms, Wait = Interlocked.Read(ref _wait) * ms, Limit = _rate == 0 ? 0 : _frames * 1000.0 / _rate, Loudest = _loudest };
+            return new Count { Blocks = n, Late = Interlocked.Read(ref _late), Jumps = Interlocked.Read(ref _jumps), Frames = _frames, Mean = n == 0 ? 0 : Interlocked.Read(ref _spent) * ms / n, Worst = Interlocked.Read(ref _worst) * ms, Wait = Interlocked.Read(ref _wait) * ms, Limit = _rate == 0 ? 0 : _frames * 1000.0 / _rate, Loudest = _loudest };
         }
 
         private void OnAudioFilterRead(float[] data, int channels)
         {
             var desk = _desk; if (desk == null || channels < 1) return; var began = Stopwatch.GetTimestamp(); var frames = data.Length / channels;
-            var seek = Interlocked.Exchange(ref _seek, -1); if (seek >= 0) Interlocked.Exchange(ref _at, seek); var at = Interlocked.Read(ref _at);
+            var seek = Interlocked.Exchange(ref _seek, -1); if (seek >= 0) { Interlocked.Exchange(ref _at, seek); Interlocked.Increment(ref _jumps); } var at = Interlocked.Read(ref _at);
             var into = data; if (channels != 2) { if (_pair.Length != frames * 2) _pair = new float[frames * 2]; into = _pair; } // only when the sound card has another number of speakers, and once
             desk.Render(at, into);
             if (channels == 1) for (var i = 0; i < frames; i++) data[i] = (into[i * 2] + into[i * 2 + 1]) * .5f;
