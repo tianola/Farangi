@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace StorybookFarm.Gorge
 {
     /// <summary>
-    /// Feeds the shaders the wind, whoever walks through the plants and the ripples of what happened.
+    /// Feeds the shaders the wind, whoever walks through the plants and the ripples of what happened, and draws the threads of lost things.
     /// It joins the look as one more view, so it hears the same events as the levels and no other file has to call it.
     /// </summary>
     public sealed class GorgeMagicView : GorgeLevelView
@@ -18,12 +19,17 @@ namespace StorybookFarm.Gorge
         private GorgeMagic _magic; private Material _motes; private int _each;
         private readonly Vector4[] _touch = new Vector4[Touchers], _at = new Vector4[GorgeRipples.Full], _shape = new Vector4[GorgeRipples.Full], _kind = new Vector4[GorgeRipples.Full], _low = new Vector4[Zones], _high = new Vector4[Zones], _air = new Vector4[Zones];
 
+        private const int ThreadVertices = 14 * 6; // the parts of one thread in GorgeThreads.hlsl
+        private Material _strands; private readonly List<GorgeThread> _threads = new List<GorgeThread>();
+        private readonly Vector4[] _from = new Vector4[GorgeThreads.Room], _to = new Vector4[GorgeThreads.Room];
+
         public override void Begin(GorgeLook look, GorgeGame game)
         {
             base.Begin(look, game);
             _magic = new GorgeMagic(Application.isMobilePlatform ? GorgeRipples.Phone : GorgeRipples.Full);
             _each = Application.isMobilePlatform ? MotesEachPhone : MotesEach;
             if (_motes == null && Resources.Load<Shader>("GorgeMotes") is { } shader) _motes = new Material(shader);
+            if (_strands == null && Resources.Load<Shader>("GorgeThreads") is { } thread) _strands = new Material(thread);
         }
 
         public override void Happened(GorgeEvent e)
@@ -58,16 +64,28 @@ namespace StorybookFarm.Gorge
                 _at[i] = V(r.At, r.Born); _shape[i] = new Vector4(r.Speed, r.Strength, r.Reach, GorgeRipple.Tail(r.Matter)); _kind[i] = new Vector4((float)r.Matter, 0f, 0f, 0f);
             }
             Shader.SetGlobalVectorArray("_GorgeRippleAt", _at); Shader.SetGlobalVectorArray("_GorgeRippleShape", _shape); Shader.SetGlobalVectorArray("_GorgeRippleKind", _kind); Shader.SetGlobalFloat("_GorgeRippleCount", ripples);
+            Strands(at, now);
             if (ripples == 0 || _motes == null) return;
             _motes.SetInt("_GorgeMotesEach", _each);
             var around = new RenderParams(_motes) { worldBounds = new Bounds(at, Vector3.one * 200f) };
             Graphics.RenderPrimitives(around, MeshTopology.Triangles, ripples * _each * 6);
         }
 
+        private void Strands(Vector3 at, float now)
+        {
+            if (_strands == null) return;
+            _magic.Threads.Collect(Game, new P3(at.x, at.y, at.z), now, _threads);
+            if (_threads.Count == 0) return;
+            for (var i = 0; i < _threads.Count; i++) { var t = _threads[i]; _from[i] = V(t.From, t.Seen); _to[i] = V(t.To, t.Echo); }
+            Shader.SetGlobalVectorArray("_GorgeThreadFrom", _from); Shader.SetGlobalVectorArray("_GorgeThreadTo", _to);
+            Graphics.RenderPrimitives(new RenderParams(_strands) { worldBounds = new Bounds(at, Vector3.one * 200f) }, MeshTopology.Triangles, _threads.Count * ThreadVertices);
+        }
+
         public override void End()
         {
             Shader.SetGlobalVector("_GorgeWind2", Vector4.zero);
             if (_motes != null) Destroy(_motes);
+            if (_strands != null) Destroy(_strands);
         }
 
         private static Vector4 V(P3 p, float w) => new Vector4(p.x, p.y, p.z, w);
