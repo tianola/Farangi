@@ -8,7 +8,7 @@ namespace StorybookFarm.Gorge
     {
         /// <summary>Metres within which a foe can make anything out, and how far a shout carries.</summary>
         public const float SightFar = 26f, ShoutFar = 34f;
-        private const float HoldCosts = 14f, HoldLeast = 6f, Aware = 1f, Forgets = .22f, Tears = .45f; private const int Look = 6; // Look: ticks between two glances of one foe
+        private const float HoldCosts = 14f, HoldLeast = 6f, Aware = 1f, Forgets = .22f, Tears = .45f; private const int Look = 6; private const float Bent = .4f; // Look: ticks between two glances of one foe. Bent: how much it sees while its head is over its work
         private sealed class Cover { public bool Held, Face, Spent; public float Left, Ran; }
         private readonly Dictionary<string, Cover> _covers = new Dictionary<string, Cover>();
         private Cover CoverOf(PlayerState p) { if (!_covers.TryGetValue(p.key, out var c)) _covers[p.key] = c = new Cover(); return c; }
@@ -57,9 +57,9 @@ namespace StorybookFarm.Gorge
             if (((int)(Now * 30.0) + f.id) % Look == 0)
             {
                 PlayerState best = null; var most = 0f; foreach (var p in State.players) { var s = Seen(f, p); if (s > most) { most = s; best = p; } }
-                if (best != null) { f.sure = MathF.Min(Aware * 1.5f, f.sure + most * Look * Tick * 3f); f.heard = best.body.At; f.eyes = best.key; } else f.sure = MathF.Max(0f, f.sure - Forgets * Look * Tick);
+                if (best != null) { f.sure = MathF.Min(Aware * 1.5f, f.sure + most * Look * Tick * 3f * (f.act == "work" ? Bent : 1f)); f.heard = best.body.At; f.eyes = best.key; } else f.sure = MathF.Max(0f, f.sure - Forgets * Look * Tick);
             }
-            if (f.sure < Aware || f.eyes == null) return null; var known = Find(f.eyes); return known != null && Fit(known) && !Holding(known) && !Masked(known) && LevelId(known.body.At) == f.level ? known : null;
+            if (f.sure < Aware || f.eyes == null) return null; PlayerState known = null; foreach (var p in State.players) if (p.key == f.eyes) known = p; return known != null && Fit(known) && !Holding(known) && !Masked(known) && LevelId(known.body.At) == f.level ? known : null;
         }
         /// <summary>Where it thinks somebody is, from half a glance or a noise.</summary>
         internal bool Uneasy(FoeState f, out P3 at) { at = f.heard; return f.sure > .3f; }
@@ -70,6 +70,10 @@ namespace StorybookFarm.Gorge
             if (State.foes.Count == 0 || loud <= 0f) return; var level = LevelId(at); var reach = ShoutFar * loud * Arena(level).Ears(this, at);
             foreach (var f in State.foes) { if (f.level != level || f.act == "gone") continue; var far = (f.at - at).Length; if (far >= reach) continue; f.sure = MathF.Min(Aware * 1.5f, f.sure + loud * (1f - far / reach) * 1.2f); f.heard = at; if (who != null) f.eyes = who.key; KindOf(f.kind)?.Heard(this, f, at, loud, who); }
         }
+
+        // A whistle is made for finding things, and whoever lives here hears it as well. It takes breath, so it ends a held one.
+        private const float WhistleLoud = .8f; private readonly Dictionary<string, float> _hushed = new Dictionary<string, float>();
+        private void Whistles() { foreach (var p in State.players) { if (_hushed.TryGetValue(p.key, out var was) && p.hush > was) { Breathe(p); Sounds(p.body.At, WhistleLoud, p); } _hushed[p.key] = p.hush; } }
 
         // ---- whose turn it is ----
 

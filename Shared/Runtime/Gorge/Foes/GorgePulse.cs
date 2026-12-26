@@ -40,6 +40,9 @@ namespace StorybookFarm.Gorge
         /// <summary>The first beat after a moment.</summary>
         public double Next(double at) { var n = Nearest(at); return At(n) > at ? At(n) : At(n + 1); }
 
+        /// <summary>0 on a beat, growing to 1 at the next one.</summary>
+        public float Part(double at) { var next = Next(at); var n = Nearest(next); var last = At(n - 1); return Math.Clamp((float)((at - last) / (next - last)), 0f, 1f); }
+
         public bool Strong(double at) { if (Accent <= 0) return false; var n = Nearest(at) % Accent; return n == 0; }
 
         /// <summary>Whether a beat fell in this stretch of time. Many counts only every second one, every fourth one.</summary>
