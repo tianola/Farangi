@@ -1,14 +1,14 @@
 # Rust: handoff
 
-**Stopped here (2026-12-26). Codex takes over: the CI fix below, then Rust in Unity ("Next").** All work is committed and pushed. This branch does not contain piece 0: merge `farangi/main` first (checked against 8502601, no conflicts). Unity has not been opened for this part.
+**In progress (2026-12-26). Claude goes on with this piece; Codex reached its limit and did not touch it.** `farangi/main` (8502601) is merged here. Now: two full CI runs for the fix below, then Rust in Unity ("Next").
 
 Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (private). Plan, decisions and measurements: [rust.md](rust.md).
 
 ## State
 
 - Done: freetekno music in Rust (`Native/crates/gorge_core/src/music.rs`), live sound desk (`desk.rs`), C# side with a fallback (`Shared/Runtime/Native`), tests (`Tests/Native`), CI on Windows and Linux (`native.yml`, passes).
-- Not wired into the game. That waits for piece 0 of `09-GORGE-PLAN.md` in `main`.
-- CI: the test that makes `ci.yml` fail at random is found, the fix is not made. See below.
+- Not wired into the game yet. Piece 0 is in `main`, so nothing blocks it.
+- CI: the test that made `ci.yml` fail at random runs alone now. Two full CI runs still have to confirm it. See below.
 
 ## CI hang: what the recording showed
 
@@ -20,7 +20,7 @@ One of the three allowed CI runs was used (workflow `probe`, commit 74e1812; the
 - **Correction.** Every local attempt (one core, two cores, four copies at once) left out `ContractLayout` in its filter, so "no hang on the PC" proved nothing and "a slow processor is ruled out" was wrong.
 - This is one recording. It explains why another test fails each time. Why drive D: made failures rarer is not explained; shorter waits for the disk may simply leave fewer requests inside the window.
 
-Proposed fix, not done: run that test alone, as `Tests/Gorge/GorgeHeavy.cs` does for the heavy gorge tests (`[Collection]` with `DisableParallelization = true`). Keep all 100 seeds and all timeouts. Then confirm with two full CI runs; both are still within the limit of three. Keep `TEMP` on D: in `ci.yml`.
+**Fixed:** `ContractLayoutTests` is in a collection of its own with `DisableParallelization = true` (`WholeValleys`). All 100 seeds and all timeouts stay. On the PC, on two cores, with the HTTP, stream and robustness tests: 2 of 2 runs hung before the change, 2 of 2 passed after it. `TEMP` stays on D: in `ci.yml`.
 
 ## Next
 
