@@ -17,6 +17,9 @@ namespace StorybookFarm.Gorge
         /// <summary>A blow landed. True when the kind has dealt with it, false for the usual: it loses life, steps back and falls at zero.</summary>
         public virtual bool Struck(GorgeGame g, FoeState f, PlayerState by, int much, bool strong) => false;
 
+        /// <summary>Whether hands can pull something out of it when it is off its balance, and how hard it pulls back; one good arm has 1.35. Do(g, f, "open") puts it off its balance for two beats.</summary>
+        public virtual bool Pulls => true;
+        public virtual float Strength => .35f;
         /// <summary>Something was loud near it. It already knows where and who.</summary>
         public virtual void Heard(GorgeGame g, FoeState f, P3 at, float loud, PlayerState who) { }
 

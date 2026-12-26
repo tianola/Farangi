@@ -1,13 +1,13 @@
 # Fights handoff
 
-2026-12-26. Steps 1 to 3 of `combat.md` section 12 are written and tested with `dotnet`, on `claude/project-thread-djv5fd`. No Unity run yet. Step 4 comes next, then stop and report.
+2026-12-26. Steps 1 to 4 of `combat.md` section 12 are written and tested with `dotnet`, on `claude/project-thread-djv5fd`. No Unity run yet. The slice ends here. The next one starts at step 5.
 
 | Step | State |
 | --- | --- |
 | 1. A fight in every level | done |
 | 2. A beat for every place | done |
 | 3. Who sees and hears you | done |
-| 4. Theft and the pull | not started |
+| 4. Theft and the pull | done, rules only |
 
 ## What a level does to have its own fights
 
@@ -35,6 +35,21 @@ Nothing is required: every level already has a beat, a number of attackers, a wa
 - `HoldBreath` and `Breathe` belong to the town's magic: the rule is here, the town decides who has learned it and which button does it. `WearFace`, `Bare` and `Masked` are the same for the sea. Whistling must ask `Masked` first; that check is not in `Whistle` yet, because the file is not ours.
 - Every blow calls `Sounds`. `FoesLevel` (one added word in `GorgeLevels.All`) carries it to the foes, so levels only call `game.Sounds` as before.
 - `MayAttack` hands out turns: `Together` from the arena, one more for each friend in the level, six at most. Whoever is refused calls `Circle`.
+
+## Theft and the pull (`GorgeTheft.cs`, `GorgeTug.cs`)
+
+- A foe takes one part: `colour.red`, `sound.steps`, `letter.2`, `face`, `breath`. `game.Missing(player)` lists them for the screen and the sound; `foe.part` says which one it wears. How much is gone stays in `Body.loss`, never above .9 from a foe.
+- Verbs, all without a target: `snatch` (the thread, about a second), `pull` (a foe with act `open`, `miss` or `hurt`), `reclaim` (what lies about). `game.FightOffer(key)` says which one fits now; the shared `Offer` does not know them.
+- What got away lies in the level of its kind (`game.Fallen()`), six at most for each player. `GorgeArena.Rest` lets a level choose the place, such as paint on a front.
+- While somebody pulls, the body is in `Mode.Led` with `on = "foes/<id>"`. The client sends `hx, hy, lx, ly, loosed, left` exactly as for a rope, and `at` when a stroke begins. `foe.pull` goes from 0 to `TugLong`.
+- A kind says `Pulls` and `Strength`, and opens itself with `Do(g, f, "open")`. The giant and the twin cannot be pulled yet; they get their own steps.
+
+## Not there yet
+
+- Nothing of this is on the screen or in the sound. The client still draws a dark figure for each foe and has no button for the three verbs.
+- The numbers of the pull (two seconds alone, 1.6 with a friend) come from an automatic hand. They need a person.
+- "Knocked over an edge, it falls to the next level" waits for weight and balance (step 5).
+- After the heart is unplugged foes should no longer attack first (step 8).
 
 ## Watch out for
 

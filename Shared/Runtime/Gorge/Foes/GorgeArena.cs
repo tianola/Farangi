@@ -26,6 +26,8 @@ namespace StorybookFarm.Gorge
         public virtual float Ears(GorgeGame g, P3 at) => 1f;
         /// <summary>Where somebody wakes who lost. Null: at the last wake or telephone of the level they have passed, which never opens a way.</summary>
         public virtual P3? Wake(GorgeGame g, PlayerState p) => null;
+        /// <summary>Where something lies that got away and belongs in this level. Null: where other lost things lie.</summary>
+        public virtual P3? Rest(GorgeGame g, int sense) => null;
         /// <summary>The kinds this level brings along.</summary>
         public virtual IEnumerable<GorgeFoe> Foes { get { yield break; } }
 
