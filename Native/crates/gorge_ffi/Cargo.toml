@@ -1,0 +1,17 @@
+[package]
+name = "gorge_ffi"
+description = "The C border of gorge_core, loaded by Unity and by the server."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "farangi_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+gorge_core = { path = "../gorge_core" }
+
+[lints]
+workspace = true
