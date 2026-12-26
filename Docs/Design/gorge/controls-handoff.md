@@ -10,19 +10,32 @@ The implementation worktree is `C:/DATA/Games/Farangi-Codex`, branch `codex/fara
 - The new regression exercises projection without advancing the farm. All 228 Gorge tests passed for the projection changes. A fresh compile of the worktree passed all 35 focused mechanics, boat and gait tests. The third Unity import included `GorgeKeys.cs` after regenerating its importer metadata.
 - Unity Make and Windows build succeeded. EditMode passed 240/240. The keyboard/gamepad, simulated touch, and level/mechanism scenarios each reported zero failures. A second Windows build also passed the explicit A/D checks for left, right, both, release and exit. Physical phone input, analog pressure and measured network latency remain open.
 
-## Parallel preparations
+## Step 2 and 3: the boats (branch `claude/project-thread-y98yew`)
 
-- `GorgeBoat` and `GorgeWater` have 11 physics tests. They cover independent oars, steering, braking, drag, mass, current and stability. The local files are ready for integration. Save state, seats, mooring, blade events and Unity are pending.
-- `GorgeGait` derives alternating foot contact and push from actual displacement. Its ten focused tests passed, with 44 passing in the combined gait, land and air run. Game state, event transport, surface mapping and foot pose are pending.
+`boat1`, `boat2` and `boat4` have no automatic crossing any more. `boat3` keeps its scripted `ride` until the dive (step 6 of the plan).
 
-The preparatory files remain local until their gameplay integration passes. The gamepad triggers use the existing binary grip protocol. Analog pressure, shared ride state and render prediction of mechanisms remain open. The plan's 120 ms / 3% network scenario and two-frame response still need measured validation.
+- **State.** `RideState` in `State.rides`: `dock` (-1 on the water), `left` (jetty just untied from, until 4.5 m away), `came` (just arrived, so the offer is to step ashore), blades in the water, hull. Save version 2, network version 8. `MendRides` upgrades a version 1 farm: a tied boat stays, a boat that was crossing drifts where it was and its passenger stands on the nearest jetty.
+- **Verbs.** `board`, `castOff`, `grip` an oar, `moor` (throws the line within 3.2 m), `bail`, `leave`. `moor` and `bail` also work with an oar in the hands. Space leaves the boat within 1 m of the mooring point.
+- **Hands.** `Grip.Oar`: a closed hand puts the blade in, an open one lifts it. `oarR` alone works both oars; a second player may take `oarL`. `Grip.Line`: a rope only pulls. `boatN.line` is on board, `boatN.rope0/1` stand at the jetties and haul the boat from anywhere, round the jetties (`GorgeRides.Course`). A pull from the far side unties an empty boat.
+- **Noise.** One `oarIn` and one `oarOut` per closing, each with `GorgeEvent.loud`. A hand that already sweeps back when it closes is quiet. Above `GorgeRides.Quiet` it goes to `Sounds`, so foes hear it. `hull` is a bump.
+- **Breath.** A hurried stroke costs, a calm one pays for itself, open hands rest.
+- **Automatic player.** `GorgeBot.Cross` uses the same verbs and hands.
+- **Network.** The rower predicts the boat. Corrections fade through `RideState.Shown()` and `Looks()`; draw from these, never from `boat.at`.
+- **Screen.** `GorgeHullView` draws hull, oars, lines, posts and fog and gives the hands their places. `GorgeHullForms` builds the models, so a change there needs `Make`. The camera looks at the bow and the two hands are swapped there (`GorgeClient.Facing`), because the rower faces the stern. Through the eyes nothing is swapped.
+- **Shared files touched:** GorgeGame, GorgeActs, GorgeState, GorgeGrip, GorgeGuest, GorgeWire, GorgeText, GorgeLook, GorgeReach, GorgeBot, SeaLevel, GorgeBuild, GorgePlayer.
 
-## Next controls slice
+Checked: `Tests/Rides` (32 tests, with two rowers at 200 ms each way), whole days of the diver, and a copy of a real version 1 farm loaded, played, saved again and crossed with all three boats. The client and editor code compile outside Unity. In-game check: `Art/Gorge/play.ps1 -Mode -gorgeRow`, see the last section for its result.
 
-Start with `boat1`, `boat2` and `boat4`. Add per-boat persisted state and initialize older saves from their current route position. Add manual boarding and disembarkation, two grips, and one physics step per boat per host tick. Preserve legacy `ride` for the bot until it can row. Verify mooring, restart and disconnect behavior before moving the physical position into the multiplayer snapshot. Keep `boat3` on its current route until its vertical dive is implemented.
+## Next: feet (step 7)
 
-For gait, measure the displacement actually accepted by `GorgeWalk.Feet`. Host movement should emit the foot event, while guest replay and render projection advance only their copy of the gait state. Add a serializable phase to `Body` and copy it in `Body.Set`. Preserve the phase when an input packet is late. Use the material IDs in the sound branch's `Art/Sound/README.md`. Disable the old render-counted footstep when the new event drives sound, to avoid playing it twice.
+`GorgeGait` derives alternating contacts and pushes from the accepted displacement (ten tests). It is not joined to anything. Measure the displacement that `GorgeWalk.Feet` accepted. The host emits the foot event; guest replay and render projection advance only their own copy. Put a serializable phase in `Body` and copy it in `Body.Set`. When it drives sound, call `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` of the sound branch and remove the `Sound.Step` call in `GorgeLook`, so that steps do not play twice.
+
+Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
 ## Rebuild in a fresh worktree
 
 The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Assets/Rim/Textures` from the last working Farangi base worktree or regenerate them with the commands in `Art/Rim/README.md`. The main checkout's `Artifacts/rim-source/Textures` has the surface maps and `means.json`, but lacks the seven generated person textures. Pass the original local Rim `Made` and Gorge `Kit` directories to `gorge.ps1`. Build output stays in the worktree's `Artifacts/Farangi`. Check the Unity turn before each invocation.
+
+## In-game result
+
+Not run yet. The build waits in the Unity queue.
