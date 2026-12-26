@@ -44,6 +44,7 @@ namespace StorybookFarm.Gorge
             Vector3 Hang(float side, float outward, float up, float ahead) => rig.Heads[B(side < 0 ? "shoulderL" : "shoulderR")] + V(side * outward, up, ahead) * arm;
             var left = Hang(-1f, .22f, -.95f, .06f); var right = Hang(1f, .22f, -.95f, .06f);
             var holdR = false; // whether the right hand keeps what it carries upright
+            var tuck = 0f; // the right elbow goes down under the hand, not out to the side
             var belly = rig.Heads[B("hips")].Y;
 
             switch (who)
@@ -105,7 +106,7 @@ namespace StorybookFarm.Gorge
                     sway = 3f + 2f * MathF.Sin(time * 1.3f); lean = 5f;
                     left = Hang(-1f, .08f, -.66f, .16f);
                     var up = Pulse(time % 6f, 1f, 4.5f, .7f);
-                    right = Vector3.Lerp(right, rig.Heads[B("shoulderR")] + V(.02f, .10f, .16f), up); claw = 6f + 55f * up;
+                    right = Vector3.Lerp(right, rig.Heads[B("shoulderR")] + V(-.04f, -.02f, .22f), up); tuck = up; claw = 6f + 55f * up;
                     nod = 5f; break;
                 }
                 case "daughter":
@@ -156,7 +157,7 @@ namespace StorybookFarm.Gorge
                 pose.Reach(B("thigh" + side), B("knee" + side), B("ankle" + side), rig.Heads[B("ankle" + side)] + V(0f, heel, 0f), V(sign * .1f, 0f, 1f));
                 pose.Hold(B("ankle" + side), CastPose.About(Vector3.UnitX, heel * 620f));
                 if (heel > 0f) pose.Hold(B("toe" + side), Quaternion.Identity);
-                pose.Reach(B("shoulder" + side), B("elbow" + side), B("wrist" + side), hand, V(sign, -.3f, -.8f));
+                pose.Reach(B("shoulder" + side), B("elbow" + side), B("wrist" + side), hand, Vector3.Lerp(V(sign, -.3f, -.8f), V(.15f, -1f, .2f), side == "R" ? tuck : 0f));
                 if (side == "R" && holdR) pose.Hold(B("wristR"), Quaternion.Identity);
                 pose.Local[B("fingers" + side)] = CastPose.About(Vector3.UnitX, -claw);
                 pose.Solve(B("wrist" + side));

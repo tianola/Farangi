@@ -161,8 +161,8 @@ def argyro():
 def keeper():
     g = body(tall=1.66, wide=1.20, belly=.19, coat=(.62, .56, .46), legs=(.10, .09, .09), hair=(.06, .04, .03), hem=.90)
     top = g.at('head'); hips = g.at('hips'); sh = g.at('shoulderL'); wl = g.at('wristL')
-    g.skin('cloth', .009, [('spine', capsule((0, .24, hips[2] + .14), (0, .235, hips[2] - .06), .075, .095)), ('hips', capsule((0, .215, hips[2] - .06), (0, .19, hips[2] - .42), .095, .11))], k=.04,
-           rough=.004, tone=paint(.20, .26, .30, .25), keep=.1)
+    g.skin('cloth', .007, [('spine', egg((0, .235, hips[2] + .05), (.135, .024, .14))), ('hips', egg((0, .20, hips[2] - .23), (.165, .022, .23)))], k=.05,
+           rough=.003, tone=paint(.46, .55, .62, .25), keep=.12)
     towel = [('chest', capsule(sh + V(.02, .11, -.22), sh + V(.02, .02, .07), .045, .05)), ('chest', capsule(sh + V(.02, .02, .07), sh + V(.02, -.13, -.10), .05, .04))]
     g.skin('cloth', .008, towel, k=.03, tone=paint(.84, .80, .72, .1), keep=.12)
     g.skin('hair', .006, [('head', capsule(top + V(-.05, .095, -.012), top + V(.05, .095, -.012), .014, .014))], k=.004, tone=paint(.06, .04, .03), keep=.2)

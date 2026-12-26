@@ -49,3 +49,10 @@ A portable Blender 4.5.18 exists at `E:\10-TOOLS-UTILITIES\farangi-tools\` (runs
 - Under the pull the walking fingers let go one at a time (story: "when you hold them by the wrist").
 - Still plain dark figures: `horn`, `twin`, `giant`.
 - `GorgeCrowd.Here` lists the townspeople near the eye each frame (position, radius, velocity), for the magic thread (`magic.md`, "Από το πλήθος και τους χαρακτήρες", item 1). Items 2 to 6 there are not done.
+
+## The hanging town's people (2026-12-26)
+- keeper, lender, carrier, daughter: sculpts in Art/Cast/people.py, moves in CastPerson. Not yet placed in the town: GorgeCrowd.Cast() only swaps paper figures named "Back <who>" and adds argyro. Where they stand is the next step (ask the hanging town level thread for spots).
+- CastPerson.Breath: the town's four second cycle, on Time.time; the carrier is out of it.
+- Both fight bodies show foe.lean (CastGatherer.Reeling, CastHands.Reeling).
+- Next: crow, Lahaniastoi, Fysero; then magic.md items 2 to 6; then horn, twin, giant.
+

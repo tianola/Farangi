@@ -92,4 +92,12 @@ public class CastHandsTests
         Assert.InRange(Given(.45f), 6, 14);
         Assert.Equal(20, Given(1f));
     }
+
+    [Fact]
+    public void BlowsRockThemBack()
+    {
+        var rig = Fig().Rig; var core = rig["core"];
+        var pose = new CastPose(rig); CastHands.Pose(pose, CastHands.Reeling(CastHands.Of("come", 2f, false), 1f, 0f), 0f, 0f, .5f, 0f);
+        Assert.True(pose.At[core].Z < Stand(rig, "come").At[core].Z - .1f);
+    }
 }

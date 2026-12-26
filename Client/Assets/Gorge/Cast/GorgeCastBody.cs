@@ -86,12 +86,13 @@ namespace StorybookFarm.Gorge
             var moved = transform.position - _was; _was = transform.position; moved.y = 0f; var far = moved.magnitude;
             if (far > 3f) far = 0f; // it was put somewhere else, it did not run there
             _speed = Mathf.Lerp(_speed, far / step, 1f - Mathf.Exp(-10f * step)); _walked += far; _clock += step; _since += step;
+            _off = Mathf.Lerp(_off, f.lean, 1f - Mathf.Exp(-14f * step));
             if (_rig.Names[0] == "core") { ShowHands(f, beat); return; }
             if (act != _act) { _from = _act == null ? CastGatherer.Of(act, 0f, false) : _now; _robbed = _act == "tug" && act == "miss"; _act = act; _since = 0f; }
             var drawn = act == "tug" ? Mathf.InverseLerp(.2f, GorgeGame.TugLong, f.pull) : 0f;
             var look = act == "tug" ? CastGatherer.Tugged(drawn, f.speed, _clock) : _robbed ? CastGatherer.Lost(_since) : CastGatherer.Of(act, _since, _speed > .12f);
             _now = GathererStance.Mix(_from, look, Mathf.SmoothStep(0f, 1f, _since / .16f));
-            CastGatherer.Pose(_pose, _now, _walked, _speed, beat, _clock);
+            CastGatherer.Pose(_pose, CastGatherer.Reeling(_now, _off, _clock), _walked, _speed, beat, _clock);
             Apply();
             Stolen(act == "tug" ? drawn : -1f);
         }
@@ -102,11 +103,11 @@ namespace StorybookFarm.Gorge
             if (act != _act) { _handsFrom = _act == null ? CastHands.Of(act, 0f, false) : _handsNow; _act = act; _since = 0f; }
             var drawn = act == "tug" ? Mathf.InverseLerp(.2f, GorgeGame.TugLong, f.pull) : 0f;
             _handsNow = HandsStance.Mix(_handsFrom, CastHands.Of(act, _since, moving, drawn), Mathf.SmoothStep(0f, 1f, _since / .16f));
-            CastHands.Pose(_pose, _handsNow, _walked, _speed, beat, _clock);
+            CastHands.Pose(_pose, CastHands.Reeling(_handsNow, _off, _clock), _walked, _speed, beat, _clock);
             Apply();
         }
 
-        private bool _robbed; private Transform _stolen; private Mesh _shard; private Material _shine;
+        private float _off; private bool _robbed; private Transform _stolen; private Mesh _shard; private Material _shine;
 
         // What it took shows between its ribs, comes out as far as it has been pulled, and flies off when it is lost.
         private void Stolen(float drawn)
