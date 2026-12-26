@@ -10,5 +10,5 @@ try {
     $p=Start-Process $exe -PassThru -ArgumentList $a; $null=$p.Handle; $p }
   $end=(Get-Date).AddSeconds($Limit); foreach ($p in $all) { $left=[int]($end-(Get-Date)).TotalMilliseconds; if (-not $p.WaitForExit([Math]::Max(1,$left))) { Stop-Process -Id $p.Id; 'stopped, out of time' } else { "exit $($p.ExitCode)" } }
 } finally { if (-not $host_.HasExited) { Stop-Process -Id $host_.Id }; Exit-UnityTurn }
-foreach ($who in 'Anna','Nikos') { "--- $who"; Select-String -Path "$home_\$who.log" -Pattern '^\[Gorge\]|Exception|Error|at Storybook' | Select-Object -First 45 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(240,$_.Line.Length)) } }
+foreach ($who in 'Anna','Nikos') { "--- $who"; Select-String -Path "$home_\$who.log" -Pattern '^\[Gorge\]|Exception|Error|at Storybook' | Where-Object { $_.Line -notmatch '^\[Gorge\] (slow|hears|nothing under)' } | Select-Object -First 80 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(240,$_.Line.Length)) } }
 '--- server'; Get-Content "$home_\server.log","$home_\server-errors.log" | Select-Object -First 20; Get-ChildItem "$home_\farms" | ForEach-Object { "$($_.Name) $($_.Length)" }
