@@ -88,7 +88,7 @@ namespace StorybookFarm.Gorge
         }
 
         // While both hands work, what turned the view moves the right hand, and the eyes stay on the handle.
-        private const float HandPace = .107f;
+        internal const float HandPace = .107f;
         private void Pull(float step)
         {
             var b = Me.body; if (_held != b.on) { _held = b.on; _hand = new Vector2(b.hx, b.hy); } _hand = _now.Stick ? _now.Right : _hand + _now.Look * HandPace; _hand = Vector2.ClampMagnitude(_hand, 1f); var k = 1f - Mathf.Exp(-5f * step); Yaw = Mathf.LerpAngle(Yaw, Game.Place.Grip(b.on).Yaw - (Close_ ? 0f : 24f), k); Pitch = Mathf.Lerp(Pitch, Close_ ? 16f : 12f, k);

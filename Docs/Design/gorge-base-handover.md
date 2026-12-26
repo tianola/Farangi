@@ -35,9 +35,10 @@
 
 ## Τι λείπει για να μπει στο main
 
-1. Στο στόμιο της σπηλιάς του freetekno αιωρούνται σπίτια και φυτά που πατούσαν στον βράχο που άνοιξε (`GorgeRock.Free`).
-2. Έλεγχος `-gorgeLevels` στο `C/GorgePlayer`: μπαίνει σε κάθε επίπεδο με δική του σκηνή και δουλεύει μία λαβή από κάθε είδος.
-3. `Windows`, EditMode, και όλοι οι έλεγχοι μέσα στο παιχνίδι. Μετά `git push farangi HEAD:main` και μήνυμα στον συντονιστή.
+1. `Make` και `Windows` με τη διόρθωση στο στόμιο της σπηλιάς του freetekno (`GorgeRock.Mouth`: τίποτα δεν στέκεται εκεί που κόπηκε ο βράχος). Κοίτα την εικόνα `72-rave-mouth`.
+2. Οι έλεγχοι μέσα στο παιχνίδι, με αυτή τη σειρά: `-gorgeLevels` (νέος, `C/GorgePlayerLevels.cs`), `-gorgeHands`, `-gorgeThumbs`, `friends.ps1`, `-gorgeDay -Style courier`, `runner`, `diver -Wish tug -Days 4`, και `Art/Gorge/tests.ps1`.
+3. Ό,τι βρει ο έλεγχος του κώδικα του `03dc8af` και είναι αληθινό λάθος.
+4. Στο `Docs/CHANGELOG.md` γράψε τι ελέγχθηκε. Μετά `git push farangi HEAD:main` και μήνυμα στον συντονιστή.
 
 Δεν κρατάνε το main: τα skills στο `.claude/skills/`, νέα έκδοση στο `Play/Farangi`.
 

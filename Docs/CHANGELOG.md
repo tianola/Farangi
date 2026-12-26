@@ -7,6 +7,29 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-26 - the shared base that every level is built on
+
+Rules, `Shared/Runtime/Gorge/`:
+- `GorgeLevel.cs`, `GorgeBorder.cs`, `Levels/<Name>/`: each level lives in its own file, says where it begins, and may take hold of the body or its pace.
+- `GorgeLand.cs`: wide ground with slopes, trails and sliding, next to the flat decks. `GorgePlace.cs`: air behind the cliff for levels wider than the gorge.
+- `GorgeGrip.cs`, `GorgeTape.cs`: cranks, levers, sliders and ropes worked by two separate hands, by more than one person, and recorded and played again.
+- `GorgeTrial.cs`, `GorgeRave.cs`, `GorgeFight.cs`, `GorgeFighter.cs`: trials and gates, the rules of the festival, the first rules of a fight.
+- `GorgeToll.Press`: going down or up too fast weighs on the body. Shelters outside the farm (`refuge`).
+- `GorgeActs.Instalment`: the first payment is 100 and each next one 10 more, up to 210.
+- The wire version is 7.
+
+Client, `Client/Assets/Gorge/`:
+- `GorgeStream.cs`, `Levels/GorgeLevelView.cs`, `Editor/Levels/`: a level draws its own scene, which comes and goes with the player. The festival is the first, in a plain form.
+- `GorgeReach.cs`, `GorgeRigs.cs`, `GorgeActor.cs`, `GorgeClient.cs`: hands on the handles, with the mouse, the right stick, a finger, or a held button.
+- `GorgeHud.cs`: the name of a level as one enters it.
+- `GorgeClient.cs`: panels were not refreshed after an action, because the call had slipped into a comment (since `6aa7dbf`).
+- `Rim/RimAir.cs`: lamps keep their own strength when the list of lamps changes.
+- `Editor/GorgeRock.cs`: the cliff opens where a cave comes out, is as wide as the widest level, and nothing stands where it was cut away.
+
+Tools:
+- `Tools/Unity-Turn.ps1`: one Unity at a time for all worktrees, in order. `gorge.ps1`, `play.ps1`, `friends.ps1`, `tests.ps1`, `rim.ps1` and `ledge.ps1` queue by themselves.
+- Checked: 238 of 238 gorge rule tests, the client compiles, and every scene builds without an error. Not checked yet: the built program with these changes, a person playing, a phone, play over the internet.
+
 ## 2026-12-25 - leaping, a cloth to glide with, a whistle, and six people who come back
 
 - `Shared/Runtime/Gorge/GorgeAir.cs`, `GorgeNames.cs`: a leap, a cloth that carries one across the gorge, a whistle that hidden things answer, six forgotten names on nails and the neighbours who return for them. Windy days, and one thing a day the shop pays more for.

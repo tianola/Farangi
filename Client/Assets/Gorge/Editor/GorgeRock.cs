@@ -79,8 +79,13 @@ namespace StorybookFarm.Gorge
         }
         /// <summary>How high the top of the other side stands.</summary>
         public float Top(float x) { var u = At(Xs, x, out var i); return Mathf.Lerp(_farTop[i], _farTop[i + 1], u); }
-        /// <summary>Whether a box stays out of every way.</summary>
-        public bool Free(float x0, float x1, float y0, float y1, float z0, float z1) { foreach (var r in _rooms) if (x1 > r.X0 && x0 < r.X1 && y1 > r.Y0 && y0 < r.Y1 && z1 > r.Z0 && z0 < r.Z1) return false; return true; }
+        /// <summary>Whether a box stays out of every way, and has rock behind it if it leans on a cliff.</summary>
+        public bool Free(float x0, float x1, float y0, float y1, float z0, float z1) { foreach (var r in _rooms) if (x1 > r.X0 && x0 < r.X1 && y1 > r.Y0 && y0 < r.Y1 && z1 > r.Z0 && z0 < r.Z1) return false; return !Mouth(x0, x1, y0, y1, z0, z1); }
+        // Where the cliff is cut out for a cave there is nothing to stand on or hang from.
+        private bool Mouth(float x0, float x1, float y0, float y1, float z0, float z1)
+        {
+            if (_open.Count == 0) return false; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) { float x = Mathf.Lerp(x0, x1, i * .5f), y = Mathf.Lerp(y0, y1, j * .5f); foreach (var far in new[] { false, true }) { var z = Front(x, y, far); if (z0 - 3f < z && z1 + 3f > z && GorgeHollow.Inside(_open, new Vector3(x, y, z))) return true; } } return false;
+        }
 
         // ---- the farm's ground ----
 

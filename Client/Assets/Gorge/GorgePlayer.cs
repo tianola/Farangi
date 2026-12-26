@@ -14,10 +14,10 @@ namespace StorybookFarm.Gorge
     /// Plays the built game without a person. -gorgeDay farmer|courier|explorer|diver lives whole days ([-gorgeDays n] [-gorgeSpeed n] [-gorgeWish cut|tug]);
     /// -gorgeFriend name -gorgeServer address -gorgeCode file [-gorgeFound] lives a day on a shared farm (Art/Gorge/friends.ps1);
     /// -gorgeThumbs does it by touching the glass;
-    /// -gorgeHands walks to each thing and uses it with real key presses. Both take [-gorgePictures folder].
+    /// -gorgeHands walks to each thing and uses it with real key presses. -gorgeLevels: see GorgePlayerLevels. All take [-gorgePictures folder].
     /// </summary>
     [DefaultExecutionOrder(-1000)] // closes the frame before anything of the next one is counted
-    public sealed class GorgePlayer : MonoBehaviour
+    public sealed partial class GorgePlayer : MonoBehaviour
     {
         private GorgeClient _client; private string _folder; private int _wrong, _shots; private readonly List<float> _frames = new List<float>(); private IEnumerator<GorgeInput> _walk; private GorgeBot _bot; private float _took; private string _scene; private int _under, _looked, _rode, _adrift;
         private GorgeGame Game => _client.Link.Game; private PlayerState Me => Game.Find(_client.Link.Me); private GorgeState State => Game.State;
@@ -25,13 +25,13 @@ namespace StorybookFarm.Gorge
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
-            if (!GorgeClient.Has("-gorgeDay") && !GorgeClient.Has("-gorgeHands") && !GorgeClient.Has("-gorgeFriend") && !GorgeClient.Has("-gorgeThumbs")) return; var c = FindAnyObjectByType<GorgeClient>(); if (c == null) return; var p = c.gameObject.AddComponent<GorgePlayer>(); p._client = c; p._folder = GorgeClient.Arg("-gorgePictures"); if (p._folder != null) Directory.CreateDirectory(p._folder);
+            if (!GorgeClient.Has("-gorgeDay") && !GorgeClient.Has("-gorgeHands") && !GorgeClient.Has("-gorgeFriend") && !GorgeClient.Has("-gorgeThumbs") && !GorgeClient.Has("-gorgeLevels")) return; var c = FindAnyObjectByType<GorgeClient>(); if (c == null) return; var p = c.gameObject.AddComponent<GorgePlayer>(); p._client = c; p._folder = GorgeClient.Arg("-gorgePictures"); if (p._folder != null) Directory.CreateDirectory(p._folder);
         }
 
         // Looking for a way through the whole gorge takes the automatic player up to a tenth of a second. A person does that with their own head, so those frames are not the game's.
         private static bool Thinks(IEnumerator<GorgeInput> plan) { var began = Time.realtimeSinceStartupAsDouble; var more = plan.MoveNext(); if (Time.realtimeSinceStartupAsDouble - began > .003) GorgeCost.Own(); return more; }
         private void Check(bool ok, string what) { Debug.Log($"[Gorge] {(ok ? "ok" : "WRONG")} {what}"); if (!ok) _wrong++; }
-        private IEnumerator Start() { QualitySettings.vSyncCount = 0; while (_client == null) yield return null; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier, Wish = GorgeClient.Arg("-gorgeWish") }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
+        private IEnumerator Start() { QualitySettings.vSyncCount = 0; while (_client == null) yield return null; yield return new WaitForSecondsRealtime(3f); _bot = new GorgeBot(Game, _client.Link.Me) { Style = GorgeClient.Arg("-gorgeDay") ?? GorgeBot.Courier, Wish = GorgeClient.Arg("-gorgeWish") }; yield return GorgeClient.Has("-gorgeFriend") ? Friend() : GorgeClient.Has("-gorgeDay") ? Days() : GorgeClient.Has("-gorgeThumbs") ? Thumbs() : GorgeClient.Has("-gorgeLevels") ? Levels() : Hands(); Rates(); Debug.Log($"[Gorge] done, {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 3); }
 
         private void Update() { if (Time.unscaledTime < 4f) return; GorgeCost.On = true; if (GorgeCost.Frame(Time.unscaledDeltaTime * 1000f, Scene())) _frames.Add(Time.unscaledDeltaTime); }
         private void Rates() { var s = _frames.OrderBy(v => v).ToArray(); if (s.Length > 20) Debug.Log($"[Gorge] {s.Length} frames, middle {1f / s[s.Length / 2]:0} fps, slow twentieth {1f / s[s.Length * 95 / 100]:0} fps, slow hundredth {1f / s[s.Length * 99 / 100]:0} fps, slowest {s[^1] * 1000f:0} ms, {Screen.width}x{Screen.height}, drawn at {((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline).renderScale:0.00}, {System.GC.CollectionCount(0)} sweeps"); foreach (var w in GorgeCost.Slowest(24).Concat(GorgeCost.Clocked(24))) Debug.Log("[Gorge] slow " + w); }
