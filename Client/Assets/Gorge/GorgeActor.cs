@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using StorybookFarm.Rim;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace StorybookFarm.Gorge
 {
@@ -22,7 +23,7 @@ namespace StorybookFarm.Gorge
             if (climbing) wish = Mathf.Atan2(climb.Head.x - climb.Foot.x, climb.Head.z - climb.Foot.z) * Mathf.Rad2Deg; var was = _face; _face = Mathf.MoveTowardsAngle(_face, wish, step * 520f); transform.SetPositionAndRotation(_shown, Quaternion.Euler(0f, _face, 0f));
             var gone = _shown - before; gone.y = 0f; var speed = b.mode == Mode.Walk && step > 0f ? gone.magnitude / step : 0f; var look = new Vector2(Mathf.DeltaAngle(_face, lookYaw), lookPitch - 8f); if (Mathf.Abs(look.x) > 110f) look.x = 0f; var walks = b.mode == Mode.Walk && !_sits && _low <= 0f; if (walks) Stride.Walk(Courier, Ground, before, _shown, step, Load, b.skids); else Stride.Rest(Courier); Courier.Tick(step, speed, step > 0f ? Mathf.DeltaAngle(was, _face) / step : 0f, raise && !climbing, look, step > 0f ? Mathf.Clamp((_shown.y - before.y) / step, -1f, 1f) * -.3f : 0f); if (walks) { Stride.Pose(step, Load, Mathf.InverseLerp(25f, 5f, b.breath)); Falling(step); } else _fell = 0f;
             _air = Mathf.MoveTowards(_air, b.mode == Mode.Air ? 1f : 0f, step * 7f); _spread = Mathf.MoveTowards(_spread, b.mode == Mode.Air && b.open ? 1f : 0f, step * 5f); if (Cloth != null) { if (Cloth.activeSelf != _spread > 0f) Cloth.SetActive(_spread > 0f); if (_spread > 0f) { var t = Time.time; Cloth.transform.localScale = new Vector3(.25f + .75f * _spread, .5f + .5f * _spread + .04f * Mathf.Sin(t * 9f), .25f + .75f * _spread); Cloth.transform.localRotation = Quaternion.Euler(4f * Mathf.Sin(t * 2.3f), 0f, 5f * Mathf.Sin(t * 1.7f)); } }
-            Sitting(step); if (b.mode == Mode.Grip || Holds) Pulling(); else if (b.mode == Mode.Hang) Hanging(b); else if (b.mode == Mode.Over) Vaulting(b); else if (b.mode == Mode.Crag && Rock != null) Clinging(b, step); else if (_tugs) Tugging(step); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Courier.LegL.localScale = Courier.LegR.localScale = Vector3.one; } if (climbing) { if (HandL != null && HandR != null) Clinging(b, step); else Climbing(b.along, b.slipping); } else if (_air > 0f && b.mode != Mode.Sleep && b.mode != Mode.Hang && b.mode != Mode.Over && b.mode != Mode.Crag) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
+            Close(b.mode == Mode.Crag || b.mode == Mode.Climb); Sitting(step); if (b.mode == Mode.Grip || Holds) Pulling(); else if (b.mode == Mode.Hang) Hanging(b); else if (b.mode == Mode.Over) Vaulting(b); else if (b.mode == Mode.Crag && Rock != null) Clinging(b, step); else if (_tugs) Tugging(step); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Courier.LegL.localScale = Courier.LegR.localScale = Vector3.one; } if (climbing) { if (HandL != null && HandR != null) Clinging(b, step); else Climbing(b.along, b.slipping); } else if (_air > 0f && b.mode != Mode.Sleep && b.mode != Mode.Hang && b.mode != Mode.Over && b.mode != Mode.Crag) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
         }
 
         // The arm ends where the hand is. What is missing between the shoulder and the hand is made up by the arm, a little.
@@ -152,6 +153,12 @@ namespace StorybookFarm.Gorge
             var c = Courier; var s = slipping ? 1f : Mathf.Sin(along * 5.2f); c.Body.localPosition = new Vector3(.02f * s, 0f, .10f); c.Body.localRotation = Quaternion.Euler(-6f, 3f * s, 2f * s);
             c.ArmL.localRotation = Quaternion.Euler(-142f - 22f * s, 0f, 8f); c.ArmR.localRotation = Quaternion.Euler(-142f + 22f * s, 0f, -8f); c.LegL.localRotation = Quaternion.Euler(-34f + 24f * s, 6f, 0f); c.LegR.localRotation = Quaternion.Euler(-34f - 24f * s, -6f, 0f);
             c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.22f, .12f, -.12f), transform.rotation);
+        }
+
+        // Against a wall the lantern is so near that every facet of the rock would shade the next one, in sharp triangles.
+        private bool _close; private void Close(bool on)
+        {
+            if (_close == on) return; _close = on; var more = Courier.Flame.GetUniversalAdditionalLightData(); more.usePipelineSettings = !on; Courier.Flame.shadowBias = on ? 6f : .1f; Courier.Flame.shadowNormalBias = on ? 2f : .5f;
         }
 
         /// <summary>From inside one sees the own hands, the lamp and the cloth; the rest of the body only throws its shadow.</summary>
