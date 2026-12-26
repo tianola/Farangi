@@ -10,26 +10,36 @@ namespace StorybookFarm.Gorge
     {
         private struct Room { public float X0, X1, Y0, Y1, Z0, Z1; }
         private readonly List<Room> _rooms = new List<Room>(); private readonly GorgePlace _place;
-        public readonly float[] Xs, Ys; private readonly float[,] _near, _far; private readonly float[] _farTop, _nearTop;
+        public readonly float[] Xs, Ys; private readonly List<Hollow> _open = new List<Hollow>(); /* mouths of caves that a level draws itself */ private readonly float[,] _near, _far; private readonly float[] _farTop, _nearTop;
 
-        public GorgeRock(GorgePlace place)
+        /// <summary>Whether open air lies behind one of the cliffs and not between them.</summary>
+        public static bool Behind(Hollow h) => h.Low.z < -.5f || h.High.z > 45.5f;
+
+        /// <summary>Own says which levels draw their caves themselves. The cliff only opens where such a cave comes out.</summary>
+        public GorgeRock(GorgePlace place, Func<string, bool> own = null)
         {
+            own ??= _ => false; _open.AddRange(place.Hollows.Where(h => own(h.Level) && Behind(h) && h.Shift == null).Select(GorgeHollow.Toward)); void Add(Room r, string level) { if (own(level)) { if (r.Z0 > 45f || r.Z1 < 0f) return; r.Z1 = Mathf.Min(r.Z1, 44.9f); r.Z0 = Mathf.Max(r.Z0, .1f); } _rooms.Add(r); }
             _place = place; const float head = 3.3f;
             foreach (var d in place.Decks)
             {
-                if (d.Look == "earth" || d.Look == "moss") continue; var under = d.Look == "rock" ? .02f : .75f; // the farm is the rock's own top
+                if (d.Look == "earth" || d.Look == "moss") continue; if (d is Land l)
+                {
+                    const int step = 4; for (var i = 0; i < l.Across; i += step) for (var j = 0; j < l.Along; j += step) { float low = 1e9f, high = -1e9f; for (var a = i; a <= Mathf.Min(l.Across, i + step); a++) for (var b = j; b <= Mathf.Min(l.Along, j + step); b++) { var h = l.Knot(a, b); if (float.IsNaN(h)) continue; low = Mathf.Min(low, h); high = Mathf.Max(high, h); } if (low <= high) Add(new Room { X0 = l.X0 + i * l.Cell - .25f, X1 = l.X0 + Mathf.Min(l.Across, i + step) * l.Cell + .25f, Y0 = low - .02f, Y1 = high + head, Z0 = l.Z0 + j * l.Cell, Z1 = l.Z0 + Mathf.Min(l.Along, j + step) * l.Cell }, d.Level); } continue;
+                }
+                var under = d.Look == "rock" ? .02f : .75f; // the farm is the rock's own top
                 // Sloped decks are cut in short pieces, each with its own height.
                 var parts = d.Slope == 0f ? 1 : Mathf.CeilToInt(d.HalfZ * 2f / 1.2f); for (var i = 0; i < parts; i++)
                 {
                     float a = -d.HalfZ + d.HalfZ * 2f * i / parts, b = -d.HalfZ + d.HalfZ * 2f * (i + 1) / parts; var c = new[] { d.World(-d.HalfX, a), d.World(d.HalfX, a), d.World(-d.HalfX, b), d.World(d.HalfX, b) };
-                    _rooms.Add(new Room { X0 = c.Min(p => p.x) - .25f, X1 = c.Max(p => p.x) + .25f, Y0 = c.Min(p => p.y) - under, Y1 = c.Max(p => p.y) + head, Z0 = c.Min(p => p.z), Z1 = c.Max(p => p.z) });
+                    Add(new Room { X0 = c.Min(p => p.x) - .25f, X1 = c.Max(p => p.x) + .25f, Y0 = c.Min(p => p.y) - under, Y1 = c.Max(p => p.y) + head, Z0 = c.Min(p => p.z), Z1 = c.Max(p => p.z) }, d.Level);
                 }
             }
-            foreach (var c in place.Climbs) Way(new Vector3(c.Foot.x, c.Foot.y, c.Foot.z), new Vector3(c.Head.x, c.Head.y + 2f, c.Head.z), .9f, 1f);
+            foreach (var c in place.Climbs) if (!own(c.Level) || c.Foot.z > 0f && c.Head.z < 45f) Way(new Vector3(c.Foot.x, c.Foot.y, c.Foot.z), new Vector3(c.Head.x, c.Head.y + 2f, c.Head.z), .9f, 1f);
             foreach (var c in place.Cars) for (var i = 0; i + 1 < c.Stops.Length; i++) Way(V(c.Stops[i]), V(c.Stops[i + 1]), 1.5f, 3.4f);
             foreach (var h in place.Kind("hoist")) { var w = GorgeLook.HoistWay(place, h.Id); for (var i = 0; i + 1 < w.Length; i++) Way(w[i], w[i + 1], .9f, 1.6f); }
 
-            Xs = Steps(-42f, 38f, .55f, 105f); Ys = Down(); _near = new float[Xs.Length, Ys.Length]; _far = new float[Xs.Length, Ys.Length]; _nearTop = Xs.Select(x => Hill(x, 0f)).ToArray(); _farTop = Xs.Select(x => 25f + 7f * Noise(x * .06f, 3.3f)).ToArray();
+            float west = -42f, east = 38f; foreach (var r in _rooms) { west = Mathf.Min(west, r.X0 - 3f); east = Mathf.Max(east, r.X1 + 3f); } Xs = Steps(west, east, .55f, Mathf.Max(105f, Mathf.Max(-west, east) + 40f)); // as fine as the widest level needs it
+            Ys = Down(); _near = new float[Xs.Length, Ys.Length]; _far = new float[Xs.Length, Ys.Length]; _nearTop = Xs.Select(x => Hill(x, 0f)).ToArray(); _farTop = Xs.Select(x => 25f + 7f * Noise(x * .06f, 3.3f)).ToArray();
             for (var i = 0; i < Xs.Length; i++) for (var j = 0; j < Ys.Length; j++) { float x = Xs[i], y = Y(i, j, false); _near[i, j] = Mathf.Min(Bulk(x, y, 0f) + Rim(x, y), Limit(x, y, false)); y = Y(i, j, true); _far[i, j] = Mathf.Min(Bulk(x, y, 60f), Limit(x, y, true)); }
         }
 
@@ -69,8 +79,13 @@ namespace StorybookFarm.Gorge
         }
         /// <summary>How high the top of the other side stands.</summary>
         public float Top(float x) { var u = At(Xs, x, out var i); return Mathf.Lerp(_farTop[i], _farTop[i + 1], u); }
-        /// <summary>Whether a box stays out of every way.</summary>
-        public bool Free(float x0, float x1, float y0, float y1, float z0, float z1) { foreach (var r in _rooms) if (x1 > r.X0 && x0 < r.X1 && y1 > r.Y0 && y0 < r.Y1 && z1 > r.Z0 && z0 < r.Z1) return false; return true; }
+        /// <summary>Whether a box stays out of every way, and has rock behind it if it leans on a cliff.</summary>
+        public bool Free(float x0, float x1, float y0, float y1, float z0, float z1) { foreach (var r in _rooms) if (x1 > r.X0 && x0 < r.X1 && y1 > r.Y0 && y0 < r.Y1 && z1 > r.Z0 && z0 < r.Z1) return false; return !Mouth(x0, x1, y0, y1, z0, z1); }
+        // Where the cliff is cut out for a cave there is nothing to stand on or hang from.
+        private bool Mouth(float x0, float x1, float y0, float y1, float z0, float z1)
+        {
+            if (_open.Count == 0) return false; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) { float x = Mathf.Lerp(x0, x1, i * .5f), y = Mathf.Lerp(y0, y1, j * .5f); foreach (var far in new[] { false, true }) { var z = Front(x, y, far); if (z0 - 3f < z && z1 + 3f > z && GorgeHollow.Inside(_open, new Vector3(x, y, z))) return true; } } return false;
+        }
 
         // ---- the farm's ground ----
 
@@ -96,7 +111,7 @@ namespace StorybookFarm.Gorge
                     {
                         int i = i0 + u, j = j0 + v; var p = P(i, j); var n = Vector3.Cross(P(i, j + 1) - P(i, j - 1), P(i + 1, j) - P(i - 1, j)).normalized; if (n.z < 0f != far) n = -n; var mid = (P(i - 2, j).z + P(i + 2, j).z + P(i, j - 2).z + P(i, j + 2).z) * .25f; var stands = (p.z - mid) * (far ? -1f : 1f);
                         var wet = Mathf.Max(Smooth(-70f, 6f, p.y), Damp(p.y)); return (p, n, Mathf.Clamp01(.82f + stands * .9f + n.y * .25f), Mathf.Clamp01(.5f + stands * .55f), Mathf.Clamp01((.02f + n.y * 1.5f + .38f * Noise(p.x * .25f, p.y * .2f)) * (.35f + .65f * wet)));
-                    }, null, far); yield return ((far ? "Far cliff " : "Near cliff ") + a + " " + b, pile);
+                    }, _open.Count == 0 ? (Func<int, int, bool>)null : (u, v) => GorgeHollow.Inside(_open, P(i0 + u, j0 + v)) && GorgeHollow.Inside(_open, P(i0 + u + 1, j0 + v)) && GorgeHollow.Inside(_open, P(i0 + u, j0 + v + 1)) && GorgeHollow.Inside(_open, P(i0 + u + 1, j0 + v + 1)), far); yield return ((far ? "Far cliff " : "Near cliff ") + a + " " + b, pile);
                 }
             }
             // ground: the last row lies on the edge of the cliff

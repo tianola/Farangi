@@ -91,6 +91,9 @@ namespace StorybookFarm.Gorge
             for (var i = 0; i + 1 < nx; i++) for (var j = 0; j + 1 < ny; j++) { if (hole != null && hole(i, j)) continue; int a = first + i * ny + j, b = a + 1, c = a + ny, d = c + 1; Tri(s, a, b, d, flip); Tri(s, a, d, c, flip); }
         }
 
+        /// <summary>Points and triangles that somebody else has worked out.</summary>
+        public void Skin(string mat, IList<(Vector3 p, Vector3 n, float air, float edge, float moss)> points, IList<int> triangles) { var s = S(mat); var first = s.P.Count; foreach (var (p, n, air, edge, moss) in points) Add(s, p, n, new Vector2(p.x, p.z), .5f, 0f, 0f, air, edge, moss); foreach (var t in triangles) s.T.Add(first + t); }
+
         public (Mesh mesh, string[] mats, int tris) Mesh(string name)
         {
             var m = new Mesh { name = name }; var keys = _sheets.Keys.OrderBy(k => k).ToArray(); int n = _sheets.Values.Sum(s => s.P.Count); m.indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
