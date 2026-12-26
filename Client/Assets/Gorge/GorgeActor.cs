@@ -7,7 +7,7 @@ namespace StorybookFarm.Gorge
     /// <summary>One player's body on the screen. The rules say where it is, this says how it holds itself.</summary>
     public sealed class GorgeActor : MonoBehaviour
     {
-        public RimCourier Courier; public Vector3 Was, Now; private float _face; private Vector3 _shown, _off; private bool _begun; private Renderer[] _skins;
+        public RimCourier Courier; public Vector3 Was, Now; private float _face; private Vector3 _shown, _off; private bool _begun; private Renderer[] _skins; private UnityEngine.Rendering.ShadowCastingMode[] _casts;
         public GameObject Taller, Box, Feathers, Cloth; private float _spread, _air; private Vector3 _shoulder; private bool _hidden, _held, _pulls; public Vector3? HandL, HandR; /* what they hold on a mechanism, in the world */ private readonly List<Renderer> _own = new List<Renderer>(); // worn because of what was built or taken
         public void Wear(bool taller, bool box, bool feathers) { void On(GameObject o, bool on) { if (o != null && o.activeSelf != on) o.SetActive(on); } On(Taller, taller); On(Box, box); On(Feathers, feathers); }
         public readonly GorgeStride Stride = new GorgeStride(); public GorgeGround Ground; public float Load;
@@ -157,8 +157,8 @@ namespace StorybookFarm.Gorge
         /// <summary>From inside one sees the own hands, the lamp and the cloth; the rest of the body only throws its shadow.</summary>
         public void Hide(bool on)
         {
-            if (_skins != null && _hidden == on) return; _hidden = on; if (_skins == null) { _skins = GetComponentsInChildren<Renderer>(true); foreach (var r in _skins) if (r.transform.IsChildOf(Courier.ArmL) || r.transform.IsChildOf(Courier.ArmR) || r.transform.IsChildOf(Courier.Lamp) || Cloth != null && r.transform.IsChildOf(Cloth.transform)) _own.Add(r); }
-            foreach (var r in _skins) r.shadowCastingMode = on && !_own.Contains(r) ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On; if (!on) Free();
+            if (_skins != null && _hidden == on) return; _hidden = on; if (_skins == null) { _skins = GetComponentsInChildren<Renderer>(true); _casts = System.Array.ConvertAll(_skins, r => r.shadowCastingMode); foreach (var r in _skins) if (r.transform.IsChildOf(Courier.ArmL) || r.transform.IsChildOf(Courier.ArmR) || r.transform.IsChildOf(Courier.Lamp) || Cloth != null && r.transform.IsChildOf(Cloth.transform)) _own.Add(r); }
+            for (var i = 0; i < _skins.Length; i++) _skins[i].shadowCastingMode = on && !_own.Contains(_skins[i]) && _casts[i] != UnityEngine.Rendering.ShadowCastingMode.Off ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : _casts[i]; /* the lantern never shades its own flame */ if (!on) Free();
         }
     }
 }

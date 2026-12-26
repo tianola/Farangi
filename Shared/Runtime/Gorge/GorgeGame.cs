@@ -128,12 +128,21 @@ namespace StorybookFarm.Gorge
             if (!Here.Any()) return; State.clock += Tick; Machines(false); Cars();
             foreach (var p in State.players)
             {
-                if (!p.here) continue; var q = _inputs[p.key]; var input = _last.TryGetValue(p.key, out var last) ? last : default; input.mx = input.mz = input.up = 0f; input.jump = input.strike = false; var had = 0;
+                if (!p.here) continue; var q = _inputs[p.key]; if (Awaits(p, q.Count)) { Enter(p); continue; } var input = _last.TryGetValue(p.key, out var last) ? last : default; input.mx = input.mz = input.up = 0f; input.jump = input.strike = false; var had = 0;
                 // A late packet is caught up with two steps in one tick, never more.
                 do { if (q.Count > 0) { input = q.Dequeue(); _last[p.key] = input; p.ack = input.seq; } Move(p, input); had++; } while (q.Count > 3 && had < 2); Enter(p);
             }
             foreach (var ride in State.rides) DriveBoat(ride);
             Watch(); Voices(); Seen(); Other(); Hunt(); Fights(); foreach (var level in Place.Levels) level.Step(this); Tries(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
+        }
+
+        // A step that is late on the line is waited for, up to a fifth of a second. Were the body moved without it, it would go on by its own speed, and its owner,
+        // who has long made that step on their screen, would be pulled back by it every time.
+        private readonly Dictionary<string, int> _missed = new Dictionary<string, int>();
+        private bool Awaits(PlayerState p, int waiting)
+        {
+            if (waiting > 0 || !_last.ContainsKey(p.key) || p.body.mode == Mode.Ride || p.body.mode == Mode.Sleep) { _missed[p.key] = 0; return false; }
+            _missed.TryGetValue(p.key, out var missed); _missed[p.key] = missed + 1; return missed < 6;
         }
 
         private void Move(PlayerState p, GorgeInput input)

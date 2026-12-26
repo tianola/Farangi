@@ -65,7 +65,7 @@ namespace StorybookFarm.Gorge
         /// <summary>The rock that somebody on a floor could take hold of.</summary>
         public static Crag Before(GorgeGround ground, Body b)
         {
-            if (b.mode != Mode.Walk) return null; foreach (var c in ground.Place.Crags) { if (P3.Flat(c.Foot, b.At) > c.Wide * .5f + 2f || !ground.There(c.Shift, c.Variant)) continue; var (x, y, off) = c.Of(b.At); if (off < -.3f || off > 1.25f || MathF.Abs(x) > c.Wide * .5f + .3f || y < -.6f || y > c.Tall) continue; if (Nearest(c, b, x, y + Chest, 1.15f) >= 0) return c; }
+            if (b.mode != Mode.Walk) return null; foreach (var c in ground.Place.Crags) { if (P3.Flat(c.Foot, b.At) > c.Wide * .5f + 2f || !ground.There(c.Shift, c.Variant)) continue; var (x, y, off) = c.Of(b.At); if (off < -.3f || off > 1.25f || MathF.Abs(x) > c.Wide * .5f + .3f || y < -.6f || y > c.Tall - .5f) continue; if (Nearest(c, b, x, y + Chest, 1.15f) >= 0) return c; }
             return null;
         }
 

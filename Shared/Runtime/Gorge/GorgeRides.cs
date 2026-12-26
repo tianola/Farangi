@@ -94,6 +94,7 @@ namespace StorybookFarm.Gorge
 
         /// <summary>The boat this body sits in, whether it rows, holds the line or only sits.</summary>
         public RideState Aboard(Body b) { var id = b.mode == Mode.Ride ? b.on : b.mode == Mode.Grip ? Place.Grip(b.on)?.On : null; return id == null ? null : RideOf(id); }
+        internal bool Lies(RideState r) => r.dock >= 0 && r.boat.velocity.Length < .001f && MathF.Abs(r.boat.turn) + MathF.Abs(r.boat.roll) + MathF.Abs(r.boat.rollSpeed) < .001f && Crew(r) == 0;
         private int Crew(RideState ride) { var n = 0; foreach (var p in State.players) if (p.here && Aboard(p.body) == ride) n++; return n; }
 
         /// <summary>The jetty that the line reaches from this boat, or -1.</summary>
