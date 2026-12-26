@@ -1,0 +1,2 @@
+# rustfmt wants the same line ends on every system
+*.rs text eol=lf
