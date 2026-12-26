@@ -25,7 +25,7 @@ namespace StorybookFarm.Gorge
         /// <summary>One step through the air. Returns the metres won upwards. Hit is above zero after a landing, the metres fallen, and below zero for somebody who had to be caught.</summary>
         public static float Step(GorgeGround ground, Body b, GorgeInput input, float load, float seconds, out float hit)
         {
-            hit = 0f; if (input.jump) { if (Near(ground, b)) b.again = true; else if (ground.Cloth) b.open = !b.open; } var (wx, wz) = Wish(input); if (wx != 0f || wz != 0f) b.yaw = MathF.Atan2(wx, wz) * 180f / MathF.PI; var wind = ground.Wind ? Windy : 1f;
+            hit = 0f; if (input.jump) { if (Near(ground, b)) b.again = true; else if (ground.Cloth) b.open = !b.open; } var (wx, wz) = Wish(input); if (GorgeLedge.Catch(ground, b, wx, wz)) return 0f; if (wx != 0f || wz != 0f) b.yaw = MathF.Atan2(wx, wz) * 180f / MathF.PI; var wind = ground.Wind ? Windy : 1f;
             var speed = b.open ? Glide * wind : (input.run ? GorgeWalk.Run : GorgeWalk.Pace) * Slower(load); var turn = MathF.Min(1f, (b.open ? 1.6f : 2.4f) * seconds); b.vx += (wx * speed - b.vx) * turn; b.vz += (wz * speed - b.vz) * turn; var onward = wx * b.vx + wz * b.vz > 0f;
             if (b.open) { var sink = -Sink / wind * (1f + load / 40f); b.rise += (sink - b.rise) * MathF.Min(1f, 6f * seconds); if (b.rise > sink * 1.4f) b.top = b.y; } else { b.rise = MathF.Max(-Fastest, b.rise - Pull * seconds); if (b.rise > 0f) b.top = b.y; }
 
