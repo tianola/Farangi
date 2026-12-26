@@ -36,6 +36,15 @@ namespace StorybookFarm.Gorge
             }
             if (at == 7 && kind != 5) { into[Kick] *= .0f; into[Broken] = MathF.Max(into[Broken], .9f); }
         }
+        /// <summary>What somebody at the desk makes of it.</summary>
+        public static void Mixed(string mix, float[] into)
+        {
+            switch (mix)
+            {
+                case GorgeGame.Hush: for (var i = 0; i < Count; i++) into[i] = 0f; into[Heart] = 1f; break; case GorgeGame.More: for (var i = 0; i < Count; i++) into[i] *= .5f; into[Kick] = into[Bass] = 1f; break;
+                case GorgeGame.Drums: into[Bass] = into[Acid] = into[Mental] = into[Voices] = 0f; into[Kick] = into[Broken] = into[Metal] = 1f; break; case GorgeGame.Acid: into[Mental] = into[Voices] = 0f; into[Kick] = .9f; into[Acid] = 1f; break;
+            }
+        }
         private static uint Mix(uint h) { h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; return h ^ h >> 16; }
 
         // ---- the parts ----

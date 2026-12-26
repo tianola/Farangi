@@ -8,9 +8,9 @@ namespace StorybookFarm.Rim
     {
         public Light Moon; public Transform Courier, Near; public float Reach = 48f; public Light[] Lamps = new Light[0]; public Texture3D Lattice;
         [ColorUsage(false, true)] public Color Sky, Side, Deep, Back, AirMoon, AirSky, AirDeep, AirViolet; public Vector4 Shape = new Vector4(.012f, .02f, -4f, .11f); [ColorUsage(false, true)] public Color Sea; public float SeaThick; public float Wind = 1f, LampAir = .02f;
-        private readonly Vector4[] _at = new Vector4[28], _colour = new Vector4[28]; private float[] _full; private float _time;
+        private readonly Vector4[] _at = new Vector4[28], _colour = new Vector4[28]; private float[] _full; private float _time; private readonly System.Collections.Generic.Dictionary<Light, float> _known = new System.Collections.Generic.Dictionary<Light, float>(); private Light[] _of;
 
-        private void OnEnable() { _full = null; Push(0f); }
+        private void OnEnable() { _full = null; _of = null; Push(0f); }
         private float _sort;
         // In a large place only the lamps around the eye burn, and the nearest of them light the air.
         private void Sort() { var at = Near.position; var far = new float[Lamps.Length]; for (var i = 0; i < Lamps.Length; i++) { if (Lamps[i] == null) { far[i] = 1e9f; continue; } far[i] = (Lamps[i].transform.position - at).sqrMagnitude; var on = far[i] < Reach * Reach; if (Lamps[i].enabled != on) Lamps[i].enabled = on; } System.Array.Sort(far, Order()); }
@@ -19,7 +19,8 @@ namespace StorybookFarm.Rim
 
         public void Push(float step)
         {
-            _time += step; if (Moon == null) return; if (Lattice != null) Shader.SetGlobalTexture("_RimLattice", Lattice); if (_full == null || _full.Length != Lamps.Length) { _full = new float[Lamps.Length]; for (var i = 0; i < Lamps.Length; i++) _full[i] = Lamps[i] != null ? Lamps[i].intensity : 0f; }
+            _time += step; if (Moon == null) return; if (Lattice != null) Shader.SetGlobalTexture("_RimLattice", Lattice); if (_full == null || _of != Lamps) { _of = Lamps; _order = null; _full = new float[Lamps.Length]; for (var i = 0; i < Lamps.Length; i++) { if (Lamps[i] == null) continue; if (!_known.TryGetValue(Lamps[i], out _full[i])) _known[Lamps[i]] = _full[i] = Lamps[i].intensity; } } // a lamp flickers, so its own strength is read only the first time it is seen
+           
             Shader.SetGlobalVector("_RimSky", Sky); Shader.SetGlobalVector("_RimSide", Side); Shader.SetGlobalVector("_RimDeep", Deep); Shader.SetGlobalVector("_RimBack", Back); Shader.SetGlobalVector("_AirMoon", AirMoon); Shader.SetGlobalVector("_AirSky", AirSky); Shader.SetGlobalVector("_AirDeep", AirDeep); Shader.SetGlobalVector("_AirViolet", AirViolet); Shader.SetGlobalVector("_AirShape", Shape); Shader.SetGlobalVector("_AirSea", new Vector4(Sea.r, Sea.g, Sea.b, SeaThick));
             var sun = -Moon.transform.forward; Shader.SetGlobalVector("_AirSun", new Vector4(sun.x, sun.y, sun.z, _time)); Shader.SetGlobalVector("_RimWind", new Vector4(.8f, .6f, Wind, _time)); var c = Courier != null ? Courier.position : new Vector3(0f, -99f, 0f); Shader.SetGlobalVector("_RimTouch", new Vector4(c.x, c.y, c.z, 1f));
             if (Near != null && Application.isPlaying && (_sort -= step) <= 0f) { _sort = .4f; Sort(); } var n = 0; for (var k0 = 0; k0 < Lamps.Length; k0++)
@@ -29,6 +30,6 @@ namespace StorybookFarm.Rim
             }
             Shader.SetGlobalVectorArray("_AirLamps", _at); Shader.SetGlobalVectorArray("_AirLampColours", _colour); Shader.SetGlobalFloat("_AirLampCount", n);
         }
-        public void SetFull(int lamp, float intensity) { if (_full != null && lamp < _full.Length) _full[lamp] = intensity; }
+        public void SetFull(int lamp, float intensity) { if (_full != null && lamp < _full.Length) { _full[lamp] = intensity; if (Lamps[lamp] != null) _known[Lamps[lamp]] = intensity; } }
     }
 }
