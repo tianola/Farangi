@@ -12,7 +12,7 @@ namespace StorybookFarm.Gorge
     {
         public int id; public string kind, act = "come", of, has, level; // level: where it lives and stays. of: who it is after, or whose face it wears, or who alone can see it. has: the number of the sense it runs with
         public P3 at, to; public float yaw, time, took; public int life, step; public bool ghost, dim; // ghost: only in one head. dim: only somebody with moon in their eyes sees more than a shimmer
-        [NonSerialized] public float alone, aside, sideX, sideZ, wide, free; // alone: seconds without anybody in its level. Then: seconds left of walking around something, which way, how long the next time, and how long the way has been clear
+        [NonSerialized] public float alone, aside, sideX, sideZ, wide, free, sure; [NonSerialized] public P3 heard; [NonSerialized] public string eyes, aim; [NonSerialized] public double asked, went; // alone: seconds without anybody in its level. Then: seconds left of walking around something, which way, how long the next time, and how long the way has been clear. sure: how much it has noticed, heard and eyes: where and whom. aim, asked, went: whose turn it wants, when it asked and when it last had one
         public FoeState Copy() => (FoeState)MemberwiseClone();
     }
 
@@ -48,13 +48,13 @@ namespace StorybookFarm.Gorge
 
         private void Strike(PlayerState p, GorgeInput input)
         {
-            var b = p.body; var pressed = input.at > 0f && MathF.Abs(input.at - State.clock) < .5f ? (State.day - 1) * 1440.0 + input.at : Now; var on = OnBeat(p, pressed); var tired = b.breath < 4f; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false;
+            var b = p.body; var pressed = input.at > 0f && MathF.Abs(input.at - State.clock) < .5f ? (State.day - 1) * 1440.0 + input.at : Now; var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p)) tired = true; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; if (f.ghost && f.of != p.key || f.act == "gone") continue; var reach = StrikeFar + (strong ? .5f : 0f) + (State.Has("giant") ? .4f : 0f) + (f.kind == Giant ? 1.6f : 0f); var at = f.kind == Giant && f.act == "stuck" ? f.to : f.at;
-                if (P3.Flat(at, b.At) > reach || MathF.Abs(at.y - b.y) > 1.8f || P3.Flat(at, b.At) > .7f && Turn(Way(b.At, at), input.yaw) > StrikeWide) continue; hit = true; Harm(f, p, strong ? 2 + Math.Min(8, b.flow) / 4 + (State.Has("giant") ? 1 : 0) : 1, strong);
+                if (P3.Flat(at, b.At) > reach || MathF.Abs(at.y - b.y) > 1.8f || P3.Flat(at, b.At) > .7f && Turn(Way(b.At, at), input.yaw) > StrikeWide) continue; hit = true; loud = MathF.Max(loud, (KindOf(f.kind)?.Loud ?? .5f) * (strong ? 1f : .7f)); Harm(f, p, strong ? 2 + Math.Min(8, b.flow) / 4 + (State.Has("giant") ? 1 : 0) : 1, strong);
             }
-            if (strong && hit) { b.flow++; b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 7f); } else if (!on) b.flow = 0; Tell(hit ? strong ? "strong" : "weak" : strong ? "beat" : "swing", p, b.At);
+            if (strong && hit) { b.flow++; b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 7f); } else if (!on) b.flow = 0; Tell(hit ? strong ? "strong" : "weak" : strong ? "beat" : "swing", p, b.At); Sounds(b.At, loud, p);
         }
 
         private void Harm(FoeState f, PlayerState by, int much, bool strong)
@@ -94,7 +94,7 @@ namespace StorybookFarm.Gorge
 
         // ---- what they do ----
 
-        internal void Do_(FoeState f, string act) { f.act = act; f.time = 0f; }
+        internal void Do_(FoeState f, string act) { f.act = act; f.time = 0f; if (act == "wind") f.went = Now; }
         internal void Tell_(string what, PlayerState who, P3 at, string key) => Tell(what, who, at, key);
         /// <summary>Somebody new, in the level where they stand. Without a life they get the one of their kind.</summary>
         public FoeState Rouse(string kind, P3 at, string of = null, int life = 0)
@@ -113,7 +113,7 @@ namespace StorybookFarm.Gorge
 
         internal PlayerState Prey(FoeState f, float far)
         {
-            PlayerState best = null; foreach (var p in State.players) { if (!Fit(p) || LevelId(p.body.At) != f.level || f.ghost && p.key != f.of) continue; var d = (p.body.At - f.at).Length; if (d < far) { far = d; best = p; } } return best;
+            PlayerState best = null; foreach (var p in State.players) { if (!Fit(p) || Holding(p) || Masked(p) || LevelId(p.body.At) != f.level || f.ghost && p.key != f.of) continue; var d = (p.body.At - f.at).Length; if (d < far) { far = d; best = p; } } return best;
         }
         // Whoever sits by a fire is left alone, and so is somebody who has just woken up on the floor.
         private bool Fit(PlayerState p) => p.here && p.safe <= 0f && p.high != Backwards && (p.body.mode == Mode.Walk || p.body.mode == Mode.Air) && p.body.pose != 2 && !ArenaAt(p.body.At).Safe(this, p.body.At);
@@ -128,7 +128,7 @@ namespace StorybookFarm.Gorge
         private const float Lonely = 2f; // seconds an empty level keeps its foes, so that a step over the border ends no fight
         private void Fights()
         {
-            foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing();
+            foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing(); Covers();
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; f.level ??= LevelId(f.at); f.time += Tick; f.alone = Peopled(f.level) ? 0f : f.alone + Tick; var kind = KindOf(f.kind);
@@ -145,7 +145,14 @@ namespace StorybookFarm.Gorge
             if (Reels(f)) return; if (f.act == "flee") { Toward(f, f.to, 3.3f); if (f.time > 9f || P3.Flat(f.at, f.to) < 1f && MathF.Abs(f.at.y - f.to.y) < 2f) { Tell("tookAway", Find(f.of), f.at, "sense." + f.has); f.act = "gone"; } return; }
             var p = Prey(f, 40f); if (p == null) { if (f.time > 6f || f.ghost) Do_(f, "leave"); return; } if (!f.ghost) f.of = p.key; var far = (p.body.At - f.at).Length;
             if (f.act == "wind") { f.yaw = Way(f.at, p.body.At); if (f.time < Arena(f.level).Warn || !Beats(f)) return; Reach_(f, p, far); return; }
-            if (far < 1.9f) { Do_(f, "wind"); Tell("wind", p, f.at, f.kind); return; } var side = far > 5f ? 0f : MathF.Sin((float)(Now % 100.0) * 2.1f + f.id * 2f) * 1.6f; var d = p.body.At - f.at; var to = p.body.At + new P3(d.z / far * side, 0f, -d.x / far * side); Toward(f, to, far > 7f ? 3.2f : 2.4f);
+            var turn = far < 3.4f && MayAttack(f, p); if (far < 1.9f && turn) { Do_(f, "wind"); Tell("wind", p, f.at, f.kind); return; } if (far < 3.4f && !turn) { Circle(f, p); return; } var side = far > 5f ? 0f : MathF.Sin((float)(Now % 100.0) * 2.1f + f.id * 2f) * 1.6f; var d = p.body.At - f.at; var to = p.body.At + new P3(d.z / far * side, 0f, -d.x / far * side); Toward(f, to, far > 7f ? 3.2f : 2.4f);
+        }
+
+        // Not its turn: walks around whoever it wants, never closer than an arm can reach, and hesitates now and then.
+        internal void Circle(FoeState f, PlayerState p)
+        {
+            var d = f.at - p.body.At; var l = MathF.Max(.1f, MathF.Sqrt(d.x * d.x + d.z * d.z)); var way = f.id % 2 == 0 ? 1f : -1f; if (l > 2.4f && (int)(Now * .7 + f.id * .37) % 3 == 0) { f.yaw = Way(f.at, p.body.At); return; }
+            var ring = p.body.At + new P3(d.x / l * 2.9f - d.z / l * way, 0f, d.z / l * 2.9f + d.x / l * way); Toward(f, ring, 1.8f); f.yaw = Way(f.at, p.body.At);
         }
 
         // True when it touched somebody.

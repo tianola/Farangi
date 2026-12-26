@@ -18,6 +18,12 @@ namespace StorybookFarm.Gorge
         public virtual GorgePulse Pulse(GorgeGame g, P3 at) => Beat;
         /// <summary>A corner where nobody bothers anybody.</summary>
         public virtual bool Safe(GorgeGame g, P3 at) => false;
+        /// <summary>How light it is at a point, 0 to 1. Here goes what a level knows about lamps, fog and its moon.</summary>
+        public virtual float Light(GorgeGame g, P3 at) => 1f;
+        /// <summary>How sharp this foe is towards this player, 1 as usual. Here go charms and what somebody owns.</summary>
+        public virtual float Eyes(GorgeGame g, FoeState f, PlayerState p) => 1f;
+        /// <summary>How far noise carries, 1 as usual.</summary>
+        public virtual float Ears(GorgeGame g, P3 at) => 1f;
         /// <summary>Where somebody wakes who lost. Null: at the last wake or telephone of the level they have passed, which never opens a way.</summary>
         public virtual P3? Wake(GorgeGame g, PlayerState p) => null;
         /// <summary>The kinds this level brings along.</summary>

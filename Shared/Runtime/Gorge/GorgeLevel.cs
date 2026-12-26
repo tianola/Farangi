@@ -55,6 +55,6 @@ namespace StorybookFarm.Gorge
     public static class GorgeLevels
     {
         /// <summary>From the top to the bottom. The hall of the music lies beside the fronts and comes last, because its rock is cut out of theirs.</summary>
-        public static readonly GorgeLevel[] All = { new FarmLevel(), new TownLevel(), new FrontsLevel(), new ForestLevel(), new StageLevel(), new SeaLevel(), new BottomLevel(), new RaveLevel() };
+        public static readonly GorgeLevel[] All = { new FarmLevel(), new TownLevel(), new FrontsLevel(), new ForestLevel(), new StageLevel(), new SeaLevel(), new BottomLevel(), new RaveLevel(), new FoesLevel() };
     }
 }

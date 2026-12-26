@@ -19,15 +19,15 @@ namespace StorybookFarm.Gorge
         private void Learn()
         {
             _arenas = new Dictionary<string, GorgeArena>(); _kinds = new Dictionary<string, GorgeFoe>(); void Know(GorgeFoe k) { if (_kinds.ContainsKey(k.Kind)) throw new InvalidOperationException("two foes are called " + k.Kind); _kinds.Add(k.Kind, k); }
-            Know(new Old(Thief, 4, (g, f) => g.Steal(f))); Know(new Old(Horn, 8, (g, f) => g.Hoot(f))); Know(new Old(Hand, 3, (g, f) => g.Work(f))); Know(new Old(Twin, 7, (g, f) => g.Mirror(f))); Know(new Old(Giant, GiantLife, (g, f) => g.Lumber(f)));
+            Know(new Old(Thief, 4, (g, f) => g.Steal(f))); Know(new Old(Horn, 8, (g, f) => g.Hoot(f), .8f)); Know(new Old(Hand, 3, (g, f) => g.Work(f))); Know(new Old(Twin, 7, (g, f) => g.Mirror(f))); Know(new Old(Giant, GiantLife, (g, f) => g.Lumber(f), 1f));
             foreach (var level in Place.Levels) { var arena = level is IGorgeFights own ? own.Arena : GorgeArena.Usual(level.Id); _arenas[level.Id] = arena; foreach (var k in arena.Foes) Know(k); }
         }
 
         // The five that were here before the others.
         private sealed class Old : GorgeFoe
         {
-            private readonly string _kind; private readonly int _life; private readonly Action<GorgeGame, FoeState> _step; public Old(string kind, int life, Action<GorgeGame, FoeState> step) { _kind = kind; _life = life; _step = step; }
-            public override string Kind => _kind; public override int Life => _life; public override void Step(GorgeGame g, FoeState f) => _step(g, f);
+            private readonly string _kind; private readonly int _life; private readonly float _loud; private readonly Action<GorgeGame, FoeState> _step; public Old(string kind, int life, Action<GorgeGame, FoeState> step, float loud = .5f) { _loud = loud; _kind = kind; _life = life; _step = step; }
+            public override string Kind => _kind; public override int Life => _life; public override float Loud => _loud; public override void Step(GorgeGame g, FoeState f) => _step(g, f);
         }
 
         // ---- where one wakes up ----

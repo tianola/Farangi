@@ -10,14 +10,25 @@ namespace StorybookFarm.Gorge
     {
         public abstract string Kind { get; }
         public virtual int Life => 4;
+        /// <summary>How loud a good blow on it is. One is a shout: cloth .3, wood .5, scrap 1.</summary>
+        public virtual float Loud => .5f;
         /// <summary>Thirty times a second, on the host only.</summary>
         public abstract void Step(GorgeGame g, FoeState f);
         /// <summary>A blow landed. True when the kind has dealt with it, false for the usual: it loses life, steps back and falls at zero.</summary>
         public virtual bool Struck(GorgeGame g, FoeState f, PlayerState by, int much, bool strong) => false;
 
+        /// <summary>Something was loud near it. It already knows where and who.</summary>
+        public virtual void Heard(GorgeGame g, FoeState f, P3 at, float loud, PlayerState who) { }
+
         protected static void Do(GorgeGame g, FoeState f, string act) => g.Do_(f, act);
         /// <summary>The closest one it may attack, in its own level.</summary>
         protected static PlayerState Prey(GorgeGame g, FoeState f, float far) => g.Prey(f, far);
+        /// <summary>Whom it has made out by itself, for a foe that is busy with its own work.</summary>
+        protected static PlayerState Notice(GorgeGame g, FoeState f) => g.Notice(f);
+        protected static bool Uneasy(GorgeGame g, FoeState f, out P3 at) => g.Uneasy(f, out at);
+        /// <summary>Ask in every tick while it stands close enough. Until it is its turn, let it Circle.</summary>
+        protected static bool MayAttack(GorgeGame g, FoeState f, PlayerState p) => g.MayAttack(f, p);
+        protected static void Circle(GorgeGame g, FoeState f, PlayerState p) => g.Circle(f, p);
         /// <summary>Walks for one tick, around whatever stands between.</summary>
         protected static void Toward(GorgeGame g, FoeState f, P3 to, float pace) => g.Toward(f, to, pace);
         /// <summary>Whether the place beat just now, so that a foe only acts when it can be foreseen.</summary>
