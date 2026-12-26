@@ -17,7 +17,9 @@ namespace StorybookFarm.Rim
         private AudioSource Loop(string clip, Transform at, float volume, float far, float space) { var s = Source(clip, _clips[clip], far, space); if (at != null) s.transform.SetParent(at, false); s.loop = true; s.volume = volume; s.Play(); _loops.Add((s, volume)); return s; }
         private void At(string clip, Vector3 p, float volume, float far = 16f, float pitch = 1f) { if (_hush > .9f && clip != "breath") volume *= .06f; var s = _pool[_next++ % _pool.Length]; s.transform.position = p; s.maxDistance = far; s.pitch = pitch * UnityEngine.Random.Range(.93f, 1.07f); s.PlayOneShot(_clips[clip], volume); }
 
-        public void Step(bool wood, float speed) { At(wood ? "plank" : "moss" + UnityEngine.Random.Range(0, 3), Ears.position + Ears.forward * 2f + Vector3.down, wood ? .5f : .42f, 12f); if (UnityEngine.Random.value < .35f) At("bell", Ears.position + Ears.forward * 2f, .05f + .02f * speed, 10f); }
+        /// <summary>Whoever has a better footstep plays it and answers true.</summary>
+        public Func<bool, float, bool> Foot;
+        public void Step(bool wood, float speed) { if (Foot != null && Foot(wood, speed)) return; At(wood ? "plank" : "moss" + UnityEngine.Random.Range(0, 3), Ears.position + Ears.forward * 2f + Vector3.down, wood ? .5f : .42f, 12f); if (UnityEngine.Random.value < .35f) At("bell", Ears.position + Ears.forward * 2f, .05f + .02f * speed, 10f); }
         public void Hop(Vector3 p) => At("hop", p, .35f, 9f); public void Card(Vector3 p) => At("card", p, .55f, 13f); public void Call() => At("voice", Ears.position + Ears.forward, .7f, 9f);
 
         /// <summary>Two notes between the fingers.</summary>
@@ -52,6 +54,7 @@ namespace StorybookFarm.Rim
         private float White() => (float)_random.NextDouble() * 2f - 1f;
         private void Add(string name, float seconds, Action<float[]> fill, bool loop = false, float peak = .8f)
         {
+            var recorded = Resources.Load<AudioClip>("GorgeSound/Rim/" + name); if (recorded != null) { _clips[name] = recorded; return; }
             var data = new float[(int)(seconds * Rate)]; fill(data); if (loop) { var n = Rate / 2; var kept = data.Length - n; for (var i = 0; i < n; i++) { var k = i / (float)n; data[i] = data[i] * Mathf.Sqrt(k) + data[kept + i] * Mathf.Sqrt(1f - k); } Array.Resize(ref data, kept); }
             var top = 1e-4f; foreach (var v in data) top = Mathf.Max(top, Mathf.Abs(v)); for (var i = 0; i < data.Length; i++) data[i] *= peak / top; var clip = AudioClip.Create(name, data.Length, 1, Rate, false); clip.SetData(data, 0); _clips[name] = clip;
         }

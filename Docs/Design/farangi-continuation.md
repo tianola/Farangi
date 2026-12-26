@@ -47,7 +47,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md` | Plan | nothing |
 | Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | nothing |
 | Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | nothing |
-| Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | Made, in a dark and surreal version. **Not in the game yet**, never run in Unity | nothing. Next is connecting them |
+| Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | In the game, in a dark and surreal version. Build and tests pass, nobody has listened yet | nothing |
 | Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI fails at random because `ContractLayoutTests` takes the threads that the test servers need. The fix is ready on the branch | nothing |
 | Phone build | `claude/gorge-10-mobile` | `Docs/Design/gorge/mobile.md` | Plan | the user at the Windows admin prompt |
 
