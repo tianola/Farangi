@@ -16,7 +16,7 @@ namespace StorybookFarm.Gorge
             var rope = new Pile(); rope.Rope(Vector3.zero, Vector3.forward, 0f, .017f, "rope", 2); yield return ("boat/rope", rope);
             var post = new Pile(); post.Beam("wood#trim", new Vector3(0f, -.2f, 0f), new Vector3(0f, .72f, 0f), .13f, .13f, .2f); post.Beam("iron", new Vector3(-.16f, .58f, 0f), new Vector3(.16f, .58f, 0f), .03f, .03f, 0f);
             for (var k = 0; k < 5; k++) post.Tube("rope", Enumerable.Range(0, 15).Select(i => new Vector3(Mathf.Cos(i * .4488f + k) * (.13f + .012f * k), .34f + k * .034f, Mathf.Sin(i * .4488f + k) * (.13f + .012f * k))).ToArray(), t => .016f, 5); yield return ("boat/post", post);
-            var fog = new Pile(); fog.Disc("cloth", Vector3.zero, Quaternion.Euler(-90f, 0f, 0f), .5f); yield return ("boat/fog", fog);
+            var fog = new Pile(); fog.Disc("paper", Vector3.zero, Quaternion.Euler(-90f, 0f, 0f), .5f); yield return ("boat/fog", fog);
         }
     }
 }

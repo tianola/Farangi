@@ -28,16 +28,23 @@ Checked: `Tests/Rides` (32 tests, with two rowers at 200 ms each way), whole day
 
 ## Owed to the fights
 
-Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Nothing of this is written yet.
+Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in 08f00cd, compiles, not tried in the game.
 
-- `GorgeKeys` and `GorgeTouch` read two hands only in `Mode.Grip`. A pull is `Mode.Led` with `on = "foes/<id>"` (`GorgeGame.TugOf(body) != 0`) and needs the same two hands, plus `GorgeInput.at` set when a stroke begins.
-- `snatch`, `pull` and `reclaim` come from `game.FightOffer(key)`, not from the shared offer. The client must ask it too and show it on the use button.
-- `Whistle` must ask `Masked(p)` first.
+- `GorgeHand.Held(body)` says what both hands work with: a mechanism, or the thread of a foe (`Mode.Led`, `on = "foes/<id>"`). `GorgeKeys`, `GorgeTouch` and `GorgeClient` read two hands whenever it is not null. `GorgeInput.at` is the clock at which the stroke began.
+- `snatch`, `pull` and `reclaim` from `game.FightOffer(key)` go before the shared offer on the use button.
+- `Whistle` asks `Masked(p)` first.
+- Holding shift does not pull by itself here, as it does on a mechanism.
 - Tell the coordinator when the hands are on main: step 5 of the fights waits for them.
 
-## Next: feet (step 7)
+## Feet (step 7), begun
 
-`GorgeGait` derives alternating contacts and pushes from the accepted displacement (ten tests). It is not joined to anything. Measure the displacement that `GorgeWalk.Feet` accepted. The host emits the foot event; guest replay and render projection advance only their own copy. Put a serializable phase in `Body` and copy it in `Body.Set`. When it drives sound, call `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` of the sound branch and remove the `Sound.Step` call in `GorgeLook`, so that steps do not play twice.
+Written in e449e0c and the commit after it, not tried in the game.
+
+- **Rules.** Walking has momentum in `body.vx, vz`: 9 m/s² to gather speed, 12 to stop, up to 26 to turn back (`GorgeWalk.Push, Brake, Plant`). It never carries a body over an edge. A soft landing keeps speed only when the player steers that way, or a blow would push people out of the level. `Tests/Rides/GorgeWeightTests.cs`.
+- **Screen.** `GorgeStride` runs `GorgeGait` over the movement that is drawn, for every figure, so a contact is seen and heard on the same frame. Planted feet stay, the other one swings to where the body will be. `RimCourier.Beat` takes its phase from there.
+- **Different from the plan:** there is no phase in `Body`. The host has no foot event yet, so foes and the sea still hear steps as before.
+- **Check.** `play.ps1 -Mode -gorgeStride -Pictures <folder>` writes side-view sheets every 33 ms and measures sliding and flight.
+- **Left:** push and landing sounds through `GorgeSounds.Foot(material, "land"|"push"|"skid"|"drop", running)` once the sound branch is on main, and then without the `Sound.Step` call in `GorgeLook`. Also skids, slopes, tiredness, the three landings, forgiving jumps, camera, the host's foot event and the trace.
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
@@ -47,4 +54,6 @@ The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Asset
 
 ## In-game result
 
-Not run yet. The build waits in the Unity queue.
+- 2026-12-26 12:46: `Make` and `Windows` of 392fa40 succeeded, but the game crashed while it loaded: "level0 is corrupted, Position out of bounds". No check has run in the game yet.
+- The serialized fields of this build match those of a working build. The suspect is the `Client/Library` that was copied from `Farangi-Codex`. Next try: delete `Bee`, `PlayerDataCache`, `BuildPlayerData` and `ScriptAssemblies` in this worktree's own `Client/Library`, then `Make`, `Windows`, `play.ps1 -Mode -gorgeRow`, `play.ps1 -Mode -gorgeStride`. If it still crashes, delete that whole `Library` and import again.
+- `boat/fog` asked for a surface that does not exist and was magenta. It is `paper` now, which needs a new `Make`.
