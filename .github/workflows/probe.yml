@@ -1,0 +1,52 @@
+name: probe
+
+# For one evening: why do requests to the test server take over ten seconds here? Goes away with the answer.
+on:
+  push:
+    paths: [".github/workflows/probe.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: as-is-1 }
+          - { name: as-is-2 }
+          - { name: drive-d-1, temp: 'D:\t' }
+          - { name: drive-d-2, temp: 'D:\t' }
+          - { name: drive-d-3, temp: 'D:\t' }
+          - { name: threads-1, threads: "20" }
+          - { name: threads-2, threads: "20" }
+          - { name: threads-3, threads: "20" }
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet build Tests/StorybookFarm.Tests.csproj -v q --nologo
+      - name: Server tests next to a stopwatch on the disk
+        shell: pwsh
+        run: |
+          if ('${{ matrix.temp }}') { mkdir '${{ matrix.temp }}' | Out-Null; $env:TEMP = $env:TMP = '${{ matrix.temp }}' }
+          if ('${{ matrix.threads }}') { $env:DOTNET_ThreadPool_ForceMinWorkerThreads = '${{ matrix.threads }}' }
+          "cores $([Environment]::ProcessorCount), temp $([IO.Path]::GetTempPath())"
+          $job = Start-ThreadJob {
+            $d = [byte[]]::new(20000); $all = @(); $f = Join-Path ([IO.Path]::GetTempPath()) 'probe.bin'
+            while ($true) {
+              $w = [Diagnostics.Stopwatch]::StartNew(); $s = [IO.FileStream]::new($f, 'Create', 'Write', 'None', 4096, 'WriteThrough'); $s.Write($d); $s.Flush($true); $s.Dispose()
+              '{0:HH:mm:ss} {1:0.0}' -f (Get-Date), $w.Elapsed.TotalMilliseconds; Start-Sleep -Milliseconds 200
+            }
+          }
+          dotnet test Tests/StorybookFarm.Tests.csproj --no-build --nologo -v q --logger "console;verbosity=minimal" --filter "FullyQualifiedName!~Gorge&FullyQualifiedName!~Native&FullyQualifiedName!~SoundDesk"
+          $code = $LASTEXITCODE
+          $all = Receive-Job $job; $ms = $all | ForEach-Object { [double]::Parse($_.Split(' ')[1], [Globalization.CultureInfo]::InvariantCulture) } | Sort-Object
+          "FLUSH samples $($ms.Count) median $($ms[[int]($ms.Count*.5)]) p95 $($ms[[int]($ms.Count*.95)]) worst $($ms[-1])"
+          $all | Where-Object { [double]::Parse($_.Split(' ')[1], [Globalization.CultureInfo]::InvariantCulture) -gt 1000 } | ForEach-Object { "SLOW $_" }
+          exit $code
