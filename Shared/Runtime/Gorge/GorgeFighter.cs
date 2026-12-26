@@ -21,7 +21,7 @@ namespace StorybookFarm.Gorge
                 if (foe.act == "stuck" || foe.act == "dizzy") { at = foe.act == "stuck" ? foe.to : foe.at; arm = 3f; } else { if (P3.Flat(foe.at, b.At) < 5f) { var d = b.At - foe.at; Go(b.At + d, true); } else if (P3.Flat(foe.at, b.At) > 9f) Go(foe.at, true); return i; }
             }
             var gapTo = P3.Flat(at, b.At); if (gapTo > arm) Go(at, true); i.yaw = MathF.Atan2(at.x - b.x, at.z - b.z) * 180f / MathF.PI; if (foe.act == "wind" && foe.kind != GorgeGame.Horn && foe.time > .25f) i.raise = true;
-            var off = GorgeGame.Off(_game.Now, _game.BeatOf(p)); if (off < -.2f) _late = (float)(_dice.NextDouble() * 2.0 - 1.0) * Sloppy; if (gapTo < arm + .5f && b.swing <= 0f && MathF.Abs(off - _late) < .02f) i.strike = true; return i;
+            var off = _game.PulseOf(p).Off(_game.Now); if (off < -.2f) _late = (float)(_dice.NextDouble() * 2.0 - 1.0) * Sloppy; if (gapTo < arm + .5f && b.swing <= 0f && MathF.Abs(off - _late) < .02f) i.strike = true; return i;
         }
     }
 }
