@@ -13,13 +13,13 @@ public class GorgeMapTests
         for (var a = 0; a < 3; a++) for (var b = 0; b < 2; b++) for (var c = 0; c < 2; c++) for (var d = 0; d < 3; d++) yield return new object[] { a, b, c, d };
     }
 
-    private static Func<string, int> Turned(int a, int b, int c, int d) => id => id switch { "turnA" => a, "turnB" => b, "turnC" => c, "doors" => d, _ => 0 };
+    private static Func<string, int> Turned(int a, int b, int c, int d) => id => id switch { "turnA" => a, "turnB" => b, "turnC" => c, "doors" => d, GorgeMap.Gate => 1, _ => 0 };
 
     [Theory, MemberData(nameof(Turns))]
     public void Every_spot_can_be_reached_however_the_streets_have_turned(int a, int b, int c, int d)
     {
         var all = new GorgeRoute(GorgeMap.Place, Turned(a, b, c, d)).All(Bed);
-        foreach (var s in GorgeMap.Place.Spots) Assert.True(all.Any(p => (p - s.At).Length < 1.2f), $"{s.Id} at {s.At}");
+        foreach (var s in GorgeMap.Place.Spots) if (!GorgeDeepTests.Nailed(s)) Assert.True(all.Any(p => (p - s.At).Length < 1.2f), $"{s.Id} at {s.At}");
         foreach (var w in GorgeMap.Place.People) foreach (var p in w.Places) Assert.True(all.Any(q => (p - q).Length < 1.2f), $"{w.Id} at {p}");
     }
 
@@ -45,7 +45,7 @@ public class GorgeMapTests
         for (var n = 0; n < 60000; n++)
         {
             var d = place.Decks[dice.Next(place.Decks.Count)]; var p = d.World(R(-1.2f, 1.2f) * d.HalfX, R(-1.2f, 1.2f) * d.HalfZ); if (n % 3 == 0) { var c = place.Blocks[dice.Next(place.Blocks.Count)]; p = new P3(c.X + R(-1.5f, 1.5f) * (c.HalfX + c.HalfZ), c.Y, c.Z + R(-1.5f, 1.5f) * (c.HalfX + c.HalfZ)); } p.y += R(-.9f, .9f);
-            Deck? best = null; float height = 0f, near = GorgeGround.StepUp; foreach (var x in place.Decks) { if (p.y < x.Low - GorgeGround.StepUp || p.y > x.High + GorgeGround.StepUp || !ground.There(x.Shift, x.Variant) || !x.Holds(p.x, p.z, out var h)) continue; var off = MathF.Abs(h - p.y); if (off > near || best != null && off == near && h <= height) continue; near = off; best = x; height = h; }
+            Deck? best = null; float height = 0f; foreach (var x in place.Decks) { if (p.y < x.Low - GorgeGround.StepUp || p.y > x.High + GorgeGround.StepUp || !ground.There(x.Shift, x.Variant) || !x.Holds(p.x, p.z, out var h)) continue; if (MathF.Abs(h - p.y) > GorgeGround.StepUp || best != null && h <= height) continue; best = x; height = h; }
             Assert.Same(best, ground.Under(p.x, p.y, p.z, out var found)); Assert.Equal(height, found); if (best != null) hits++;
             var blocked = place.Blocks.Any(b => { if (p.y < b.Y - .6f || p.y > b.Y + b.Tall) return false; float dx = p.x - b.X, dz = p.z - b.Z; if (b.HalfZ <= 0f) { var r = b.HalfX + GorgeGround.Shoulder; return dx * dx + dz * dz < r * r; } var a = b.Yaw * MathF.PI / 180f; float s = MathF.Sin(a), c = MathF.Cos(a); return MathF.Abs(dx * c - dz * s) < b.HalfX + GorgeGround.Shoulder && MathF.Abs(dx * s + dz * c) < b.HalfZ + GorgeGround.Shoulder; });
             Assert.Equal(blocked, ground.Blocked(p.x, p.y, p.z)); if (blocked) stopped++;

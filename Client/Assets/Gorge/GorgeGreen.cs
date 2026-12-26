@@ -46,7 +46,7 @@ namespace StorybookFarm.Gorge
             for (var i = 0; i < Kinds.Length; i++) _blocks[i] = new MaterialPropertyBlock();
         }
 
-        private void LateUpdate() { if (Eye != null) Draw(Eye); }
+        private void LateUpdate() { if (Eye == null) return; var began = GorgeCost.Begin(); Draw(Eye); GorgeCost.End("green", began); }
 
         /// <summary>Draws what one camera sees, in the frame that is about to be rendered.</summary>
         public void Draw(Camera eye)

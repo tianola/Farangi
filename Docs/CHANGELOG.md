@@ -7,6 +7,47 @@ document, so a squashed or amended branch can move a hash without changing what 
 
 ---
 
+## 2026-12-26 - our own sounds in the gorge
+
+- `Art/Sound/`, `Client/Assets/Gorge/Sound/Resources/`: 603 sounds of our own, dark and surreal, rendered with VSTs.
+- `Client/Assets/Gorge/Sound/GorgeAudio.cs`: plays them in the gorge: air and music per level, the freetekno layers on the farm clock, footsteps by level, deeds and events.
+- `Client/Assets/Rim/RimSound.cs`: takes a recorded clip when there is one, and lets the gorge replace the footstep.
+- Checked: Windows build, 240 editor tests, 842 rules tests, `-gorgeLevels` with 0 wrong (the log shows beds and hall starting). **Not checked:** nobody has listened, and the volumes are guesses.
+
+## 2026-12-26 - the shared base that every level is built on
+
+Rules, `Shared/Runtime/Gorge/`:
+- `GorgeLevel.cs`, `GorgeBorder.cs`, `Levels/<Name>/`: each level lives in its own file, says where it begins, and may take hold of the body or its pace.
+- `GorgeLand.cs`: wide ground with slopes, trails and sliding, next to the flat decks. `GorgePlace.cs`: air behind the cliff for levels wider than the gorge.
+- `GorgeGrip.cs`, `GorgeTape.cs`: cranks, levers, sliders and ropes worked by two separate hands, by more than one person, and recorded and played again.
+- `GorgeTrial.cs`, `GorgeRave.cs`, `GorgeFight.cs`, `GorgeFighter.cs`: trials and gates, the rules of the festival, the first rules of a fight.
+- `GorgeToll.Press`: going down or up too fast weighs on the body. Shelters outside the farm (`refuge`).
+- `GorgeActs.Instalment`: the first payment is 100 and each next one 10 more, up to 210.
+- The wire version is 7.
+
+Client, `Client/Assets/Gorge/`:
+- `GorgeStream.cs`, `Levels/GorgeLevelView.cs`, `Editor/Levels/`: a level draws its own scene, which comes and goes with the player. The festival is the first, in a plain form.
+- `GorgeReach.cs`, `GorgeRigs.cs`, `GorgeActor.cs`, `GorgeClient.cs`: hands on the handles, with the mouse, the right stick, a finger, or a held button.
+- `GorgeHud.cs`: the name of a level as one enters it.
+- `GorgeClient.cs`: panels were not refreshed after an action, because the call had slipped into a comment (since `6aa7dbf`).
+- `Rim/RimAir.cs`: lamps keep their own strength when the list of lamps changes.
+- `Editor/GorgeRock.cs`: the cliff opens where a cave comes out, is as wide as the widest level, and nothing stands where it was cut away.
+
+Tools:
+- `Tools/Unity-Turn.ps1`: one Unity at a time for all worktrees, in order. `gorge.ps1`, `play.ps1`, `friends.ps1`, `tests.ps1`, `rim.ps1` and `ledge.ps1` queue by themselves.
+- Checked: 240 of 240 tests in the editor; every .NET test (783), three HTTP tests of the old game only on a second run, because requests to the test server sometimes hang for seconds (cause open, see `gorge-base-handover.md`); and the built program: every level scene three times, keys, touch, two copies on one farm, a courier, a runner and a four-day diver, none with an error, 96 to 142 frames a second at 1920x1080 on this computer. Not checked: a person playing, a phone, play over the internet, three or four together.
+
+## 2026-12-25 - leaping, a cloth to glide with, a whistle, and six people who come back
+
+- `Shared/Runtime/Gorge/GorgeAir.cs`, `GorgeNames.cs`: a leap, a cloth that carries one across the gorge, a whistle that hidden things answer, six forgotten names on nails and the neighbours who return for them. Windy days, and one thing a day the shop pays more for.
+- `GorgeActor.cs`, `GorgeLook.cs`, `RimSound.cs`, `Editor/GorgeThings.cs`: their figure, shapes and sounds. With the own eyes one now sees the hand with the lamp, and both hands under the cloth.
+- `GorgeClient.cs`, `GorgeTouch.cs`: keys, two more buttons on the glass, and a way to close panels with a gamepad.
+- `GorgeGame.cs`, `GorgeGuest.cs`, `GorgeTogether.cs`: a friend left on a bridge that had turned away stood on nothing; leaving and losing the line are handled too. Found by random play in `Tests/Gorge/GorgeFuzzTests.cs`, held by `GorgeBugTests.cs`.
+- `GorgeActs.cs`, `GorgeState.cs`: the question of what is near made a small object for everything on the map thirty times a second. It now does so only for what is near.
+- `GorgeCost.cs`: says what the slowest frames were busy with, only while an automatic player runs.
+- The wire version is 4. Two programs of different versions cannot share a farm.
+- Checked: 240 of 240 tests in the editor, 753 of 753 .NET tests, and the built program: two copies on one farm through the real server, keys, touch, a courier, a runner and a diver, none with an error, 70 to 81 frames a second at 1920x1080 on this computer. The first check with two copies failed because both opened the file with the farm's code at once; the check writes it whole now. Not checked: a person playing, a phone, play over the internet. The hands under the cloth bend past the cord instead of closing on it.
+
 ## 2026-12-25 - the gorge down to the bottom, and an ending
 
 - `Shared/Runtime/Gorge/GorgeDeep.cs`, `GorgeMap.cs`, `GorgeText.cs`: a forest that speaks, a backstage, a mute sea with somebody who wears your face, the other farm, two endings. Names and faces are now lost too.

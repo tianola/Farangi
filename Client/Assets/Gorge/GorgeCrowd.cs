@@ -13,10 +13,34 @@ namespace StorybookFarm.Gorge
     {
         public Walker[] Walkers = new Walker[0]; public Transform Eye; private float[] _held, _yaw; private const float Reach = 75f, Close = 2.6f;
 
+        private GorgeCastBody[] _people; private string[] _names;
+        // by the door of the far left house, the one with a single lamp that her notes speak of
+        private static readonly Vector3 ArgyroAt = new Vector3(-14.3f, -12f, 42.6f);
+
+        /// <summary>Gives those who have names their own bodies, in the place of the paper figures the scene was made with.</summary>
+        private void Cast()
+        {
+            var people = new System.Collections.Generic.List<GorgeCastBody>(); var names = new System.Collections.Generic.List<string>();
+            Material like = null;
+            foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var who in CastPerson.Who)
+                {
+                    if (t.name != "Back " + who) continue; if (like == null) like = GorgeCastBody.Cloth(t.gameObject);
+                    var body = GorgeCastBody.Make(who, GorgeCastBody.Cloth(t.gameObject)); if (body == null) continue;
+                    body.transform.SetParent(t, false); foreach (Transform child in t) if (child.name.StartsWith("Paper")) child.gameObject.SetActive(false);
+                    people.Add(body); names.Add(who);
+                }
+            var argyro = like != null ? GorgeCastBody.Make("argyro", like) : null;
+            if (argyro != null) { argyro.transform.SetParent(transform, false); argyro.transform.SetPositionAndRotation(ArgyroAt, Quaternion.Euler(0f, 180f, 0f)); people.Add(argyro); names.Add("argyro"); }
+            _people = people.ToArray(); _names = names.ToArray();
+        }
+
         /// <summary>Moves everyone to where the clock puts them.</summary>
         public void Show(float clock, float seconds, float step, Vector3 player)
         {
             if (_held == null) { _held = new float[Walkers.Length]; _yaw = new float[Walkers.Length]; } var hour = clock / 60f;
+            if (_people == null) Cast();
+            for (var i = 0; i < _people.Length; i++) if (_people[i].gameObject.activeInHierarchy && (Eye == null || (_people[i].transform.position - Eye.position).sqrMagnitude < Reach * Reach)) _people[i].ShowPerson(_names[i], player, CastPerson.TenOClock(clock), step);
             for (var i = 0; i < Walkers.Length; i++)
             {
                 var w = Walkers[i]; var out_ = w.Late ? hour >= 17f || hour < 5f : hour >= 6.5f && hour < 21.5f; var near = Eye == null || (w.Body.position - Eye.position).sqrMagnitude < Reach * Reach || !w.Body.gameObject.activeSelf && (w.From - Eye.position).sqrMagnitude < Reach * Reach;

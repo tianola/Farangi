@@ -15,9 +15,14 @@ namespace StorybookFarm.Rim
         internal static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
         internal static Color Bright(string h, float k) { var c = Hex(h).linear * k; c.a = 1f; return c; }
 
+        private static string Kept => Application.dataPath + "/../../Art/Gorge/textures/";
+
         private static Texture2D Tex(string name, bool relief = false)
         {
-            var path = TexturesFolder + name + (relief ? "_n.png" : "_c.png"); var import = (TextureImporter)AssetImporter.GetAtPath(path); if (import == null) { Debug.LogError("[Rim] missing " + path); return null; }
+            var path = TexturesFolder + name + (relief ? "_n.png" : "_c.png");
+            // Pictures that are kept in git come into a project that has never painted them.
+            var kept = Kept + Path.GetFileName(path); if (!File.Exists(path) && File.Exists(kept)) { Directory.CreateDirectory(TexturesFolder); File.Copy(kept, path); AssetDatabase.ImportAsset(path); }
+            var import = (TextureImporter)AssetImporter.GetAtPath(path); if (import == null) { Debug.LogError("[Rim] missing " + path); return null; }
             var type = relief ? TextureImporterType.NormalMap : TextureImporterType.Default; if (import.textureType != type || import.anisoLevel != 6) { import.textureType = type; import.anisoLevel = 6; import.wrapMode = TextureWrapMode.Repeat; import.mipmapEnabled = true; import.SaveAndReimport(); } return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
@@ -35,7 +40,7 @@ namespace StorybookFarm.Rim
 
         private static Color Mean(string map)
         {
-            if (_means == null) { _means = new Dictionary<string, Color>(); foreach (System.Text.RegularExpressions.Match q in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(TexturesFolder + "means.json"), "\"(\\w+)\": \\[\\s*([\\d.e-]+),\\s*([\\d.e-]+),\\s*([\\d.e-]+)")) { float V(int i) => float.Parse(q.Groups[i].Value, System.Globalization.CultureInfo.InvariantCulture); _means[q.Groups[1].Value] = new Color(V(2), V(3), V(4), 1f).gamma; } }
+            if (_means == null) { _means = new Dictionary<string, Color>(); foreach (System.Text.RegularExpressions.Match q in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Kept + "means.json") + File.ReadAllText(TexturesFolder + "means.json"), "\"(\\w+)\": \\[\\s*([\\d.e-]+),\\s*([\\d.e-]+),\\s*([\\d.e-]+)")) { float V(int i) => float.Parse(q.Groups[i].Value, System.Globalization.CultureInfo.InvariantCulture); _means[q.Groups[1].Value] = new Color(V(2), V(3), V(4), 1f).gamma; } }
             return _means.TryGetValue(map, out var mean) ? mean : Color.grey;
         }
 
@@ -50,7 +55,7 @@ namespace StorybookFarm.Rim
                 case "wall": return Solid(name, "rock_face_03", "5C7A80", "101D26", "93ADA8", .20f, false, .95f, .12f, 1.3f);
                 case "stone": return Solid(name, "rock_face_03", "7C8987", "1D272C", "B9C3B6", .8f, false, 1f, .35f, 1.1f);
                 case "bark": return Solid(name, "bark_willow", "7A6353", "1C1514", "A58C72", 1f, true, .85f, .25f, 1.5f);
-                case "wood": return Solid(name, "weathered_planks", "8A6647", "26170F", "C09A6C", 1f, true, .8f, .30f, 1.3f);
+                case "wood": return Solid(name, "worn_planks", "8A6647", "26170F", "C09A6C", 1f, true, .8f, .30f, 1.3f);
                 case "wood#trim": return Solid(name, "old_planks_02", "7A5538", "20130D", "B98E5E", 1f, true, .85f, .30f, 1.3f);
                 case "wood#dark": return Solid(name, "weathered_planks", "20150F", "080506", "2A1C14", 1f, true, 0f, .2f, 1f, two: true);
                 case "wood#shutter": return Solid(name, "old_planks_02", "47706A", "12211F", "A88C66", 1f, true, .5f, .15f, 1.4f);

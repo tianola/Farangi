@@ -18,9 +18,10 @@ namespace StorybookFarm.Gorge
 
         private PlayerState Me => _game.Find(_key);
         private GorgeState S => _game.State;
-        private GorgeReply Do(string verb, string target = null, string item = null, int n = 1) => _do(new GorgeAct { verb = verb, target = target, item = item, n = n });
+        public GorgeGame Game => _game; public PlayerState Body => Me;
+        public GorgeReply Do(string verb, string target = null, string item = null, int n = 1) => _do(new GorgeAct { verb = verb, target = target, item = item, n = n });
         // Whoever waits with a closed box keeps an eye on the one behind.
-        private GorgeInput Still() => new GorgeInput { seq = ++_seq, yaw = S.hunt.on && S.hunt.by == _key ? MathF.Atan2(S.hunt.at.x - Me.body.x, S.hunt.at.z - Me.body.z) * 180f / MathF.PI : Me.body.yaw };
+        public GorgeInput Still() => new GorgeInput { seq = ++_seq, yaw = S.hunt.on && S.hunt.by == _key ? MathF.Atan2(S.hunt.at.x - Me.body.x, S.hunt.at.z - Me.body.z) * 180f / MathF.PI : Me.body.yaw };
         private int Variant(string id) => S.shifts.FirstOrDefault(s => s.id == id)?.now ?? 0;
 
         public IEnumerable<GorgeInput> Day()
@@ -80,7 +81,7 @@ namespace StorybookFarm.Gorge
             foreach (var i in Go("shop")) yield return i;
             foreach (var s in Me.basket.ToArray()) if (Sellable(s.id)) Do("sell", "shop", s.id, s.n);
             var seeds = GorgeItems.Crops.Sum(c => GorgeItems.Count(Me.basket, c.Seed) + GorgeItems.Count(S.chest, c.Seed)); var beds = S.beds.Count;
-            var saving = S.day >= S.debt.day ? S.debt.due : 0; var turn = 0;
+            var saving = S.day >= S.debt.day - 1 ? S.debt.due : 0; var turn = 0; // the money of the day before is put aside for it
             while (seeds < beds) { var seed = GorgeItems.Crops[turn++ % 3].Seed; if (S.coins - GorgeItems.Of(seed).Cost < saving || !Do("buy", "shop", seed).Ok) { if (seed == "seedOnion") break; continue; } seeds++; }
             if (S.coins > saving + 20 && GorgeItems.Count(Me.basket, GorgeItems.Beans) < 1) Do("buy", "shop", GorgeItems.Beans);
             if (S.debt.due > 0 && S.coins >= S.debt.due) { foreach (var i in Go("lender")) yield return i; Do("pay", "lender", n: S.debt.due); }
@@ -124,12 +125,12 @@ namespace StorybookFarm.Gorge
         // As deep as the day allows: every lever on the way, a few finds at every stop, and home again.
         private IEnumerable<GorgeInput> Dive(float until)
         {
-            foreach (var stop in new[] { "lever3", "lever4", "bell", "table" })
+            foreach (var stop in new[] { "lever3", "lever4", "leverMoon", "bell", "table" })
             {
-                if (S.clock > until || new GorgeRoute(_game.Place, Variant, _game.Open).Find(Me.body.At, _game.Place.Spot(stop).At) == null) break; var day = S.day; foreach (var i in Go(stop)) yield return i; if (S.day != day) yield break; var spot = _game.Place.Spot(stop); Deepest = Math.Max(Deepest, spot.Layer); if (spot.Kind == "lever") Do("lever", stop); else Do("read", stop);
+                foreach (var i in Gates(_game.Place.Spot(stop).At)) yield return i; if (S.clock > until || new GorgeRoute(_game.Place, Variant, _game.Usable).Find(Me.body.At, _game.Place.Spot(stop).At) == null) break; var day = S.day; foreach (var i in Go(stop)) yield return i; if (S.day != day) yield break; var spot = _game.Place.Spot(stop); Deepest = Math.Max(Deepest, spot.Layer); if (spot.Kind == "lever") Do("lever", stop); else Do("read", stop);
                 for (var n = 0; n < 2; n++) { var next = S.finds.Select(f => _game.Place.Spot(f.spot)).Where(s => s.Layer == spot.Layer && MathF.Abs(s.At.y - Me.body.y) < 1f && P3.Flat(s.At, Me.body.At) < 22f).OrderBy(s => P3.Flat(s.At, Me.body.At)).FirstOrDefault(); if (next == null) break; foreach (var i in Go(next.Id)) yield return i; if (Do("grab", next.Id).Ok) Finds++; else break; }
             }
-            if (Deepest == 6 && GorgePlace.LayerAt(Me.body.y) == 6 && Wish != null) { foreach (var i in Go("theRope")) yield return i; Do(Wish, "theRope"); yield return Still(); yield break; }
+            if (Deepest == 6 && _game.Place.LayerAt(Me.body.At) == 6 && Wish != null) { foreach (var i in Go("theRope")) yield return i; Do(Wish, "theRope"); yield return Still(); yield break; }
             if (GorgeItems.Count(Me.basket, GorgeItems.Coffee) > 0) Do("drink");
         }
 
@@ -140,14 +141,59 @@ namespace StorybookFarm.Gorge
 
         // ---- the way ----
 
-        /// <summary>Goes there, however often the way changes in the meantime.</summary>
-        public IEnumerable<GorgeInput> Go(string spot)
+        /// <summary>Turns a mechanism to a place on its way, 0 to 1, and lets go of it unless told to stay. It rests when the breath is short.</summary>
+        public IEnumerable<GorgeInput> Work(string grip, float to, bool stay = false, int patience = 30 * 90)
         {
-            var goal = _game.Place.Spot(spot).At; var day = S.day;
+            var g = _game.Place.Grip(grip); if (Me.body.mode != Mode.Grip) { if (g.On == null) foreach (var i in Go(g.At, grip)) yield return i; if (!Do("grip", grip).Ok) { Trouble.Add("cannot hold " + grip); yield break; } }
+            var rests = false; var day = S.day; for (var t = 0; t < patience && Me.body.mode == Mode.Grip && S.day == day; t++)
+            {
+                var off = to - _game.Turned(grip); if (MathF.Abs(off) * g.Tall < .02f) break; if (Me.body.breath < 18f) rests = true; else if (Me.body.breath > 60f) rests = false; yield return Hand(g, rests ? 0 : off > 0f ? 1 : -1);
+            }
+            if (!stay && Me.body.mode == Mode.Grip) { Do("letGo"); yield return Still(); }
+        }
+        /// <summary>One tick of a quiet hand. Way 0 holds.</summary>
+        public GorgeInput Hand(Grip g, int way) { var (x, y) = GorgeHand.Steady(g, _game.GripOf(g.Id), way, Me.body.hy, GorgeGame.Tick); return new GorgeInput { seq = ++_seq, hx = x, hy = y, yaw = Me.body.yaw }; }
+
+        /// <summary>Across the fog the way a person does it: haul the boat in if it lies elsewhere, untie it, row, throw the line and pull.</summary>
+        public IEnumerable<GorgeInput> Cross(string boat, int to)
+        {
+            var from = 1 - to; var b = Me.body; var day = S.day; var car = _game.Place.Car(boat); var goal = GorgeRides.Dock(car, to); RideState ride() => _game.RideOf(boat); bool On() => S.day == day;
+            for (var t = 0; ride().dock != from && On() && t < 30 * 180; t++) { if (b.mode == Mode.Walk && !Do("grip", GorgeRides.Rope(boat, from)).Ok) { yield return Still(); continue; } yield return Haul(); }
+            if (!On()) yield break; if (b.mode == Mode.Grip) Do("letGo"); if (!Do("board", boat).Ok) { yield return Still(); yield break; }
+            while (ride().boat.water > 20f && Do("bail").Ok) yield return Still(); Do("castOff"); var up = false;
+            for (var t = 0; ride().dock < 0 && On() && t < 30 * 240; t++)
+            {
+                var hull = ride().boat; var near = _game.InReach(ride()) == to; var g = b.mode == Mode.Grip ? _game.Place.Grip(b.on) : null;
+                if (g?.Kind == Grip.Line) { yield return Haul(); continue; }
+                if (near && hull.velocity.Length < 1.6f) { if (g != null) Do("letGo"); Do("moor"); yield return Still(); continue; }
+                if (g == null) { if (!Do("grip", boat + ".oarR").Ok) Do("moor"); yield return Still(); continue; }
+                // Both hands go down closed and come up open. The one on the side that has to come round stays open.
+                if (b.hy < -.7f) up = true; else if (b.hy > .7f) up = false; var y = Math.Clamp(b.hy + (up ? .15f : -.085f), -.8f, .8f); var way = GorgeRides.Course(_game.Place, hull.at, goal) - hull.at; var off = GorgeRides.Wrap(MathF.Atan2(way.x, way.z) - hull.yaw - hull.turn * .8f);
+                var idle = up || near || b.breath < 12f; yield return new GorgeInput { seq = ++_seq, hx = .55f, hy = y, lx = -.55f, ly = y, loosed = idle || off < -.25f, left = !idle && off < .25f, yaw = b.yaw };
+            }
+            if (b.mode == Mode.Ride) Do("leave"); yield return Still();
+        }
+        // Hand over hand: down with a closed hand, up with an open one, and a short rest when the breath is low.
+        private GorgeInput Haul()
+        {
+            var b = Me.body; var down = !b.loosed && b.hy > -.7f || b.hy > .7f; var y = Math.Clamp(b.hy + (down ? -.1f : .15f), -.8f, .8f); if (b.breath < 15f) { down = false; y = b.hy; } return new GorgeInput { seq = ++_seq, hy = y, ly = -y, loosed = !down, left = !down && b.breath >= 15f, yaw = b.yaw };
+        }
+
+        // Opens every gate that stands before a spot and can be reached, from the top down.
+        private IEnumerable<GorgeInput> Gates(P3 to)
+        {
+            foreach (var t in _game.Place.Trials) { if (_game.Passed(t) || new GorgeRoute(_game.Place, Variant, _game.Usable).Find(Me.body.At, to) != null) continue; foreach (var level in _game.Place.Levels) foreach (var own in level.Trials) if (own.Id == t.Id) foreach (var i in level.Solve(this, t)) yield return i; }
+        }
+
+        /// <summary>Goes there, however often the way changes in the meantime.</summary>
+        public IEnumerable<GorgeInput> Go(string spot) => Go(_game.Place.Spot(spot).At, spot);
+        public IEnumerable<GorgeInput> Go(P3 goal, string spot)
+        {
+            var day = S.day;
             for (var tries = 0; tries < 60 && S.day == day; tries++)
             {
                 if ((Me.body.At - goal).Length < 1.1f) yield break;
-                var way = new GorgeRoute(_game.Place, Variant, _game.Open).Find(Me.body.At, goal); if (way == null) { for (var t = 0; t < 30; t++) yield return Still(); continue; }
+                var way = new GorgeRoute(_game.Place, Variant, _game.Usable).Find(Me.body.At, goal); if (way == null) { for (var t = 0; t < 30; t++) yield return Still(); continue; }
                 var turned = string.Join(",", S.shifts.Select(s => s.now));
                 foreach (var leg in way)
                 {
@@ -171,6 +217,8 @@ namespace StorybookFarm.Gorge
                 yield break;
             }
             if (leg.Verb == "pass") { if (Do("pass", leg.Target).Ok) done(); yield return Still(); yield break; }
+            if (leg.Verb == "crank") { var car = _game.Place.Car(leg.Target); if (!Do("ride", car.Id).Ok) { yield return Still(); yield break; } if (!Do("grip", car.Grip).Ok) { Do("stepOff"); yield return Still(); yield break; } foreach (var i in Work(car.Grip, leg.Way / (car.Stops.Length - 1f))) yield return i; if (b.mode == Mode.Ride) Do("stepOff"); if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
+            if (leg.Verb == "ride" && _game.RideOf(leg.Target) != null) { foreach (var i in Cross(leg.Target, leg.Way)) yield return i; if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "ride")
             {
                 for (var t = 0; t < 30 * 60 && b.mode == Mode.Walk && S.day == day; t++) { if (t % 30 == 0) Do("ride", leg.Target, leg.Way.ToString()); yield return Still(); }
