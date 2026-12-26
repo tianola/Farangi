@@ -43,6 +43,7 @@ namespace StorybookFarm.Gorge
         // ---- what the client says ----
 
         public void Day(string day, string due, bool urgent) { if (_day.text != day) _day.text = day; if (_due.text != due) _due.text = due; _due.color = urgent ? Red : Quiet; }
+        private string _hintFor;
         public void Hint(string words) => _want = words;
         public void Say(string words, float seconds = 4f, bool now = false) { if (now) { _lines.Clear(); _until = 0f; _lineGroup.alpha = 0f; } if (string.IsNullOrEmpty(words) || _lineGroup.alpha > .5f && _line.text == words && Time.unscaledTime < _until) return; if (_lines.Count < 4) _lines.Enqueue((words, seconds)); }
         /// <summary>The name of the level somebody has just come into, and the first time a line under it.</summary>
@@ -87,7 +88,7 @@ namespace StorybookFarm.Gorge
         {
             var since = Time.unscaledTime - _signFrom; var lasts = _signUnder.text.Length > 0 ? 6f : 3.6f; _signGroup.alpha = Open || Reading ? 0f : Mathf.Clamp01(since / .9f) * Mathf.Clamp01((lasts - since) / 1.2f);
             var safe = Screen.safeArea; _root.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height); _root.anchorMax = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
-            var d = Time.unscaledDeltaTime; var want = Open || Reading ? null : _want; if (want != null && (_hintGroup.alpha <= .01f || _hint.text.Length == 0)) _hint.text = want; else if (want != null && _hint.text != want) { _hint.text = want; } _hintGroup.alpha = Mathf.MoveTowards(_hintGroup.alpha, want != null ? 1f : 0f, d * 6f);
+            var d = Time.unscaledDeltaTime; var want = Open || Reading ? null : _want; if (want != null && (_hintGroup.alpha <= .01f || _hint.text.Length == 0)) _hint.text = want; else if (want != null && _hint.text != want) { _hint.text = want; } _hintGroup.alpha = Mathf.MoveTowards(_hintGroup.alpha, want != null ? 1f : 0f, d * 6f); if (_hintFor != _hint.text) { _hintFor = _hint.text; _line.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Max(205f, 120f + _hint.preferredHeight + 24f)); } // a long hint moves what is said above it
             if (Time.unscaledTime > _until && _lineGroup.alpha <= .01f && _lines.Count > 0) { var (words, seconds) = _lines.Dequeue(); _line.text = words; _until = Time.unscaledTime + seconds; } _lineGroup.alpha = Mathf.MoveTowards(_lineGroup.alpha, Time.unscaledTime < _until && !Open && !Reading ? 1f : 0f, d * 4f);
         }
     }
