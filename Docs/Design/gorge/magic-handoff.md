@@ -14,10 +14,13 @@ Plan: `magic.md` in this folder. Ownership and version table: `../09-GORGE-PLAN.
 - A windy day is 2.1 times stronger, the number `GorgeLook` uses today.
 - The wind uses only sines so the HLSL copy can match it.
 
+- Step 2, first part: `Client/Assets/Gorge/Magic/` holds `GorgeMagicView` (joins `GorgeLook` as one more view, feeds the shader globals) and `Shaders/GorgeWind.hlsl` + `RimField.hlsl`. Checked: C# client compiles outside Unity (globbed copy of the csproj), `RimField.hlsl` compiles with fxc vs_5_0, constants compared by test. Not seen on screen yet.
+
+## Waiting on the look piece (owner of `Rim/Shaders/Rim.hlsl`)
+Nothing moves until this is in. After `#include "Lattice.hlsl"` add `#include "../../Gorge/Magic/Shaders/RimField.hlsl"`. In `RimSway`, put the three wind lines (from `float t = ...` to the last `w.xz += ... * .10;`) in the `else` of `if (RimFieldOn()) w = RimFieldSway(w, sway, seed);`. The courier push stays below for both.
+
 ## Next
-1. `Client/Assets/Gorge/Magic/Shaders/GorgeWind.hlsl` (same maths, no URP include) and `RimField.hlsl` (wind, up to 16 touchers, ripples). Without this data `RimSway` must return what it returns today, and sway 0 returns at once.
-2. A comparison test between the C# and HLSL constants.
-3. A client driver in `Client/Assets/Gorge/Magic/` that feeds `GorgeMagic` from events and sets the shader globals.
-4. Ask the look piece for the `#include` in `Rim.hlsl` and a wind field in `RimAir`.
-5. Every new file and folder under `Shared/` or `Client/Assets/` needs its `.meta`.
-6. One Unity check through `Tools/Unity-Turn.ps1`, then `git push farangi HEAD:main` once checks pass (the owner approved this).
+1. After the include: one Unity check through `Tools/Unity-Turn.ps1` (pictures with the field on and off, a compute comparison of HLSL and C# wind), then `git push farangi HEAD:main` once checks pass (the owner approved this).
+2. Stateless instanced particles and threads in `Client/Assets/Gorge/Magic/` (no Unity needed to write them).
+3. The first whole magic with five beats: echo.
+4. Every new file and folder under `Shared/` or `Client/Assets/` needs its `.meta`.
