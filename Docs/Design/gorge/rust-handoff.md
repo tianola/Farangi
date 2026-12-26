@@ -6,8 +6,10 @@ Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (
 
 - Done: freetekno music in Rust (`Native/crates/gorge_core/src/music.rs`), live sound desk (`desk.rs`), C# side with a fallback (`Shared/Runtime/Native`), tests (`Tests/Native`), CI on Windows and Linux (`native.yml`, passes).
 - Not wired into the game. That waits for piece 0 of `09-GORGE-PLAN.md` in `main`.
-- CI: `ci.yml` failed at random on most branches. Main cause: the tests saved on the runner's slow C: disk, and requests timed out. They now save on D: (`TEMP` in `ci.yml`, commit 16258ad). Server tests alone: 3 of 3 passed on D:, 2 of 5 on C:. Whole CI after the change: 2 of 3 passed.
-- The one failure left was `StreamTests.An_open_stream_is_presence_enough...`. It moves a fake clock 10 seconds every 120 ms of real time, so a pause of the machine looks like a player who left. Proposed, not done: move the clock only after a new frame has arrived. Do not loosen it.
+- CI: `ci.yml` fails at random on most branches: a request or a connection to the test server hangs for 5 to 20 seconds, in another test each time. The cause is **not found yet**.
+  - Saving on the runner's fast D: disk (`TEMP` in `ci.yml`, commit 16258ad) made it rarer. Server tests alone: 3 of 3 passed on D:, 0 of 2 on C:. Whole CI on D:: 2 of 3; `StreamTests.An_open_stream...` could not connect within 5 seconds.
+  - Ruled out as the only cause: the gorge tests (they already run alone, and failures went on without them), a slow processor (no hang here with one core), too few pool threads (with 32 on C: one of 3 still failed).
+  - Next step: record the test process while it hangs (`dotnet-counters` for the thread pool and `dotnet-stack` for what the threads wait for). Do not raise timeouts.
 
 ## Next
 
