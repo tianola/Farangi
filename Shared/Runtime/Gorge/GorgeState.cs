@@ -48,13 +48,19 @@ namespace StorybookFarm.Gorge
         public int pose, flow; public float swing, dazed; public bool raised; // pose: 1 dances, 2 sits. flow: blows in a row that fell on the beat. swing: what is left of a blow. dazed: does not move yet. raised: the lamp is held up
         public float hx, hy, reach, lx, ly, lreach; public bool loosed, left; // the hands on a mechanism, right and left: beside and above the chest, and how high they were a tick ago. loosed: the right one is open. left: the left one is closed
         public int gr, gl, seek; public long gone, dry; public float wipe; // on a rock: the holds in the right and the left hand, the one a hand is on its way to, those that crumbled, those rubbed dry, and how much was rubbed so far. See GorgeCrag
+        // On a rope: how tired the right and the left hand are, how even they take turns, seconds since one closed and between the two before, and how far the rope swings out here. See GorgeHaul.
+        // Empty for everybody else, because a body travels thirty times a second.
+        public float[] rope = Array.Empty<float>(); private const int Ropes = 7;
+        private float Rope(int i) => rope != null && i < rope.Length ? rope[i] : 0f; private void Rope(int i, float v) { if (rope == null || rope.Length != Ropes) { if (v == 0f) return; rope = new float[Ropes]; } rope[i] = v; }
+        public float tr { get => Rope(0); set => Rope(0, value); } public float tl { get => Rope(1); set => Rope(1, value); } public float tact { get => Rope(2); set => Rope(2, value); } public float beat { get => Rope(3); set => Rope(3, value); }
+        public float last { get => Rope(4); set => Rope(4, value); } public float sx { get => Rope(5); set => Rope(5, value); } public float sz { get => Rope(6); set => Rope(6, value); }
         public float even; // the height the ears and the blood are used to. It follows slowly, see GorgeToll
         [NonSerialized] public float pace = 1f; // what the ground of a level does to the feet, asked again before every step
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; gr = b.gr; gl = b.gl; seek = b.seek; gone = b.gone; dry = b.dry; wipe = b.wipe; pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
-        public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); return b; }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; gr = b.gr; gl = b.gl; seek = b.seek; gone = b.gone; dry = b.dry; wipe = b.wipe; if (b.rope == null || b.rope.Length == 0) rope = Array.Empty<float>(); else { if (rope == null || rope.Length != b.rope.Length) rope = new float[b.rope.Length]; Array.Copy(b.rope, rope, rope.Length); } pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
+        public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); if (rope != null && rope.Length > 0) b.rope = (float[])rope.Clone(); return b; }
     }
 
     [Serializable]

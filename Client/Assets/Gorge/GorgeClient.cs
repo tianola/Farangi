@@ -67,7 +67,8 @@ namespace StorybookFarm.Gorge
             GorgeQuality.Apply(Look);
         }
 
-        private GorgeHands Read() => _keys.Read(_touch, _sensitivity, Hud.Open || Hud.Reading, Me.body);
+        private bool Holds => Me.holding != null && Me.body.mode == Mode.Walk;
+        private GorgeHands Read() { _touch.Holds = Holds; return _keys.Read(_touch, _sensitivity, Hud.Open || Hud.Reading, Me.body, Holds); }
 
         // ---- every frame ----
 
@@ -77,7 +78,7 @@ namespace StorybookFarm.Gorge
             if (_now.Back && busy) Hud.Close(); else if (_now.Menu) { if (busy) Hud.Close(); else Pause(); } else if (_now.Bag) { if (busy) Hud.Close(); else Bag(); } else if (_now.Use) { if (Hud.Reading) Hud.Close(); else if (!busy) Use(); }
             if (!busy) Touches(); if (!busy && _now.Jump) _leap = true; if (!busy && _now.Strike) _strike = true; if (!busy && _now.Whistle) Act("whistle");
             if (_now.Eye) { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); } busy = Hud.Open || Hud.Reading; Cursor.lockState = busy || _touch.On ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = busy;
-            if (!busy && Puppet == null && GorgeHand.Held(Me.body) != null && (Me.body.mode != Mode.Crag || _now.GripDevice != GripDevice.Legacy)) Pull(step); else if (!busy && Puppet == null) { _held = null; Yaw += _now.Look.x; Pitch = Mathf.Clamp(Pitch - _now.Look.y, -50f, 66f); }
+            if (!busy && Puppet == null && GorgeHand.Held(Me.body) != null && (Me.body.mode != Mode.Crag || _now.GripDevice != GripDevice.Legacy)) Pull(step); else if (!busy && Puppet == null && Hauls) Haul(step); else if (!busy && Puppet == null) { _held = null; if (Me.body.mode != Mode.Climb) _hauled = null; Yaw += _now.Look.x; Pitch = Mathf.Clamp(Pitch - _now.Look.y, -50f, 66f); }
             if (!_paused || !Link.Alone) { var speed = Link.Alone ? Speed : 1; _rest += step * speed; var most = speed * 4; var ticks = GorgeCost.Begin(); _due = Mathf.Clamp((int)(_rest / GorgeGame.Tick), 1, most); while (_rest >= GorgeGame.Tick && most-- > 0) { _rest -= GorgeGame.Tick; Tick(busy); } GorgeCost.End("ticks", ticks); if (most <= 0) _rest = 0f; }
             var shown = GorgeCost.Begin();
             var preview = Preview(busy);
@@ -142,6 +143,20 @@ namespace StorybookFarm.Gorge
             return h;
         }
 
+        // On a rope with a button held: whichever hand holds first is pulled down by the mouse going down, and the other one goes up. With the other button the mouse then pulls on its way up,
+        // so it never has to be lifted. Whoever lets both go for a while starts anew with whichever hand they like.
+        private bool Hauls => Me.body.mode == Mode.Climb && _now.GripDevice != GripDevice.Legacy; private string _hauled; private float _haul, _hauling, _hauledAt; private int _lead = 1; private const float Middle = .316f, Swing = .5f;
+        private void Haul(float step)
+        {
+            var b = Me.body; if (_hauled != b.on || Time.unscaledTime - _hauledAt > .7f) { _hauled = b.on; _lead = _now.CloseLeft && !_now.CloseRight ? -1 : 1; _haul = _hauling = Mathf.Clamp((b.hy - b.ly) * .5f / Swing, -1f, 1f) * _lead; } _hauledAt = Time.unscaledTime;
+            if (_now.FreeLook) { Yaw += _now.Glance.x; Pitch = Mathf.Clamp(Pitch - _now.Glance.y, -50f, 66f); } else _haul = Mathf.Clamp(_haul + _now.HandDelta.y * 1.6f, -1f, 1f);
+        }
+        private void Haul(ref GorgeInput input, bool busy)
+        {
+            _hauling = Mathf.Lerp(_hauling, _haul, 1f / _due); _due = Mathf.Max(1, _due - 1); var pad = _now.GripDevice == GripDevice.Pad; input.own = !busy; input.up = 0f; input.loosed = !_now.CloseRight; input.left = _now.CloseLeft;
+            input.hx = .06f; input.lx = -.06f; input.hy = Middle + Swing * (pad ? _now.RightTarget.y : _hauling * _lead); input.ly = Middle + Swing * (pad ? _now.LeftTarget.y : -_hauling * _lead); if (pad) input.mx = input.mz = 0f;
+        }
+
         // On a rock: with buttons the hands are moved one by one, with a direction alone, or a touched hold, they find their own way.
         private int _wanted; private float _wants;
         private void Cling(ref GorgeInput input, bool busy)
@@ -170,6 +185,7 @@ namespace StorybookFarm.Gorge
             input.loosed = busy || !legacy && !_now.CloseRight;
             input.left = !busy && (legacy ? move.sqrMagnitude > .04f : _now.CloseLeft);
             if (legacy && input.left) _leftHand = _leftSent = move;
+            if (legacy && grip.Kind == Grip.Rope && grip.On != null && Game.GripOf(grip.Id) is { } hung) { input.left = false; if (move.y < -.3f) { input.loosed = busy || GorgeHand.Opens(grip, hung, -1); input.hy = body.hy; return; } }
 
             if (_now.Run && !busy && Game.GripOf(body.on) is { } state)
             {
@@ -223,7 +239,7 @@ namespace StorybookFarm.Gorge
                 input.seq = ++_seq;
                 input.strike = strike;
                 input.at = strike ? Game.State.clock : 0f;
-                if (GorgeHand.Held(b) != null) Grasp(ref input, busy);
+                if (GorgeHand.Held(b) != null) Grasp(ref input, busy); else if (Hauls) Haul(ref input, busy);
             }
             Link.Step(input); Look.Next(); if (Look.Stream != null) { var eye = Look.View.transform.position; Look.Stream.Tick(Look, Game, Me.body.At, new P3(eye.x, eye.y, eye.z)); } foreach (var e in Link.Take()) Happened(e); Offer = Fight() ?? Game.Offer(Link.Me); if (Game.State.day != _day) { _day = Game.State.day; _dark = 1.35f; Yaw = Me.body.yaw; }
         }
@@ -241,19 +257,19 @@ namespace StorybookFarm.Gorge
             if (Puppet != null || _paused || busy) return null;
             var player = Me;
             var mode = player.body.mode;
-            if (mode != Mode.Walk && mode != Mode.Climb && !Mode.Aloft(mode)) return null;
+            if (mode != Mode.Walk && mode != Mode.Climb && !Mode.Aloft(mode) || Hauls) return null;
             return Game.Preview(player, Motion(mode, false, _leap), _rest, _preview) ? _preview : null;
         }
 
         private GorgeInput Motion(string mode, bool busy, bool leap)
         {
             var move = busy ? Vector2.zero : Vector2.ClampMagnitude(_now.Move, 1f);
-            var way = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(move.x, 0f, move.y);
+            var way = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(move.x, 0f, mode == Mode.Climb && !leap ? 0f : move.y); // on a rope ahead means up, until one leaps
             return new GorgeInput
             {
                 mx = way.x, mz = way.z, run = _now.Run, jump = leap,
                 up = mode == Mode.Climb && Mathf.Abs(move.y) > .3f ? Mathf.Sign(move.y) : 0f,
-                yaw = Yaw, pitch = Pitch, raise = Lamp(busy)
+                yaw = Yaw, pitch = Pitch, raise = Lamp(busy), own = !busy && Holds && (_now.CloseLeft || _now.CloseRight)
             };
         }
 
@@ -286,12 +302,12 @@ namespace StorybookFarm.Gorge
             if (Look.Stream != null && !Look.Stream.Ready(Game, Me.body.At)) _dark = Mathf.Max(_dark, 1f); // nobody sees a floor that is still on its way
             var press = GorgeToll.Press(Me.body); if (!_pressed && press > .35f) { _pressed = true; Hud.Say(GorgeText.Of(Me.body.y < Me.body.even ? "press.on" : "press.up"), 5f); } else if (_pressed && press < .02f) { _pressed = false; Hud.Say(GorgeText.Of("press.off"), 3f); }
             _dark = Mathf.MoveTowards(_dark, 0f, step * .55f); Hud.Shade(Mathf.Max(Mathf.Clamp01(_dark), Hud.Open ? .45f : 0f)); var b = Me.body; Hud.Breath(b.breath / GorgeWalk.FullBreath, b.mode == Mode.Climb || b.mode == Mode.Hang || GorgeHand.Held(b) != null || b.breath < GorgeWalk.MostBreath(b) - 25f);
-            string hint = null; if (Me.holding != null) hint = Key + "Άφησε το σκοινί"; else if (b.mode == Mode.Climb) hint = b.slipping ? "Γλιστράς" : b.breath < 25f ? "Η ανάσα σου τελειώνει" : null; else if (b.mode == Mode.Hang) hint = b.again ? null : b.breath < 25f ? "Η ανάσα σου τελειώνει" : "Μπροστά για να τραβηχτείς πάνω. Πίσω για να αφεθείς."; else if (Offer != null) { if (_offered != Offer) { _offered = Offer; _asks = Key + Say(Offer); } hint = _asks; } else if (b.mode == Mode.Air && Game.Ground.Cloth && !b.open && b.rise < 0f && !_touch.On) hint = "Space  Άνοιξε το πανί";
+            string hint = null; if (Me.holding != null) hint = Key + "Άφησε το σκοινί" + (_touch.On ? "" : "\n" + GorgeText.Of(GorgeKeys.PadUpdated ? "how.hold.pad" : "how.hold")); else if (b.mode == Mode.Climb) hint = Roped(b); else if (b.mode == Mode.Hang) hint = b.again ? null : b.breath < 25f ? "Η ανάσα σου τελειώνει" : "Μπροστά για να τραβηχτείς πάνω. Πίσω για να αφεθείς."; else if (Offer != null) { if (_offered != Offer) { _offered = Offer; _asks = Key + Say(Offer); } hint = _asks; } else if (b.mode == Mode.Air && Game.Ground.Cloth && !b.open && b.rise < 0f && !_touch.On) hint = "Space  Άνοιξε το πανί";
             var button = Me.holding != null || b.mode == Mode.Walk || b.mode == Mode.Air || b.mode == Mode.Hang || b.mode == Mode.Grip || b.mode == Mode.Ride;
             _touch.Offer = button ? hint : null;
             _touch.Fight = Foe(b);
             var boat = Game.Aboard(b);
-            _touch.Leap = GorgeGame.TugOf(b) != 0 ? GorgeText.Of("do.letGo") : boat != null ? GorgeText.Of(b.mode == Mode.Ride ? "do.leave" : "do.letGo") : b.mode == Mode.Hang ? "Πάνω" : b.mode == Mode.Crag ? GorgeText.Of("do.fling") : b.mode == Mode.Air && Game.Ground.Cloth ? b.open ? "Μάζεψέ το" : "Άνοιξέ το" : "Πήδα";
+            _touch.Leap = Holds ? GorgeText.Of("do.taut") : GorgeGame.TugOf(b) != 0 ? GorgeText.Of("do.letGo") : boat != null ? GorgeText.Of(b.mode == Mode.Ride ? "do.leave" : "do.letGo") : b.mode == Mode.Hang ? "Πάνω" : b.mode == Mode.Crag ? GorgeText.Of("do.fling") : b.mode == Mode.Air && Game.Ground.Cloth ? b.open ? "Μάζεψέ το" : "Άνοιξέ το" : "Πήδα";
             if (boat != null && b.mode == Mode.Ride && boat.dock >= 0 && !_touch.On && Offer?.Verb != "leave")
             {
                 var leave = "Space  " + GorgeText.Of("do.leave");
@@ -303,6 +319,13 @@ namespace StorybookFarm.Gorge
             else Hud.Hint(_touch.On && button ? null : hint);
         }
 
+        private float _roped; private string _rope;
+        private string Roped(Body b)
+        {
+            if (_rope != b.on) { _rope = b.on; _roped = Time.unscaledTime; } if (b.slipping) return "Γλιστράς"; if (Hauls && Mathf.Max(b.gr > 0 ? b.tr : 0f, b.gl > 0 ? b.tl : 0f) > .7f) return GorgeText.Of("how.climb.tired"); if (b.breath < 25f) return "Η ανάσα σου τελειώνει"; if (Time.unscaledTime - _roped > 7f || Game.Place.Climb(b.on) is not { } c) return null;
+            var pad = GorgeKeys.PadUpdated && !_touch.On; return GorgeText.Of(Hauls ? pad ? "how.climb.hands.pad" : "how.climb.hands" : (c.Kind == "rope" ? "how.climb.rope" : "how.climb.ladder") + (_touch.On ? ".thumbs" : pad ? ".pad" : ""));
+        }
+
         // What a rock asks of the hands: how at first, and later only what goes wrong.
         private float _clung; private string _rock;
         private string Climbs(Body b)
@@ -312,7 +335,7 @@ namespace StorybookFarm.Gorge
         }
 
         private bool _padded; private string _how; private (string, bool, bool) _howOf;
-        private string How(Grip g) { if (g.Kind == Grip.Oar || g.Kind == Grip.Line) return GorgeText.Of("how." + g.Kind + (_touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : "")); if (_now.Stick) _padded = true; else if (_now.Look.sqrMagnitude > 0f && !GorgeKeys.PadUpdated) _padded = false; var pad = _padded && !_touch.On; var of = (g.Id, _touch.On, pad); if (of != _howOf) { _howOf = of; _how = GorgeText.Of("how." + g.Kind) + GorgeText.Of(_touch.On ? "with.thumb" : pad ? "with.stick" : "with.mouse") + "." + (g.Twin != null ? " " + GorgeText.Of("how.twin").Trim() : ""); } return _how; }
+        private string How(Grip g) { if (g.Kind == Grip.Rope && g.On != null) return GorgeText.Of("how.weight" + (_touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : _now.GripDevice == GripDevice.Legacy ? ".keys" : "")); if (g.Kind == Grip.Oar || g.Kind == Grip.Line) return GorgeText.Of("how." + g.Kind + (_touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : "")); if (_now.Stick) _padded = true; else if (_now.Look.sqrMagnitude > 0f && !GorgeKeys.PadUpdated) _padded = false; var pad = _padded && !_touch.On; var of = (g.Id, _touch.On, pad); if (of != _howOf) { _howOf = of; _how = GorgeText.Of("how." + g.Kind) + GorgeText.Of(_touch.On ? "with.thumb" : pad ? "with.stick" : "with.mouse") + "." + (g.Twin != null ? " " + GorgeText.Of("how.twin").Trim() : ""); } return _how; }
 
         private bool Foe(Body b) { if (!_touch.On) return false; foreach (var f in Game.State.foes) if (f.act != "gone" && f.act != "leave" && (!f.ghost || f.of == Link.Me) && (f.at - b.At).Length < 9f) return true; return false; }
 

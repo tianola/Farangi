@@ -64,6 +64,7 @@ namespace StorybookFarm.Gorge
         private void Rest() { _ring.anchoredPosition = new Vector2(230f, 230f); _thumb.anchoredPosition = Vector2.zero; }
 
         /// <summary>Reads the glass and adds to what the keys said.</summary>
+        internal bool Holds;
         public void Read(ref GorgeHands hands, float sensitivity, Body body)
         {
             var glass = Touchscreen.current; var touched = glass != null && glass.primaryTouch.press.isPressed; if (!On && touched) Show(true); else if (On && !touched && !Application.isMobilePlatform && !GorgeClient.Has("-gorgeTouch") && (hands.Move.sqrMagnitude > .1f || hands.Use || hands.Menu)) Show(false); if (!On || glass == null) return;
@@ -73,7 +74,7 @@ namespace StorybookFarm.Gorge
             var busy = _hud.Open || _hud.Reading; _all.gameObject.SetActive(!busy); foreach (var k in _knobs) k.Pressed = false; _turn = Vector2.zero;
             if (busy) { Let(); if (_hud.Reading && glass.primaryTouch.press.wasPressedThisFrame) hands.Use = true; return; } // a note is folded by touching it anywhere
             _pixel = Mathf.Max(.01f, _all.lossyScale.x); foreach (var t in glass.touches) Finger(t.ReadValue(), body);
-            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed; hands.Whistle |= _call.Pressed; hands.Strike |= _hit.Pressed; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
+            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed && !Holds; hands.CloseRight |= Holds && _leap.Down; hands.Whistle |= _call.Pressed; hands.Strike |= _hit.Pressed; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
             if (on != null && (_leftHand.Id != 0 || _rightHand.Id != 0 || touched || hands.GripDevice == GripDevice.Touch))
             {
                 hands.GripDevice = GripDevice.Touch;

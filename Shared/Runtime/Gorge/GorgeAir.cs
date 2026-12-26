@@ -65,7 +65,7 @@ namespace StorybookFarm.Gorge
             if (hard) { b.breath = MathF.Max(0f, b.breath - (fell - Hard) * (runs ? 4f : 8f)); if (!runs) b.dazed = MathF.Max(b.dazed, Stunned); }
             float x = runs ? b.vx * .8f : 0f, z = runs ? b.vz * .8f : 0f; b.slid = 0f; Rest(b); b.vx = x; b.vz = z; if (again) Rise(b, input, load); return won;
         }
-        public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = b.again = b.skids = false; b.rise = b.vx = b.vz = b.lreach = 0f; }
+        public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = b.again = b.skids = false; b.rise = b.vx = b.vz = b.lreach = 0f; b.gr = b.gl = b.seek = 0; b.rope = Array.Empty<float>(); }
 
         private static void Off(GorgeGround ground, Body b, Block s, float seconds)
         {
@@ -78,7 +78,7 @@ namespace StorybookFarm.Gorge
         public static bool Catch(GorgeGround ground, Body b, Climb c)
         {
             if (b.mode != Mode.Air || !ground.There(c.Shift, c.Variant) || b.y < c.Foot.y || b.y > c.Head.y) return false; var along = b.y - c.Foot.y; var at = P3.Between(c.Foot, c.Head, along / c.Tall); if (P3.Flat(at, b.At) > GorgeWalk.Reach) return false;
-            Rest(b); b.mode = Mode.Climb; b.on = c.Id; b.along = Math.Clamp(along, .02f, c.Tall - .02f); b.slipping = false; b.slid = 0f; b.At = P3.Between(c.Foot, c.Head, b.along / c.Tall); return true;
+            Rest(b); GorgeHaul.Take(b); b.mode = Mode.Climb; b.on = c.Id; b.along = Math.Clamp(along, .02f, c.Tall - .02f); b.slipping = false; b.slid = 0f; b.At = P3.Between(c.Foot, c.Head, b.along / c.Tall); return true;
         }
     }
 }

@@ -89,6 +89,7 @@ namespace StorybookFarm.Gorge
         public override void Happened(GorgeEvent e)
         {
             if (e.kind == "land" || e.kind == "touch" || e.kind == "ledge") { Drop(e); return; }
+            if (e.kind == "haul" || e.kind == "slip") { var rope = e.kind == "slip" || e.key == "rope"; var grabs = rope ? GorgeSounds.Any(e.kind == "slip" ? "Hands/rope_slip" : "Hands/rope_grab") : GorgeSounds.Foot("plank", "land", false); if (grabs != null) Play(grabs, new Vector3(e.at.x, e.at.y, e.at.z), e.kind == "slip" ? .7f : rope ? .22f : .2f, e.who != _client.Link.Me); return; }
             if (e.kind == "grasp" || e.kind == "crumble")
             {
                 var falls = e.kind == "crumble"; var hand = GorgeSounds.Foot(falls || e.key == Hold.Loose ? "scree" : e.key == Hold.Wet ? "wetstone" : "stone", falls ? "skid" : "land", false); if (hand != null) Play(hand, new Vector3(e.at.x, e.at.y, e.at.z), falls ? .8f : e.key == Hold.Loose ? .5f : .28f, e.who != _client.Link.Me); return;
@@ -123,6 +124,7 @@ namespace StorybookFarm.Gorge
                 case "hull": return "Hands/hull";
                 case "bail": return "Hands/bucket_splash";
                 case "moor": case "castOff": return "Hands/rope_grab";
+                case "thrown": return "Things/cable_brake";
                 default: return null;
             }
         }
@@ -132,6 +134,8 @@ namespace StorybookFarm.Gorge
             switch (verb)
             {
                 case "sow": return "Things/sow";
+                case "bag": return "Hands/rope_grab";
+                case "unbag": return "Hands/rope_slip";
                 case "water": case "fill": return "Things/pour";
                 case "pick": return "Things/pick";
                 case "cook": case GorgeGame.Cut: return "Things/cut";

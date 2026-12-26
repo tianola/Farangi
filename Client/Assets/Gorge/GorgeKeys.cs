@@ -22,11 +22,11 @@ namespace StorybookFarm.Gorge
 
         internal void Reset() { _on = null; _gripDevice = GripDevice.Legacy; }
 
-        internal GorgeHands Read(GorgeTouch touch, float sensitivity, bool panelOpen, Body body)
+        internal GorgeHands Read(GorgeTouch touch, float sensitivity, bool panelOpen, Body body, bool holds = false)
         {
-            var on = GorgeHand.Held(body);
+            var on = GorgeHand.Held(body) ?? (body.mode == Mode.Climb ? body.on : null);
             if (on != _on) { _on = on; _gripDevice = GripDevice.Legacy; }
-            var gripping = on != null;
+            var gripping = on != null || holds; // holds: the rope of somebody who climbs
             var hands = new GorgeHands();
             var keys = Keyboard.current;
             var mouse = Mouse.current;
@@ -69,13 +69,14 @@ namespace StorybookFarm.Gorge
                 hands.Whistle |= !gripping && hands.Back;
                 hands.Strike |= !gripping && pad.rightShoulder.wasPressedThisFrame;
             }
-            if (gripping && !panelOpen) ReadGrip(ref hands, keys, mouse, pad, sensitivity, body.mode == Mode.Crag);
+            if (holds && !panelOpen) { hands.CloseLeft = mouse != null && mouse.leftButton.isPressed || pad != null && pad.leftTrigger.isPressed; hands.CloseRight = mouse != null && mouse.rightButton.isPressed || pad != null && pad.rightTrigger.isPressed; }
+            if (on != null && !panelOpen) ReadGrip(ref hands, keys, mouse, pad, sensitivity, body.mode == Mode.Crag || body.mode == Mode.Climb);
             touch.Read(ref hands, sensitivity, body);
-            if (gripping && !panelOpen) _gripDevice = hands.GripDevice;
+            if (on != null && !panelOpen) _gripDevice = hands.GripDevice;
             return hands;
         }
 
-        private void ReadGrip(ref GorgeHands hands, Keyboard keys, Mouse mouse, Gamepad pad, float sensitivity, bool rock)
+        private void ReadGrip(ref GorgeHands hands, Keyboard keys, Mouse mouse, Gamepad pad, float sensitivity, bool rock) // on a rope too
         {
             if (rock) _gripDevice = GripDevice.Legacy; // on a rock a direction is enough, and a hand is only led while a button holds the other one
             else if (keys != null && (keys.aKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame))
