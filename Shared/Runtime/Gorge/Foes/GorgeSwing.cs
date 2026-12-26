@@ -11,7 +11,7 @@ namespace StorybookFarm.Gorge
     }
 
     /// <summary>Which way a blow goes, as the one who strikes sees it.</summary>
-    public static class Cut { public const string Left = "left", Right = "right", Over = "over", Thrust = "thrust", Under = "under"; }
+    public static class Swung { public const string Left = "left", Right = "right", Over = "over", Thrust = "thrust", Under = "under"; }
 
     public struct GorgeBlow
     {
@@ -50,7 +50,15 @@ namespace StorybookFarm.Gorge
             px = hx; py = hy; return hit;
         }
 
+        /// <summary>As few letters as it takes, for the line to a friend.</summary>
+        public string Text() { var c = System.Globalization.CultureInfo.InvariantCulture; return string.Join(" ", x.ToString("0.###", c), y.ToString("0.###", c), vx.ToString("0.##", c), vy.ToString("0.##", c), ox.ToString("0.###", c), oy.ToString("0.###", c), px.ToString("0.###", c), py.ToString("0.###", c), spent ? "1" : "0"); }
+        public static bool Read(string text, out GorgeSwing s)
+        {
+            s = default; if (string.IsNullOrEmpty(text) || text.Length > 90) return false; var t = text.Split(' '); if (t.Length != 9) return false; var v = new float[9]; for (var i = 0; i < 9; i++) if (!float.TryParse(t[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v[i]) || !(MathF.Abs(v[i]) < 200f)) return false;
+            s = new GorgeSwing { x = v[0], y = v[1], vx = v[2], vy = v[3], ox = v[4], oy = v[5], px = v[6], py = v[7], spent = v[8] > .5f }; return true;
+        }
+
         // Up from low down lifts, up from the middle pushes away.
-        private static string Name(float dx, float dy, float from) => MathF.Abs(dx) > MathF.Abs(dy) ? dx < 0f ? Cut.Left : Cut.Right : dy < 0f ? Cut.Over : from < Low ? Cut.Under : Cut.Thrust;
+        private static string Name(float dx, float dy, float from) => MathF.Abs(dx) > MathF.Abs(dy) ? dx < 0f ? Swung.Left : Swung.Right : dy < 0f ? Swung.Over : from < Low ? Swung.Under : Swung.Thrust;
     }
 }

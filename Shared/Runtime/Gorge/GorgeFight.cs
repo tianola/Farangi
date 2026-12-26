@@ -10,7 +10,7 @@ namespace StorybookFarm.Gorge
     [Serializable]
     public sealed class FoeState
     {
-        public int id; public string kind, act = "come", of, has, level, part; public float pull, speed; // level: where it lives and stays. part: which colour, sound or letter it has. pull, speed: how far that has come out while somebody pulls, in metres. of: who it is after, or whose face it wears, or who alone can see it. has: the number of the sense it runs with
+        public int id; public string kind, act = "come", of, has, level, part; public float pull, speed, lean; // lean: how far off its balance blows have brought it, at 1 it opens. level: where it lives and stays. part: which colour, sound or letter it has. pull, speed: how far that has come out while somebody pulls, in metres. of: who it is after, or whose face it wears, or who alone can see it. has: the number of the sense it runs with
         public P3 at, to; public float yaw, time, took; public int life, step; public bool ghost, dim; // ghost: only in one head. dim: only somebody with moon in their eyes sees more than a shimmer
         [NonSerialized] public float alone, sure; [NonSerialized] internal GorgeGame.FoeWay way; [NonSerialized] public P3 heard; [NonSerialized] public string eyes, aim; [NonSerialized] public double asked, went; [NonSerialized] public bool busy; [NonSerialized] public P3 home; // busy, home: it has work of its own, and where. alone: seconds without anybody in its level. way: how it gets around things. sure: how much it has noticed, heard and eyes: where and whom. aim, asked, went: whose turn it wants, when it asked and when it last had one
         public FoeState Copy() { var f = (FoeState)MemberwiseClone(); f.way = null; return f; }
@@ -36,33 +36,37 @@ namespace StorybookFarm.Gorge
         public bool OnBeat(PlayerState p, double at) { var pulse = PulseOf(p); var on = MathF.Abs(pulse.Off(at)) < pulse.Window(Tuned); return p.high == Backwards ? !on : on; }
 
         // What a body does besides walking. A guest foresees it with the same lines.
-        private static bool Manners(Body b, ref GorgeInput input)
+        private static bool Manners(Body b, ref GorgeInput input, out GorgeBlow blow)
         {
-            b.swing = MathF.Max(0f, b.swing - Tick); if (b.dazed > 0f) { b.dazed = MathF.Max(0f, b.dazed - Tick); input.mx = input.mz = 0f; input.jump = input.strike = false; } b.raised = input.raise && b.mode == Mode.Walk;
-            if (b.pose != 0 && (b.mode != Mode.Walk || input.jump || input.strike || MathF.Abs(input.mx) + MathF.Abs(input.mz) > .05f)) b.pose = 0;
+            blow = new GorgeBlow { Push = 1f };
+            b.swing = MathF.Max(0f, b.swing - Tick); if (b.dazed > 0f) { b.dazed = MathF.Max(0f, b.dazed - Tick); input.mx = input.mz = 0f; input.jump = input.strike = input.holds = false; } b.raised = input.raise && b.mode == Mode.Walk;
+            if (b.pose != 0 && (b.mode != Mode.Walk || input.jump || input.strike || input.holds || MathF.Abs(input.mx) + MathF.Abs(input.mz) > .05f)) b.pose = 0;
+            var had = b.holds; b.holds = input.holds && (b.mode == Mode.Walk || b.mode == Mode.Air);
+            if (b.holds) { if (!had) { b.arm.Rest(input.hx, input.hy); return false; } if (!b.arm.Step(GorgeTool.Hoe, input.hx, input.hy, Tick, out var landed) || b.swing > 0f) return false; blow = landed; b.swing = SwingTime; return true; }
             if (!input.strike || b.swing > 0f || b.mode != Mode.Walk && b.mode != Mode.Air) return false; b.swing = SwingTime; return true;
         }
 
         private static float Way(P3 from, P3 to) => MathF.Atan2(to.x - from.x, to.z - from.z) * 180f / MathF.PI;
         private static float Turn(float a, float b) { var d = a - b; return MathF.Abs(d - 360f * MathF.Round(d / 360f)); }
 
-        private void Strike(PlayerState p, GorgeInput input)
+        private void Strike(PlayerState p, GorgeInput input, GorgeBlow blow)
         {
-            var b = p.body; var pressed = Pressed(input); var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p)) tired = true; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
+            var b = p.body; var pressed = Pressed(input) - blow.Ago; var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p)) tired = true; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; if (f.ghost && f.of != p.key || f.act == "gone") continue; var reach = StrikeFar + (strong ? .5f : 0f) + (State.Has("giant") ? .4f : 0f) + (f.kind == Giant ? 1.6f : 0f); var at = f.kind == Giant && f.act == "stuck" ? f.to : f.at;
-                if (P3.Flat(at, b.At) > reach || MathF.Abs(at.y - b.y) > 1.8f || P3.Flat(at, b.At) > .7f && Turn(Way(b.At, at), input.yaw) > StrikeWide) continue; hit = true; loud = MathF.Max(loud, (KindOf(f.kind)?.Loud ?? .5f) * (strong ? 1f : .7f)); Harm(f, p, strong ? 2 + Math.Min(8, b.flow) / 4 + (State.Has("giant") ? 1 : 0) : 1, strong);
+                if (P3.Flat(at, b.At) > reach || MathF.Abs(at.y - b.y) > 1.8f || P3.Flat(at, b.At) > .7f && Turn(Way(b.At, at), input.yaw) > StrikeWide) continue; hit = true; loud = MathF.Max(loud, (KindOf(f.kind)?.Loud ?? .5f) * (strong ? 1f : .7f)); Harm(f, p, strong ? 2 + Math.Min(8, b.flow) / 4 + (State.Has("giant") ? 1 : 0) : 1, strong, blow, input.yaw);
             }
+            Recoils(p, blow, hit);
             if (strong && hit) { b.flow++; b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 7f); } else if (!on) b.flow = 0; Tell(hit ? strong ? "strong" : "weak" : strong ? "beat" : "swing", p, b.At); Sounds(b.At, loud, p);
         }
 
-        private void Harm(FoeState f, PlayerState by, int much, bool strong)
+        private void Harm(FoeState f, PlayerState by, int much, bool strong, GorgeBlow blow, float yaw)
         {
             if (f.ghost) { f.act = "gone"; Tell("ghost", by, f.at); return; } if (KindOf(f.kind) is { } kind && kind.Struck(this, f, by, much, strong)) return;
             if (f.kind == Giant) { if (f.act == "sleep") return; if (f.act != "stuck" && f.act != "dizzy") { Tell("clank", by, f.at); return; } f.life -= much; Tell("bent", by, f.to, f.act); if (f.life <= 0) Beaten(f, by); return; }
             if (f.kind == Twin && f.act == "dance") Do_(f, "come"); if (f.kind == Twin && !strong) { Shove(by, f.at, 0f); Tell("mirror", by, f.at); return; } // it knows every blow that is not on the beat, because it would have done the same
-            f.life -= f.act == "miss" ? much * 2 : much; var away = f.at - by.body.At; var l = MathF.Max(.1f, MathF.Sqrt(away.x * away.x + away.z * away.z)); Stride(f, away.x / l * .7f, away.z / l * .7f, false); if (f.life <= 0) { Beaten(f, by); return; } if (f.act == "tug") { if (strong) f.pull += .15f; } else if (f.act != "press" || strong) Do_(f, strong && f.has != null ? "open" : "hurt"); Tell("hurt", by, f.at, f.kind);
+            f.life -= f.act == "miss" ? much * 2 : much; var opens = Tips(f, blow, strong); if (Pushed(f, by, blow, yaw, strong && blow.Way != null && (opens || blow.Way == Swung.Thrust))) return; if (f.life <= 0) { Beaten(f, by); return; } if (strong && blow.Way == Swung.Under) Spills(f); if (f.act == "tug") { if (strong) f.pull += .15f; } else if (f.act != "press" || strong) { if (opens) f.lean = 0f; Do_(f, opens ? "open" : "hurt"); } Tell("hurt", by, f.at, f.kind);
         }
 
         private void Beaten(FoeState f, PlayerState by)
@@ -125,7 +129,7 @@ namespace StorybookFarm.Gorge
             foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing(); Covers(); Whistles(); Heal(); Think();
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
-                var f = State.foes[i]; f.level ??= LevelId(f.at); f.time += Tick; f.alone = Peopled(f.level) ? 0f : f.alone + Tick; var kind = KindOf(f.kind);
+                var f = State.foes[i]; f.level ??= LevelId(f.at); f.time += Tick; f.lean = MathF.Max(0f, f.lean - Steadies * Tick); f.alone = Peopled(f.level) ? 0f : f.alone + Tick; var kind = KindOf(f.kind);
                 if (kind == null || f.act == "gone" || f.act == "leave" && f.time > 5f || f.alone > Lonely) { if (f.act != "gone") Drop(f); foreach (var p in State.players) if (Pulls(p, f)) Unhand(p); State.foes.RemoveAt(i); continue; } if (f.alone > 0f) continue; if (f.act == "tug") Tussle(f); else kind.Step(this, f);
             }
             Rings(); Stir();

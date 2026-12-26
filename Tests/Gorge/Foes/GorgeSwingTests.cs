@@ -15,7 +15,7 @@ public class GorgeSwingTests
         var s = new GorgeSwing(); s.Rest(x0, y0); var hits = new List<(GorgeBlow, float)>(); for (var t = tick; t < seconds + .6f; t += tick) { var k = Math.Min(1f, t / seconds); if (s.Step(tool, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, tick, out var b)) hits.Add((b, t - b.Ago)); } return hits;
     }
 
-    [Theory, InlineData(-.9f, 0f, .9f, 0f, Cut.Right), InlineData(.9f, .1f, -.9f, -.1f, Cut.Left), InlineData(0f, .9f, 0f, -.9f, Cut.Over), InlineData(0f, -.9f, 0f, .9f, Cut.Under), InlineData(0f, 0f, 0f, 1f, Cut.Thrust), InlineData(.7f, .7f, -.7f, -.6f, Cut.Left)]
+    [Theory, InlineData(-.9f, 0f, .9f, 0f, Swung.Right), InlineData(.9f, .1f, -.9f, -.1f, Swung.Left), InlineData(0f, .9f, 0f, -.9f, Swung.Over), InlineData(0f, -.9f, 0f, .9f, Swung.Under), InlineData(0f, 0f, 0f, 1f, Swung.Thrust), InlineData(.7f, .7f, -.7f, -.6f, Swung.Left)]
     public void Every_way_the_hand_goes_is_one_blow_of_that_way(float x0, float y0, float x1, float y1, string way)
     {
         foreach (var tool in new[] { GorgeTool.Hoe, GorgeTool.Hook, GorgeTool.Hands }) { var hits = Swing(tool, x0, y0, x1, y1, .16f); var one = Assert.Single(hits); Assert.Equal(way, one.blow.Way); Assert.InRange(one.at, .02f, .4f); _out.WriteLine($"{tool.Id} {way}: {one.at:0.000} s, push {one.blow.Push:0.00}"); }
@@ -43,7 +43,7 @@ public class GorgeSwingTests
     [Fact]
     public void Back_and_forth_is_a_blow_each_way_and_any_hand_stays_finite()
     {
-        var s = new GorgeSwing(); s.Rest(-.9f, 0f); var ways = new List<string>(); for (var t = 0; t < 120; t++) if (s.Step(GorgeTool.Hoe, t / 12 % 2 == 0 ? .9f : -.9f, 0f, GorgeGame.Tick, out var b)) ways.Add(b.Way); Assert.Equal(10, ways.Count); for (var i = 0; i < ways.Count; i++) Assert.Equal(i % 2 == 0 ? Cut.Right : Cut.Left, ways[i]);
+        var s = new GorgeSwing(); s.Rest(-.9f, 0f); var ways = new List<string>(); for (var t = 0; t < 120; t++) if (s.Step(GorgeTool.Hoe, t / 12 % 2 == 0 ? .9f : -.9f, 0f, GorgeGame.Tick, out var b)) ways.Add(b.Way); Assert.Equal(10, ways.Count); for (var i = 0; i < ways.Count; i++) Assert.Equal(i % 2 == 0 ? Swung.Right : Swung.Left, ways[i]);
         var rng = new Random(9); s.Rest(0f, 0f); foreach (var bad in new[] { float.NaN, float.PositiveInfinity, 1e30f, -5f }) s.Step(GorgeTool.Hook, bad, bad, GorgeGame.Tick, out _); for (var t = 0; t < 5000; t++) { s.Step(GorgeTool.Hands, (float)rng.NextDouble() * 4f - 2f, (float)rng.NextDouble() * 4f - 2f, GorgeGame.Tick, out _); Assert.True(MathF.Abs(s.x) < 2.5f && MathF.Abs(s.y) < 2.5f && float.IsFinite(s.vx + s.vy)); }
     }
 }
