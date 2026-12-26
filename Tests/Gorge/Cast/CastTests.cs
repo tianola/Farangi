@@ -159,4 +159,23 @@ public class CastTests
         json[^1] = ']';
         File.WriteAllText(path, json.ToString());
     }
+
+    [Fact]
+    public void TheThreadDragsItsChestForward()
+    {
+        var fig = Gatherer(); var chest = fig.Rig["chest"];
+        float Chest(float drawn) { var pose = new CastPose(fig.Rig); CastGatherer.Pose(pose, CastGatherer.Tugged(drawn, 0f, 0f), 0f, 0f, .5f, 0f); return pose.At[chest].Z; }
+        Assert.True(Chest(1f) > Chest(0f) + .1f, $"{Chest(0f)} {Chest(1f)}");
+    }
+
+    [Fact]
+    public void WhenTheThingIsOutItFoldsOverAnEmptyChest()
+    {
+        var fig = Gatherer(); var heart = fig.Rig["heart"];
+        CastPose At(float time) { var pose = new CastPose(fig.Rig); CastGatherer.Pose(pose, CastGatherer.Lost(time), 0f, 0f, .5f, 0f); return pose; }
+        var flung = At(0f); var folded = At(1.2f);
+        Assert.True(folded.Size[heart] < flung.Size[heart] - .1f);
+        Assert.True(folded.At[fig.Rig["head"]].Y < flung.At[fig.Rig["head"]].Y - .2f);
+        var (low, _) = Outline(fig, folded); Assert.True(low.Y > -.08f, $"under the ground at {low.Y}");
+    }
 }
