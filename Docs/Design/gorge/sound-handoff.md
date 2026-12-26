@@ -23,12 +23,13 @@ The Rust/C# `GorgeMusic` makes the same eight layers from nothing. The VST stems
 
 - `RimSound.Add` takes `Resources/GorgeSound/Rim/<name>` when it exists. `RimSound.Foot` lets the gorge replace the footstep.
 - `Gorge/Sound/GorgeAudio.cs` joins `GorgeLook` as a `GorgeLevelView` without a scene: air and music per level with cross-fade, the eight freetekno layers on the farm clock (`GorgeGame.Now`, mix from `GorgeMusic.Levels` and `MixNow`), footsteps by level, and sounds for deeds and events.
-- `Gorge/Sound/Editor/GorgeSoundImport.cs` (own editor asmdef): Vorbis, beds streaming, hall layers packed in memory.
+- `Gorge/Sound/Editor/GorgeSoundImport.cs` (own editor asmdef): Vorbis, beds streaming, hall layers unpacked (`DecompressOnLoad`) so that the Rust desk can read their samples.
 
 Left after the check:
 1. Commit the `.meta` files Unity makes under `Client/Assets/Gorge/Sound`, run `Tools/Check-Client.ps1`, merge `farangi/main`, push to it.
 2. Footsteps still follow `RimSound.Step` (render-counted). The controls piece is to call `GorgeSounds.Foot` from its `foot` event and drop that call (`controls-handoff.md`), with real materials.
 3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), oars and other hand loops, menu press and tick.
+5. When the Rust desk (`Gorge/Desk/HallDesk.cs`, branch `claude/project-thread-wlut10`) works in Unity, remove `Hall(...)` and `_stems` from `GorgeAudio` (keep the `1f - hall` on the other beds), or the hall plays twice.
 4. Volumes are guesses that nobody has heard yet.
 
 ## How the tool runs

@@ -14,7 +14,7 @@ namespace StorybookFarm.Gorge
         private static readonly string[] Ground = { "dirt", "stone", "stone", "moss", "plank", "sand", "stone" };
         private const float Fade = .5f, StemVolume = .5f, Drift = .25f;
 
-        private GorgeClient _client; private Vector3 _at; private int _place;
+        private GorgeClient _client; private Vector3 _at; private int _place; private double _was; private float _still;
         private readonly AudioSource[] _air = new AudioSource[7], _music = new AudioSource[7], _stems = new AudioSource[GorgeMusic.Count];
         private readonly AudioSource[] _pool = new AudioSource[12]; private int _next;
         private readonly float[] _mix = new float[GorgeMusic.Count];
@@ -61,6 +61,10 @@ namespace StorybookFarm.Gorge
         {
             if (near <= 0f) { foreach (var s in _stems) if (s != null && s.isPlaying) s.Stop(); return; }
             if (_stems[0] == null) for (var i = 0; i < _stems.Length; i++) { _stems[i] = Source(0f); _stems[i].loop = true; _stems[i].volume = 0f; _stems[i].clip = GorgeSounds.Stem(i) ?? Made(i); }
+
+            // In a pause the clock stands still, and so does the machine.
+            _still = Game.Now == _was ? _still + step : 0f; _was = Game.Now;
+            if (_still > .3f) { foreach (var s in _stems) if (s.isPlaying) s.Pause(); return; }
 
             var length = GorgeMusic.Bars * (double)GorgeMusic.BarTime; var due = Game.Now % length;
             var off = _stems[0].isPlaying ? Math.Abs(_stems[0].timeSamples / (double)_stems[0].clip.frequency - due) : length;
