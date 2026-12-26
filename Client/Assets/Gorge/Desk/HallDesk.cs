@@ -18,7 +18,7 @@ namespace StorybookFarm.Gorge
         public float Tone, Delay;
         /// <summary>Metres from the ears to the two walls of speakers. Only their difference is heard.</summary>
         public float Left, Right;
-        public DeskVoice Voice { get; private set; } public bool Open => _desk != null; public bool Rust => _desk != null && _desk.Native;
+        public DeskVoice Voice { get; private set; } public bool Open => _desk != null; public bool Rust => _desk != null && _desk.Native; public int Recordings { get; private set; }
 
         private readonly float[] _mix = new float[GorgeMusic.Count]; private GorgeClient _client; private SoundDesk _desk; private Task<SoundDesk> _making; private double _was = -1; private float _still; private int _rate; private bool _changed;
 
@@ -53,14 +53,14 @@ namespace StorybookFarm.Gorge
         {
             if (_making == null)
             {
-                _rate = AudioSettings.outputSampleRate; var rate = _rate; var recorded = new float[SoundDesk.Loops][]; for (var i = 0; i < recorded.Length; i++) recorded[i] = Recorded(i);
+                _rate = AudioSettings.outputSampleRate; var rate = _rate; var recorded = new float[SoundDesk.Loops][]; for (var i = 0; i < recorded.Length; i++) recorded[i] = Recorded(i); Recordings = Array.FindAll(recorded, r => r != null).Length;
                 _making = Task.Run(() =>
                 {
                     var desk = new SoundDesk(rate); try { for (var i = 0; i < SoundDesk.Loops; i++) if (!desk.Load(i, recorded[i] ?? NativeMusic.Make(i))) throw new InvalidOperationException("the desk refused layer " + i); return desk; } catch { desk.Dispose(); throw; }
                 });
             }
             if (!_making.IsCompleted) return; var made = _making; if (made.IsFaulted) { if (!_told) { _told = true; Debug.LogError("[Gorge] the hall stays silent: " + made.Exception.GetBaseException().Message); } return; }
-            _making = null; _desk = made.Result; Voice.Seek((long)(Game.Now * _rate)); Voice.Play(_desk, _rate); Debug.Log($"[Gorge] the desk of the hall is on, in {(_desk.Native ? "Rust" : "C#, because the library is " + NativeCore.Why)}, {_rate} frames a second");
+            _making = null; _desk = made.Result; Voice.Seek((long)(Game.Now * _rate)); Voice.Play(_desk, _rate); Debug.Log($"[Gorge] the desk of the hall is on, in {(_desk.Native ? "Rust" : "C#, because the library is " + NativeCore.Why)}, {_rate} frames a second, {Recordings} of {SoundDesk.Loops} layers recorded");
         }
         private bool _told;
 
@@ -68,7 +68,7 @@ namespace StorybookFarm.Gorge
         {
             var clip = Resources.Load<AudioClip>("GorgeSound/Levels/rave/" + layer + "_" + Names[layer]); if (clip == null) return null;
             if (clip.loadType != AudioClipLoadType.DecompressOnLoad || clip.channels != 1 || clip.samples != GorgeMusic.Length || clip.frequency != GorgeMusic.Rate) { Debug.Log($"[Gorge] layer {layer} cannot be read ({clip.loadType}, {clip.samples} samples), so it is worked out"); return null; }
-            var data = new float[clip.samples]; return clip.GetData(data, 0) ? data : null;
+            var data = new float[clip.samples]; var read = clip.GetData(data, 0); Resources.UnloadAsset(clip); return read ? data : null; // the desk keeps its own copy
         }
 
         // The sound thread may still be inside the desk; the desk waits for it before it goes.

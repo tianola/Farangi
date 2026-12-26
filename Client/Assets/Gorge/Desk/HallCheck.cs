@@ -1,4 +1,5 @@
 using System.Collections;
+using StorybookFarm.Native;
 using UnityEngine;
 
 namespace StorybookFarm.Gorge
@@ -25,6 +26,9 @@ namespace StorybookFarm.Gorge
             var c = hall.Voice.Counted(); Check(c.Blocks > 0 && c.Loudest > .5f && c.Loudest <= 1f, $"it is heard: {c.Blocks} pieces of {c.Frames} frames, the loudest {c.Loudest:0.00}");
             Check(c.Late == 0, $"none came late: {c.Late} late, mean {c.Mean:0.000} ms, worst {c.Worst:0.000} ms of {c.Limit:0.0}, longest wait between two {c.Wait:0.0} ms");
             Check(off < .3f, $"it stays with the clock of the farm, at most {off:0.000} s away"); Debug.Log($"[Gorge] {pictures / long_:0} pictures a second, the slowest {slow * 1000f:0} ms");
+            Check(hall.Recordings == SoundDesk.Loops, $"our own recordings play: {hall.Recordings} of {SoundDesk.Loops}");
+            var others = 0; foreach (var s in FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude)) if (s.isPlaying && s.gameObject != hall.gameObject && s.clip != null && s.volume > 0f && s.spatialBlend < .5f) { if (s.clip.name.StartsWith("layer ") || s.clip.name.Length > 2 && char.IsDigit(s.clip.name[0]) && s.clip.name[1] == '_') others++; Debug.Log($"[Gorge] also heard everywhere: {s.clip.name} at {s.volume:0.00}"); }
+            Check(others == 0, "the layers are heard once");
             Check(c.Jumps <= 1, $"the music ran through without a jump: {c.Jumps} with the one at its start");
             client.Pause(); yield return new WaitForSecondsRealtime(3f); var held = hall.Voice.Counted(); Check(client.Paused && held.Jumps == c.Jumps, $"a pause of 3 s does not make it jump: {held.Jumps - c.Jumps} jumps, {held.Blocks - c.Blocks} pieces asked for meanwhile");
             client.Hud.Close(); yield return new WaitForSecondsRealtime(1f); var again = hall.Voice.Counted(); Check(!client.Paused && again.Jumps - held.Jumps <= 1, $"and it goes on after it, with {again.Jumps - held.Jumps} jumps");
