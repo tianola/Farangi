@@ -31,8 +31,11 @@ namespace StorybookFarm.Gorge
             if (b.mode == Mode.Grip) { if (verb == "letGo") { LetGo(p); return GorgeReply.Yes(); } return GorgeReply.No("no.hands"); }
             if (b.mode == Mode.Ride)
             {
-                if (verb == "leave" && RideOf(b.on)?.manual == true)
-                    return (a.target == null || a.target == b.on) && StepOff(p) ? GorgeReply.Yes() : GorgeReply.No("no.boatDock");
+                if (RideOf(b.on) is { } ride)
+                {
+                    if (verb == "leave") return StepOff(p) ? GorgeReply.Yes() : GorgeReply.No("no.boatDock");
+                    if (verb == "castOff" || verb == "moor" || verb == "bail") return Boat(p, ride, verb);
+                }
                 if (verb == "letGo" || verb == "stepOff") return StepOff(p) ? GorgeReply.Yes() : GorgeReply.No("no.riding");
                 if (verb == "grip") return Board(p, a.target);
                 if (verb != "eat" && verb != "drink") return GorgeReply.No("no.riding");
@@ -54,8 +57,7 @@ namespace StorybookFarm.Gorge
                 case "climb": return Climb(p, a.target);
                 case "holdRope": return HoldRope(p, a.target);
                 case "ride": return Ride(p, a);
-                case "board": return BoardAtDock(p, a.target);
-                case "callBoat": return Ride(p, a, callOnly: true);
+                case "board": return Place.Car(a.target) is { } boat && RideOf(boat.Id) != null ? BoardBoat(p, boat) : GorgeReply.No("no.what");
                 case "pass": return Pass(p, a.target);
                 case "takeParcel": case "deliver": return Parcel(p, a, verb);
                 case "read": return Read(p, a.target);
@@ -189,37 +191,13 @@ namespace StorybookFarm.Gorge
             return stop;
         }
 
-        private GorgeReply BoardAtDock(PlayerState p, string target)
+        private GorgeReply Ride(PlayerState p, GorgeAct a)
         {
-            var car = Place.Car(target);
-            if (car == null || RideOf(car.Id) == null) return GorgeReply.No("no.what");
-            if (!Open(car.Id)) return GorgeReply.No(Shut(car.Id));
-            var stop = StopNear(p, car);
-            if (stop < 0) return GorgeReply.No("no.far");
-            return BoardBoat(p, car, stop) ? GorgeReply.Yes("yes.aboard") : GorgeReply.No("no.boatAway");
-        }
-
-        private bool BoatOccupied(string car) => Here.Any(o =>
-            o.body.mode == Mode.Ride && o.body.on == car || o.body.mode == Mode.Grip && Place.Grip(o.body.on)?.On == car);
-
-        private GorgeReply Ride(PlayerState p, GorgeAct a, bool callOnly = false)
-        {
-            var car = Place.Car(a.target);
-            if (car == null) return GorgeReply.No("no.what");
-            var boat = RideOf(car.Id);
-            if (callOnly && boat == null) return GorgeReply.No("no.what");
-            if (!Open(car.Id)) return GorgeReply.No(Shut(car.Id));
-            var stop = StopNear(p, car);
-            if (stop < 0) return GorgeReply.No("no.far");
-
+            var car = Place.Car(a.target); if (car == null) return GorgeReply.No("no.what"); if (RideOf(car.Id) != null) return BoardBoat(p, car); if (!Open(car.Id)) return GorgeReply.No(Shut(car.Id)); var stop = StopNear(p, car); if (stop < 0) return GorgeReply.No("no.far");
             var c = State.cars.First(x => x.id == car.Id);
-            if (boat != null && (c.at != c.to || BoatOccupied(car.Id) || boat.manual && boat.dock < 0))
-                return GorgeReply.No("no.boatAway");
-            if (callOnly && c.at == stop) return GorgeReply.No("no.boatHere");
-            if (boat != null) boat.manual = false;
             if (car.Grip != null) { if (c.at != stop) return GorgeReply.No("no.carAway"); Free(p.body); p.body.mode = Mode.Ride; p.body.on = car.Id; p.holding = null; return GorgeReply.Yes("yes.aboard"); }
             if (c.at != c.to) return GorgeReply.No("no.carBusy");
-            if (c.at != stop) { c.to = stop; return GorgeReply.Yes(boat != null ? "yes.boatComes" : "yes.carComes"); }
+            if (c.at != stop) { c.to = stop; return GorgeReply.Yes("yes.carComes"); }
             var to = stop + 1 < car.Stops.Length ? stop + 1 : 0; if (a.item != null && int.TryParse(a.item, out var wish) && wish >= 0 && wish < car.Stops.Length && wish != stop) to = wish;
             foreach (var o in Here) if (o == p || Near(o, car.Stops[stop], 1.1f) && o.body.mode == Mode.Walk) { Free(o.body); o.body.mode = Mode.Ride; o.body.on = car.Id; o.holding = null; } c.to = to; return GorgeReply.Yes();
         }
@@ -240,7 +218,7 @@ namespace StorybookFarm.Gorge
             GorgeOffer best = null; var near = Reach; bool Close(P3 at, float reach) => Near(p, at, MathF.Min(near, reach)); void Take(P3 at, GorgeOffer o) { if (o == null) return; near = P3.Flat(b.At, at); best = o; }
             foreach (var s in Place.Spots) if (Close(s.At, Reach)) Take(s.At, OfferAt(p, s));
             foreach (var c in Place.Climbs) if (Ground.There(c.Shift, c.Variant)) { if (Close(c.Foot, GorgeWalk.Reach)) Take(c.Foot, new GorgeOffer { Verb = "climb", Target = c.Id, Why = Unlocked(c.Gate) ? null : Locked(c.Gate) }); if (Close(c.Head, GorgeWalk.Reach)) Take(c.Head, new GorgeOffer { Verb = Hanging(p, c.Id) ? "holdRope" : "climb", Target = c.Id, Why = Unlocked(c.Gate) ? null : Locked(c.Gate) }); }
-            foreach (var g in Place.Grips) if (g.On == null && Close(g.At, Reach)) Take(g.At, new GorgeOffer { Verb = "grip", Target = g.Id, Why = !Unlocked(g.Gate) ? Locked(g.Gate) : HandsOn(g.Id) >= g.Hands ? "no.gripFull" : null });
+            foreach (var g in Place.Grips) if (g.On == null && g.Kind != Grip.Line && Close(g.At, Reach)) Take(g.At, new GorgeOffer { Verb = "grip", Target = g.Id, Why = !Unlocked(g.Gate) ? Locked(g.Gate) : HandsOn(g.Id) >= g.Hands ? "no.gripFull" : null });
             foreach (var car in Place.Cars)
                 for (int stop = 0; stop < car.Stops.Length; stop++)
                     if (Close(car.Stops[stop], Reach)) Take(car.Stops[stop], DockOffer(car, stop));
@@ -249,30 +227,8 @@ namespace StorybookFarm.Gorge
 
         private GorgeOffer RideOffer(PlayerState p)
         {
-            var car = p.body.on;
-            var boat = RideOf(car);
-            foreach (var grip in Place.Grips)
-            {
-                if (grip.On != car || HandsOn(grip.Id) >= grip.Hands) continue;
-                if (grip.Kind == Grip.Oar && (boat?.manual != true || grip.Twin == null)) continue;
-                return new GorgeOffer { Verb = "grip", Target = grip.Id };
-            }
-            if (boat?.manual == true)
-                return boat.dock >= 0 ? new GorgeOffer { Verb = "leave", Target = car } : null;
-            return Place.Car(car)?.Grip != null ? new GorgeOffer { Verb = "stepOff", Target = car } : null;
-        }
-
-        private GorgeOffer DockOffer(Car car, int stop)
-        {
-            var locked = Open(car.Id) ? null : Shut(car.Id);
-            var boat = RideOf(car.Id);
-            if (boat == null) return new GorgeOffer { Verb = "ride", Target = car.Id, Why = locked };
-
-            var c = State.cars.First(x => x.id == car.Id);
-            var dock = boat.manual ? boat.dock : c.at == c.to ? c.to : -1;
-            if (locked != null || dock == stop) return new GorgeOffer { Verb = "board", Target = car.Id, Why = locked };
-            if (dock >= 0 && !BoatOccupied(car.Id)) return new GorgeOffer { Verb = "callBoat", Target = car.Id };
-            return new GorgeOffer { Verb = "board", Target = car.Id, Why = "no.boatAway" };
+            var on = p.body.on; if (RideOf(on) is { } ride) return BoatOffer(ride); foreach (var g in Place.Grips) if (g.On == on && HandsOn(g.Id) < g.Hands) return new GorgeOffer { Verb = "grip", Target = g.Id };
+            return Place.Car(on)?.Grip != null ? new GorgeOffer { Verb = "stepOff", Target = on } : null;
         }
 
         private bool Hanging(PlayerState but, string climb) { foreach (var o in State.players) if (o.here && o != but && o.body.mode == Mode.Climb && o.body.on == climb) return true; return false; }

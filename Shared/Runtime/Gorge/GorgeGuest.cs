@@ -52,9 +52,7 @@ namespace StorybookFarm.Gorge
             for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i]; s.other.on = m.other; s.other.of = m.of; s.other.at = m.at; s.other.yaw = m.yaw; s.hunt.on = m.hunt; s.hunt.at = m.hunter; s.hunt.yaw = m.turned; s.rave.hush = m.hush; s.foes = m.foes ?? new List<FoeState>(); s.movers = m.movers ?? new List<MoverState>(); for (var i = 0; i < s.grips.Count && m.grips != null && i < m.grips.Length; i++) { s.grips[i].at = m.grips[i]; if (m.turning != null && i < m.turning.Length) s.grips[i].speed = m.turning[i]; }
             var said = m.players.FirstOrDefault(p => p.key == Me); var me = Game.Find(Me); if (said == null || me == null) return; _pending.RemoveAll(i => i.seq <= said.ack); if (!Own(said.body)) return;
             var was = me.body.At; var known = me.body.mode == said.body.mode; me.body.Set(said.body); me.ack = said.ack;
-            var grip = Game.Place.Grip(said.body.on);
-            if (said.body.mode == Mode.Grip && grip?.Kind == Grip.Oar && m.rides.FirstOrDefault(r => r.id == grip.On) is { } ownRide)
-                ApplyRide(ownRide);
+            if (me.body.mode == Mode.Grip) foreach (var ride in m.rides) if (Game.Drives(me, ride.id)) ApplyRide(ride);
             foreach (var i in _pending) Game.Foresee(me, i);
             var off = (me.body.At - was).Length; if (known && off > .02f && off < 4f) { Corrections++; Corrected = MathF.Max(Corrected, off); }
         }
@@ -83,7 +81,7 @@ namespace StorybookFarm.Gorge
                 if (Game.Drives(self, ride.id)) continue;
                 var previous = from.rides.FirstOrDefault(r => r.id == ride.id);
                 var display = ride.Copy();
-                if (previous?.manual == true && ride.manual)
+                if (previous != null && (previous.boat.at - ride.boat.at).Length < 3f)
                 {
                     display.boat.at = P3.Between(previous.boat.at, ride.boat.at, t);
                     var turn = ride.boat.yaw - previous.boat.yaw;

@@ -40,7 +40,7 @@ namespace StorybookFarm.Gorge
 
                 forward = (forward + impulse * (port + starboard)) / (1f + impulse * Drag(forward));
                 side /= 1f + 6f * impulse * Drag(side);
-                turn += impulse * (LockArm * (port - starboard) - 65f * turn);
+                turn += 2f * impulse * (LockArm * (port - starboard) - 65f * turn);
                 yaw = (yaw + h * turn) % (2f * MathF.PI);
                 velocity.x = flowX + sin * forward + cos * side;
                 velocity.z = flowZ + cos * forward - sin * side;

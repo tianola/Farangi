@@ -13,7 +13,6 @@ public sealed class GorgeRideWireTests
         host.Join("rower", "Rower");
         var rider = host.Find("rower")!;
         var ride = host.RideOf("boat1")!;
-        ride.manual = true;
         ride.dock = -1;
         ride.boat.at = new P3(-8f, -168f, 27f);
         ride.boat.yaw = 1.25f;
@@ -31,7 +30,6 @@ public sealed class GorgeRideWireTests
         guest.Heard("m" + json.Write(moves));
 
         var shown = guest.Game.RideOf("boat1")!;
-        Assert.True(shown.manual);
         Assert.Equal(-1, shown.dock);
         Assert.Equal(ride.boat.at, shown.boat.at);
         Assert.Equal(ride.boat.velocity, shown.boat.velocity);

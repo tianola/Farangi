@@ -149,5 +149,5 @@ namespace StorybookFarm.Gorge
     }
 
     /// <summary>Something that just happened, for sound and pictures. Never saved.</summary>
-    [Serializable] public sealed class GorgeEvent { public string kind, who, key; public P3 at; }
+    [Serializable] public sealed class GorgeEvent { public string kind, who, key; public P3 at; public float loud; }
 }
