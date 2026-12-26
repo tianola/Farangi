@@ -14,16 +14,18 @@ namespace StorybookFarm.Gorge
     {
         private const float Throw = 95f, RunAt = .92f, Turn = .16f;
         private sealed class Knob { public string Name; public RectTransform Place; public Text Words; public Image Face; public bool Down, Pressed, Stays, On; public CanvasGroup Group; }
-        private GorgeHud _hud; private RectTransform _all, _ring, _thumb; private Knob _use, _run, _lamp, _bag, _menu, _leap, _call; private readonly List<Knob> _knobs = new List<Knob>(); private readonly Dictionary<int, Knob> _held = new Dictionary<int, Knob>(); private int _stick, _look; private Vector2 _from, _move, _turn; private Sprite _round; private float _pixel = 1f;
+        private GorgeHud _hud; private RectTransform _all, _ring, _thumb; private Knob _use, _run, _lamp, _bag, _menu, _leap, _call, _hit; private readonly List<Knob> _knobs = new List<Knob>(); private readonly Dictionary<int, Knob> _held = new Dictionary<int, Knob>(); private int _stick, _look; private Vector2 _from, _move, _turn; private Sprite _round; private float _pixel = 1f;
         public bool Drawn => On && _all.gameObject.activeInHierarchy && _all.GetComponentInParent<Canvas>() != null;
         public string Leap { set { if (_leap.Words.text != value) _leap.Words.text = value; } }
+        /// <summary>Whether somebody is near enough to be struck. Without them the button is not there.</summary>
+        public bool Fight { set => _hit.Group.alpha = value ? 1f : 0f; }
         public bool On { get; private set; } public string Offer { set { _use.Group.alpha = value == null ? 0f : 1f; if (value != null && _use.Words.text != value) _use.Words.text = value; } }
 
         public void Begin(GorgeHud hud)
         {
             _hud = hud; _round = Round(); _all = new GameObject("Thumbs", typeof(RectTransform)).GetComponent<RectTransform>(); _all.SetParent(hud.Root, false); _all.anchorMin = Vector2.zero; _all.anchorMax = Vector2.one; _all.offsetMin = _all.offsetMax = Vector2.zero; _all.SetAsFirstSibling();
             _ring = Disc("Stick", _all, new Color(.9f, .93f, .84f, .16f), 230f); _thumb = Disc("Thumb", _ring, new Color(.9f, .93f, .84f, .5f), 96f); _ring.anchorMin = _ring.anchorMax = Vector2.zero; Rest();
-            _use = Button("Use", new Vector2(-64f, 250f), new Vector2(430f, 128f), 34, false); _lamp = Button("Λάμπα", new Vector2(-64f, 92f), new Vector2(200f, 120f), 28, true); _run = Button("Τρέξε", new Vector2(-294f, 92f), new Vector2(200f, 120f), 28, true); _leap = Button("Πήδα", new Vector2(-524f, 92f), new Vector2(200f, 120f), 28, false); _call = Button("Σφύρα", new Vector2(-524f, 250f), new Vector2(200f, 128f), 28, false); _bag = Button("Καλάθι", new Vector2(-64f, -52f), new Vector2(190f, 96f), 28, false, true); _menu = Button("Μενού", new Vector2(-274f, -52f), new Vector2(190f, 96f), 28, false, true); Offer = null; Show(Application.isMobilePlatform || GorgeClient.Has("-gorgeTouch"));
+            _use = Button("Use", new Vector2(-64f, 250f), new Vector2(430f, 128f), 34, false); _lamp = Button("Λάμπα", new Vector2(-64f, 92f), new Vector2(200f, 120f), 28, true); _run = Button("Τρέξε", new Vector2(-294f, 92f), new Vector2(200f, 120f), 28, true); _leap = Button("Πήδα", new Vector2(-524f, 92f), new Vector2(200f, 120f), 28, false); _call = Button("Σφύρα", new Vector2(-524f, 250f), new Vector2(200f, 128f), 28, false); _hit = Button("Χτύπα", new Vector2(-64f, 398f), new Vector2(200f, 128f), 28, false); Fight = false; _bag = Button("Καλάθι", new Vector2(-64f, -52f), new Vector2(190f, 96f), 28, false, true); _menu = Button("Μενού", new Vector2(-274f, -52f), new Vector2(190f, 96f), 28, false, true); Offer = null; Show(Application.isMobilePlatform || GorgeClient.Has("-gorgeTouch"));
         }
 
         private static Sprite Round()
@@ -53,7 +55,7 @@ namespace StorybookFarm.Gorge
             var busy = _hud.Open || _hud.Reading; _all.gameObject.SetActive(!busy); foreach (var k in _knobs) k.Pressed = false; _turn = Vector2.zero;
             if (busy) { Let(); if (_hud.Reading && glass.primaryTouch.press.wasPressedThisFrame) hands.Use = true; return; } // a note is folded by touching it anywhere
             _pixel = Mathf.Max(.01f, _all.lossyScale.x); foreach (var t in glass.touches) Finger(t.ReadValue());
-            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed; hands.Whistle |= _call.Pressed; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
+            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed; hands.Whistle |= _call.Pressed; hands.Strike |= _hit.Pressed; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
             foreach (var k in _knobs) k.Face.color = k.Down || k.On ? new Color(.17f, .32f, .32f, .9f) : new Color(.03f, .08f, .09f, .72f);
         }
 

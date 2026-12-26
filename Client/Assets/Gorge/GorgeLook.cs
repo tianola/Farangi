@@ -38,12 +38,15 @@ namespace StorybookFarm.Gorge
 
         public void Add(GorgeLevelView v)
         {
-            _views.Add(v); foreach (var p in v.Parts) { _parts[p.Id] = p.What; if (p.Id.StartsWith("phone/")) _rest[p.Id] = p.What.transform.rotation; } foreach (var t in v.Templates) { _templates[t.Id] = t.What; t.What.SetActive(false); } if (Air != null) { var all = new List<Light>(Air.Lamps); all.AddRange(v.Lamps); all.RemoveAll(l => l == null); Air.Lamps = all.ToArray(); } _rigs?.Clear(); v.Begin(this, _game);
+            _views.Add(v); foreach (var p in v.Parts) { _parts[p.Id] = p.What; if (p.Id.StartsWith("phone/")) _rest[p.Id] = p.What.transform.rotation; } foreach (var t in v.Templates) { _templates[t.Id] = t.What; t.What.SetActive(false); } if (Air != null) { var all = new List<Light>(Air.Lamps); all.AddRange(v.Lamps); all.RemoveAll(l => l == null); Air.Lamps = all.ToArray(); } _rigs?.Clear(); Anew(v); v.Begin(this, _game);
         }
         public void Remove(GorgeLevelView v)
         {
-            v.End(); _views.Remove(v); foreach (var p in v.Parts) if (_parts.TryGetValue(p.Id, out var o) && o == p.What) { _parts.Remove(p.Id); _rest.Remove(p.Id); } foreach (var t in v.Templates) if (_templates.TryGetValue(t.Id, out var o) && o == t.What) _templates.Remove(t.Id); if (Air != null) { var gone = new HashSet<Light>(v.Lamps); var all = new List<Light>(Air.Lamps); all.RemoveAll(l => l == null || gone.Contains(l)); Air.Lamps = all.ToArray(); } _rigs?.Clear();
+            v.End(); _views.Remove(v); foreach (var p in v.Parts) if (_parts.TryGetValue(p.Id, out var o) && o == p.What) { _parts.Remove(p.Id); _rest.Remove(p.Id); } foreach (var t in v.Templates) if (_templates.TryGetValue(t.Id, out var o) && o == t.What) _templates.Remove(t.Id); foreach (var t in Templates) if (!_templates.ContainsKey(t.Id)) _templates[t.Id] = t.What; foreach (var other in _views) foreach (var t in other.Templates) _templates[t.Id] = t.What; Anew(v); if (Air != null) { var gone = new HashSet<Light>(v.Lamps); var all = new List<Light>(Air.Lamps); all.RemoveAll(l => l == null || gone.Contains(l)); Air.Lamps = all.ToArray(); } _rigs?.Clear();
         }
+
+        // What stands there in a shape this level brought, or takes with it, is made again in the shape that counts now.
+        private void Anew(GorgeLevelView v) { foreach (var t in v.Templates) foreach (var id in new List<string>(_what.Keys)) if (_what[id] == t.Id) { _what.Remove(id); if (_live.TryGetValue(id, out var o)) { Destroy(o); _live.Remove(id); } } }
 
         public GameObject Part(string id) => _parts.TryGetValue(id, out var p) ? p : null;
         public GorgeActor Actor(string key) => _actors.TryGetValue(key, out var a) ? a : null;
@@ -138,7 +141,7 @@ namespace StorybookFarm.Gorge
         private void Put(string id, string what, string spot)
         {
             _what.TryGetValue(id, out var now); if (now == what) return; _what[id] = what; if (_live.TryGetValue(id, out var old)) { Destroy(old); _live.Remove(id); }
-            if (what == null || !_templates.TryGetValue(what, out var t)) return; var at = _game.Place.Spot(spot).At; var o = Instantiate(t, transform); o.transform.position = new Vector3(at.x, at.y, at.z); o.transform.rotation = Quaternion.Euler(0f, Mathf.Repeat(at.x * 77f + at.z * 31f, 360f), 0f); o.SetActive(true); _live[id] = o;
+            if (what == null) return; if (!_templates.TryGetValue(what, out var t)) { _what.Remove(id); return; } /* the level that knows this shape may still be on its way */ var at = _game.Place.Spot(spot).At; var o = Instantiate(t, transform); o.transform.position = new Vector3(at.x, at.y, at.z); o.transform.rotation = Quaternion.Euler(0f, Mathf.Repeat(at.x * 77f + at.z * 31f, 360f), 0f); o.SetActive(true); _live[id] = o;
         }
 
         // What the way up took is missing from the picture and from the sound, not from a bar.
