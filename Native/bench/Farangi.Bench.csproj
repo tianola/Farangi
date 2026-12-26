@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same rules on the server's runtime (net10.0) and, as netstandard2.1, on the Mono that Unity puts in the Windows build. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.1</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Optimize>true</Optimize>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TieredPGO>true</TieredPGO>
+    <NoWarn>CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="burst/**" />
+    <Compile Include="../../Shared/Runtime/Gorge/**/*.cs" LinkBase="Gorge" />
+    <Compile Include="../../Shared/Runtime/Native/**/*.cs" LinkBase="Native" />
+    <None Include="../target/release/farangi_core.dll" Condition="Exists('../target/release/farangi_core.dll')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

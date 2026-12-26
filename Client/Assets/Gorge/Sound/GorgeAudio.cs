@@ -12,12 +12,11 @@ namespace StorybookFarm.Gorge
     {
         private static readonly string[] Places = { "farm", "town", "fronts", "forest", "stage", "sea", "bottom" };
         private static readonly string[] Ground = { "dirt", "stone", "stone", "moss", "plank", "sand", "stone" };
-        private const float Fade = .5f, StemVolume = .5f, Drift = .25f;
+        private const float Fade = .5f;
 
-        private GorgeClient _client; private Vector3 _at; private int _place; private double _was; private float _still; private bool _walked;
-        private readonly AudioSource[] _air = new AudioSource[7], _music = new AudioSource[7], _stems = new AudioSource[GorgeMusic.Count];
+        private GorgeClient _client; private Vector3 _at; private int _place; private bool _walked;
+        private readonly AudioSource[] _air = new AudioSource[7], _music = new AudioSource[7];
         private readonly AudioSource[] _pool = new AudioSource[12]; private int _next;
-        private readonly float[] _mix = new float[GorgeMusic.Count];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Join()
@@ -34,6 +33,7 @@ namespace StorybookFarm.Gorge
         public override void Show(Vector3 at, float step)
         {
             _at = at; var p = new P3(at.x, at.y, at.z); _place = Mathf.Clamp(Game.Place.LayerAt(p), 0, Places.Length - 1);
+            // Inside the hall its own machine is heard instead: Desk/HallDesk plays the eight layers.
             var hall = 0f; foreach (var r in Game.Place.Realms) if (r.Level.Id == "rave") hall = Mathf.Max(hall, r.Weight(p));
             for (var i = 0; i < Places.Length; i++)
             {
@@ -41,7 +41,6 @@ namespace StorybookFarm.Gorge
                 Bed(ref _air[i], () => GorgeSounds.Air(place), here * (place == "sea" ? .18f : .5f), step);
                 Bed(ref _music[i], () => GorgeSounds.Music(place), here * (place == "stage" ? .6f : .32f), step);
             }
-            Hall(hall, step);
         }
 
         // A sound that stays: it is loaded the first time it is wanted and stops when nothing of it is left.
@@ -54,34 +53,6 @@ namespace StorybookFarm.Gorge
             }
             source.volume = Mathf.MoveTowards(source.volume, wanted, Fade * step);
             if (source.volume > 0f && !source.isPlaying) source.Play(); else if (source.volume <= 0f && wanted <= 0f && source.isPlaying) source.Stop();
-        }
-
-        // The eight layers of the machine run together and follow the clock of the farm, which is also what the fights count.
-        private void Hall(float near, float step)
-        {
-            if (near <= 0f) { foreach (var s in _stems) if (s != null && s.isPlaying) s.Stop(); return; }
-            if (_stems[0] == null) Debug.Log("[Gorge] hears the hall");
-            if (_stems[0] == null) for (var i = 0; i < _stems.Length; i++) { _stems[i] = Source(0f); _stems[i].loop = true; _stems[i].volume = 0f; _stems[i].clip = GorgeSounds.Stem(i) ?? Made(i); }
-
-            // In a pause the clock stands still, and so does the machine.
-            _still = Game.Now == _was ? _still + step : 0f; _was = Game.Now;
-            if (_still > .3f) { foreach (var s in _stems) if (s.isPlaying) s.Pause(); return; }
-
-            var length = GorgeMusic.Bars * (double)GorgeMusic.BarTime; var due = Game.Now % length;
-            var off = _stems[0].isPlaying ? Math.Abs(_stems[0].timeSamples / (double)_stems[0].clip.frequency - due) : length;
-            if (Math.Min(off, length - off) > Drift)
-            {
-                var start = AudioSettings.dspTime + .1;
-                foreach (var s in _stems) { s.Stop(); s.timeSamples = (int)((due + .1) % length * s.clip.frequency) % s.clip.samples; s.PlayScheduled(start); }
-            }
-
-            GorgeMusic.Levels(Game.BarNow, _mix); if (Game.MixNow != null) GorgeMusic.Mixed(Game.MixNow, _mix);
-            for (var i = 0; i < _stems.Length; i++) _stems[i].volume = Mathf.MoveTowards(_stems[i].volume, Game.Quiet ? 0f : _mix[i] * near * StemVolume, 4f * step);
-        }
-
-        private static AudioClip Made(int layer)
-        {
-            var data = GorgeMusic.Make(layer); var clip = AudioClip.Create("layer " + layer, data.Length, 1, GorgeMusic.Rate, false); clip.SetData(data, 0); return clip;
         }
 
         private bool Step(bool wood, float speed)

@@ -1,0 +1,10 @@
+[package]
+name = "gorge_core"
+description = "The heavy work of the gorge game, without Unity and without unsafe code."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
