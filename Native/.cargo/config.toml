@@ -1,0 +1,3 @@
+# The C runtime goes inside, so the DLL needs nothing that a player's Windows may not have.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

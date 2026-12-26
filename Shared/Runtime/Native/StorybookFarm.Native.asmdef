@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Native",
+  "rootNamespace": "StorybookFarm.Native",
+  "references": ["StorybookFarm.Gorge"],
+  "noEngineReferences": true
+}

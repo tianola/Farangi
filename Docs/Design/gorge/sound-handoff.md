@@ -29,7 +29,7 @@ Left:
 1. Listen, and set the volumes. Nobody has.
 2. Footsteps still follow `RimSound.Step` (render-counted). The controls piece is to call `GorgeSounds.Foot` from its `foot` event and drop that call (`controls-handoff.md`), with real materials.
 3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), oars and other hand loops, menu press and tick.
-4. When the Rust desk (`Gorge/Desk/HallDesk.cs`, branch `claude/project-thread-wlut10`) works in Unity, remove `Hall(...)` and `_stems` from `GorgeAudio` (keep the `1f - hall` on the other beds), or the hall plays twice.
+4. Done: `Gorge/Desk/HallDesk.cs` plays the hall with the recorded layers, and `GorgeAudio` no longer does. The layers are 11.5 dB quieter on average than the worked out ones, see `rust-handoff.md`.
 
 ## How the tool runs
 ```
