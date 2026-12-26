@@ -40,7 +40,7 @@
 3. Ό,τι βρει ο έλεγχος του κώδικα του `03dc8af` και είναι αληθινό λάθος.
 4. Στο `Docs/CHANGELOG.md` γράψε τι ελέγχθηκε. Μετά `git push farangi HEAD:main` και μήνυμα στον συντονιστή.
 
-Δεν κρατάνε το main: τα skills στο `.claude/skills/`, νέα έκδοση στο `Play/Farangi`.
+Τα skills μπήκαν στο `.claude/skills/` και περιγράφονται στο `gorge/skills.md`. Δεν κρατάει το main: νέα έκδοση στο `Play/Farangi`.
 
 Μένουν στο νήμα του χειρισμού: `rides` και `GorgeRides`, φάση βήματος και πόδι, τα νούμερα του `GorgeSway`, `Crag`, `Skid`, `GorgeHabits`, οι πράξεις `board` και `leave`.
 Στην πρόοδο: `behind`, `late`, `foreign`, η λίστα αποστολών.
