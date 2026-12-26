@@ -22,7 +22,17 @@ The movement maths is in `S/Cast` (tested with dotnet), not `C/Cast`. There is n
 - Seen in the built scene with the light of the game at noon and at eight: `Client/Assets/Gorge/Editor/Cast/CastShots.cs` (`GorgeBuild.CastShots`, needs the made scene, `-gorgeShots <folder>`). 240 Unity tests and 859 rules tests pass.
 - Not seen yet: the Gatherer in a played fight of the built game. The player has no mode that starts a fight.
 
+## Step 4: Argyro and the six neighbours (2026-12-26)
+
+- Sculpts: `Art/Cast/people.py [names]` (all seven take about 6 minutes) writes `Cast/<name>.bytes`. Human skeleton, same bone names as the Gatherer.
+- Movement and stance: `Shared/Runtime/Gorge/Cast/CastPerson.cs`, tests in `Tests/Gorge/Cast/CastPersonTests.cs`. The six turn to you, reach for your elbow and close their hands on a rope at 22:00; Argyro watches your feet and offers the basket.
+- In the game: `GorgeCrowd.Cast()` hangs a body on every `Back <who>` object of the made scene, hides its paper figure, and stands Argyro by the door of `houseA` (`ArgyroAt`). No other thread's file changed.
+- Seen in the made scene (`GorgeBuild.CastShots`). Not seen in a played build: the reach and the ten o'clock hands up close.
+- Open: tailor (15k) and roper (12.3k) are over the 12k triangle budget. Argyro has no lines or errand of her own yet (the story thread owns text).
+
 ## Next
 
-1. Argyro and the six neighbours with their stances and the ten o'clock gesture (`characters.md` 9, step 4).
-2. Steps 5 to 10 and the six magic deliverables.
+1. The Gatherer answers the pull of the thread (coordinator, 2026-12-26): resists, is tilted by it, drops what it stole when it is cut. State from the combat rules: `foe.pull`, `foe.part`. The controls are in `farangi/main` (76e66eb).
+2. Steps 5 to 10 of `characters.md` 9 and the six magic deliverables.
+
+A portable Blender 4.5.18 exists at `E:\10-TOOLS-UTILITIES\farangi-tools\` (runs with `--background`); these scripts do not need it.
