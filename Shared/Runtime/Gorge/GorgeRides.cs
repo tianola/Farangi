@@ -8,6 +8,7 @@ namespace StorybookFarm.Gorge
         public string id;
         public int dock, left = -1; // the jetty it is tied to, -1 on the water. left: the jetty it was untied from, until it is well away
         public bool inL, inR;       // whether each blade is in the water
+        public bool came;           // it has just arrived, and nobody has boarded since
         public float hardL, hardR;  // the roughest moment of this stroke
         public GorgeBoat boat = new GorgeBoat();
         internal P3 slip; internal float swung; // on a guest's screen: how far the last correction still has to fade
@@ -123,7 +124,7 @@ namespace StorybookFarm.Gorge
         {
             if (!Open(car.Id)) return GorgeReply.No(Shut(car.Id)); var stop = StopNear(p, car); if (stop < 0) return GorgeReply.No("no.far"); var ride = RideOf(car.Id);
             if (ride.dock != stop) return GorgeReply.No("no.boatAway"); if (Crew(ride) >= Most) return GorgeReply.No("no.boatFull");
-            Free(p.body); p.body.mode = Mode.Ride; p.body.on = car.Id; p.body.At = ride.boat.at; p.holding = null; return GorgeReply.Yes("yes.aboard");
+            if (Crew(ride) == 0) ride.came = false; Free(p.body); p.body.mode = Mode.Ride; p.body.on = car.Id; p.body.At = ride.boat.at; p.holding = null; return GorgeReply.Yes("yes.aboard");
         }
 
         // What somebody in a boat does with its rope. The oars are taken like every other mechanism.
@@ -131,7 +132,7 @@ namespace StorybookFarm.Gorge
         {
             if (verb == "castOff")
             {
-                if (ride.dock < 0) return GorgeReply.No("no.untied"); ride.left = ride.dock; ride.dock = -1; Tell("castOff", p, ride.boat.at, ride.id); return GorgeReply.Yes();
+                if (ride.dock < 0) return GorgeReply.No("no.untied"); ride.left = ride.dock; ride.dock = -1; ride.came = false; Tell("castOff", p, ride.boat.at, ride.id); return GorgeReply.Yes();
             }
             if (verb == "bail")
             {
@@ -143,9 +144,16 @@ namespace StorybookFarm.Gorge
 
         private GorgeOffer BoatOffer(RideState ride)
         {
-            var id = ride.id; if (ride.boat.water > 20f) return new GorgeOffer { Verb = "bail", Target = id }; if (ride.dock >= 0) return new GorgeOffer { Verb = "castOff", Target = id };
+            var id = ride.id; if (ride.boat.water > 20f) return new GorgeOffer { Verb = "bail", Target = id }; if (ride.dock >= 0) return new GorgeOffer { Verb = ride.came ? "leave" : "castOff", Target = id };
             if (InReach(ride) >= 0 && HandsOn(id + ".line") < 2) return new GorgeOffer { Verb = "moor", Target = id };
             foreach (var oar in new[] { id + ".oarR", id + ".oarL" }) if (HandsOn(oar) < 1) return new GorgeOffer { Verb = "grip", Target = oar }; return null;
+        }
+
+        /// <summary>With an oar in the hands: the line when a jetty is near, the fog when there is too much of it.</summary>
+        private GorgeOffer OarOffer(Body b)
+        {
+            if (Place.Grip(b.on)?.Kind != Grip.Oar || Aboard(b) is not { } ride) return null;
+            return ride.boat.water > 40f ? new GorgeOffer { Verb = "bail", Target = ride.id } : InReach(ride) >= 0 && HandsOn(ride.id + ".line") < 2 ? new GorgeOffer { Verb = "moor", Target = ride.id } : null;
         }
 
         private GorgeOffer DockOffer(Car car, int stop)
@@ -163,7 +171,7 @@ namespace StorybookFarm.Gorge
 
         private void Tie(RideState ride, int stop, bool guess)
         {
-            ride.dock = stop; ride.left = -1; ride.inL = ride.inR = false; ride.boat.velocity = default; ride.boat.turn = 0f; foreach (var c in State.cars) if (c.id == ride.id) c.at = c.to = stop;
+            ride.dock = stop; ride.left = -1; ride.came = true; ride.inL = ride.inR = false; ride.boat.velocity = default; ride.boat.turn = 0f; foreach (var c in State.cars) if (c.id == ride.id) c.at = c.to = stop;
             foreach (var p in State.players)
             {
                 var g = p.body.mode == Mode.Grip ? Place.Grip(p.body.on) : null; if (g == null || g.Kind != Grip.Line) continue;
@@ -249,11 +257,11 @@ namespace StorybookFarm.Gorge
         // Everybody sits somewhere: whoever rows in the middle, two of them side by side, and the rest behind and before.
         private void Seat(RideState ride, bool guess)
         {
-            var at = ride.Shown(); float sin = MathF.Sin(ride.Looks()), cos = MathF.Cos(ride.Looks()); var free = 0; var pair = HandsOn(ride.id + ".oarL") > 0 && HandsOn(ride.id + ".oarR") > 0;
+            var at = ride.Shown(); float sin = MathF.Sin(ride.Looks()), cos = MathF.Cos(ride.Looks()); var free = 0; bool left = HandsOn(ride.id + ".oarL") > 0, right = HandsOn(ride.id + ".oarR") > 0, pair = left && right, rowed = left || right;
             foreach (var p in State.players)
             {
                 var b = p.body; if (!p.here || Aboard(b) != ride) continue; var g = b.mode == Mode.Grip ? Place.Grip(b.on) : null; float x = 0f, z = 0f;
-                if (g != null && g.Kind == Grip.Oar) x = !pair ? 0f : g.Twin == null ? .3f : -.3f; else { z = free switch { 0 => -.95f, 1 => .95f, 2 => -1.45f, _ => 1.45f }; free++; }
+                if (g != null && g.Kind == Grip.Oar) x = !pair ? 0f : g.Twin == null ? .3f : -.3f; else { z = (rowed ? free + 1 : free) switch { 0 => 0f, 1 => -.95f, 2 => .95f, 3 => -1.45f, _ => 1.45f }; free++; }
                 b.At = new P3(at.x + cos * x + sin * z, at.y, at.z - sin * x + cos * z); if (g != null) { b.yaw = GripYaw(g); continue; } if (guess) continue; GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); if (b.y < p.deepest) p.deepest = b.y;
             }
         }

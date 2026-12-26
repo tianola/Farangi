@@ -28,7 +28,7 @@ namespace StorybookFarm.Gorge
             if (verb == "whistle") return b.mode == Mode.Climb ? GorgeReply.No("no.hands") : Whistle(p); if (b.mode == Mode.Air && verb != "climb") return GorgeReply.No("no.air");
             if (b.mode == Mode.Climb && verb != "eat" && verb != "drink") return GorgeReply.No("no.hands");
             if (b.mode == Mode.Led) { foreach (var level in Place.Levels) if (level.Act(this, p, a) is { } r) return r; return GorgeReply.No("no.hands"); }
-            if (b.mode == Mode.Grip) { if (verb == "letGo") { LetGo(p); return GorgeReply.Yes(); } return GorgeReply.No("no.hands"); }
+            if (b.mode == Mode.Grip) { if (verb == "letGo") { LetGo(p); return GorgeReply.Yes(); } if ((verb == "moor" || verb == "bail") && Place.Grip(b.on)?.Kind == Grip.Oar && Aboard(b) is { } hull) return Boat(p, hull, verb); return GorgeReply.No("no.hands"); }
             if (b.mode == Mode.Ride)
             {
                 if (RideOf(b.on) is { } ride)
@@ -213,7 +213,7 @@ namespace StorybookFarm.Gorge
         /// <summary>The nearest thing within reach. The screen shows it; the rules decide again when it is chosen.</summary>
         public GorgeOffer Offer(string key)
         {
-            var p = Find(key); if (p == null) return null; var b = p.body; if (b.mode == Mode.Sleep) return new GorgeOffer { Verb = "wake" }; if (b.mode == Mode.Air) { foreach (var c in Place.Climbs) if (Ground.There(c.Shift, c.Variant) && b.y > c.Foot.y && b.y < c.Head.y && P3.Flat(P3.Between(c.Foot, c.Head, (b.y - c.Foot.y) / c.Tall), b.At) < GorgeWalk.Reach) return new GorgeOffer { Verb = "catch", Target = c.Id, Why = b.breath < 15f ? "no.breath" : null }; return null; } if (b.mode == Mode.Grip) return new GorgeOffer { Verb = "letGo", Target = b.on }; if (b.mode == Mode.Ride) return RideOffer(p); if (b.mode != Mode.Walk) return null;
+            var p = Find(key); if (p == null) return null; var b = p.body; if (b.mode == Mode.Sleep) return new GorgeOffer { Verb = "wake" }; if (b.mode == Mode.Air) { foreach (var c in Place.Climbs) if (Ground.There(c.Shift, c.Variant) && b.y > c.Foot.y && b.y < c.Head.y && P3.Flat(P3.Between(c.Foot, c.Head, (b.y - c.Foot.y) / c.Tall), b.At) < GorgeWalk.Reach) return new GorgeOffer { Verb = "catch", Target = c.Id, Why = b.breath < 15f ? "no.breath" : null }; return null; } if (b.mode == Mode.Grip) return OarOffer(b) ?? new GorgeOffer { Verb = "letGo", Target = b.on }; if (b.mode == Mode.Ride) return RideOffer(p); if (b.mode != Mode.Walk) return null;
             // Asked thirty times a second about everything on the map: only what is near may cost memory.
             GorgeOffer best = null; var near = Reach; bool Close(P3 at, float reach) => Near(p, at, MathF.Min(near, reach)); void Take(P3 at, GorgeOffer o) { if (o == null) return; near = P3.Flat(b.At, at); best = o; }
             foreach (var s in Place.Spots) if (Close(s.At, Reach)) Take(s.At, OfferAt(p, s));

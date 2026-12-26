@@ -12,6 +12,7 @@ namespace StorybookFarm.Gorge
         public float water;
         public float Mass => 90f + 60f * Math.Clamp(people, 0, GorgeGame.Most) + water;
 
+        public const float MostWater = 150f;
         const float LockArm = .85f;
         const float MaxBladeSpeed = 3.5f;
 
@@ -50,7 +51,7 @@ namespace StorybookFarm.Gorge
                 rollSpeed += h * (16f * (heel - roll) - 5f * rollSpeed);
                 roll += h * rollSpeed;
                 if (MathF.Abs(roll) > 28f * MathF.PI / 180f)
-                    water = MathF.Min(150f, water + h * 12f);
+                    water = MathF.Min(MostWater, water + h * 12f);
             }
         }
 

@@ -13,14 +13,6 @@ namespace StorybookFarm.Gorge
         /// <summary>The right or left hand of a body in Mode.Grip, or null when that hand holds nothing.</summary>
         public static Vector3? Hand(GorgeGame game, Body b, bool left)
         {
-            var oar = game.Place.Grip(b.on);
-            if (oar?.Kind == Grip.Oar)
-            {
-                var aim = Quaternion.Euler(0f, game.GripYaw(oar), 0f);
-                var hand = new Vector3((left ? -.24f : .24f) + (left ? b.lx : b.hx) * .14f,
-                    Centre.y + (left ? b.ly : b.hy) * Arm, Centre.z);
-                return V(game.GripAt(oar)) + aim * hand;
-            }
             var held = game.Place.Grip(b.on); if (held == null || left && !b.left) return null; var twin = left && held.Twin != null; var g = twin ? game.Place.Grip(held.Twin) : held; var s = game.GripOf(g.Id); if (s == null) return null;
             float x = left ? b.lx : b.hx, y = left ? b.ly : b.hy; if (g.Kind == Grip.Rope) x = 0f; else if (left || !b.loosed) (x, y) = GorgeHand.Handle(g, s.at); return V(game.GripAt(g)) + Turn(g) * (Centre + new Vector3(x * Arm + (left && !twin ? -.07f : 0f), y * Arm, -.03f));
         }
