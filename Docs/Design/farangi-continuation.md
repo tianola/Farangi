@@ -19,7 +19,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | --- | --- | --- | --- | --- |
 | 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
 | Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Input and render-preview checkpoint verified. Next: ride state and manual boat integration | nothing |
-| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md` | Plan | nothing |
+| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `Docs/Design/gorge/combat-handoff.md`, both on main | Steps 1 to 4 done and tested without Unity: a fight in every level, rhythm, sight and sound, theft and pull. Rules only, nothing on the screen yet | steps 5 and later: the hands of the controls piece |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
 | False fronts | `gorge/fronts` | `Docs/Design/gorge/fronts.md` | Plan | nothing |
@@ -41,7 +41,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 ## Order after the base
 
 1. Controls and physics.
-2. Combat steps 1 to 4: a fight in every level, rhythm, detection by sight and sound, theft and tug.
+2. Combat steps 1 to 4: a fight in every level, rhythm, detection by sight and sound, theft and tug (rules done 2026-12-26).
 3. Connect the original dark, surreal sound set in Unity.
 4. Connect the Rust sound desk in Unity.
 5. Characters and magic.
