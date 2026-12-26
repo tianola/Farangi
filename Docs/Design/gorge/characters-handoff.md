@@ -48,4 +48,4 @@ A portable Blender 4.5.18 exists at `E:\10-TOOLS-UTILITIES\farangi-tools\` (runs
 - Kind `hand` now has its own body: `Art/Cast/hands.py` (43 bones, about 11k triangles), moves in `Shared/Runtime/Gorge/Cast/CastHands.cs`, hooked in `GorgeRigs.Bodies`. Five forearms walk on fingertips around a knot of cable, a sixth is held up and taps.
 - Under the pull the walking fingers let go one at a time (story: "when you hold them by the wrist").
 - Still plain dark figures: `horn`, `twin`, `giant`.
-
+- `GorgeCrowd.Here` lists the townspeople near the eye each frame (position, radius, velocity), for the magic thread (`magic.md`, "Από το πλήθος και τους χαρακτήρες", item 1). Items 2 to 6 there are not done.
