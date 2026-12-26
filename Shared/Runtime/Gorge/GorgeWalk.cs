@@ -6,6 +6,7 @@ namespace StorybookFarm.Gorge
     public static class GorgeWalk
     {
         public const float Pace = 1.9f, Run = 3.6f, RopeUp = .85f, RopeDown = 1.5f, LadderUp = 1.25f, LadderDown = 1.7f, Slide = 4f;
+        public const float Push = 9f, Brake = 12f, Plant = 26f; // metres per second, every second
         public const float FullBreath = 100f, Reach = 1.3f;
         private static readonly float[] Aside = { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 75f, -75f };
 
@@ -19,14 +20,30 @@ namespace StorybookFarm.Gorge
             hit = 0f; if (body.mode == Mode.Air) return GorgeAir.Step(ground, body, input, load, seconds, out hit); if (input.jump && GorgeAir.Rise(body, input, load)) return 0f;
             if (body.mode == Mode.Climb) return Climb(ground, body, input, load, held, seconds);
             if (body.mode != Mode.Walk) return 0f;
-            var wish = MathF.Sqrt(input.mx * input.mx + input.mz * input.mz); var before = body.y;
+            var wish = MathF.Sqrt(input.mx * input.mx + input.mz * input.mz); var before = body.y; float wx = 0f, wz = 0f;
             if (wish > .05f)
             {
                 var k = MathF.Min(1f, wish) / wish; float dx = input.mx * k, dz = input.mz * k; body.yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI;
-                var speed = (input.run ? Run : Pace) * (1f - MathF.Min(.3f, load / 60f)) * Pull(ground, body, dx, dz); Feet(ground, body, dx * speed * seconds, dz * speed * seconds);
+                var speed = (input.run ? Run : Pace) * (1f - MathF.Min(.3f, load / 60f)) * Pull(ground, body, dx, dz); wx = dx * speed; wz = dz * speed;
             }
+            Gather(body, wx, wz, seconds); if (body.vx != 0f || body.vz != 0f) { float x = body.x, z = body.z; Feet(ground, body, body.vx * seconds, body.vz * seconds); Keep(body, (body.x - x) / seconds, (body.z - z) / seconds); }
             var rest = wish > .05f ? input.run ? 0f : 7f : 14f; body.breath = MathF.Min(MostBreath(body), body.breath + rest * seconds);
             return MathF.Max(0f, body.y - before);
+        }
+
+        // A body has weight: it takes a few steps to be fast and one or two to stand. Turning back plants a foot and pushes off, so that is quicker than either.
+        private static void Gather(Body b, float wx, float wz, float seconds)
+        {
+            float ex = wx - b.vx, ez = wz - b.vz; var left = MathF.Sqrt(ex * ex + ez * ez); if (left < 1e-4f) { b.vx = wx; b.vz = wz; return; }
+            float now = MathF.Sqrt(b.vx * b.vx + b.vz * b.vz), want = MathF.Sqrt(wx * wx + wz * wz); var turned = now < .05f || want < .05f ? 1f : (b.vx * wx + b.vz * wz) / (now * want);
+            var k = MathF.Min(1f, (want < .05f ? Brake : Push + (Plant - Push) * (1f - turned) * .5f) * seconds / left); b.vx += ex * k; b.vz += ez * k;
+        }
+
+        // What a wall or an edge took from the feet is gone. They never leave faster than they came.
+        private static void Keep(Body b, float x, float z)
+        {
+            var had = MathF.Sqrt(b.vx * b.vx + b.vz * b.vz); var has = MathF.Sqrt(x * x + z * z); if (has < .02f) { b.vx = b.vz = 0f; return; }
+            var k = MathF.Min(1f, had / has); b.vx = x * k; b.vz = z * k;
         }
 
         /// <summary>What slows feet down: a slope, blood that has not caught up yet, and whatever a level does with its ground.</summary>
@@ -70,7 +87,7 @@ namespace StorybookFarm.Gorge
                 if (body.breath <= 0f && way >= 0) { if (ladder) body.along = MathF.Min(body.along, before); else { body.slipping = true; body.slid = 0f; } }
             }
             var t = Math.Clamp(body.along / climb.Tall, 0f, 1f); body.At = P3.Between(climb.Foot, climb.Head, t);
-            if (body.along >= climb.Tall || body.along <= 0f) { body.along = Math.Clamp(body.along, 0f, climb.Tall); body.mode = Mode.Walk; body.on = null; }
+            if (body.along >= climb.Tall || body.along <= 0f) { body.along = Math.Clamp(body.along, 0f, climb.Tall); body.mode = Mode.Walk; body.on = null; body.vx = body.vz = 0f; }
             return MathF.Max(0f, MathF.Min(body.along, climb.Tall) - before);
         }
 

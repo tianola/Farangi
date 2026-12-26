@@ -73,6 +73,9 @@ namespace StorybookFarm.Gorge
         public bool InFlight => Active && pushed;
         public GorgeFootSide Foot => next == GorgeFootSide.Left ? GorgeFootSide.Right : GorgeFootSide.Left;
         public P3 Anchor => anchor.At;
+        public float Length => (float)stepLength;
+        public float Stance => (float)pushAt;
+        public float Left => (float)(stepLength - distance);
     }
 
     public static class GorgeGait

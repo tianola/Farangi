@@ -52,7 +52,7 @@ namespace StorybookFarm.Gorge
         // Rock on every side of the open air. Some floors reach a hand's breadth into it, and over those one may leap.
         private static bool Free(GorgeGround ground, Body b, float x, float z) => ground.Air(x, b.y, z) || !ground.Air(b.x, b.y, b.z) && ground.Stand(x, b.leap.y, z, out _);
 
-        private static float Down(Body b, float h, out float hit) { b.y = h; var fell = MathF.Max(0f, b.top - h); hit = MathF.Max(.01f, fell); if (fell > Hard) b.breath = MathF.Max(0f, b.breath - (fell - Hard) * 8f); var won = MathF.Max(0f, h - b.leap.y); b.slid = 0f; Rest(b); return won; }
+        private static float Down(Body b, float h, out float hit) { b.y = h; var fell = MathF.Max(0f, b.top - h); hit = MathF.Max(.01f, fell); if (fell > Hard) b.breath = MathF.Max(0f, b.breath - (fell - Hard) * 8f); var won = MathF.Max(0f, h - b.leap.y); b.slid = 0f; var keep = b.open || fell > Hard ? 0f : .8f; float x = b.vx * keep, z = b.vz * keep; Rest(b); b.vx = x; b.vz = z; return won; } // a soft landing runs on
         public static void Rest(Body b) { b.mode = Mode.Walk; b.on = null; b.open = false; b.rise = b.vx = b.vz = 0f; }
 
         private static void Off(GorgeGround ground, Body b, Block s, float seconds)
