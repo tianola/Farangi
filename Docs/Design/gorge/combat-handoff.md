@@ -1,13 +1,14 @@
 # Fights handoff
 
-2026-12-26. Steps 1 to 4 of `combat.md` section 12 are written and tested with `dotnet`, on `claude/project-thread-djv5fd`. No Unity run yet. The slice ends here. The next one starts at step 5.
+2026-12-26. Steps 1 to 5 of `combat.md` section 12 are written, on `claude/project-thread-djv5fd`. A whole fight with the Gatherer plays itself in the built game. The next slice starts at step 6.
 
 | Step | State |
 | --- | --- |
 | 1. A fight in every level | done |
 | 2. A beat for every place | done |
 | 3. Who sees and hears you | done |
-| 4. Theft and the pull | done, rules only |
+| 4. Theft and the pull | done, with keys and hands |
+| 5. Blows with weight | done, except the option that widens the beat window |
 
 ## What a level does to have its own fights
 
@@ -33,7 +34,7 @@ Nothing is required: every level already has a beat, a number of attackers, a wa
 - `game.Seen(foe, player)` gives 0 to 1. A level adds what it knows through its arena: `Light` (lamps, fog, moon), `Eyes` (charms), `Ears` (how far noise carries). No level writes a second rule.
 - A foe busy with its own work calls `Notice` in its `Step`. It returns a player once the foe has made them out. `Uneasy` gives the place it is suspicious of before that. With the act `work` it notices only 40 percent as well.
 - A whistle is heard about 17 m away and ends a held breath, because `GorgeNotice` watches for it.
-- `HoldBreath` and `Breathe` belong to the town's magic: the rule is here, the town decides who has learned it and which button does it. `WearFace`, `Bare` and `Masked` are the same for the sea. Whistling must ask `Masked` first; that check is not in `Whistle` yet, because the file is not ours.
+- `HoldBreath` and `Breathe` belong to the town's magic: the rule is here, the town decides who has learned it and which button does it. `WearFace`, `Bare` and `Masked` are the same for the sea. `Whistle` asks `Masked` first.
 - Every blow calls `Sounds`. `FoesLevel` (one added word in `GorgeLevels.All`; it has no ground and no sign, so `GorgeLandTests` leaves it out of the check that every level has both) carries it to the foes, so levels only call `game.Sounds` as before.
 - `MayAttack` hands out turns: `Together` from the arena, one more for each friend in the level, six at most. Whoever is refused calls `Circle`.
 
@@ -53,7 +54,7 @@ For a new kind of foe:
 2. Copy a line of `Tests/Gorge/Foes/GorgeDrillTests.cs` with the name of the kind and a spot of the level. This needs no Unity.
 3. In the built game: `Art/Gorge/play.ps1 -Mode '-gorgeFight <kind>' -Pictures <folder>`. Add `-gorgeAt <spot>` for the place and `-gorgeHour <n>` for the time of day, inside the same quotes. Without a spot it takes a telephone or a waking place in the level whose arena brings the kind, and `phone1` when there is none.
 
-The run takes two pictures of each moment, what the player sees and both of them from the side. It checks that the kind's own body stands where the rules say, and ends with exit code 0 only when every moment came. A kind that does not steal never reaches `robbed` and what follows, so the check calls that wrong.
+The run takes two pictures of each moment, what the player sees and both of them from the side. It checks that the kind's own body stands where the rules say, and ends with exit code 0 only when every moment came. The pull is done with a real E and a real mouse. With the Gatherer it then strikes with the hoe three times by mouse: from the right, from above and from under. A kind that does not steal never reaches `robbed` and what follows, so the check calls that wrong.
 
 ## Theft and the pull (`GorgeTheft.cs`, `GorgeTug.cs`)
 
@@ -63,19 +64,27 @@ The run takes two pictures of each moment, what the player sees and both of them
 - While somebody pulls, the body is in `Mode.Led` with `on = "foes/<id>"`. The client sends `hx, hy, lx, ly, loosed, left` exactly as for a rope, and `at` when a stroke begins. `foe.pull` goes from 0 to `TugLong`.
 - A kind says `Pulls` and `Strength`, and opens itself with `Do(g, f, "open")`. The giant and the twin cannot be pulled yet; they get their own steps.
 
+## Blows with weight (step 5)
+
+- `GorgeSwing` moves the head of a tool on a spring behind the hand. A blow lands when the head goes through the middle, and its direction is where the head was going: `Swung.left right over thrust under`.
+- The input is `holds` with `hx, hy`. A key or a tap without a stroke is still a plain blow: `GorgeBlow.Way` is null, and a plain blow never throws a foe over an edge.
+- `GorgeBalance`: a blow adds to `foe.lean` (0 to 1, steadies .3 a second). At 1 the foe opens. A blow from under makes it drop what it carries, and a hard thrust, or a hard blow that opens it, can send it over an edge. A miss from above leaves the tool stuck for a moment.
+- A kind sets `Mass` (1 is the Gatherer). Heavier ones lean and move less.
+- Hands on the screen: `GorgeSwingHand` reads the left button and the mouse, the right trigger and its stick when a foe is within 3.6 m, or a thumb dragged from the button. `GorgeSwingView` draws the hoe (`tool/hoe`, made by `GorgeFightForms`), so a scene made before this needs a new `Make`.
+- Network version 9: `GorgeMover.arm` is a short text, sent only while something is held.
+
+## What a body can show
+
+`IGorgeFoeBody.Show(FoeState f, float beat, float step)` gets the whole state. `f.act == "tug"` with `f.pull` and `f.speed` is the pull, `f.part` is what it wears, `f.lean` is how far off its balance it is. The movements belong to the characters piece.
+
 ## Not there yet
 
-- Nothing of this is on the screen or in the sound. The client still draws a dark figure for each foe and has no button for the three verbs.
-- The numbers of the pull (two seconds alone, 1.6 with a friend) come from an automatic hand. They need a person.
-- "Knocked over an edge, it falls to the next level" waits for weight and balance (step 5).
+- The option that widens the beat window for whoever needs it.
+- The numbers of the pull and of the balance come from automatic hands. They need a person.
+- What falls over an edge is gone. It does not arrive in the level below yet.
 - After the heart is unplugged foes should no longer attack first (step 8).
-
-## Bodies for the foes
-
-Told by the coordinator on 2026-12-26, not checked here: the characters piece (`claude/project-thread-hkg2s0`) has a body and movements for the Gatherer, `GorgeCastBody.Make("gatherer", material)` and `Show(f.act, beat 0..1, step)`. It is also changing `GorgeRigs.Foes` so that each kind takes its body from one table. `C/GorgeFoes` must use that table and that body, not make its own.
 
 ## Watch out for
 
-- Blows with weight (`GorgeSwing`) are step 5, not part of this slice. The controls piece is changing hand input in `C:/DATA/Games/Farangi-Codex`, so agree on `hx`, `hy` there before step 5.
 - `characters.md` (`claude/project-thread-hkg2s0`) appeared after `combat.md` was written and has not been compared with it.
 - Creature reasons and speech come from `story.md` 1.6 and 2.3. The freetekno Hands never tie a knot or touch a rope.
