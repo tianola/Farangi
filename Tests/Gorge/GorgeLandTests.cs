@@ -118,7 +118,7 @@ public class GorgeLandTests
     [Theory, InlineData(GorgeBot.Courier), InlineData(GorgeBot.Farmer)]
     public void What_the_first_day_earns_is_measured_against_the_first_payment(string style)
     {
-        for (var seed = 1u; seed <= 6; seed++) { var g = new GorgeGame(GorgeGame.Fresh(seed)); g.Join("a", "A"); var due = g.State.debt.due; var most = 0; foreach (var i in new GorgeBot(g, "a") { Style = style }.Day()) { g.Input("a", i); g.Step(); if (g.State.day == 1) most = Math.Max(most, g.State.coins + (GorgeGame.DebtWhole - g.State.debt.left)); } _out.WriteLine($"{style} {seed}: {most} of {due}"); Assert.True(most >= 30); } // no promise yet: the farm level decides how the first payment is earned
+        for (var seed = 1u; seed <= 6; seed++) { var g = new GorgeGame(GorgeGame.Fresh(seed)); g.Join("a", "A"); var due = g.State.debt.due; var most = 0; foreach (var i in new GorgeBot(g, "a") { Style = style }.Day()) { g.Input("a", i); g.Step(); if (g.State.day == 1) most = Math.Max(most, g.State.coins + (GorgeGame.DebtWhole - g.State.debt.left)); } _out.WriteLine($"{style} {seed}: {most} of {due}"); Assert.True(most >= (style == "courier" ? due : 30)); } // whoever carries parcels pays on the first evening, whoever only sows pays later
     }
 
     [Fact]

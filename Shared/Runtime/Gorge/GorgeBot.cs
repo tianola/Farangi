@@ -81,7 +81,7 @@ namespace StorybookFarm.Gorge
             foreach (var i in Go("shop")) yield return i;
             foreach (var s in Me.basket.ToArray()) if (Sellable(s.id)) Do("sell", "shop", s.id, s.n);
             var seeds = GorgeItems.Crops.Sum(c => GorgeItems.Count(Me.basket, c.Seed) + GorgeItems.Count(S.chest, c.Seed)); var beds = S.beds.Count;
-            var saving = S.day >= S.debt.day ? S.debt.due : 0; var turn = 0;
+            var saving = S.day >= S.debt.day - 1 ? S.debt.due : 0; var turn = 0; // the money of the day before is put aside for it
             while (seeds < beds) { var seed = GorgeItems.Crops[turn++ % 3].Seed; if (S.coins - GorgeItems.Of(seed).Cost < saving || !Do("buy", "shop", seed).Ok) { if (seed == "seedOnion") break; continue; } seeds++; }
             if (S.coins > saving + 20 && GorgeItems.Count(Me.basket, GorgeItems.Beans) < 1) Do("buy", "shop", GorgeItems.Beans);
             if (S.debt.due > 0 && S.coins >= S.debt.due) { foreach (var i in Go("lender")) yield return i; Do("pay", "lender", n: S.debt.due); }

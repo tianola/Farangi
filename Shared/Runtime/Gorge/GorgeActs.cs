@@ -9,7 +9,7 @@ namespace StorybookFarm.Gorge
 
     public sealed partial class GorgeGame
     {
-        public const int DebtWhole = 2400, DebtEvery = 3, CoffeeWarm = 150, CanHolds = 6; public static int Instalment(int number) => 90 + 15 * Math.Min(number, 12);
+        public const int DebtWhole = 2400, DebtEvery = 3, CoffeeWarm = 150, CanHolds = 6; public static int Instalment(int number) => 90 + 10 * Math.Min(number, 12);
 
         /// <summary>Does it, or says why not. Nothing else changes the game apart from time.</summary>
         public GorgeReply Do(string key, GorgeAct act)
