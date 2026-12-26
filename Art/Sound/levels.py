@@ -76,8 +76,8 @@ def body(note, secs, drop, decay):
     return (np.sin(ph) * np.exp(-t * decay) * np.minimum(1, t * 600) * np.clip((secs - t) * 80, 0, 1)).astype(np.float32)
 # layer: loudness against the instrument, length s, pitch fall Hz, decay
 BODY = {"0_kick": (1.6, .30, 120, 5.), "1_broken": (1.4, .18, 120, 9.), "2_bass": (1.2, .16, 0, 6.), "7_heart": (1.3, .30, 40, 9.)}
-# mean level of each layer at peak .84, near what the code's own layers had, so that the hall is felt
-WEIGHT = {"0_kick": -9, "1_broken": -12, "2_bass": -11, "3_metal": -21, "4_acid": -13, "5_mental": -16, "6_voices": -16, "7_heart": -15}
+# mean level of each layer at peak .9, near what the code's own layers had, so that the hall is felt
+WEIGHT = {"0_kick": -8, "1_broken": -10, "2_bass": -9, "3_metal": -20, "4_acid": -10, "5_mental": -15, "6_voices": -13, "7_heart": -13}
 BPM, BEATS = 180, 64; BEAT = 60 / BPM; BAR = BEAT * 4; TOT = int(round(BEATS * BEAT * R))
 def rave():
     """Eight layers, same length, same start, so the game can bring them in and pull them out. The kick sits at 49 Hz (G1), since the hall's corridors come from it."""
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     want = sys.argv[1:] or list(DAY) + ["rave"]
     for k in want:
         if k == "rave":
-            for name, (a, inst) in rave().items(): S.finish(f"Levels/rave/{name}.wav", a, dict(kind="rave.layer", bpm=BPM, beats=BEATS, kick_hz=49, instrument=inst, tool="pedalboard"), peak=.84, fade=.0005, rms_db=WEIGHT[name])
+            for name, (a, inst) in rave().items(): S.finish(f"Levels/rave/{name}.wav", a, dict(kind="rave.layer", bpm=BPM, beats=BEATS, kick_hz=49, instrument=inst, tool="pedalboard"), peak=.9, fade=.0005, rms_db=WEIGHT[name])
         else:
             a, how = DAY[k](); S.finish(f"Levels/{k}_air.wav", a, dict(how, kind="level.air", level=k, tool="pedalboard"), peak=.5, fade=.001)
         print("done", k, flush=True)
