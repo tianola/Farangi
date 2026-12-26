@@ -7,11 +7,16 @@ namespace StorybookFarm.Rim
     {
         public Transform Body, Coat, Head, Scarf, Basket, ArmL, ArmR, LegL, LegR, Lamp; public Light Flame; public float Raise { get; private set; } public float Pace { get; private set; } public int Steps { get; private set; }
         private float _phase, _lean, _swing, _swingSpeed, _look, _nod, _last; private Vector3 _wasLamp; private bool _started;
-        private const float Hip = .447f, Leg = .447f;
+        private const float Hip = .447f, Leg = .447f; private bool _driven;
+
+        /// <summary>Whoever moves the feet also says where in the walk the rest of the body is, and counts the steps.</summary>
+        public void Beat(float phase) { _phase = phase; _driven = true; }
+        public void Free() { if (_driven) _last = Mathf.Floor(_phase / Mathf.PI); _driven = false; }
+        public void Stepped() => Steps++;
 
         public void Tick(float step, float speed, float turn, bool raise, Vector2 look, float slope)
         {
-            Pace = Mathf.Lerp(Pace, speed, 1f - Mathf.Exp(-10f * step)); Raise = Mathf.MoveTowards(Raise, raise ? 1f : 0f, step * 3f); var stride = Mathf.Lerp(.62f, 1.02f, Mathf.InverseLerp(1.2f, 3f, Pace)); _phase += Pace * step / stride * Mathf.PI; if (Mathf.Floor(_phase / Mathf.PI) != _last) { _last = Mathf.Floor(_phase / Mathf.PI); if (Pace > .3f) Steps++; }
+            Pace = Mathf.Lerp(Pace, speed, 1f - Mathf.Exp(-10f * step)); Raise = Mathf.MoveTowards(Raise, raise ? 1f : 0f, step * 3f); var stride = Mathf.Lerp(.62f, 1.02f, Mathf.InverseLerp(1.2f, 3f, Pace)); if (_driven) { Pose(step, turn, look, slope); return; } _phase += Pace * step / stride * Mathf.PI; if (Mathf.Floor(_phase / Mathf.PI) != _last) { _last = Mathf.Floor(_phase / Mathf.PI); if (Pace > .3f) Steps++; }
             Pose(step, turn, look, slope);
         }
 

@@ -10,19 +10,72 @@ The implementation worktree is `C:/DATA/Games/Farangi-Codex`, branch `codex/fara
 - The new regression exercises projection without advancing the farm. All 228 Gorge tests passed for the projection changes. A fresh compile of the worktree passed all 35 focused mechanics, boat and gait tests. The third Unity import included `GorgeKeys.cs` after regenerating its importer metadata.
 - Unity Make and Windows build succeeded. EditMode passed 240/240. The keyboard/gamepad, simulated touch, and level/mechanism scenarios each reported zero failures. A second Windows build also passed the explicit A/D checks for left, right, both, release and exit. Physical phone input, analog pressure and measured network latency remain open.
 
-## Parallel preparations
+## Step 2 and 3: the boats (branch `claude/project-thread-y98yew`)
 
-- `GorgeBoat` and `GorgeWater` have 11 physics tests. They cover independent oars, steering, braking, drag, mass, current and stability. The local files are ready for integration. Save state, seats, mooring, blade events and Unity are pending.
-- `GorgeGait` derives alternating foot contact and push from actual displacement. Its ten focused tests passed, with 44 passing in the combined gait, land and air run. Game state, event transport, surface mapping and foot pose are pending.
+`boat1`, `boat2` and `boat4` have no automatic crossing any more. `boat3` keeps its scripted `ride` until the dive (step 6 of the plan).
 
-The preparatory files remain local until their gameplay integration passes. The gamepad triggers use the existing binary grip protocol. Analog pressure, shared ride state and render prediction of mechanisms remain open. The plan's 120 ms / 3% network scenario and two-frame response still need measured validation.
+- **State.** `RideState` in `State.rides`: `dock` (-1 on the water), `left` (jetty just untied from, until 4.5 m away), `came` (just arrived, so the offer is to step ashore), blades in the water, hull. Save version 2, network version 8. `MendRides` upgrades a version 1 farm: a tied boat stays, a boat that was crossing drifts where it was and its passenger stands on the nearest jetty.
+- **Verbs.** `board`, `castOff`, `grip` an oar, `moor` (throws the line within 3.2 m), `bail`, `leave`. `moor` and `bail` also work with an oar in the hands. Space leaves the boat within 1 m of the mooring point.
+- **Hands.** `Grip.Oar`: a closed hand puts the blade in, an open one lifts it. `oarR` alone works both oars; a second player may take `oarL`. `Grip.Line`: a rope only pulls. `boatN.line` is on board, `boatN.rope0/1` stand at the jetties and haul the boat from anywhere, round the jetties (`GorgeRides.Course`). A pull from the far side unties an empty boat.
+- **Noise.** One `oarIn` and one `oarOut` per closing, each with `GorgeEvent.loud`. A hand that already sweeps back when it closes is quiet. Above `GorgeRides.Quiet` it goes to `Sounds`, so foes hear it. `hull` is a bump.
+- **Breath.** A hurried stroke costs, a calm one pays for itself, open hands rest.
+- **Automatic player.** `GorgeBot.Cross` uses the same verbs and hands.
+- **Network.** The rower predicts the boat. Corrections fade through `RideState.Shown()` and `Looks()`; draw from these, never from `boat.at`.
+- **Screen.** `GorgeHullView` draws hull, oars, lines, posts and fog and gives the hands their places. `GorgeHullForms` builds the models, so a change there needs `Make`. The camera looks at the bow and the two hands are swapped there (`GorgeClient.Facing`), because the rower faces the stern. Through the eyes nothing is swapped.
+- **Shared files touched:** GorgeGame, GorgeActs, GorgeState, GorgeGrip, GorgeGuest, GorgeWire, GorgeText, GorgeLook, GorgeReach, GorgeBot, SeaLevel, GorgeBuild, GorgePlayer.
 
-## Next controls slice
+Checked: `Tests/Rides` (32 tests, with two rowers at 200 ms each way), whole days of the diver, and a copy of a real version 1 farm loaded, played, saved again and crossed with all three boats. The client and editor code compile outside Unity. In-game check: `Art/Gorge/play.ps1 -Mode -gorgeRow`, see the last section for its result.
 
-Start with `boat1`, `boat2` and `boat4`. Add per-boat persisted state and initialize older saves from their current route position. Add manual boarding and disembarkation, two grips, and one physics step per boat per host tick. Preserve legacy `ride` for the bot until it can row. Verify mooring, restart and disconnect behavior before moving the physical position into the multiplayer snapshot. Keep `boat3` on its current route until its vertical dive is implemented.
+## Owed to the fights
 
-For gait, measure the displacement actually accepted by `GorgeWalk.Feet`. Host movement should emit the foot event, while guest replay and render projection advance only their copy of the gait state. Add a serializable phase to `Body` and copy it in `Body.Set`. Preserve the phase when an input packet is late. Use the material IDs in the sound branch's `Art/Sound/README.md`. Disable the old render-counted footstep when the new event drives sound, to avoid playing it twice.
+Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in 08f00cd. In-game check: `play.ps1 -Mode -gorgeTug`, see the last section.
+
+- `GorgeHand.Held(body)` says what both hands work with: a mechanism, or the thread of a foe (`Mode.Led`, `on = "foes/<id>"`). `GorgeKeys`, `GorgeTouch` and `GorgeClient` read two hands whenever it is not null. `GorgeInput.at` is the clock at which the stroke began.
+- `snatch`, `pull` and `reclaim` from `game.FightOffer(key)` go before the shared offer on the use button.
+- `Whistle` asks `Masked(p)` first.
+- Holding shift does not pull by itself here, as it does on a mechanism.
+- On the screen: `GorgeTugView` draws the line from the chest of the foe to the hands, `GorgeActor.Tugging` leans the body back against it. The foe itself does not react yet. Its body belongs to the characters and the fights (`GorgeRigs.Foes`).
+- Tell the coordinator when the hands are on main: step 5 of the fights waits for them.
+
+## Feet (step 7), begun
+
+- **Rules.** Walking has momentum in `body.vx, vz`: 9 m/s² to gather speed, 12 to stop, up to 26 to turn back (`GorgeWalk.Push, Brake, Plant`). It never carries a body over an edge. A soft landing keeps speed only when the player steers that way, or a blow would push people out of the level. `Tests/Rides/GorgeWeightTests.cs`.
+- **Screen.** `GorgeStride` runs `GorgeGait` over the movement that is drawn, for every figure, so a contact is seen and heard on the same frame. Planted feet stay, the other one swings to where the body will be. `RimCourier.Beat` takes its phase from there.
+- **Different from the plan:** there is no phase in `Body`. The screen and the host each run `GorgeGait` over the movement they see.
+- **What the host counts.** `GorgeTreads`: the event `GorgeGame.Trod` for every step, `TraceOf(key)` for the last 4096 of them (sea, stage, the double of the fights), and `level.Noise` above `SoftStep`. A run reaches a foe's ears at about 10 m, a walk with an empty basket does not, a full basket can be heard.
+- **Leaps and landings.** `Body.again` remembers a leap asked for up to .12 s before the floor. Up to `GorgeAir.Hard` a landing runs on. Above it: a roll that keeps the speed for half the breath when one steers onwards, otherwise a hand on the ground and .25 s still. The event `land` carries `roll` or `hand`. The leap from a stand keeps its full length, because with less nobody leaves the nail of the lamplighter.
+- **Forgiveness at an edge** needs nothing: feet never leave a floor without a leap.
+- **Check.** `play.ps1 -Mode -gorgeStride -Pictures <folder>` writes side-view sheets every 33 ms and measures sliding and flight.
+- **Sound.** `GorgeLook.Trod` tells of every foot on the frame where it is seen. `GorgeAudio` plays land and push by what the floor is called (`Material`), a landing as `drop`, and the oars, bucket and line from `Hands/`. `Sound.Step` is not called any more.
+- **Stopping, slopes, stairs** (234aaf2). Whoever stops or turns back from a run drags the feet once (`Body.skids`, `GorgeFootKind.Skid`). The body leans into a slope. The eyes follow a stair smoothly.
+- **Downhill** (`GorgeWalk.Downhill`, only on `Land`). From `Slopes` (.36 m down for a metre) a run gathers speed and needs room to stop, a walk stays a walk. From `Loose` (.7) the feet slide: one steers with the weight, leans back against the hill to brake, and standing still or climbing holds. `Fastest` is 6 m/s. In front of ground steeper than `Land.Steep` feet still stop, because the land tests of the base promise that. `Tests/Rides/GorgeDescentTests.cs`. No level has such ground yet, so it has not been seen in the game.
+- **Left:** wet ground, which no level sets yet. A switch in the settings for the sway of the camera (`PlayerPrefs gorge.sway`, step 11).
+
+Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
 ## Rebuild in a fresh worktree
 
 The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Assets/Rim/Textures` from the last working Farangi base worktree or regenerate them with the commands in `Art/Rim/README.md`. The main checkout's `Artifacts/rim-source/Textures` has the surface maps and `means.json`, but lacks the seven generated person textures. Pass the original local Rim `Made` and Gorge `Kit` directories to `gorge.ps1`. Build output stays in the worktree's `Artifacts/Farangi`. Check the Unity turn before each invocation.
+
+## In-game result
+
+- 2026-12-26 13:42, code of 0f65f6b: `-gorgeRow` had 0 wrong and 14 pictures, 105 fps in the middle. The pictures were looked at. Long hints covered what was being said, fixed in 21c53c3.
+- 13:46: `-gorgeStride` had 5 wrong, all about planted feet that move. The measurement was unfair: the first picture of the side camera takes half a second, and a foot could lift and land again within that frame. Two real faults were behind it as well: the first step from a stand moved a foot that already stood, and after a jump in place the feet were left behind. The roll went up to the height of the head. All fixed in 21c53c3.
+- The crash "level0 is corrupted" of 12:46 came from the copied `Client/Library`. Deleting `Bee`, `PlayerDataCache`, `BuildPlayerData` and `ScriptAssemblies` in this worktree's own `Client/Library`, then `Make` and `Windows`, cured it.
+- 16:18, code of 21c53c3: `-gorgeStride` 0 wrong, every planted foot moves 0,0 cm, sheets looked at. `-gorgeTug` 0 wrong, 9 pictures looked at: hints and lines no longer cover each other, but the body stood still while it pulled. Fixed after 234aaf2, not seen in the game yet.
+- 16:43, code of 234aaf2: `-gorgeRow` 0 wrong, 14 pictures looked at, 104 fps in the middle, no hint covers a line. `-gorgeStride` 2 wrong: a planted foot moved 9,7 cm when the first step after a skid began. Fixed in b1f7349.
+- 17:05, code of 14e5b22 (merged with main 421643c): 379 of 379 Gorge, Rides, Cast and sound tests pass, `Windows` succeeded. `-gorgeStride` 0 wrong and `-gorgeTug` 0 wrong with the body of the Gatherer, sheets and pictures looked at: skids, both stairs, the lean and the line of the pull.
+- 66f2619 merges main 04f9c69, which brought sounds only, no game code. The suite runs once more on it, then it goes to main. The boat's sounds in `Hands/` are the sound thread's to wire, see `sound-handoff.md`.
+- 17:43, code of d6c4a7e: 393 of 393 tests, `Windows` succeeded, `-gorgeLedge` 0 wrong, 22 pictures looked at: three leaps end in both hands and are pulled up in .7 s, the hands move .88 m along the gallery and let go, a run goes over the bench and the barrel. At the bench the camera of the check stood against the house, so its pictures show only the hood. The barrel shows the pose.
+
+## Edges and low things (step 8, first half)
+
+On main with d6c4a7e.
+
+- `GorgeLedge` (`Mode.Hang`): a leap that falls short catches an edge up to 1.1 m above the floor it left. Forward pulls up, sideways moves along, back lets go. The verb `lower` hangs from an edge from above, where there is something below to land on.
+- `GorgeVault` (`Mode.Over`): a run faster than `Fast` goes over a block up to 1.15 m high with a hand on top and keeps its speed.
+- Ducking under a beam and a narrow crack have nothing in the map to try them on.
+
+## Next: rock (step 8, second half)
+
+`GorgeCrag` with its tests, the drawn face and the hands come with the next commit on this branch. In-game check: `-gorgeCrag`. After that the rope, the wall ladder and the rope lift, hand over hand.

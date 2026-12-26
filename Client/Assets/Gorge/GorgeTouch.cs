@@ -65,7 +65,7 @@ namespace StorybookFarm.Gorge
         public void Read(ref GorgeHands hands, float sensitivity, Body body)
         {
             var glass = Touchscreen.current; var touched = glass != null && glass.primaryTouch.press.isPressed; if (!On && touched) Show(true); else if (On && !touched && !Application.isMobilePlatform && !GorgeClient.Has("-gorgeTouch") && (hands.Move.sqrMagnitude > .1f || hands.Use || hands.Menu)) Show(false); if (!On || glass == null) return;
-            var on = body.mode == Mode.Grip ? body.on : null;
+            var on = GorgeHand.Held(body);
             if (on != _on) { _on = on; Let(); }
             _glance.Group.alpha = on != null ? 1f : 0f;
             var busy = _hud.Open || _hud.Reading; _all.gameObject.SetActive(!busy); foreach (var k in _knobs) k.Pressed = false; _turn = Vector2.zero;
