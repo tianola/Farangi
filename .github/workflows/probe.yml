@@ -1,0 +1,48 @@
+name: probe
+
+# Records the test server while a request hangs. Goes away with the answer.
+on:
+  push:
+    paths: [".github/workflows/probe.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: |
+          dotnet build Tests/StorybookFarm.Tests.csproj -v q --nologo
+          dotnet tool install dotnet-stack --version 11.0.756701 --tool-path tools
+          dotnet tool install dotnet-counters --version 11.0.756701 --tool-path tools
+      - name: Server tests, again until one hangs
+        shell: pwsh
+        run: |
+          mkdir rec | Out-Null
+          foreach ($n in 1..4) {
+            $t = Start-Process dotnet -PassThru -NoNewWindow -RedirectStandardOutput "rec/tests-$n.txt" -ArgumentList 'test','Tests/StorybookFarm.Tests.csproj','--no-build','--nologo','-v','q','--logger','"console;verbosity=normal"','--filter','"FullyQualifiedName!~Gorge&FullyQualifiedName!~Native&FullyQualifiedName!~SoundDesk"'
+            $h = $null; while (-not $h -and -not $t.HasExited) { Start-Sleep -Milliseconds 300; $h = Get-Process testhost -ErrorAction SilentlyContinue | Select-Object -First 1 }
+            Start-Sleep 2
+            $c = Start-Process ./tools/dotnet-counters.exe -PassThru -NoNewWindow -RedirectStandardOutput "rec/c-$n.log" -ArgumentList 'collect','-p',$h.Id,'--refresh-interval','1','--format','csv','-o',"rec/counters-$n.csv",'--counters','System.Runtime'
+            while (-not $h.HasExited) {
+              $at = Get-Date -Format HHmmss; ./tools/dotnet-stack.exe report -p $h.Id > "rec/stack-$n-$at.txt" 2>&1; Start-Sleep 3
+            }
+            $t.WaitForExit(); if (-not $c.HasExited) { $c.Kill() }
+            $failed = Select-String -Path "rec/tests-$n.txt" -Pattern '\[FAIL\]|canceled|Timeout of'
+            "round $n"; $failed | Select-Object -First 6 | ForEach-Object Line
+            if ($failed) { break } else { Remove-Item "rec/stack-$n-*" }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rec
+          path: rec
+          retention-days: 3
