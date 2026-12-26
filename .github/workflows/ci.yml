@@ -14,8 +14,11 @@ jobs:
           dotnet-version: "10.0.x"
       - name: Build server (Release)
         run: dotnet build Server/StorybookFarm.Server.csproj -c Release -v q --nologo
+      # The gorge tests keep every core busy for minutes. Next to them the server tests, which watch the clock, ran late and failed.
       - name: Test rules, persistence, HTTP and content packs
-        run: dotnet test Tests/StorybookFarm.Tests.csproj --nologo -v q
+        run: dotnet test Tests/StorybookFarm.Tests.csproj --nologo -v q --logger "console;verbosity=minimal" --filter "FullyQualifiedName!~Gorge"
+      - name: Test the gorge
+        run: dotnet test Tests/StorybookFarm.Tests.csproj --nologo -v q --no-build --logger "console;verbosity=minimal" --filter "FullyQualifiedName~Gorge"
       - name: Check client asset identities and package paths
         shell: powershell
         run: ./Tools/Check-Client.ps1
