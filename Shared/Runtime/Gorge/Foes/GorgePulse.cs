@@ -8,7 +8,7 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public readonly struct GorgePulse
     {
-        public const float Quick = GorgeGame.PartyBeat, Slow = 4f, Tight = .11f, Broad = .30f, Tuning = .06f;
+        public const float Quick = GorgeGame.PartyBeat, Slow = 4f, Tight = .11f, Broad = .30f, Tuning = .06f, Easing = 1.8f, Most = .32f;
         /// <summary>Seconds between two beats; seconds by which the first one is late; how far a beat may stray, as a part of Every; which one in a row is strong, 0 for none.</summary>
         public readonly float Every, Late, Stray; public readonly int Accent;
 
@@ -20,6 +20,8 @@ namespace StorybookFarm.Gorge
 
         /// <summary>The slower the pulse, the more room there is around a beat.</summary>
         public float Window(bool tuned) => Math.Clamp(Tight + (Every - Quick) / (Slow - Quick) * (Broad - Tight), Tight, Broad) + (tuned ? Tuning : 0f);
+        /// <summary>For whoever asked for more time. A part of every beat stays wrong, or there would be no rhythm left to hear.</summary>
+        public float Eased(bool tuned) { var w = Window(tuned); return MathF.Max(w, MathF.Min(w * Easing, Every * Most)); }
 
         /// <summary>How often a foe makes up its mind. Nobody waits four seconds with an arm in the air, so a slow pulse counts its halves too.</summary>
         public float Turn => Every > 2f ? Every / 2f : Every;

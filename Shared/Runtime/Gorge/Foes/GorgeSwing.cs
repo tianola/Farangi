@@ -62,4 +62,19 @@ namespace StorybookFarm.Gorge
         // Up from low down lifts, up from the middle pushes away.
         private static string Name(float dx, float dy, float from) => MathF.Abs(dx) > MathF.Abs(dy) ? dx < 0f ? Swung.Left : Swung.Right : dy < 0f ? Swung.Over : from < Low ? Swung.Under : Swung.Thrust;
     }
+
+    /// <summary>A whole stroke after one press, for whoever cannot or will not move a hand quickly. It goes the same way through GorgeSwing as every other stroke.</summary>
+    public static class GorgeStroke
+    {
+        public const float Lasts = .34f; private const float Sweep = .16f, Aside = 9f, Down = 24f, Up = -6f;
+
+        /// <summary>Towards where the eyes are: beside the foe from that side, at the floor from above, at the sky from below, else straight at it. Aside in degrees to the right of the foe, pitch in degrees down.</summary>
+        public static string Toward(float aside, float pitch) => MathF.Abs(aside) > Aside && MathF.Abs(aside) < 75f ? aside > 0f ? Swung.Right : Swung.Left : pitch > Down ? Swung.Over : pitch < Up ? Swung.Under : Swung.Thrust;
+
+        /// <summary>Where the hand is so many seconds after the press. False when it is over.</summary>
+        public static bool Hand(string way, float seconds, out float x, out float y)
+        {
+            var k = MathF.Min(1f, seconds / Sweep); x = way == Swung.Right ? -.9f + 1.8f * k : way == Swung.Left ? .9f - 1.8f * k : 0f; y = way == Swung.Over ? .9f - 1.8f * k : way == Swung.Under ? -.9f + 1.8f * k : way == Swung.Thrust ? -.32f + 1.3f * k : 0f; return seconds < Lasts;
+        }
+    }
 }

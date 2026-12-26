@@ -19,7 +19,7 @@ namespace StorybookFarm.Gorge
             var away = f.at - by.body.At; var l = MathF.Max(.1f, MathF.Sqrt(away.x * away.x + away.z * away.z)); float x = away.x / l, z = away.z / l, r = yaw * MathF.PI / 180f; var side = blow.Way == Swung.Right ? 1f : blow.Way == Swung.Left ? -1f : 0f; if (side != 0f) { x = x * .5f + MathF.Cos(r) * side; z = z * .5f - MathF.Sin(r) * side; var n = MathF.Max(.1f, MathF.Sqrt(x * x + z * z)); x /= n; z /= n; }
             var far = (blow.Way == Swung.Thrust ? 1.5f : blow.Way == Swung.Over ? .25f : .7f) * Math.Clamp(blow.Push, .4f, 1.4f) / MathF.Sqrt(KindOf(f.kind)?.Mass ?? 1f); for (var gone = 0f; gone < far; gone += .25f)
             {
-                var was = f.at; Stride(f, x * .25f, z * .25f, false); if (P3.Flat(was, f.at) > .1f) continue; if (hard && f.kind != Twin && Drops(f.at, x, z)) { Topples(f, by); return true; } break;
+                var was = f.at; Stride(f, x * .25f, z * .25f, false); if (P3.Flat(was, f.at) > .1f) continue; if (hard && f.kind != Twin && Drops(f.at, x, z)) { Topples(f, by, x, z); return true; } break;
             }
             return false;
         }
@@ -29,9 +29,6 @@ namespace StorybookFarm.Gorge
         {
             for (var far = .6f; far < 1.3f; far += .3f) { float ax = at.x + x * far, az = at.z + z * far; if (Ground.Stand(ax, at.y, az, out _) || Ground.Blocked(ax, at.y, az) || !Ground.Air(ax, at.y, az) || Ground.Land(ax, at.y, at.y - 2.5f, az, out _)) return false; } return true;
         }
-
-        // Down it goes, and what it carried stays on the edge.
-        private void Topples(FoeState f, PlayerState by) { Spills(f); foreach (var p in State.players) if (Pulls(p, f)) Unhand(p); Tell("foeOver", by, f.at, f.kind); f.act = "gone"; Revision++; }
 
         // What it holds flies out of its arms and lies there until a hand picks it up.
         private void Spills(FoeState f)

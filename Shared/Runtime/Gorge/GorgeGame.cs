@@ -71,7 +71,7 @@ namespace StorybookFarm.Gorge
         /// <summary>A guest's guess at what the host will make of an input. It moves the body and nothing else.</summary>
         public void Foresee(PlayerState p, GorgeInput input)
         {
-            var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && !Mode.Aloft(b.mode)) return; b.pace = Pace(p); Manners(b, ref input, out _); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
+            p.wide = input.wide; var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && !Mode.Aloft(b.mode)) return; b.pace = Pace(p); Manners(b, ref input, out _); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
             GorgeToll.Step(b, Place.LayerAt(b.At), up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
         }
 
@@ -138,7 +138,7 @@ namespace StorybookFarm.Gorge
 
         private void Move(PlayerState p, GorgeInput input)
         {
-            var b = p.body; if (b.mode == Mode.Sleep) return; if (b.mode == Mode.Ride) { if (input.jump) StepOff(p); b.hx = 0f; if (b.mode == Mode.Ride && RideOf(b.on) is { } hull) b.hx = Math.Clamp(MathF.Cos(hull.boat.yaw) * input.mx - MathF.Sin(hull.boat.yaw) * input.mz, -1f, 1f); b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 14f * Tick); return; }
+            p.wide = input.wide; var b = p.body; if (b.mode == Mode.Sleep) return; if (b.mode == Mode.Ride) { if (input.jump) StepOff(p); b.hx = 0f; if (b.mode == Mode.Ride && RideOf(b.on) is { } hull) b.hx = Math.Clamp(MathF.Cos(hull.boat.yaw) * input.mx - MathF.Sin(hull.boat.yaw) * input.mz, -1f, 1f); b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 14f * Tick); return; }
             if (b.mode == Mode.Grip) { Handle(p, input); GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); return; } if (b.mode == Mode.Led) { Lead(p, input); if (b.y < p.deepest) p.deepest = b.y; return; } b.pace = Pace(p); var from = b.At; var walked = b.mode == Mode.Walk;
             if (Manners(b, ref input, out var blow)) Strike(p, input, blow); var was = b.mode; var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick, out var hit); if (b.mode != was && (b.mode == Mode.Hang || b.mode == Mode.Over)) Tell("ledge", p, b.mode == Mode.Over ? b.At : b.leap); if (p.hush > 0f) p.hush -= Tick;
             var still = b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f; GorgeToll.Step(b, Place.LayerAt(b.At), up, still, Tick); if (b.y < p.deepest) p.deepest = b.y; if (Named(Own)) b.loss[Sense.Names] = 0f; Song(p, still); Party(p); if (hit < 0f) { Tell("fetched", p, b.At); Tip(p); } else if (hit > 0f) { Tell(hit > GorgeAir.Hard ? "land" : "touch", p, b.At, hit > GorgeAir.Hard ? GorgeAir.Rolled(b, hit) ? "roll" : "hand" : null); if (hit > GorgeAir.Spill) Tip(p); }

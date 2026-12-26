@@ -33,7 +33,7 @@ namespace StorybookFarm.Gorge
         public GorgePulse PulseOf(PlayerState p) => ArenaAt(p.body.At).Pulse(this, p.body.At);
         /// <summary>How far a moment is from the nearest beat, in seconds; below zero before it.</summary>
         public static float Off(double at, float every) { var part = at / every; return (float)((part - Math.Round(part)) * every); }
-        public bool OnBeat(PlayerState p, double at) { var pulse = PulseOf(p); var on = MathF.Abs(pulse.Off(at)) < pulse.Window(Tuned); return p.high == Backwards ? !on : on; }
+        public bool OnBeat(PlayerState p, double at) { var pulse = PulseOf(p); var back = p.high == Backwards; return MathF.Abs(pulse.Off(at)) < (p.wide && !back ? pulse.Eased(Tuned) : pulse.Window(Tuned)) != back; }
 
         // What a body does besides walking. A guest foresees it with the same lines.
         private static bool Manners(Body b, ref GorgeInput input, out GorgeBlow blow)
@@ -63,7 +63,7 @@ namespace StorybookFarm.Gorge
 
         private void Harm(FoeState f, PlayerState by, int much, bool strong, GorgeBlow blow, float yaw)
         {
-            if (f.ghost) { f.act = "gone"; Tell("ghost", by, f.at); return; } if (KindOf(f.kind) is { } kind && kind.Struck(this, f, by, much, strong)) return;
+            if (f.ghost) { f.act = "gone"; Tell("ghost", by, f.at); return; } if (f.act == "clings") { if (strong) Falls(f, by); else Tell("knuckles", by, f.at, f.kind); return; } if (KindOf(f.kind) is { } kind && kind.Struck(this, f, by, much, strong)) return;
             if (f.kind == Giant) { if (f.act == "sleep") return; if (f.act != "stuck" && f.act != "dizzy") { Tell("clank", by, f.at); return; } f.life -= much; Tell("bent", by, f.to, f.act); if (f.life <= 0) Beaten(f, by); return; }
             if (f.kind == Twin && f.act == "dance") Do_(f, "come"); if (f.kind == Twin && !strong) { Shove(by, f.at, 0f); Tell("mirror", by, f.at); return; } // it knows every blow that is not on the beat, because it would have done the same
             f.life -= f.act == "miss" ? much * 2 : much; var opens = Tips(f, blow, strong); if (Pushed(f, by, blow, yaw, strong && blow.Way != null && (opens || blow.Way == Swung.Thrust))) return; if (f.life <= 0) { Beaten(f, by); return; } if (strong && blow.Way == Swung.Under) Spills(f); if (f.act == "tug") { if (strong) f.pull += .15f; } else if (f.act != "press" || strong) { if (opens) f.lean = 0f; Do_(f, opens ? "open" : "hurt"); } Tell("hurt", by, f.at, f.kind);
@@ -130,9 +130,9 @@ namespace StorybookFarm.Gorge
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; f.level ??= LevelId(f.at); f.time += Tick; f.lean = MathF.Max(0f, f.lean - Steadies * Tick); f.alone = Peopled(f.level) ? 0f : f.alone + Tick; var kind = KindOf(f.kind);
-                if (kind == null || f.act == "gone" || f.act == "leave" && f.time > 5f || f.alone > Lonely) { if (f.act != "gone") Drop(f); foreach (var p in State.players) if (Pulls(p, f)) Unhand(p); State.foes.RemoveAt(i); continue; } if (f.alone > 0f) continue; if (f.act == "tug") Tussle(f); else kind.Step(this, f);
+                if (kind == null || f.act == "gone" || f.act == "leave" && f.time > 5f || f.alone > Lonely) { if (f.act != "gone") Drop(f); foreach (var p in State.players) if (Pulls(p, f)) Unhand(p); State.foes.RemoveAt(i); continue; } if (f.alone > 0f) continue; if (f.act == "tug") Tussle(f); else if (f.act == "clings") Clings(f); else kind.Step(this, f);
             }
-            Rings(); Stir();
+            Below(); Rings(); Stir();
         }
 
         // On its feet again: it runs on with what it has, or comes back for more.

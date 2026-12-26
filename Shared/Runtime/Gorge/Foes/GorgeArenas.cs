@@ -33,7 +33,7 @@ namespace StorybookFarm.Gorge
         private sealed class Old : GorgeFoe
         {
             private readonly string _kind; private readonly int _life; private readonly float _loud; private readonly Action<GorgeGame, FoeState> _step; public Old(string kind, int life, Action<GorgeGame, FoeState> step, float loud = .5f) { _loud = loud; _kind = kind; _life = life; _step = step; }
-            public override string Kind => _kind; public override int Life => _life; public override float Loud => _loud; public override bool Pulls => _kind != Giant && _kind != Twin; public override void Step(GorgeGame g, FoeState f) => _step(g, f);
+            public override string Kind => _kind; public override int Life => _life; public override float Loud => _loud; public override bool Pulls => _kind != Giant && _kind != Twin; public override bool Wanders => _kind == Thief || _kind == Horn; public override void Step(GorgeGame g, FoeState f) => _step(g, f);
         }
 
         // ---- where one wakes up ----

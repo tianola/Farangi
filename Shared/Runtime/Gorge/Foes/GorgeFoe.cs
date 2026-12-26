@@ -22,6 +22,8 @@ namespace StorybookFarm.Gorge
         public virtual float Strength => .35f;
         /// <summary>How hard it is to throw off its balance. A Gatherer is 1.</summary>
         public virtual float Mass => 1f;
+        /// <summary>Whether it goes on in the level below when it falls over an edge. A kind that only lives by the things of its own level does not.</summary>
+        public virtual bool Wanders => true;
         /// <summary>Something was loud near it. It already knows where and who.</summary>
         public virtual void Heard(GorgeGame g, FoeState f, P3 at, float loud, PlayerState who) { }
 

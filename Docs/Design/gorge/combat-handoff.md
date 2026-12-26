@@ -8,7 +8,7 @@
 | 2. A beat for every place | done |
 | 3. Who sees and hears you | done |
 | 4. Theft and the pull | done, with keys and hands |
-| 5. Blows with weight | done, except the option that widens the beat window |
+| 5. Blows with weight | done |
 
 ## What a level does to have its own fights
 
@@ -72,7 +72,9 @@ The run takes two pictures of each moment, what the player sees and both of them
 - Moving the hand out from the middle only lifts the tool. The one exception is a quick jab forward. A thumb drags one way, so its tool starts drawn back on the other side.
 - A kind sets `Mass` (1 is the Gatherer). Heavier ones lean and move less.
 - Hands on the screen: `GorgeSwingHand` reads the left button and the mouse, the right trigger and its stick when a foe is within 3.6 m, or a thumb dragged from the button. `GorgeSwingView` draws the hoe (`tool/hoe`, made by `GorgeFightForms`), so a scene made before this needs a new `Make`.
-- Network version 9: `GorgeMover.arm` is a short text, sent only while something is held.
+- Two choices in the menu, `GorgeSwingHand.Press` and `.Wide`. A press runs `GorgeStroke` through the same spring. `input.wide` travels with every input and only counts for that player (`GorgePulse.Eased`).
+- Over an edge (`GorgePlunge.cs`): in a level whose next one is open it falls, waits there as the mark `below.<n>` and shows itself after 25 s without other foes. Where the next one is closed it hangs on (`clings`) for at least one beat; a good blow sends it down, else it climbs back. What it carried goes where that kind is kept, so knock it out from under first. A kind says `Wanders => false` when it cannot live elsewhere.
+- Network version 12 (11 is taken by rock climbing): `GorgeInput.wide`. Version 9 brought `GorgeMover.arm` is a short text, sent only while something is held.
 
 ## What a body can show
 
@@ -80,9 +82,8 @@ The run takes two pictures of each moment, what the player sees and both of them
 
 ## Not there yet
 
-- The option that widens the beat window for whoever needs it.
+- The two menu choices (one press for a stroke, more time on the beat) are compiled and tested as rules, not yet played in the built game.
 - The numbers of the pull and of the balance come from automatic hands. They need a person.
-- What falls over an edge is gone. It does not arrive in the level below yet.
 - After the heart is unplugged foes should no longer attack first (step 8).
 
 ## Watch out for

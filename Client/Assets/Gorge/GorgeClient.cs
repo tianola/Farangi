@@ -73,7 +73,7 @@ namespace StorybookFarm.Gorge
 
         private void Update()
         {
-            Lines(); _now = Facing(Source()); if (Hud.Writing) _now = new GorgeHands { Menu = _now.Menu }; var step = Mathf.Min(.1f, Time.unscaledDeltaTime); var busy = Hud.Open || Hud.Reading; if (Puppet == null) _swing.Read(ref _now, Game, Link.Me, Me.body, _fight != null || Offer != null && GorgeSwingHand.Closest(Game, Link.Me, Me.body, 4f) == null, busy, ref Yaw, step); else _now.Use |= _now.Click;
+            Lines(); _now = Facing(Source()); if (Hud.Writing) _now = new GorgeHands { Menu = _now.Menu }; var step = Mathf.Min(.1f, Time.unscaledDeltaTime); var busy = Hud.Open || Hud.Reading; if (Puppet == null) _swing.Read(ref _now, Game, Link.Me, Me.body, _fight != null || Offer != null && GorgeSwingHand.Closest(Game, Link.Me, Me.body, 4f) == null, busy, ref Yaw, Pitch, step); else _now.Use |= _now.Click;
             if (_now.Back && busy) Hud.Close(); else if (_now.Menu) { if (busy) Hud.Close(); else Pause(); } else if (_now.Bag) { if (busy) Hud.Close(); else Bag(); } else if (_now.Use) { if (Hud.Reading) Hud.Close(); else if (!busy) Use(); }
             if (!busy && _now.Jump) _leap = true; if (!busy && _now.Strike) _strike = true; if (!busy && _now.Whistle) Act("whistle");
             if (_now.Eye) { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); } busy = Hud.Open || Hud.Reading; Cursor.lockState = busy || _touch.On ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = busy;
@@ -203,7 +203,7 @@ namespace StorybookFarm.Gorge
                 input.seq = ++_seq;
                 input.strike = strike;
                 input.at = strike ? Game.State.clock : 0f;
-                if (GorgeHand.Held(b) != null) Grasp(ref input, busy); else if (!busy) _swing.Fill(ref input, Game.State.clock, ref _due);
+                if (GorgeHand.Held(b) != null) Grasp(ref input, busy); else if (!busy) _swing.Fill(ref input, Game.State.clock, ref _due); input.wide = GorgeSwingHand.Wide;
             }
             Link.Step(input); Look.Next(); if (Look.Stream != null) { var eye = Look.View.transform.position; Look.Stream.Tick(Look, Game, Me.body.At, new P3(eye.x, eye.y, eye.z)); } foreach (var e in Link.Take()) Happened(e); Offer = Fight() ?? Game.Offer(Link.Me); if (Game.State.day != _day) { _day = Game.State.day; _dark = 1.35f; Yaw = Me.body.yaw; }
         }
@@ -279,7 +279,7 @@ namespace StorybookFarm.Gorge
             }
             if (b.mode == Mode.Grip && Game.Place.Grip(b.on) is { } g) { var how = How(g); Hud.Hint(_touch.On ? how : how + "\n" + hint); }
             else if (GorgeGame.TugOf(b) != 0) Hud.Hint(GorgeText.Of("how.tug" + (_touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : "")) + (_touch.On ? "" : "\nSpace  " + GorgeText.Of("do.letGo")));
-            else if (!_swing.Knows && _fight == null && GorgeSwingHand.Closest(Game, Link.Me, b, 5f) != null) Hud.Hint(GorgeText.Of("how.swing" + (_touch.On ? ".thumbs" : _swing.Pad ? ".pad" : "")));
+            else if (!_swing.Knows && _fight == null && GorgeSwingHand.Closest(Game, Link.Me, b, 5f) != null) Hud.Hint(GorgeText.Of("how.swing" + (GorgeSwingHand.Press ? ".press" : _touch.On ? ".thumbs" : _swing.Pad ? ".pad" : "")));
             else Hud.Hint(_touch.On && button ? null : hint);
         }
 
@@ -388,7 +388,7 @@ namespace StorybookFarm.Gorge
         public void Pause()
         {
             _paused = true; AudioListener.pause = Link.Alone; string Share(float v) => Mathf.RoundToInt(v * 100f) + "%"; void Turn(string key, float now, float[] steps, Action<float> set) { var i = Array.FindIndex(steps, v => v > now + .01f); var v = steps[i < 0 ? 0 : i]; PlayerPrefs.SetFloat(key, v); set(v); Pause(); }
-            var rows = new List<PanelRow> { new PanelRow { Text = "Παρέα", Value = Link.Alone ? "παίζεις μόνος" : GorgeWire.Shown((Link as GorgeTogether)?.Farm), Do = Company }, new PanelRow { Text = "Κάμερα", Value = Close_ ? "από τα μάτια σου" : "πίσω σου", Do = () => { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); Pause(); } }, new PanelRow { Text = "Ταχύτητα ματιάς", Value = Share(_sensitivity), Do = () => Turn("gorge.look", _sensitivity, new[] { .4f, .7f, 1f, 1.4f, 2f }, v => _sensitivity = v) }, new PanelRow { Text = "Ήχος", Value = Share(AudioListener.volume), Do = () => Turn("gorge.sound", AudioListener.volume, new[] { 0f, .25f, .5f, .8f, 1f }, v => AudioListener.volume = v) }, new PanelRow { Text = "Γραφικά", Value = GorgeQuality.Names[GorgeQuality.Level], Do = () => { GorgeQuality.Set((GorgeQuality.Level + 2) % 3, Look); Pause(); } }, new PanelRow { Text = "Βγες από το παιχνίδι", Value = "αποθηκεύεται", Do = Application.Quit } };
+            var rows = new List<PanelRow> { new PanelRow { Text = "Παρέα", Value = Link.Alone ? "παίζεις μόνος" : GorgeWire.Shown((Link as GorgeTogether)?.Farm), Do = Company }, new PanelRow { Text = "Κάμερα", Value = Close_ ? "από τα μάτια σου" : "πίσω σου", Do = () => { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); Pause(); } }, new PanelRow { Text = "Ταχύτητα ματιάς", Value = Share(_sensitivity), Do = () => Turn("gorge.look", _sensitivity, new[] { .4f, .7f, 1f, 1.4f, 2f }, v => _sensitivity = v) }, new PanelRow { Text = "Ήχος", Value = Share(AudioListener.volume), Do = () => Turn("gorge.sound", AudioListener.volume, new[] { 0f, .25f, .5f, .8f, 1f }, v => AudioListener.volume = v) }, new PanelRow { Text = "Χτύπημα", Value = GorgeSwingHand.Press ? "με ένα πάτημα" : "με την κίνηση του χεριού", Do = () => { GorgeSwingHand.Press = !GorgeSwingHand.Press; Pause(); } }, new PanelRow { Text = "Χρόνος στον ρυθμό", Value = GorgeSwingHand.Wide ? "περισσότερος" : "κανονικός", Do = () => { GorgeSwingHand.Wide = !GorgeSwingHand.Wide; Pause(); } }, new PanelRow { Text = "Γραφικά", Value = GorgeQuality.Names[GorgeQuality.Level], Do = () => { GorgeQuality.Set((GorgeQuality.Level + 2) % 3, Look); Pause(); } }, new PanelRow { Text = "Βγες από το παιχνίδι", Value = "αποθηκεύεται", Do = Application.Quit } };
             Panel("pause", Link.Alone ? "Παύση" : "Μενού", _touch.On ? "Αριστερός αντίχειρας για περπάτημα, δεξιός για να κοιτάς γύρω σου. Όταν σφυρίζεις, απαντάει ό,τι κρύβεται κοντά." : "WASD περπάτημα, Shift τρέξιμο, Space άλμα, Q σφύριγμα, E ό,τι βλέπεις μπροστά σου, Tab το καλάθι, V κάμερα, δεξί κλικ η λάμπα.", rows);
         }
 

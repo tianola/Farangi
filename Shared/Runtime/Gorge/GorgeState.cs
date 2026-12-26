@@ -75,6 +75,7 @@ namespace StorybookFarm.Gorge
         [NonSerialized] public bool here; // in the game right now
         [NonSerialized] public float safe, lit, next; // seconds: left alone, lamp held up, until the next thing that is not there
         [NonSerialized] public float hush; // seconds until they can whistle again
+        [NonSerialized] public bool wide; // asked for more time around a beat. It comes with every input, so host and guest judge alike
     }
 
     [Serializable] public sealed class BedState { public string id, crop; public int days; public bool wet; }
@@ -141,6 +142,7 @@ namespace StorybookFarm.Gorge
         public bool holds;     // a tool is held up to strike, and hx, hy say where the hand is. The blow lands when the head goes through the middle
         public float hx, hy, lx, ly; public bool loosed, left; // where the right and the left hand on a mechanism want to be, at most 1 from the middle. The right one holds unless loosed, the left one only when asked
         public float yaw, pitch; // where the eyes look; decides what counts as seen
+        public bool wide;      // this player asked for more time around a beat
     }
 
     [Serializable] public sealed class GorgeAct { public string verb, target, item; public int n = 1; }

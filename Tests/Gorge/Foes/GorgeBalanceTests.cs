@@ -51,14 +51,14 @@ public class GorgeBalanceTests
     }
 
     [Fact]
-    public void Over_an_edge_it_falls_and_what_it_held_stays()
+    public void Over_an_edge_it_catches_hold_and_what_it_held_is_lost_to_the_deep()
     {
         var tried = 0; var fell = 0; foreach (var spot in new[] { "phone1", "phone2", "phone3", "phone4", "phone5" })
         {
             var (g, p, f) = Face(spot); var c = p.body.At; for (var x = -14f; x <= 14f; x += .5f) for (var z = -14f; z <= 14f && fell < 8; z += .5f)
             {
                 if (!g.Ground.Stand(c.x + x, c.y, c.z + z, out var y) || !g.Ground.Stand(c.x + x, y, c.z + z - 1.3f, out var py) || MathF.Abs(py - y) > .3f || g.Ground.Stand(c.x + x, y, c.z + z + .7f, out _) || g.Ground.Stand(c.x + x, y, c.z + z + 1.2f, out _) || !g.Ground.Air(c.x + x, y, c.z + z + .7f)) continue;
-                tried++; (g, p, f) = Face(spot); p.body.At = new P3(c.x + x, py, c.z + z - 1.3f); f.at = new P3(c.x + x, y, c.z + z); f.level = null; f.has = "0"; f.took = .2f; f.part = "breath"; p.body.loss[0] = .2f; Stroke(g, f, 0f, 0f, 0f, 1f); if (g.Events.Any(e => e.kind == "foeOver")) { fell++; Assert.Equal("gone", f.act); Assert.Single(g.Fallen()); }
+                tried++; (g, p, f) = Face(spot); p.body.At = new P3(c.x + x, py, c.z + z - 1.3f); f.at = new P3(c.x + x, y, c.z + z); f.level = null; f.has = "0"; f.took = .2f; f.part = "breath"; p.body.loss[0] = .2f; Stroke(g, f, 0f, 0f, 0f, 1f); if (!g.Events.Any(e => e.kind == "foeClings")) continue; fell++; Assert.Equal("clings", f.act); Assert.True(f.at.y < y - .8f); Assert.Equal("town", Assert.Single(g.Fallen()).Level); Run(g, 5f); Assert.NotEqual("clings", f.act); Assert.True(MathF.Abs(f.at.y - y) < .6f, $"came back at {f.at.y - y}");
             }
         }
         _out.WriteLine($"{fell} of {tried}"); Assert.True(fell > 0);
