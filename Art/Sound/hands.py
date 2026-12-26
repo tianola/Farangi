@@ -39,7 +39,12 @@ def rope_grab(k):  # hand closing on fibre: squeak and slap
     return S.mix(.3, (sq.astype(np.float32), 0, .5), (th, .01, .6)), dict(instrument=M, kind="rope.grab")
 def rope_slip(k):  # fibre running through a hand: a falling rasp
     r = rng("slip", k); n = int(.7 * R); t = np.arange(n) / R; x = noise(r, .7) * np.exp(-t * 3) * (1 + .5 * np.sin(t * 120)); return band(x.astype(np.float32), 800 + int(r.integers(0, 300)), 6500), dict(kind="rope.slip", instrument="numpy+filters")
-EVENTS = [oar_in, oar_out, oarlock, ratchet, bucket_splash, bucket_clank, rope_grab, rope_slip]
+def hull(k):     # the boat's side meets rock or pier: a hollow wooden thud, a short groan of planks, water slapped back
+    r = rng("hull", k); thud = S.play(M, [(24 + int(r.integers(0, 3)), 115, 0, .04)], .5, mem(.25, .22, .03), tail=.3)
+    t = np.arange(int(.6 * R)) / R; groan = band((np.sign(np.sin(2 * np.pi * np.cumsum(70 + 40 * np.exp(-t * 4)) / R)) * np.exp(-((t - .2) / .14) ** 2)).astype(np.float32), 90, 900)
+    slap = band(shape(noise(r, .5), .01, .14), 300, 2400)
+    return S.mix(.9, (thud, 0, 1.), (groan, .05, .3), (slap, .09, .4)), dict(instrument=M, kind="boat.hull")
+EVENTS = [oar_in, oar_out, oarlock, ratchet, bucket_splash, bucket_clank, rope_grab, rope_slip, hull]
 
 # loops: the game sets volume and pitch from load, speed and friction
 def crank_loop():   # gear wheel turning: pitch follows speed

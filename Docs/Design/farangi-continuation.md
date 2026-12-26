@@ -17,6 +17,8 @@ This page describes the work. It gives no permission: what you may do comes from
 
 `C:/DATA/Games/Farangi-Codex` still has the original uncommitted files of Codex. Do not clean or reset that folder. Before you take a piece from this table, look at the newest commits of its branch: a thread may have moved on since this page was written.
 
+**Sound on this PC, 2026-12-26.** Voicemeeter was installed at 12:57 without a restart. Every run after that logs `FMOD failed to initialize the output device` and plays into nothing. Checks from that time prove which sounds are chosen, not that they come out. Search the player log for `FMOD failed` before you trust a check of sound, and leave the sound settings of the PC to the user.
+
 ## If you have just taken over
 
 1. Read this page, then `Docs/Design/gorge-base-handover.md`. It says what the base holds and how a piece starts.
@@ -44,7 +46,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Cliff houses (new) | `claude/project-thread-b4yqbx` | `Docs/Design/gorge/houses.md`, `houses-handoff.md` | Plan: a way between the houses of the cliff, through hatches and passages in the rock. One new story fact in it still needs an answer (its handoff) | nothing |
 | Story | `claude/project-thread-8cb5bd` | `Docs/Design/gorge/story.md` | Plan, the source for every name and secret | nothing |
 | Missions, tools, difficulty | `claude/project-thread-wck555` | `Docs/Design/gorge/progression.md` | Plan | nothing |
-| Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md` | Plan | nothing |
+| Characters and monsters | `claude/project-thread-hkg2s0` | `Docs/Design/gorge/characters.md`, `characters-handoff.md` | The Gatherer has a body and moves of its own, in the game. Argyro and the neighbours are next | nothing |
 | Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | nothing |
 | Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | nothing |
 | Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | In the game, in a dark and surreal version. Build and tests pass, nobody has listened yet | nothing |
