@@ -19,7 +19,7 @@ namespace StorybookFarm.Gorge
         public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds) => Step(ground, body, input, load, held, seconds, out _);
         public static float Step(GorgeGround ground, Body body, GorgeInput input, float load, bool held, float seconds, out float hit)
         {
-            hit = 0f; if (body.mode == Mode.Air) return GorgeAir.Step(ground, body, input, load, seconds, out hit); if (input.jump && GorgeAir.Rise(body, input, load)) return 0f;
+            hit = 0f; if (body.mode == Mode.Air) return GorgeAir.Step(ground, body, input, load, seconds, out hit); if (body.mode == Mode.Hang) return GorgeLedge.Step(ground, body, input, load, seconds); if (body.mode == Mode.Over) { GorgeVault.Step(ground, body, seconds); return 0f; } if (input.jump && GorgeAir.Rise(body, input, load)) return 0f;
             if (body.mode == Mode.Climb) return Climb(ground, body, input, load, held, seconds);
             if (body.mode != Mode.Walk) return 0f;
             var wish = MathF.Sqrt(input.mx * input.mx + input.mz * input.mz); var before = body.y; float wx = 0f, wz = 0f;
@@ -28,6 +28,7 @@ namespace StorybookFarm.Gorge
                 var k = MathF.Min(1f, wish) / wish; float dx = input.mx * k, dz = input.mz * k; body.yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI;
                 var speed = (input.run ? Run : Pace) * (1f - MathF.Min(.3f, load / 60f)) * Pull(ground, body, dx, dz); wx = dx * speed; wz = dz * speed;
             }
+            if (input.run && GorgeVault.Start(ground, body, wx, wz)) { GorgeVault.Step(ground, body, seconds); return 0f; }
             var hold = Downhill(ground, body, input.run, ref wx, ref wz, seconds); Gather(body, wx, wz, seconds, hold); if (body.vx != 0f || body.vz != 0f) { float x = body.x, z = body.z; Feet(ground, body, body.vx * seconds, body.vz * seconds); Keep(body, (body.x - x) / seconds, (body.z - z) / seconds); }
             var rest = wish > .05f ? input.run ? 0f : 7f : 14f; body.breath = MathF.Min(MostBreath(body), body.breath + rest * seconds);
             return MathF.Max(0f, body.y - before);
