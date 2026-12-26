@@ -14,13 +14,16 @@ namespace StorybookFarm.Gorge
         /// <summary>Boxes of calmer or wilder air. A level writes its own here.</summary>
         public static GorgeAirZone[] Air = new GorgeAirZone[0];
 
-        private GorgeMagic _magic;
+        private const int MotesEach = 160, MotesEachPhone = 100;
+        private GorgeMagic _magic; private Material _motes; private int _each;
         private readonly Vector4[] _touch = new Vector4[Touchers], _at = new Vector4[GorgeRipples.Full], _shape = new Vector4[GorgeRipples.Full], _kind = new Vector4[GorgeRipples.Full], _low = new Vector4[Zones], _high = new Vector4[Zones], _air = new Vector4[Zones];
 
         public override void Begin(GorgeLook look, GorgeGame game)
         {
             base.Begin(look, game);
             _magic = new GorgeMagic(Application.isMobilePlatform ? GorgeRipples.Phone : GorgeRipples.Full);
+            _each = Application.isMobilePlatform ? MotesEachPhone : MotesEach;
+            if (_motes == null && Resources.Load<Shader>("GorgeMotes") is { } shader) _motes = new Material(shader);
         }
 
         public override void Happened(GorgeEvent e)
@@ -55,9 +58,17 @@ namespace StorybookFarm.Gorge
                 _at[i] = V(r.At, r.Born); _shape[i] = new Vector4(r.Speed, r.Strength, r.Reach, GorgeRipple.Tail(r.Matter)); _kind[i] = new Vector4((float)r.Matter, 0f, 0f, 0f);
             }
             Shader.SetGlobalVectorArray("_GorgeRippleAt", _at); Shader.SetGlobalVectorArray("_GorgeRippleShape", _shape); Shader.SetGlobalVectorArray("_GorgeRippleKind", _kind); Shader.SetGlobalFloat("_GorgeRippleCount", ripples);
+            if (ripples == 0 || _motes == null) return;
+            _motes.SetInt("_GorgeMotesEach", _each);
+            var around = new RenderParams(_motes) { worldBounds = new Bounds(at, Vector3.one * 200f) };
+            Graphics.RenderPrimitives(around, MeshTopology.Triangles, ripples * _each * 6);
         }
 
-        public override void End() => Shader.SetGlobalVector("_GorgeWind2", Vector4.zero);
+        public override void End()
+        {
+            Shader.SetGlobalVector("_GorgeWind2", Vector4.zero);
+            if (_motes != null) Destroy(_motes);
+        }
 
         private static Vector4 V(P3 p, float w) => new Vector4(p.x, p.y, p.z, w);
     }

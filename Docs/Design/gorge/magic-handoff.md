@@ -21,6 +21,6 @@ Nothing moves until this is in. After `#include "Lattice.hlsl"` add `#include ".
 
 ## Next
 1. After the include: one Unity check through `Tools/Unity-Turn.ps1` (pictures with the field on and off, a compute comparison of HLSL and C# wind), then `git push farangi HEAD:main` once checks pass (the owner approved this).
-2. Stateless instanced particles and threads in `Client/Assets/Gorge/Magic/` (no Unity needed to write them).
+2. Done, unseen: motes (`Shaders/GorgeMotes.hlsl`, `Resources/GorgeMotes.shader`), dust that a ripple lights and throws; 160 per ripple, 100 on a phone. Threads (hanging things) are still to do.
 3. The first whole magic with five beats: echo.
 4. Every new file and folder under `Shared/` or `Client/Assets/` needs its `.meta`.
