@@ -55,6 +55,7 @@ namespace StorybookFarm.Gorge
             // The own player is already pushed by RimAir's courier, so only the others are listed here.
             foreach (var p in Game.State.players) if (p.here && (new Vector3(p.body.At.x, p.body.At.y, p.body.At.z) - at).sqrMagnitude > .09f) Touch(p.body.At, Person);
             foreach (var f in Game.State.foes) if (f.act != "gone") Touch(f.at, Foe);
+            if (Look.Crowd != null) foreach (var one in Look.Crowd.Here) Touch(new P3(one.at.x, one.at.y, one.at.z), Person); // those of the town who are out
             Shader.SetGlobalVectorArray("_GorgeTouch", _touch); Shader.SetGlobalFloat("_GorgeTouchCount", touchers);
 
             var ripples = _magic.Ripples.Count;

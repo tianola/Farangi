@@ -28,6 +28,8 @@ Wind, ripples, plants and motes entered `farangi/main` with 6f802d3 (full game b
 - Seen in the game (`-gorgeHands`, 0 wrong): the thread above the tailor's nail.
 - Not seen yet: the through-wall glow, the motion (needs video), a phone.
 
+- The townspeople bend the plants (`GorgeCrowd.Here` joins the touchers). Threads are in `farangi/main` with b234a55.
+
 ## Next
 1. The user judges the echo on video ("does it breathe"), magic.md step 4: the hand movement that gives the pitch, three kinds of things answering at staggered times, the trace left behind.
 2. Close the threads from the menu (magic.md asks for it; the menu is not this piece's file).
