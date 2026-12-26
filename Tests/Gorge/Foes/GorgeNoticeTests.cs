@@ -72,6 +72,14 @@ public class GorgeNoticeTests
         g = In(Middle); p = Me(g); var f = g.Rouse(GorgeGame.Thief, Middle - new P3(0f, 0f, 9f)); f.yaw = 0f; for (var t = 0; t < 300 && f.of == null; t++) g.Step(); Assert.Equal("a", f.of); Assert.True(g.HoldBreath(p)); Run(g, .2f); Assert.Equal("listen", f.act); var was = p.body.At; Run(g, 4f, new GorgeInput { mx = 1f }); Assert.True(g.Holding(p)); Assert.True(P3.Flat(f.at, was) < 6f); Assert.NotEqual("wind", f.act);
     }
 
+    [Theory, InlineData(1.6f, true), InlineData(.25f, false)]
+    public void A_hull_that_runs_into_the_jetty_makes_a_gatherer_listen_and_a_soft_one_does_not(float pace, bool heard)
+    {
+        var g = Alone(); var car = g.Place.Car("boat1"); var stop = car.Stops[0]; Me(g).body.At = stop; Me(g).safe = 60f; Run(g, .1f); g.State.foes.Clear(); var f = g.Rouse(GorgeGame.Thief, stop); Run(g, .2f); Assert.Equal("work", f.act); Assert.True(g.HoldBreath(Me(g)));
+        var ride = g.RideOf("boat1"); var dock = GorgeRides.Dock(car, 0); var far = P3.Flat(stop, dock); var push = new P3((stop.x - dock.x) / far * pace, 0f, (stop.z - dock.z) / far * pace); ride.dock = -1; ride.boat.at = dock; g.Events.Clear(); float loud = 0f; for (var t = 0; t < 90 && loud == 0f; t++) { ride.boat.velocity = push; g.Step(); foreach (var e in g.Events) if (e.kind == "hull") loud = e.loud; }
+        Assert.Equal(heard, loud > 0f); Run(g, .1f); Assert.Equal(heard ? "listen" : "work", f.act);
+    }
+
     [Fact]
     public void A_foe_finds_its_way_around_a_long_wall()
     {

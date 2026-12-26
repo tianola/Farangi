@@ -6,7 +6,7 @@ namespace StorybookFarm.Gorge
     /// <summary>
     /// One whole fight played without a person, with any kind of foe: it hides, makes itself heard, lets something be taken, runs after it and pulls it back.
     /// A test runs it with the rules alone, -gorgeFight runs the same steps in the built game and takes a picture whenever Moment changes.
-    /// It holds the breath and pulls through the rules, so it needs the host's game.
+    /// It holds the breath through the rules, so it needs the host's game. The pull is its own unless somebody brings Hands.
     /// </summary>
     public sealed class GorgeDrill
     {
@@ -19,6 +19,13 @@ namespace StorybookFarm.Gorge
         public readonly List<string> Seen = new List<string>(), Trouble = new List<string>();
         /// <summary>What was taken, how long the chase and the pull took, and how far off the feet were when it began.</summary>
         public string Part { get; private set; } public float Chased { get; private set; } public float Pulled { get; private set; } public float Ahead { get; private set; }
+
+        /// <summary>Somebody else takes hold and pulls, with real keys and a real mouse. While Reaches is true they move the player, and end it with Let.</summary>
+        public bool Hands; public bool Reaches { get; private set; }
+        /// <param name="seconds">How long they pulled.</param>
+        public void Let(float seconds) { Reaches = false; Pulled = seconds; }
+        /// <summary>They have hold of it and pull.</summary>
+        public void Hauls() => Now("pulling");
 
         public GorgeDrill(GorgeGame game, string key, string kind) { if (!game.Knows(kind)) throw new ArgumentException("nobody has written the foe " + kind, nameof(kind)); _g = game; _key = key; _kind = kind; }
 
@@ -63,8 +70,9 @@ namespace StorybookFarm.Gorge
                 if (time > .5f && Moment == "robbed") Now("flees"); var i = Far > 1.2f ? Go(Foe.at, true) : Stand(); if (Far < 2f && b.swing <= 0f && _g.OnBeat(P, _g.Now)) { i.strike = true; i.at = _g.State.clock; } yield return i;
             }
             Chased = time; if (Foe.act != "open") { Trouble.Add($"it got away with {Part}, {Far:0.0} m ahead after {time:0.0} s"); yield break; }
-            for (time = 0f; time < 5f && Foe.act == "open"; time += Tick) { if (time > .2f) Now("opened"); if (time > .7f && Far < GorgeGame.TugFar && b.mode == Mode.Walk) { var r = _g.Do(_key, new GorgeAct { verb = "pull" }); if (!r.Ok) { Trouble.Add("could not pull: " + r.Key); yield break; } break; } yield return Far > 1.2f ? Go(Foe.at, true) : Stand(); }
-            for (time = 0f; time < 15f && GorgeGame.TugOf(b) == Foe.id; time += Tick) { if (time > .7f) Now("pulling"); yield return Pull(); } Pulled = time;
+            for (time = 0f; time < 5f && Foe.act == "open"; time += Tick) { if (time > .2f) Now("opened"); if (time > .7f && Far < GorgeGame.TugFar && b.mode == Mode.Walk) { if (Hands) { Reaches = true; break; } var r = _g.Do(_key, new GorgeAct { verb = "pull" }); if (!r.Ok) { Trouble.Add("could not pull: " + r.Key); yield break; } break; } yield return Far > 1.2f ? Go(Foe.at, true) : Stand(); }
+            while (Reaches) yield return Stand();
+            if (!Hands) for (time = 0f; time < 15f && GorgeGame.TugOf(b) == Foe.id; time += Tick) { if (time > .7f) Now("pulling"); Pulled = time; yield return Pull(); }
             if (_g.Lacks(P, Part)) Trouble.Add("pulled and still lacks " + Part); else Now("taken-back"); for (time = 0f; time < 1f; time += Tick) yield return Stand();
         }
 
