@@ -69,6 +69,7 @@ The run takes two pictures of each moment, what the player sees and both of them
 - `GorgeSwing` moves the head of a tool on a spring behind the hand. A blow lands when the head goes through the middle, and its direction is where the head was going: `Swung.left right over thrust under`.
 - The input is `holds` with `hx, hy`. A key or a tap without a stroke is still a plain blow: `GorgeBlow.Way` is null, and a plain blow never throws a foe over an edge.
 - `GorgeBalance`: a blow adds to `foe.lean` (0 to 1, steadies .3 a second). At 1 the foe opens. A blow from under makes it drop what it carries, and a hard thrust, or a hard blow that opens it, can send it over an edge. A miss from above leaves the tool stuck for a moment.
+- Moving the hand out from the middle only lifts the tool. The one exception is a quick jab forward. A thumb drags one way, so its tool starts drawn back on the other side.
 - A kind sets `Mass` (1 is the Gatherer). Heavier ones lean and move less.
 - Hands on the screen: `GorgeSwingHand` reads the left button and the mouse, the right trigger and its stick when a foe is within 3.6 m, or a thumb dragged from the button. `GorgeSwingView` draws the hoe (`tool/hoe`, made by `GorgeFightForms`), so a scene made before this needs a new `Make`.
 - Network version 9: `GorgeMover.arm` is a short text, sent only while something is held.
@@ -86,5 +87,7 @@ The run takes two pictures of each moment, what the player sees and both of them
 
 ## Watch out for
 
+- With vsync on, the built game ran at 4 frames a second in a check that nobody watched, and at 80 with it off. `FightCheck` turns it off and logs both. Measure like this before blaming a scene.
+- A green check is not enough: three lines of the first version passed for the wrong reason. Look at the pictures, and test what the blow did, not where the foe stands a second later.
 - `characters.md` (`claude/project-thread-hkg2s0`) appeared after `combat.md` was written and has not been compared with it.
 - Creature reasons and speech come from `story.md` 1.6 and 2.3. The freetekno Hands never tie a knot or touch a rope.
