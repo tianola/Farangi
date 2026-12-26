@@ -5,6 +5,7 @@ using StorybookFarm.Native;
 using Xunit;
 
 /// <summary>The desk in Rust next to the one in C#. Without the built library both sides are the C# one.</summary>
+[Collection("Native")]
 public class SoundDeskTests
 {
     private static float[] Noise(int seed, int n) { var r = new Random(seed); var d = new float[n]; for (var i = 0; i < n; i++) d[i] = (float)r.NextDouble() - .5f; return d; }

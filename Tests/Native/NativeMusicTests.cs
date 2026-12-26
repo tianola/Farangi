@@ -4,6 +4,7 @@ using StorybookFarm.Native;
 using Xunit;
 
 /// <summary>The Rust music next to the C# one. Without the built library only the way back to C# is tested.</summary>
+[Collection("Native")]
 public class NativeMusicTests
 {
     public static TheoryData<int> Layers() { var d = new TheoryData<int>(); for (var i = 0; i < GorgeMusic.Count; i++) d.Add(i); return d; }
@@ -22,3 +23,7 @@ public class NativeMusicTests
     [Fact]
     public void A_build_that_asks_for_the_library_has_it() { if (Environment.GetEnvironmentVariable("FARANGI_NATIVE") == "1") Assert.True(NativeCore.Ready, NativeCore.Why); }
 }
+
+/// <summary>These use every core for a while, so they run alone and leave the clocks of the server tests in peace.</summary>
+[CollectionDefinition("Native", DisableParallelization = true)]
+public class NativeTests { }
