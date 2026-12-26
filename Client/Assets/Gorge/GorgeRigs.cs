@@ -26,7 +26,8 @@ namespace StorybookFarm.Gorge
         /// </summary>
         public static readonly Dictionary<string, System.Func<Material, IGorgeFoeBody>> Bodies = new Dictionary<string, System.Func<Material, IGorgeFoeBody>>
         {
-            { GorgeGame.Thief, like => GorgeCastBody.Make("gatherer", like) }
+            { GorgeGame.Thief, like => GorgeCastBody.Make("gatherer", like) },
+            { GorgeGame.Hand, like => GorgeCastBody.Make("hands", like) }
         };
 
         /// <summary>Another farm, or other parts: everything is looked up again.</summary>
