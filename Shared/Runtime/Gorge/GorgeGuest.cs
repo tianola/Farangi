@@ -48,6 +48,7 @@ namespace StorybookFarm.Gorge
 
         private void Moves(GorgeMoves m)
         {
+            foreach (var p in m.players) { p.body.holds = GorgeSwing.Read(p.arm, out var arm); p.body.arm = arm; }
             if (_seen.Count > 0 && _seen[_seen.Count - 1].tick == m.tick) _seen.RemoveAt(_seen.Count - 1); _seen.Add(m); if (_seen.Count > Kept) _seen.RemoveAt(0); var s = Game.State; s.clock = m.clock;
             for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i]; s.other.on = m.other; s.other.of = m.of; s.other.at = m.at; s.other.yaw = m.yaw; s.hunt.on = m.hunt; s.hunt.at = m.hunter; s.hunt.yaw = m.turned; s.rave.hush = m.hush; s.foes = m.foes ?? new List<FoeState>(); s.movers = m.movers ?? new List<MoverState>(); for (var i = 0; i < s.grips.Count && m.grips != null && i < m.grips.Length; i++) { s.grips[i].at = m.grips[i]; if (m.turning != null && i < m.turning.Length) s.grips[i].speed = m.turning[i]; }
             var said = m.players.FirstOrDefault(p => p.key == Me); var me = Game.Find(Me); if (said == null || me == null) return; _pending.RemoveAll(i => i.seq <= said.ack); if (!Own(said.body)) return;

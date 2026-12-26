@@ -12,7 +12,7 @@ public sealed class GorgeJson : IGorgeJson
     public static readonly GorgeJson One = new();
     private static readonly JsonSerializerOptions Options = new()
     {
-        IncludeFields = true, MaxDepth = 12,
+        IncludeFields = true, MaxDepth = 12, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull, // what is not there reads as nothing
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { FieldsOnly } }
     };
 

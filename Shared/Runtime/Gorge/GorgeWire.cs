@@ -17,7 +17,7 @@ namespace StorybookFarm.Gorge
     [Serializable] public sealed class GorgeWhole { public int tick; public List<string> here = new List<string>(); public GorgeState state; }
     [Serializable] public sealed class GorgeNews { public List<GorgeEvent> events = new List<GorgeEvent>(); }
     [Serializable] public sealed class GorgeBye { public string key; }
-    [Serializable] public sealed class GorgeMover { public string key; public int ack; public Body body; }
+    [Serializable] public sealed class GorgeMover { public string key; public int ack; public Body body; public string arm; } // arm: the head of a tool that is held up, see GorgeSwing.Text
 
     /// <summary>Everything that changes without anybody doing something: bodies, cars, the hour, what turned.</summary>
     [Serializable]
@@ -26,12 +26,12 @@ namespace StorybookFarm.Gorge
         public int tick; public float clock; public List<GorgeMover> players = new List<GorgeMover>(); public float[] cars; public int[] shifts, people; public bool other; public string of; public P3 at; public float yaw; public bool hunt; public P3 hunter; public float turned, hush; public List<FoeState> foes = new List<FoeState>(); public float[] grips, turning; public List<MoverState> movers = new List<MoverState>();
         public List<RideState> rides = new List<RideState>();
 
-        public static GorgeMoves Of(GorgeGame game, int tick) => new GorgeMoves { tick = tick, clock = game.State.clock, players = game.Here.Select(p => new GorgeMover { key = p.key, ack = p.ack, body = p.body.Copy() }).ToList(), cars = game.State.cars.Select(c => c.at).ToArray(), rides = game.State.rides.Select(r => r.Copy()).ToList(), shifts = game.State.shifts.Select(s => s.now).ToArray(), people = game.State.people.Select(s => s.place).ToArray(), other = game.State.other.on, of = game.State.other.of, at = game.State.other.at, yaw = game.State.other.yaw, hunt = game.State.hunt.on, hunter = game.State.hunt.at, turned = game.State.hunt.yaw, hush = game.State.rave.hush, foes = game.State.foes.Select(f => f.Copy()).ToList(), grips = game.State.grips.Select(g => g.at).ToArray(), turning = game.State.grips.Select(g => g.speed).ToArray(), movers = game.State.movers.Select(m => m.Copy()).ToList() };
+        public static GorgeMoves Of(GorgeGame game, int tick) => new GorgeMoves { tick = tick, clock = game.State.clock, players = game.Here.Select(p => new GorgeMover { key = p.key, ack = p.ack, body = p.body.Copy(), arm = p.body.holds ? p.body.arm.Text() : null }).ToList(), cars = game.State.cars.Select(c => c.at).ToArray(), rides = game.State.rides.Select(r => r.Copy()).ToList(), shifts = game.State.shifts.Select(s => s.now).ToArray(), people = game.State.people.Select(s => s.place).ToArray(), other = game.State.other.on, of = game.State.other.of, at = game.State.other.at, yaw = game.State.other.yaw, hunt = game.State.hunt.on, hunter = game.State.hunt.at, turned = game.State.hunt.yaw, hush = game.State.rave.hush, foes = game.State.foes.Select(f => f.Copy()).ToList(), grips = game.State.grips.Select(g => g.at).ToArray(), turning = game.State.grips.Select(g => g.speed).ToArray(), movers = game.State.movers.Select(m => m.Copy()).ToList() };
     }
 
     public static class GorgeWire
     {
-        public const int Version = 8, LongestAsk = 4096, CodeLength = 8;
+        public const int Version = 9, LongestAsk = 4096, CodeLength = 8;
         private const string Letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // nothing that reads like something else
 
         /// <summary>A farm's code as a person may have typed it, or null when it cannot be one.</summary>

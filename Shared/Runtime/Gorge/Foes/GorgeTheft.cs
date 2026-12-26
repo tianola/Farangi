@@ -63,7 +63,12 @@ namespace StorybookFarm.Gorge
         private void Drop(FoeState f)
         {
             if (f.has == null || !int.TryParse(f.has, out var sense) || Find(f.of) is not { } owner) return; Tell("tookAway", owner, f.at, f.part == null ? "sense." + sense : PartName(f.part)); if (f.part == null) return;
-            var level = Keeps[sense]; if (Arena(level).Rest(this, sense) is not { } at && !Lay(level, out at)) return; var mine = 0; MarkState oldest = null; foreach (var m in State.marks) if (Read(m, out var x) && x.Who == owner.key) { mine++; if (oldest == null || m.n < oldest.n) oldest = m; } if (mine >= MostFallen) State.marks.Remove(oldest);
+            var level = Keeps[sense]; if (Arena(level).Rest(this, sense) is not { } at && !Lay(level, out at)) return; Leave(f, owner, level, at);
+        }
+        // The thing itself, on the floor of a level.
+        private void Leave(FoeState f, PlayerState owner, string level, P3 at)
+        {
+            var mine = 0; MarkState oldest = null; foreach (var m in State.marks) if (Read(m, out var x) && x.Who == owner.key) { mine++; if (oldest == null || m.n < oldest.n) oldest = m; } if (mine >= MostFallen) State.marks.Remove(oldest);
             var next = 0; foreach (var m in State.marks) if (m.id.StartsWith(FallenAt, StringComparison.Ordinal)) next = Math.Max(next, m.n); next++; var made = Mark(FallenAt + next); made.n = next; made.f = f.took; made.text = string.Join("|", f.part, level, N(at.x), N(at.y), N(at.z), owner.key); f.has = f.part = null; Revision++;
         }
         private static string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);

@@ -61,7 +61,7 @@ namespace StorybookFarm.Gorge
                 if (!_foes.TryGetValue(f.id, out var o)) { o = Body(f.kind); if (o == null) return; _foes[f.id] = o; o.position = at; }
                 var body = o.GetComponent<IGorgeFoeBody>(); var tip = body == null && f.act == "dizzy" ? 14f : 0f;
                 o.position = (at - o.position).sqrMagnitude > 9f ? at : Vector3.Lerp(o.position, at, 1f - Mathf.Exp(-18f * step)); o.rotation = Quaternion.Slerp(o.rotation, Quaternion.Euler(tip, f.yaw, 0f), 1f - Mathf.Exp(-12f * step));
-                body?.Show(f, (float)(game.Now % GorgeGame.OwnBeat / GorgeGame.OwnBeat), step);
+                body?.Show(f, game.BeatOf(f), step);
             }
             _gone.Clear(); foreach (var k in _foes) { var here = false; foreach (var f in game.State.foes) if (f.id == k.Key && f.act != "gone") here = true; if (!here) _gone.Add(k.Key); } foreach (var id in _gone) { Object.Destroy(_foes[id].gameObject); _foes.Remove(id); }
         }
