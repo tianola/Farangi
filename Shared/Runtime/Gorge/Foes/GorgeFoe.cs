@@ -1,0 +1,32 @@
+using System;
+
+namespace StorybookFarm.Gorge
+{
+    /// <summary>
+    /// One kind of foe. A level writes its own on top of this and hands it over in GorgeArena.Foes. One object serves every foe of its kind in every game,
+    /// so whatever a single foe remembers lies in its FoeState.
+    /// </summary>
+    public abstract class GorgeFoe
+    {
+        public abstract string Kind { get; }
+        public virtual int Life => 4;
+        /// <summary>Thirty times a second, on the host only.</summary>
+        public abstract void Step(GorgeGame g, FoeState f);
+        /// <summary>A blow landed. True when the kind has dealt with it, false for the usual: it loses life, steps back and falls at zero.</summary>
+        public virtual bool Struck(GorgeGame g, FoeState f, PlayerState by, int much, bool strong) => false;
+
+        protected static void Do(GorgeGame g, FoeState f, string act) => g.Do_(f, act);
+        /// <summary>The closest one it may attack, in its own level.</summary>
+        protected static PlayerState Prey(GorgeGame g, FoeState f, float far) => g.Prey(f, far);
+        /// <summary>Walks for one tick, around whatever stands between.</summary>
+        protected static void Toward(GorgeGame g, FoeState f, P3 to, float pace) => g.Toward(f, to, pace);
+        /// <summary>Whether the place beat just now, so that a foe only acts when it can be foreseen.</summary>
+        protected static bool Beats(GorgeGame g, FoeState f, int many = 1) => g.Beats(f, many);
+        /// <summary>Reaches out. True when it touched somebody and took something.</summary>
+        protected static bool Reach(GorgeGame g, FoeState f, PlayerState p) => g.Reach_(f, p, (p.body.At - f.at).Length);
+        /// <summary>Hurt, stumbling or leaving: true while the usual rules move it.</summary>
+        protected static bool Reels(GorgeGame g, FoeState f) => g.Reels(f);
+        protected static void Tell(GorgeGame g, FoeState f, string what, PlayerState who = null) => g.Tell_(what, who, f.at, f.kind);
+        protected static float Way(P3 from, P3 to) => MathF.Atan2(to.x - from.x, to.z - from.z) * 180f / MathF.PI;
+    }
+}

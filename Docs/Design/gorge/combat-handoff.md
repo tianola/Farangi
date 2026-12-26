@@ -1,28 +1,32 @@
 # Fights handoff
 
-2026-12-26. **No combat code has been written.** Only the plan exists: `combat.md` on `claude/project-thread-djv5fd`. The branch holds two documents, nothing half built, and merges into `farangi/main` (`8502601`) without conflicts. The Unity turn was never taken for this piece.
+2026-12-26. Steps 1 and 2 of `combat.md` section 12 are written and tested with `dotnet`, on `claude/project-thread-djv5fd`. No Unity run yet. Steps 3 and 4 come next, then stop and report.
 
-Codex takes over from here. Start in a fresh worktree from `farangi/main`, bring in this branch, and read `combat.md` sections 4, 5, 8, 10 and 12. `GorgeFight.cs` and `GorgeFighter.cs` belong to this piece.
+| Step | State |
+| --- | --- |
+| 1. A fight in every level | done |
+| 2. A beat for every place | done |
+| 3. Who sees and hears you | not started |
+| 4. Theft and the pull | not started |
 
-## Next: steps 1 to 4 of section 12, then stop and report
+## What a level does to have its own fights
 
-All four run with `dotnet`, without Unity. The level threads build their foes on top of them.
+Nothing is required: every level already has a beat, a number of attackers, a warning and a waking place in `GorgeArena.Usual`. A level that wants its own implements `IGorgeFights` and returns a `GorgeArena` (`Shared/Runtime/Gorge/Foes/GorgeArena.cs`). The base files stay untouched.
 
-**Step 1, a fight in every level.** What keeps fights inside the party today, read in `8502601` and not yet run:
+- `Beat`, `Together`, `Warn`, `Takes`: pulse, attackers at once, shortest warning, which sense is taken.
+- `Pulse(g, at)` when the beat depends on the place or on the state. Host and guest both ask it.
+- `Safe(g, at)` for corners without fights, `Wake(g, p)` for the waking place.
+- `Foes` for its own kinds, each a `GorgeFoe` with `Kind`, `Life`, `Step` and, if a blow does something special, `Struck`. One object serves every game, so what a foe remembers goes in its `FoeState`.
+- `game.Rouse(kind, at, of)` wakes one. A kind that nobody wrote throws.
 
-| Place in `GorgeFight.cs` | Today | Needed |
-| --- | --- | --- |
-| `Fair` | requires `GorgeMap.Party(p.body.At)` | the area of the level the foe lives in |
-| `Fights` | clears every foe when `AnyAtParty()` is false | clear only the foes of levels with nobody in them |
-| `switch (f.kind)` in `Fights` | an unknown kind falls to `default: Steal(f)` | a registry of kinds (`GorgeFoe`), so a level can add its own |
-| `Fall` | always wakes you at `GorgeMap.Crowd`, lowers `p.deepest`, sets the `party` flag | the wake point of the level (table in section 8), and no change to depth or gates |
-| `BeatOf` and `Beats(PartyBeat)` | two beats only, party and own | the level gives its beat (step 2) |
+`Tests/Gorge/Foes/GorgeArenaTests.cs` has a complete small level (`Yard`) that does all of this.
 
-`GorgeGame.Mend` already knows `p.rest` and `Refuge`, so look there first for the "own shelter" wake point. `GorgeLevel` has no member for a fight area, beat or wake point. It belongs to the shared base, so keep that addition small.
+## Rules that hold now
 
-**Step 2** is `GorgePulse`. **Step 3** is `Seen` and the noise of each blow (`GorgeLevel.Noise` exists). **Step 4** is theft and the hand-over-hand pull.
-
-The 15 tests in `Tests/Gorge/GorgeRaveTests.cs` describe the party fight as it is now. They should still pass unchanged after step 1. Add tests for: a loss in every level opens no gate, a foe in one level survives an empty party, and an unknown kind does not steal.
+- A foe has a `level` and only sees players in it. An empty level keeps its foes for two seconds, then they go.
+- Losing wakes you at your own shelter in that level, else where the arena says, else at the last telephone or `wake` spot you walked past, else where you came in. All are places you have already stood in, so losing opens nothing. It no longer changes `deepest` or the `party` flag.
+- The twin waits where the face was lost. The place is saved as the mark `foes.twin.<player>`.
+- The window of a beat is .11 s at the kick and .30 s at four seconds; tuning adds .06.
 
 ## Watch out for
 
