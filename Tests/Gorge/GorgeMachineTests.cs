@@ -44,6 +44,23 @@ public class GorgeMachineTests
     }
 
     [Fact]
+    public void A_render_preview_moves_the_copy_without_advancing_the_farm()
+    {
+        var game = Farm();
+        var player = game.Find("a");
+        var before = player.body.At;
+        var clock = game.State.clock;
+        var copy = new Body();
+        var input = new GorgeInput { mx = 1f };
+
+        Assert.True(game.Preview(player, input, T / 2f, copy));
+        Assert.InRange(P3.Flat(before, copy.At), .001f, GorgeWalk.Pace * T);
+        Assert.Equal(before, player.body.At);
+        Assert.Equal(clock, game.State.clock);
+        Assert.False(game.Preview(player, input, T, player.body));
+    }
+
+    [Fact]
     public void A_crank_follows_the_hand_costs_breath_and_runs_back_when_it_is_left()
     {
         var g = Farm(); Hold(g, "a", "crank"); Turn(g, 6f, 1, "a"); var at = g.GripOf("crank").at; Assert.InRange(at, 2f, 8f); Assert.InRange(g.Find("a").body.breath, 20f, 95f); Assert.Equal(Mode.Grip, g.Find("a").body.mode);

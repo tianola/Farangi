@@ -90,11 +90,21 @@ namespace StorybookFarm.Gorge
             return car.transform.position + (all < 2 ? Vector3.zero : new Vector3(own % 2 == 0 ? -.38f : .38f, 0f, all < 3 ? 0f : own < 2 ? .38f : -.38f));
         }
 
-        public void Show(string me, float part, float step, float yaw, float pitch, bool raise)
+        public void Show(string me, float part, float step, float yaw, float pitch, bool raise, Body preview = null)
         {
             var s = _game.State;
             foreach (var x in s.cars) { var o = Part(Of("car/", x.id)); if (o != null) { var at = _game.CarAt(x); var to = new Vector3(at.x, at.y, at.z); var q = o.transform.position; o.transform.position = (to - q).sqrMagnitude > 9f ? to : Vector3.Lerp(q, to, 1f - Mathf.Exp(-14f * step)); o.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f); } }
-            foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a)) { var mine = p.key == me; var pulls = p.body.mode == Mode.Grip; a.HandR = pulls ? GorgeReach.Hand(_game, p.body, false) : null; a.HandL = pulls ? GorgeReach.Hand(_game, p.body, true) : null; a.Show(p.body, _game.Place.Climb(p.body.on), part, step, mine ? yaw : p.body.yaw, mine ? pitch : 8f, mine && raise, Seat(p)); a.Wear(_game.Built("frame"), s.hunt.by == p.key, _game.Built("coat")); }
+            foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a))
+            {
+                var mine = p.key == me;
+                var projected = mine && preview != null;
+                var body = projected ? preview : p.body;
+                var pulls = body.mode == Mode.Grip;
+                a.HandR = pulls ? GorgeReach.Hand(_game, body, false) : null;
+                a.HandL = pulls ? GorgeReach.Hand(_game, body, true) : null;
+                a.Show(body, _game.Place.Climb(body.on), part, step, mine ? yaw : body.yaw, mine ? pitch : 8f, mine && raise, Seat(p), projected);
+                a.Wear(_game.Built("frame"), s.hunt.by == p.key, _game.Built("coat"));
+            }
             foreach (var x in s.shifts) for (var v = 0; Part(Of(Of("shift/", x.id), Digits[v])) is { } o; v++) if (o.activeSelf != (x.now == v)) o.SetActive(x.now == v);
             foreach (var x in s.hoists) { var o = Part(Of("hoist/", x.id)); if (o == null) continue; if (!_ways.TryGetValue(x.id, out var way)) _ways[x.id] = way = HoistWay(_game.Place, x.id); var whole = 10f + -way[0].y / 1.2f; o.transform.position = Along(way, x.left > 0f ? Mathf.SmoothStep(0f, 1f, 1f - x.left / whole) : 0f); }
             foreach (var x in s.people) { var o = Part(Of("person/", x.id)); if (o == null) continue; foreach (var d in _game.Place.People) if (d.Id == x.id) { var at = d.Places[Mathf.Min(x.place, d.Places.Length - 1)]; var to = new Vector3(at.x, at.y, at.z); if ((o.transform.position - to).sqrMagnitude > .01f || Time.frameCount < 5) { o.transform.position = to; if (_actors.TryGetValue(me, out var a)) { var f = a.At - to; f.y = 0f; if (f.sqrMagnitude > .1f) o.transform.rotation = Quaternion.LookRotation(f); } } } }
