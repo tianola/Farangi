@@ -15,7 +15,7 @@ namespace StorybookFarm.Gorge
         private const float Throw = 95f, RunAt = .92f, Turn = .16f;
         private sealed class Knob { public string Name; public RectTransform Place; public Text Words; public Image Face; public bool Down, Pressed, Stays, On; public CanvasGroup Group; }
         private GorgeHud _hud; private RectTransform _all, _ring, _thumb; private Knob _use, _run, _lamp, _bag, _menu, _leap, _call, _hit; private readonly List<Knob> _knobs = new List<Knob>(); private readonly Dictionary<int, Knob> _held = new Dictionary<int, Knob>(); private int _stick, _look; private Vector2 _from, _move, _turn; private Sprite _round; private float _pixel = 1f;
-        private Knob _glance;
+        private Knob _glance; private Vector2 _drag, _dragFrom;
         private string _on;
         private HandTouch _leftHand, _rightHand;
 
@@ -74,7 +74,7 @@ namespace StorybookFarm.Gorge
             var busy = _hud.Open || _hud.Reading; _all.gameObject.SetActive(!busy); foreach (var k in _knobs) k.Pressed = false; _turn = Vector2.zero;
             if (busy) { Let(); if (_hud.Reading && glass.primaryTouch.press.wasPressedThisFrame) hands.Use = true; return; } // a note is folded by touching it anywhere
             _pixel = Mathf.Max(.01f, _all.lossyScale.x); foreach (var t in glass.touches) Finger(t.ReadValue(), body);
-            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed && !Holds; hands.CloseRight |= Holds && _leap.Down; hands.Whistle |= _call.Pressed; hands.Strike |= _hit.Pressed; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
+            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed && !Holds; hands.CloseRight |= Holds && _leap.Down; hands.Whistle |= _call.Pressed; hands.Swings = _hit.Down; hands.SwingTo = _drag; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
             if (on != null && (_leftHand.Id != 0 || _rightHand.Id != 0 || touched || hands.GripDevice == GripDevice.Touch))
             {
                 hands.GripDevice = GripDevice.Touch;
@@ -97,11 +97,11 @@ namespace StorybookFarm.Gorge
             if (_on != null) { GripFinger(t, body); return; }
             if (phase == UnityEngine.InputSystem.TouchPhase.Began && !_held.ContainsKey(id) && id != _stick && id != _look)
             {
-                foreach (var k in _knobs) if (k.Group.alpha > .5f && RectTransformUtility.RectangleContainsScreenPoint(k.Place, at, null)) { _held[id] = k; k.Down = k.Pressed = true; if (k.Stays) k.On = !k.On; return; }
+                foreach (var k in _knobs) if (k.Group.alpha > .5f && RectTransformUtility.RectangleContainsScreenPoint(k.Place, at, null)) { _held[id] = k; k.Down = k.Pressed = true; if (k.Stays) k.On = !k.On; if (k == _hit) { _dragFrom = at; _drag = Vector2.zero; } return; }
                 if (at.x < Screen.width * .45f) { if (_stick != 0) return; _stick = id; _from = at; _move = Vector2.zero; _ring.position = at; _thumb.anchoredPosition = Vector2.zero; } else if (_look == 0) { _look = id; _since = Time.unscaledTime; _went = 0f; } return;
             }
             var over = phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled;
-            if (_held.TryGetValue(id, out var held)) { if (over) { held.Down = false; _held.Remove(id); } return; }
+            if (_held.TryGetValue(id, out var held)) { if (over) { held.Down = false; _held.Remove(id); } else if (held == _hit) _drag = Vector2.ClampMagnitude((at - _dragFrom) / (Throw * _pixel), 1f); return; }
             if (id == _stick) { if (over) { _stick = 0; _move = Vector2.zero; Rest(); return; } var d = (at - _from) / _pixel; var far = d.magnitude; if (far > Throw * 1.5f) { _from = at - d.normalized * (Throw * 1.5f * _pixel); _ring.position = _from; d = d.normalized * Throw; } d = Vector2.ClampMagnitude(d, Throw); _thumb.anchoredPosition = d; _move = d.magnitude < 12f ? Vector2.zero : d / Throw; }
             else if (id == _look) { if (over) { _look = 0; if (_went < 14f && Time.unscaledTime - _since < .35f) Tap = at; return; } _went += t.delta.magnitude / _pixel; _turn += t.delta / _pixel; }
         }

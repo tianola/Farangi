@@ -54,12 +54,13 @@ namespace StorybookFarm.Gorge
         private float Rope(int i) => rope != null && i < rope.Length ? rope[i] : 0f; private void Rope(int i, float v) { if (rope == null || rope.Length != Ropes) { if (v == 0f) return; rope = new float[Ropes]; } rope[i] = v; }
         public float tr { get => Rope(0); set => Rope(0, value); } public float tl { get => Rope(1); set => Rope(1, value); } public float tact { get => Rope(2); set => Rope(2, value); } public float beat { get => Rope(3); set => Rope(3, value); }
         public float last { get => Rope(4); set => Rope(4, value); } public float sx { get => Rope(5); set => Rope(5, value); } public float sz { get => Rope(6); set => Rope(6, value); }
+        [NonSerialized] public bool holds; [NonSerialized] public GorgeSwing arm; // a tool is held up to strike, and where its head is and how fast it goes. GorgeMover carries it, and only while it is held
         public float even; // the height the ears and the blood are used to. It follows slowly, see GorgeToll
         [NonSerialized] public float pace = 1f; // what the ground of a level does to the feet, asked again before every step
         public float[] loss = new float[Sense.Count];
 
         public P3 At { get => new P3(x, y, z); set { x = value.x; y = value.y; z = value.z; } }
-        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; gr = b.gr; gl = b.gl; seek = b.seek; gone = b.gone; dry = b.dry; wipe = b.wipe; if (b.rope == null || b.rope.Length == 0) rope = Array.Empty<float>(); else { if (rope == null || rope.Length != b.rope.Length) rope = new float[b.rope.Length]; Array.Copy(b.rope, rope, rope.Length); } pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; even = b.even; loss = (float[])b.loss.Clone(); }
+        public void Set(Body b) { x = b.x; y = b.y; z = b.z; yaw = b.yaw; mode = b.mode; on = string.IsNullOrEmpty(b.on) ? null : b.on; along = b.along; slipping = b.slipping; slid = b.slid; breath = b.breath; strain = b.strain; warm = b.warm; loose = b.loose; coat = b.coat; knots = b.knots; leap = b.leap; top = b.top; rise = b.rise; vx = b.vx; vz = b.vz; open = b.open; again = b.again; skids = b.skids; gr = b.gr; gl = b.gl; seek = b.seek; gone = b.gone; dry = b.dry; wipe = b.wipe; if (b.rope == null || b.rope.Length == 0) rope = Array.Empty<float>(); else { if (rope == null || rope.Length != b.rope.Length) rope = new float[b.rope.Length]; Array.Copy(b.rope, rope, rope.Length); } pose = b.pose; flow = b.flow; swing = b.swing; dazed = b.dazed; raised = b.raised; hx = b.hx; hy = b.hy; reach = b.reach; lx = b.lx; ly = b.ly; lreach = b.lreach; loosed = b.loosed; left = b.left; holds = b.holds; arm = b.arm; even = b.even; loss = (float[])b.loss.Clone(); }
         public Body Copy() { var b = (Body)MemberwiseClone(); b.loss = (float[])loss.Clone(); if (rope != null && rope.Length > 0) b.rope = (float[])rope.Clone(); return b; }
     }
 
@@ -144,6 +145,7 @@ namespace StorybookFarm.Gorge
         public float up;       // on a rope or ladder: 1 up, -1 down
         public bool run, jump, raise, strike; // jump and strike: pressed during this tick. In the air a jump opens and folds the cloth
         public float at;       // the clock at the moment of the blow, so that a long line to the host does not spoil the beat
+        public bool holds;     // a tool is held up to strike, and hx, hy say where the hand is. The blow lands when the head goes through the middle
         public float hx, hy, lx, ly; public bool loosed, left, own; public int hold; // own: on a rock the player moves the hands, instead of a direction. hold: the one they pointed at, from one. hx and the rest: where the right and the left hand on a mechanism want to be, at most 1 from the middle. The right one holds unless loosed, the left one only when asked
         public float yaw, pitch; // where the eyes look; decides what counts as seen
     }

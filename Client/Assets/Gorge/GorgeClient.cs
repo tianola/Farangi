@@ -74,7 +74,7 @@ namespace StorybookFarm.Gorge
 
         private void Update()
         {
-            Lines(); _now = Facing(Source()); if (Hud.Writing) _now = new GorgeHands { Menu = _now.Menu }; var step = Mathf.Min(.1f, Time.unscaledDeltaTime); var busy = Hud.Open || Hud.Reading;
+            Lines(); _now = Facing(Source()); if (Hud.Writing) _now = new GorgeHands { Menu = _now.Menu }; var step = Mathf.Min(.1f, Time.unscaledDeltaTime); var busy = Hud.Open || Hud.Reading; if (Puppet == null) _swing.Read(ref _now, Game, Link.Me, Me.body, _fight != null || Offer != null && GorgeSwingHand.Closest(Game, Link.Me, Me.body, 4f) == null, busy, ref Yaw, step); else _now.Use |= _now.Click;
             if (_now.Back && busy) Hud.Close(); else if (_now.Menu) { if (busy) Hud.Close(); else Pause(); } else if (_now.Bag) { if (busy) Hud.Close(); else Bag(); } else if (_now.Use) { if (Hud.Reading) Hud.Close(); else if (!busy) Use(); }
             if (!busy) Touches(); if (!busy && _now.Jump) _leap = true; if (!busy && _now.Strike) _strike = true; if (!busy && _now.Whistle) Act("whistle");
             if (_now.Eye) { Close_ = !Close_; PlayerPrefs.SetInt("gorge.eyes", Close_ ? 1 : 0); } busy = Hud.Open || Hud.Reading; Cursor.lockState = busy || _touch.On ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = busy;
@@ -88,7 +88,7 @@ namespace StorybookFarm.Gorge
 
         internal const float HandPace = .107f;
         private Vector2 _sent, _leftHand, _leftSent;
-        private int _due = 1;
+        private int _due = 1; private readonly GorgeSwingHand _swing = new GorgeSwingHand();
         private void Pull(float step)
         {
             var b = Me.body;
@@ -239,7 +239,7 @@ namespace StorybookFarm.Gorge
                 input.seq = ++_seq;
                 input.strike = strike;
                 input.at = strike ? Game.State.clock : 0f;
-                if (GorgeHand.Held(b) != null) Grasp(ref input, busy); else if (Hauls) Haul(ref input, busy);
+                if (GorgeHand.Held(b) != null) Grasp(ref input, busy); else if (Hauls) Haul(ref input, busy); else if (!busy && !Holds) _swing.Fill(ref input, Game.State.clock, ref _due);
             }
             Link.Step(input); Look.Next(); if (Look.Stream != null) { var eye = Look.View.transform.position; Look.Stream.Tick(Look, Game, Me.body.At, new P3(eye.x, eye.y, eye.z)); } foreach (var e in Link.Take()) Happened(e); Offer = Fight() ?? Game.Offer(Link.Me); if (Game.State.day != _day) { _day = Game.State.day; _dark = 1.35f; Yaw = Me.body.yaw; }
         }
@@ -280,7 +280,7 @@ namespace StorybookFarm.Gorge
         {
             Look.Happened(e); var mine = e.who == null || e.who == Link.Me; if (e.kind == "enter" || e.kind == "found") { if (mine) Hud.Sign(GorgeText.Of("level." + e.key), e.kind == "found" && GorgeText.Has("first." + e.key) ? GorgeText.Of("first." + e.key) : null); return; } var thing = e.kind == "join" || e.kind == "leave" ? Game.Find(e.who)?.name : e.key;
             if (e.kind == "end") { Hud.Note(GorgeText.Of("end." + e.key), Key + "Δίπλωσέ το"); return; } if (e.kind == "voice") { if (mine) Hud.Say(GorgeText.Of(e.key, Game.Here.FirstOrDefault(p => p.key != Link.Me)?.name ?? Me.name), 3.5f); return; }
-            if (e.kind == "morning") { if (Game.State.rain) Hud.Say(GorgeText.Of("is.rain")); else if (Game.State.wind) Hud.Say(GorgeText.Of(Game.Met(GorgeGame.Tailor) ? "is.windCloth" : "is.wind"), 5f); return; } if (e.kind == "join" && mine || !GorgeText.Has("is." + e.kind) || !mine && e.kind != "join" && e.kind != "leave") return; Hud.Say(GorgeText.Of("is." + e.kind, thing), 4f, e.kind == "hunted" || e.kind == "caught"); // what cannot wait its turn
+            if (e.kind == "morning") { if (Game.State.rain) Hud.Say(GorgeText.Of("is.rain")); else if (Game.State.wind) Hud.Say(GorgeText.Of(Game.Met(GorgeGame.Tailor) ? "is.windCloth" : "is.wind"), 5f); return; } if (e.kind == "join" && mine || !GorgeText.Has("is." + e.kind) || !mine && e.kind != "join" && e.kind != "leave") return; Hud.Say(GorgeText.Of("is." + e.kind, thing), 4f, e.kind == "hunted" || e.kind == "caught" || e.kind == "robbed" || e.kind == "backAgain" || e.kind == "tookAway" || e.kind == "spilt"); // what cannot wait its turn
         }
 
         private float _lift; private static bool Sways => PlayerPrefs.GetInt("gorge.sway", 1) != 0; // whether running moves the picture a little
@@ -316,6 +316,7 @@ namespace StorybookFarm.Gorge
             if (b.mode == Mode.Grip && Game.Place.Grip(b.on) is { } g) { var how = How(g); Hud.Hint(_touch.On ? how : how + "\n" + hint); }
             else if (b.mode == Mode.Crag) Hud.Hint(Climbs(b));
             else if (GorgeGame.TugOf(b) != 0) Hud.Hint(GorgeText.Of("how.tug" + (_touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : "")) + (_touch.On ? "" : "\nSpace  " + GorgeText.Of("do.letGo")));
+            else if (!_swing.Knows && _fight == null && GorgeSwingHand.Closest(Game, Link.Me, b, 5f) != null) Hud.Hint(GorgeText.Of("how.swing" + (_touch.On ? ".thumbs" : _swing.Pad ? ".pad" : "")));
             else Hud.Hint(_touch.On && button ? null : hint);
         }
 

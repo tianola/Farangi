@@ -11,7 +11,7 @@ This page describes the work. It gives no permission: what you may do comes from
 | Who | Has | Where |
 | --- | --- | --- |
 | Claude, controls thread | Controls and physics. The rowed boat, the weight of a step and landings are in main since 17:08 (save 2, network 8). Next in its plan: steps 8, 4, 5, 9, 6, 10, 11 | `claude/project-thread-y98yew` (`cd3ec5f` holds the draft of Codex) |
-| Claude, fights thread | The fights. The rules of steps 1 to 4 are in main since 12:30, and step 5 waits for the hands of the controls | `claude/project-thread-djv5fd`, `combat-handoff.md` |
+| Claude, fights thread | The fights. Steps 1 to 5 are in main: a fight that plays itself in the built game, and the hoe in the hands | `claude/project-thread-djv5fd`, `combat-handoff.md` |
 | Claude, base thread | `main`, this page, shared files that belong to nobody else | `claude/project-thread-rqnc5y` |
 | Claude, sound thread and Rust thread | Sounds in Unity, and Rust in Unity. Both build now. The Rust thread also has the fix for the random CI failures | `sound/own-sounds`, `claude/project-thread-wlut10` |
 
@@ -34,7 +34,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | --- | --- | --- | --- | --- |
 | 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
 | Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Separate hands, immediate movement, the boat rowed and tied by hand, and a run with weight are in main. The rest of the plan is not | nothing |
-| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `Docs/Design/gorge/combat-handoff.md`, both on main | Steps 1 to 4 done and tested without Unity: a fight in every level, rhythm, sight and sound, theft and pull. Rules only, nothing on the screen yet | steps 5 and later: the hands of the controls piece |
+| Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `Docs/Design/gorge/combat-handoff.md`, both on main | Steps 1 to 5 done: a fight in every level, rhythm, sight and sound, theft and pull, blows with weight. Played in the built game in the town and the forest with `-gorgeFight thief` | step 6 and later |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
 | False fronts | `gorge/fronts` | `Docs/Design/gorge/fronts.md` | Plan | nothing |
@@ -56,7 +56,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 ## Order after the base
 
 1. Controls and physics.
-2. Combat steps 1 to 4: a fight in every level, rhythm, detection by sight and sound, theft and tug (rules done 2026-12-26).
+2. Combat steps 1 to 5: a fight in every level, rhythm, detection by sight and sound, theft and tug, blows with weight (done 2026-12-26).
 3. Connect the original dark, surreal sound set in Unity.
 4. Connect the Rust sound desk in Unity.
 5. Characters and magic.
