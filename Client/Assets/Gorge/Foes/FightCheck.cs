@@ -40,7 +40,7 @@ namespace StorybookFarm.Gorge
                 if (_drill.Reaches) { _client.Puppet = null; yield return Haul(game, me); _client.Puppet = walks; }
                 yield return null;
             }
-            _client.Puppet = null; Check(over, "the fight came to an end"); foreach (var t in _drill.Trouble) Check(false, t); foreach (var m in GorgeDrill.Moments) if (!_drill.Seen.Contains(m)) Check(false, "never came to: " + m);
+            _client.Puppet = null; if (over && _drill.Trouble.Count == 0 && kind == GorgeGame.Thief) yield return Strokes(game, me, kind, game.Place.Spot(spot).At); Check(over, "the fight came to an end"); foreach (var t in _drill.Trouble) Check(false, t); foreach (var m in GorgeDrill.Moments) if (!_drill.Seen.Contains(m)) Check(false, "never came to: " + m);
             if (GorgeRigs.Bodies.ContainsKey(kind)) Check(off < 1.5f, $"its own body stands where the rules say, at most {off:0.00} m off"); else Debug.Log($"[Gorge] {kind} has no body of its own yet and was drawn as the dark figure");
             Check(_drill.Trouble.Count == 0 && _drill.Part != null, $"{_drill.Part} was taken, caught after {_drill.Chased:0.0} s and pulled back in {_drill.Pulled:0.0} s"); Debug.Log($"[Gorge] the fight with {kind} at {spot}: {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 1);
         }
@@ -56,6 +56,28 @@ namespace StorybookFarm.Gorge
                 if (!shot && most > .8f) { shot = true; _drill.Hauls(); yield return Picture("pulling"); }
             }
             InputSystem.QueueStateEvent(Mouse.current, new MouseState()); Debug.Log($"[Gorge] {most:0.00} m came out, breath {me.body.breath:0}"); _drill.Let(Time.unscaledTime - began);
+        }
+
+        // The left button lifts the hoe, the mouse goes to one side and comes back across on the beat. Whoever is struck stands still until then.
+        private IEnumerator Strokes(GorgeGame game, PlayerState me, string kind, P3 home)
+        {
+            var one = 1f / (.075f * PlayerPrefs.GetFloat("gorge.look", 1f) * GorgeClient.HandPace); void Move(Vector2 by, bool held) { var m = new MouseState { delta = by * one }; InputSystem.QueueStateEvent(Mouse.current, held ? m.WithButton(MouseButton.Left) : m); }
+            var turn = _client.Yaw; var most = 0f; var way = Vector3.forward; for (var a = 0; a < 360; a += 30) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; var clear = 0f; while (clear < 3.5f && game.Ground.Stand(home.x + d.x * clear, home.y, home.z + d.z * clear, out _)) clear += .25f; if (clear > most) { most = clear; way = d; turn = a; } }
+            foreach (var (name, from, to) in new[] { ("right", Vector2.left, Vector2.right), ("over", Vector2.up, Vector2.down), ("under", Vector2.down, Vector2.up) })
+            {
+                game.State.foes.Clear(); me.body.mode = Mode.Walk; me.body.At = home; me.body.breath = 100f; me.body.swing = me.body.dazed = 0f; me.safe = 0f; _client.Yaw = turn; Move(Vector2.zero, false); yield return new WaitForSecondsRealtime(.6f);
+                var at = home + new P3(way.x * 1.35f, 0f, way.z * 1.35f); var f = game.Rouse(kind, at, me.key, 40); _drill.Watch(f); if (name == "under") { f.has = "0"; f.part = "breath"; f.took = .2f; me.body.loss[Sense.Breath] = .2f; } var began = Time.unscaledTime;
+                yield return Go(from, .2f); yield return Go(Vector2.zero, .1f); Check(me.body.holds, name + ": the left button lifts the hoe"); yield return Shot("stroke-" + name + "-lifted"); _side = true; yield return Go(Vector2.zero, 0f); yield return Shot("stroke-" + name + "-lifted-side"); _side = false;
+                while (Mathf.Abs(game.PulseOf(me).Off(game.Now + .17)) > .02f && Time.unscaledTime - began < 12f) yield return Go(Vector2.zero, 0f);
+                var strikes = Time.unscaledTime; yield return Go((to - from) * 1.2f, .15f); while (f.life == 40 && Time.unscaledTime - strikes < .8f) yield return Go(Vector2.zero, 0f); Check(f.life < 40, $"{name}: the stroke lands, {f.life - 40} life, it is at {f.act} and leans {f.lean:0.00}"); _side = true; yield return null; yield return Shot("stroke-" + name + "-lands-side"); _side = false; yield return Shot("stroke-" + name + "-lands");
+                var moved = GorgeReach.V(f.at) - GorgeReach.V(at); if (name == "right") Check(Vector3.Dot(moved, Quaternion.Euler(0f, 90f, 0f) * way) > .15f, $"it goes to the right, {moved.magnitude:0.00} m"); if (name == "under") Check(f.has == null, "what it carried is on the floor, the screen says: " + _client.Hud.Line + " " + _client.Hud.HintText); Move(Vector2.zero, false); yield return new WaitForSecondsRealtime(.3f);
+
+                IEnumerator Go(Vector2 by, float seconds)
+                {
+                    var gone = 0f; do { var k = seconds <= 0f ? 1f : Mathf.Min(1f, gone + Time.unscaledDeltaTime / seconds); Move(by * (k - gone), true); gone = k; if (f.life == 40) { f.act = "listen"; f.time = 0f; f.at = at; f.lean = 0f; } yield return null; } while (gone < 1f);
+                }
+            }
+            InputSystem.QueueStateEvent(Mouse.current, new MouseState());
         }
 
         private IEnumerator Picture(string name) { yield return Shot(name); _side = true; yield return null; yield return Shot(name + "-side"); _side = false; }

@@ -24,6 +24,8 @@ namespace StorybookFarm.Gorge
         public bool Hands; public bool Reaches { get; private set; }
         /// <param name="seconds">How long they pulled.</param>
         public void Let(float seconds) { Reaches = false; Pulled = seconds; }
+        /// <summary>Another one to look at, after the fight.</summary>
+        public void Watch(FoeState foe) => Foe = foe;
         /// <summary>They have hold of it and pull.</summary>
         public void Hauls() => Now("pulling");
 
