@@ -60,7 +60,10 @@ Not in this branch yet. The files lie in `C:/Users/thana/AppData/Local/Temp/clau
 - **Rules** (`GorgeCabin`): `p.Drum(car, fast, heavy)` gives a cable car a brake, a crank with two gears and a winch at each stop. A spring shuts the brake, a hand lifts it. The counterweight weighs the cabin and half a person. The crank and the winch take hold of the cable only while a hand pulls (`Joint.Pulled`). Arriving faster than 1 m/s throws people, faster than 2,5 m/s also tips the basket.
 - `car1`: 13 s down and 14 s up with a calm hand, 9 s down when nobody brakes. Any company of one to four reaches both stops of `car1` and `car2`.
 - **Keys:** W and S up and down, shift lets it run, F changes the gear. Verb `gear`, flag `<car>.low`. **Network version 12.** `Make` is needed for the second cable.
-- Tests `GorgeCabinTests`, in-game check `-gorgeCabin`, not run yet. After it: `car3`, `car4` with water, the moon, the hoist of the farm.
+- The stage lift went through closed boards at its upper stop. `GorgeWeightView.Gap` leaves a hole in the grating and two flaps open when the lift passes. For the rules the floor stays whole.
+- `GorgeGuest.Farthest` names the largest correction in the log of `friends.ps1`.
+- Bring it over with `carry7.py` beside `wip7`: three ways against 572ba4e, so it keeps what came to the branch since. It prints CONFLICT where it could not.
+- Tests `GorgeCabinTests` and `A_cabin_driven_over_a_slow_line…` pass, in-game check `-gorgeCabin`, not run yet. After it: `car3`, `car4` with water, the moon, the hoist of the farm.
 
 ## Rebuild in a fresh worktree
 
@@ -112,4 +115,7 @@ In e4e52c3, on the branch only.
 - **Network version 11.** The save stays at 2.
 - Tests: `GorgeHaulTests`, `GorgeLiftTests`. In-game check: `play.ps1 -Mode -gorgeHaul`.
 - 1018 of 1018 tests on e76124c, merged with main 6f802d3.
+- **Build of e76124c, 26 December, about 22:25:** `-gorgeCrag` 0 wrong, `friends.ps1` 0 wrong on both sides (3 and 6 corrections, one of 0,94 m, cause unknown), `-gorgeHaul` 2 wrong. Both wrong ones came from the check itself: the figure still hung on the rope when it was sent to the top. All pictures looked at.
+- **Being built again on d8522b7** (merged with main cb3353d): that check, and a larger shadow bias for the lantern while climbing, because each facet of a rock shaded the next one in sharp triangles. The bias is not seen in the game yet. When it passes, rock, ropes and lift go to main together.
+- Letters that go missing from the day and the clock are not a fault: the depth takes names (`GorgeClient.Kept`).
 - **Left of step 8:** ducking and narrow cracks, moving things to climb on, a hand from above.
