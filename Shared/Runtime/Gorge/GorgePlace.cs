@@ -34,13 +34,13 @@ namespace StorybookFarm.Gorge
     public sealed class Block { public string Look, Level; public float X, Y, Z, HalfX, HalfZ, Yaw, Tall = 2f; }
 
     /// <summary>A part of the way that is somewhere else after nobody has looked at it for a while.</summary>
-    public sealed class Shift { public string Id; public P3 At; public int Variants; public float Wait = 6f; public bool Own; } // Own: its level turns it, not the general rule
+    public sealed class Shift { public string Id, Level; public P3 At; public int Variants; public float Wait = 6f; public bool Own; } // Own: its level turns it, not the general rule
 
     /// <summary>The places a paper person stands at, one after the other.</summary>
-    public sealed class Person { public string Id; public P3[] Places; public float Wait = 5f; public bool Own; }
+    public sealed class Person { public string Id, Level; public P3[] Places; public float Wait = 5f; public bool Own; }
 
     /// <summary>A piece of open air below the rim. Outside of them there is only rock.</summary>
-    public sealed class Hollow { public P3 Low, High; public string Shift; public int Variant; public bool Holds(float x, float y, float z) => x >= Low.x && x <= High.x && y >= Low.y && y <= High.y && z >= Low.z && z <= High.z; }
+    public sealed class Hollow { public P3 Low, High; public string Shift, Level; public int Variant; public bool Holds(float x, float y, float z) => x >= Low.x && x <= High.x && y >= Low.y && y <= High.y && z >= Low.z && z <= High.z; }
 
     /// <summary>The whole gorge as data. It has no look: what a deck is made of is only a word for the art to read.</summary>
     public sealed class GorgePlace
@@ -59,6 +59,13 @@ namespace StorybookFarm.Gorge
         public Realm RealmAt(P3 at) { Realm best = null; foreach (var r in Realms) if (r.Holds(at) && (best == null || r.Size < best.Size)) best = r; return best; }
         /// <summary>The level somebody is in, for its sign, its light and its rules.</summary>
         public GorgeLevel LevelAt(P3 at) { var r = RealmAt(at); if (r != null) return r.Level; var layer = LayerAt(at.y); foreach (var l in Levels) if (l.Layer == layer && !l.Apart) return l; return Levels.Count > 0 ? Levels[0] : null; }
+
+        /// <summary>Metres from a level, 0 inside it. The screen asks this to know which scenes it needs.</summary>
+        public float Away(GorgeLevel level, P3 at)
+        {
+            var best = float.MaxValue; foreach (var r in Realms) if (r.Level == level) best = MathF.Min(best, r.Away(at)); if (best < float.MaxValue || level.Apart) return best;
+            float high = level.Layer == 0 ? float.MaxValue : -.75f - LayerTall * (level.Layer - 1), low = level.Layer == 0 ? -.75f : level.Layer == 6 ? float.MinValue : high - LayerTall; return MathF.Max(0f, MathF.Max(low - at.y, at.y - high));
+        }
 
         public Grip Grip(string id) => id != null && _grips.TryGetValue(id, out var g) ? g : null;
         public Spot Spot(string id) => id != null && _spots.TryGetValue(id, out var s) ? s : null;
@@ -108,11 +115,17 @@ namespace StorybookFarm.Gorge
         public Spot Put(string id, string kind, float x, float y, float z, string name = null, string data = null, float yaw = 0f) { var s = new Spot { Id = id, Kind = kind, At = new P3(x, y, z), Name = name ?? kind, Data = data, Yaw = yaw, Level = _level, Layer = LayerAt(new P3(x, y, z)) }; Spots.Add(s); _spots.Add(id, s); return s; }
         public void Solid(float x, float y, float z, float halfX, float halfZ = 0f, float yaw = 0f, string look = "post", float tall = 2f) => Blocks.Add(new Block { Level = _level, X = x, Y = y, Z = z, HalfX = halfX, HalfZ = halfZ, Yaw = yaw, Look = look, Tall = tall });
         public void Turning(string id, P3 at, int variants, float wait = 6f) => Shifts.Add(new Shift { Id = id, At = at, Variants = variants, Wait = wait });
-        public void Hole(P3 low, P3 high, string shift = null, int variant = 0) => Hollows.Add(new Hollow { Low = low, High = high, Shift = shift, Variant = variant });
+        public void Hole(P3 low, P3 high, string shift = null, int variant = 0) => Hollows.Add(new Hollow { Level = _level, Low = low, High = high, Shift = shift, Variant = variant });
         public void Add(params GorgeLevel[] levels)
         {
             foreach (var l in levels) { Levels.Add(l); foreach (var r in l.Realms) { r.Level = l; Realms.Add(r); } } // all borders first, so that everything knows where it lies
-            foreach (var l in levels) { _level = l.Id; l.Map(this); _level = null; Trials.AddRange(l.Trials); }
+            foreach (var l in levels) { int shifts = Shifts.Count, people = People.Count, grips = Grips.Count; _level = l.Id; l.Map(this); _level = null; Trials.AddRange(l.Trials); foreach (var s in Shifts.Skip(shifts)) s.Level ??= l.Id; foreach (var w in People.Skip(people)) w.Level ??= l.Id; foreach (var g in Grips.Skip(grips)) g.Level ??= l.Id; }
+        }
+        /// <summary>The same things, but only those of some levels, for whoever draws them. Its people, words and rules are the ones of the whole.</summary>
+        public GorgePlace Only(Func<string, bool> level)
+        {
+            var p = new GorgePlace(); p.Decks.AddRange(Decks.Where(d => level(d.Level))); p.Blocks.AddRange(Blocks.Where(b => level(b.Level))); p.Shifts.AddRange(Shifts.Where(s => level(s.Level))); p.People.AddRange(People.Where(w => level(w.Level))); p.Hollows.AddRange(Hollows.Where(h => level(h.Level))); p.Levels.AddRange(Levels); p.Realms.AddRange(Realms); p.Joints.AddRange(Joints); p.Trials.AddRange(Trials);
+            foreach (var c in Climbs) if (level(c.Level)) { p.Climbs.Add(c); p._climbs.Add(c.Id, c); } foreach (var c in Cars) if (level(c.Level)) { p.Cars.Add(c); p._cars.Add(c.Id, c); } foreach (var s in Spots) if (level(s.Level)) { p.Spots.Add(s); p._spots.Add(s.Id, s); } foreach (var g in Grips) if (level(g.Level)) p.Work(g); return p;
         }
         /// <summary>A mechanism for hands. Couple says how far it goes when another one goes a metre.</summary>
         public Grip Work(Grip g) { Grips.Add(g); _grips.Add(g.Id, g); return g; }

@@ -10,13 +10,13 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 
 | Piece | Branch | Read | State | Waits for |
 | --- | --- | --- | --- | --- |
-| 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **In progress.** Rules done, Unity being adapted | nothing. Everybody else waits for it |
+| 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **In progress.** Rules done, Unity client written and its scenes build, checks in the running game are next | nothing. Everybody else waits for it |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | piece 0 in `main` |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | piece 0 |
 | False fronts | `gorge/fronts` | `Docs/Design/gorge/fronts.md` | Plan | piece 0 |
 | Freetekno | `claude/project-thread-t9nlj8` | `Docs/Design/gorge/rave.md` | Plan. Codex asked for one more full review against the shared plans | piece 0, sounds, Rust music |
 | Upside-down forest | `claude/project-thread-f2qequ` | `Docs/Design/gorge/forest.md` | Plan | piece 0 |
-| Backstage | `claude/project-thread-4pwxlf` | `Docs/Design/gorge/stage.md`, and `stage-handoff.md` in worktree `practical-cori-14eeff` | Plan. Codex's uncommitted changes are being checked | piece 0 and three open choices (in the handoff) |
+| Backstage | `claude/project-thread-4pwxlf` | `Docs/Design/gorge/stage.md`, and `stage-handoff.md` in worktree `practical-cori-14eeff` | Plan. Codex's uncommitted changes are being checked | piece 0 |
 | Mute sea | `gorge/sea` | `Docs/Design/gorge/sea.md` | Plan | piece 0 |
 | Bottom and endings | `claude/project-thread-np0ka6` | `Docs/Design/gorge/bottom.md` | Plan | piece 0 |
 | Story | `claude/project-thread-8cb5bd` | `Docs/Design/gorge/story.md` | Plan, the source for every name and secret | nothing |
@@ -35,7 +35,7 @@ The order after piece 0, and what each piece owns, is in section 8 of `Docs/Desi
 ## Rules that hold for everybody
 
 1. Push only to `tianola/Farangi`. `tianola/StorybookFarm` is public: push nothing there. No pull requests.
-2. One Unity process at a time on this computer. Close only programs you started.
+2. One Unity process at a time on this computer. The scripts queue by themselves; `Tools/Unity-Turn.ps1 -Show` says who has the turn. Close only programs you started.
 3. One writer for each file. Work in the piece's own worktree and branch, and stage files by name, never `git add -A`.
 4. Free downloads are approved. Purchases, credit-spending generation, new accounts and any exposure of the server to the internet need the user's own yes.
 5. Everything in the game is original. Take ideas from Kena, Made in Abyss and real sound systems, never names, drawings or music.

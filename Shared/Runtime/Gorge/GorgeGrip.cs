@@ -10,7 +10,7 @@ namespace StorybookFarm.Gorge
     public sealed class Grip
     {
         public const string Crank = "crank", Lever = "lever", Slide = "slide", Rope = "rope"; public const float Round = 2.2f, Stroke = .7f; // metres of one turn, and of an arm's pull
-        public string Id, Kind = Crank; public P3 At; public float Yaw;       // where the feet stand and where they face
+        public string Id, Kind = Crank, Level; public P3 At; public float Yaw;       // where the feet stand and where they face
         public string Twin;                                                   // what the left hand holds instead, like the other oar of a boat. Without it both hands are on the same handle
         public string On;                                                     // the car it is bolted to. At is then measured from the car
         public float Low, High = 1f, Mass = .5f, Rub = .25f, Stick = .05f;    // the ends of the way, inertia, friction that grows with speed, friction that does not

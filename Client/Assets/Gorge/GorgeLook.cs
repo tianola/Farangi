@@ -19,7 +19,7 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public sealed class GorgeLook : MonoBehaviour
     {
-        public NamedPart[] Parts = new NamedPart[0], Templates = new NamedPart[0]; public GorgeMood[] Moods = new GorgeMood[0]; public GorgeMood Day, Dusk; public RimAir Air; public Camera View; public Volume Grade; public RimSound Sound; public GorgeCrowd Crowd;
+        public NamedPart[] Parts = new NamedPart[0], Templates = new NamedPart[0]; public GorgeMood[] Moods = new GorgeMood[0]; public GorgeMood Day, Dusk; public RimAir Air; public Camera View; public Volume Grade; public RimSound Sound; public GorgeCrowd Crowd; public GorgeStream Stream;
         private readonly Dictionary<string, GameObject> _parts = new Dictionary<string, GameObject>(), _templates = new Dictionary<string, GameObject>(), _live = new Dictionary<string, GameObject>(); private readonly Dictionary<string, string> _what = new Dictionary<string, string>();
         private readonly Dictionary<string, GorgeActor> _actors = new Dictionary<string, GorgeActor>(); private GorgeGame _game; private string _me; private MaterialPropertyBlock _cloth; private Vignette _vignette; private AudioLowPassFilter _muffle; private float _blank, _grey, _deaf, _tired, _now; private readonly Dictionary<string, Quaternion> _rest = new Dictionary<string, Quaternion>(); private int _steps; private bool _open;
 
@@ -28,7 +28,22 @@ namespace StorybookFarm.Gorge
         private static Vector3 Along(Vector3[] way, float k) { var all = 0f; for (var i = 1; i < way.Length; i++) all += (way[i] - way[i - 1]).magnitude; var left = k * all; for (var i = 1; i < way.Length; i++) { var l = (way[i] - way[i - 1]).magnitude; if (left <= l || i == way.Length - 1) return Vector3.Lerp(way[i - 1], way[i], left / l); left -= l; } return way[0]; }
 
         // Names are put together once and kept: this runs in every frame, and a new string each time would have to be swept up.
-        private readonly Dictionary<(string, string), string> _names = new Dictionary<(string, string), string>(); private string Of(string a, string b) { if (!_names.TryGetValue((a, b), out var s)) _names[(a, b)] = s = a + b; return s; } private static readonly string[] Digits = { "/0", "/1", "/2", "/3" }; private readonly Dictionary<string, Vector3[]> _ways = new Dictionary<string, Vector3[]>();
+        private readonly Dictionary<(string, string), string> _names = new Dictionary<(string, string), string>(); internal string Of(string a, string b) { if (!_names.TryGetValue((a, b), out var s)) _names[(a, b)] = s = a + b; return s; } private static readonly string[] Digits = { "/0", "/1", "/2", "/3" }; private readonly Dictionary<string, Vector3[]> _ways = new Dictionary<string, Vector3[]>();
+
+        // ---- what a level's own scene brings ----
+
+        private readonly List<GorgeLevelView> _views = new List<GorgeLevelView>(); private GorgeRigs _rigs; private float _press; public IEnumerable<string> Known => _parts.Keys;
+        /// <summary>A copy of a shape that is made while playing, or null when nobody has drawn one.</summary>
+        public GameObject Copy(string template) { if (!_templates.TryGetValue(template, out var t)) return null; var o = Instantiate(t, transform); o.name = template; return o; }
+
+        public void Add(GorgeLevelView v)
+        {
+            _views.Add(v); foreach (var p in v.Parts) { _parts[p.Id] = p.What; if (p.Id.StartsWith("phone/")) _rest[p.Id] = p.What.transform.rotation; } foreach (var t in v.Templates) { _templates[t.Id] = t.What; t.What.SetActive(false); } if (Air != null) { var all = new List<Light>(Air.Lamps); all.AddRange(v.Lamps); all.RemoveAll(l => l == null); Air.Lamps = all.ToArray(); } _rigs?.Clear(); v.Begin(this, _game);
+        }
+        public void Remove(GorgeLevelView v)
+        {
+            v.End(); _views.Remove(v); foreach (var p in v.Parts) if (_parts.TryGetValue(p.Id, out var o) && o == p.What) { _parts.Remove(p.Id); _rest.Remove(p.Id); } foreach (var t in v.Templates) if (_templates.TryGetValue(t.Id, out var o) && o == t.What) _templates.Remove(t.Id); if (Air != null) { var gone = new HashSet<Light>(v.Lamps); var all = new List<Light>(Air.Lamps); all.RemoveAll(l => l == null || gone.Contains(l)); Air.Lamps = all.ToArray(); } _rigs?.Clear();
+        }
 
         public GameObject Part(string id) => _parts.TryGetValue(id, out var p) ? p : null;
         public GorgeActor Actor(string key) => _actors.TryGetValue(key, out var a) ? a : null;
@@ -39,7 +54,7 @@ namespace StorybookFarm.Gorge
         /// <summary>Shows another farm from now on: the own one, or a friend's.</summary>
         public void Use(GorgeGame game, string me)
         {
-            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); if (_other != null) { Destroy(_other.gameObject); _other = null; } _game = game; _me = me; Next();
+            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); if (_other != null) { Destroy(_other.gameObject); _other = null; } _game = game; _me = me; (_rigs ??= new GorgeRigs(this)).Clear(); foreach (var v in _views) v.Begin(this, game); Next();
         }
 
         private void Dress(GorgeActor a, int number)
@@ -76,7 +91,7 @@ namespace StorybookFarm.Gorge
         {
             var s = _game.State;
             foreach (var x in s.cars) { var o = Part(Of("car/", x.id)); if (o != null) { var at = _game.CarAt(x); var to = new Vector3(at.x, at.y, at.z); var q = o.transform.position; o.transform.position = (to - q).sqrMagnitude > 9f ? to : Vector3.Lerp(q, to, 1f - Mathf.Exp(-14f * step)); o.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f); } }
-            foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a)) { var mine = p.key == me; a.Show(p.body, _game.Place.Climb(p.body.on), part, step, mine ? yaw : p.body.yaw, mine ? pitch : 8f, mine && raise, Seat(p)); a.Wear(_game.Built("frame"), s.hunt.by == p.key, _game.Built("coat")); }
+            foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a)) { var mine = p.key == me; var pulls = p.body.mode == Mode.Grip; a.HandR = pulls ? GorgeReach.Hand(_game, p.body, false) : null; a.HandL = pulls ? GorgeReach.Hand(_game, p.body, true) : null; a.Show(p.body, _game.Place.Climb(p.body.on), part, step, mine ? yaw : p.body.yaw, mine ? pitch : 8f, mine && raise, Seat(p)); a.Wear(_game.Built("frame"), s.hunt.by == p.key, _game.Built("coat")); }
             foreach (var x in s.shifts) for (var v = 0; Part(Of(Of("shift/", x.id), Digits[v])) is { } o; v++) if (o.activeSelf != (x.now == v)) o.SetActive(x.now == v);
             foreach (var x in s.hoists) { var o = Part(Of("hoist/", x.id)); if (o == null) continue; if (!_ways.TryGetValue(x.id, out var way)) _ways[x.id] = way = HoistWay(_game.Place, x.id); var whole = 10f + -way[0].y / 1.2f; o.transform.position = Along(way, x.left > 0f ? Mathf.SmoothStep(0f, 1f, 1f - x.left / whole) : 0f); }
             foreach (var x in s.people) { var o = Part(Of("person/", x.id)); if (o == null) continue; foreach (var d in _game.Place.People) if (d.Id == x.id) { var at = d.Places[Mathf.Min(x.place, d.Places.Length - 1)]; var to = new Vector3(at.x, at.y, at.z); if ((o.transform.position - to).sqrMagnitude > .01f || Time.frameCount < 5) { o.transform.position = to; if (_actors.TryGetValue(me, out var a)) { var f = a.At - to; f.y = 0f; if (f.sqrMagnitude > .1f) o.transform.rotation = Quaternion.LookRotation(f); } } } }
@@ -87,7 +102,7 @@ namespace StorybookFarm.Gorge
             Lit_("car/boat3", _game.Open("boat3")); Lit_("rope/whole", _game.Ending != GorgeGame.Cut); Lit_("rope/cut", _game.Ending == GorgeGame.Cut); Lit_("home/lamp", s.Has("lamp")); foreach (var w in GorgeGame.Works) Lit_(Of("home/", w.Id), _game.Built(w.Id)); Lit_("job/box", s.hunt.to != null && s.hunt.by == null); Hunter(); Returned(me, step); if (_other != null) _other.Show(_double, null, part, step, _double.yaw, 8f, false);
             var swing = Quaternion.Euler(Mathf.Sin(Time.time * 1.3f) * 3f, 0f, Mathf.Sin(Time.time * .9f) * 7f); foreach (var r in _rest) _parts[r.Key].transform.rotation = swing * r.Value;
             if (Crowd != null) Crowd.Show(s.clock, _now = Mathf.Abs(s.day * 1440f + s.clock - _now) > .5f ? s.day * 1440f + s.clock : Mathf.Lerp(_now + step, s.day * 1440f + s.clock, .05f), step, _actors.TryGetValue(me, out var near) ? near.At : Vector3.down * 999f);
-            var own = _game.Find(me); if (own != null) { Toll(own.body, step); if (Sound != null) Sound.Place(GorgePlace.LayerAt(own.body.y), _other != null ? _other.transform : null, step); } Settle(View.transform.position.y, _game.State.clock);
+            var own = _game.Find(me); if (own != null) { Toll(own.body, step); if (Sound != null) Sound.Place(_game.Place.LayerAt(own.body.At), _other != null ? _other.transform : null, step); } Settle(View.transform.position, _game.State.clock); var stand = _actors.TryGetValue(me, out var here) ? here.At : View.transform.position; _rigs.Show(_game, me, stand, step); foreach (var v in _views) v.Show(stand, step);
             if (Sound != null && own != null && own.body.open != _open) { _open = own.body.open; Sound.Cloth(View.transform.position, _open); } if (Sound != null && _actors.TryGetValue(me, out var self) && self.Steps != _steps) { _steps = self.Steps; Sound.Step(own.body.y < -1f, self.Courier.Pace); }
         }
 
@@ -130,24 +145,31 @@ namespace StorybookFarm.Gorge
         private void Toll(Body b, float step)
         {
             var k = 1f - Mathf.Exp(-1.6f * step); _grey = Mathf.Lerp(_grey, b.loss[Sense.Colour], k); _deaf = Mathf.Lerp(_deaf, b.loss[Sense.Sound], k); _tired = Mathf.Lerp(_tired, 1f - b.breath / GorgeWalk.FullBreath, k * 2f);
-            _blank = Mathf.Lerp(_blank, b.loss[Sense.Faces], k); Shader.SetGlobalFloat("_RimFaces", _blank); Shader.SetGlobalFloat("_RimGrey", _grey); if (_muffle != null) _muffle.cutoffFrequency = Mathf.Lerp(22000f, 260f, Mathf.Pow(_deaf, .35f)); if (_vignette != null) _vignette.intensity.Override(.28f + .30f * _tired + .03f * _tired * Mathf.Sin(Time.time * (4f + 5f * _tired)));
+            _blank = Mathf.Lerp(_blank, b.loss[Sense.Faces], k); _press = Mathf.Lerp(_press, GorgeToll.Press(b), k * 1.5f); Shader.SetGlobalFloat("_RimFaces", _blank); Shader.SetGlobalFloat("_RimGrey", _grey); if (_muffle != null) _muffle.cutoffFrequency = Mathf.Lerp(22000f, 260f, Mathf.Pow(Mathf.Max(_deaf, _press * .22f), .35f)); if (_vignette != null) _vignette.intensity.Override(.28f + .30f * _tired + .03f * _tired * Mathf.Sin(Time.time * (4f + 5f * _tired)) + _press * (.10f + .05f * Mathf.Sin(Time.time * 2.4f)));
         }
 
         /// <summary>The light at a height and an hour. Day reaches the farm and thins out on the way down; below the town it is always the same.</summary>
-        public void Settle(float y, float clock)
+        public void Settle(Vector3 at, float clock)
         {
-            if (Moods.Length == 0 || Air == null) return; var i = 0; while (i + 1 < Moods.Length && y < Moods[i + 1].Height) i++; var m = Moods[i]; if (i + 1 < Moods.Length) m = Between(m, Moods[i + 1], Mathf.InverseLerp(m.Height, Moods[i + 1].Height, y));
+            if (Moods.Length == 0 || Air == null) return; var y = at.y; var i = 0; while (i + 1 < Moods.Length && y < Moods[i + 1].Height) i++; var m = Moods[i]; if (i + 1 < Moods.Length) m = Between(m, Moods[i + 1], Mathf.InverseLerp(m.Height, Moods[i + 1].Height, y));
             float Rise(float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from * 60f, to * 60f, clock)); var up = Mathf.InverseLerp(-44f, -4f, y); var day = Rise(6.5f, 9f) * (1f - Rise(16.5f, 19f)) * up; var dusk = (Rise(5f, 6.2f) * (1f - Rise(7f, 9.5f)) + Rise(16f, 18f) * (1f - Rise(19f, 21f))) * up; m = Between(Between(m, Day, day), Dusk, dusk * .85f);
+            foreach (var v in _views) if (v.Lit) { var deep = Within(v.Level, at); m = Between(m, v.Mood, deep); day *= 1f - deep; dusk *= 1f - deep; }
             Air.Sky = m.Sky; Air.Side = m.Side; Air.Deep = m.Deep; Air.Back = m.Back; Air.AirMoon = m.AirMoon; Air.AirSky = m.AirSky; Air.AirDeep = m.AirDeep; Air.AirViolet = m.AirViolet; Air.Shape = new Vector4(m.Thick, m.ThickBelow, Air.Shape.z, Air.Shape.w); if (Air.Moon != null) { Air.Moon.color = m.Moon; Air.Moon.intensity = m.MoonPower; }
             var sky = Vector4.Lerp(new Vector4(.10f, .21f, .22f, 1f) * day, new Vector4(.40f, .15f, .09f, .8f), dusk * .7f); Shader.SetGlobalVector("_RimDay", sky);
         }
+
+        // How far inside a level somebody is: 0 at its border, 1 where only its own light counts.
+        private static float Within(string level, Vector3 at) { var p = new P3(at.x, at.y, at.z); var best = 0f; foreach (var r in GorgeMap.Place.Realms) if (r.Level.Id == level) best = Mathf.Max(best, r.Weight(p)); return best; }
+        /// <summary>For pictures from the editor, where no game runs: the light and the lamps of a level's scene.</summary>
+        public void Preview(GorgeLevelView v) { _views.Add(v); var all = new List<Light>(Air.Lamps); all.AddRange(v.Lamps); Air.Lamps = all.ToArray(); }
 
         private static GorgeMood Between(GorgeMood a, GorgeMood b, float k) => new GorgeMood { Height = a.Height, Sky = Color.Lerp(a.Sky, b.Sky, k), Side = Color.Lerp(a.Side, b.Side, k), Deep = Color.Lerp(a.Deep, b.Deep, k), Back = Color.Lerp(a.Back, b.Back, k), AirMoon = Color.Lerp(a.AirMoon, b.AirMoon, k), AirSky = Color.Lerp(a.AirSky, b.AirSky, k), AirDeep = Color.Lerp(a.AirDeep, b.AirDeep, k), AirViolet = Color.Lerp(a.AirViolet, b.AirViolet, k), Moon = Color.Lerp(a.Moon, b.Moon, k), Thick = Mathf.Lerp(a.Thick, b.Thick, k), ThickBelow = Mathf.Lerp(a.ThickBelow, b.ThickBelow, k), MoonPower = Mathf.Lerp(a.MoonPower, b.MoonPower, k) };
 
         public void Happened(GorgeEvent e)
         {
+            foreach (var v in _views) v.Happened(e);
             var at = new Vector3(e.at.x, e.at.y + 1f, e.at.z); if (e.kind == "echo" && _templates.TryGetValue("glint", out var g)) { var o = Instantiate(g, transform); o.transform.position = at; o.SetActive(true); _glints.Add((o, Time.time)); } if (Sound == null) return;
-            if (e.kind == "paper" || e.kind == "turn") Sound.Card(at); else if (e.kind == "land" || e.kind == "touch" || e.kind == "fetched") Sound.Hop(at); else if (e.kind == "whistle") Sound.Whistle(at); else if (e.kind == "echo") Sound.Echo(at, e.key == "voice"); else if (e.kind == "back") Sound.Card(at); else if (e.kind == "did" && e.key == "answer") Sound.Call(); else if (e.kind == "did" && e.key == "lever") Sound.Lever(at); else if (e.kind == "voice") Sound.Voice(at); else if (e.kind == "did" && e.key == "build") { Sound.Hop(at); Sound.Card(at); } else if (e.kind == "caught") { Sound.Card(at); Sound.Hop(at); } else if (e.kind == "did" && e.key == "feed") Sound.Hop(at);
+            if (e.kind == "paper" || e.kind == "turn") Sound.Card(at); else if (e.kind == "land" || e.kind == "touch" || e.kind == "fetched") Sound.Hop(at); else if (e.kind == "whistle") Sound.Whistle(at); else if (e.kind == "echo") Sound.Echo(at, e.key == "voice"); else if (e.kind == "back") Sound.Card(at); else if (e.kind == "did" && e.key == "answer") Sound.Call(); else if (e.kind == "did" && e.key == "lever" || e.kind == "gripHigh" || e.kind == "gripLow") Sound.Lever(at); else if (e.kind == "voice") Sound.Voice(at); else if (e.kind == "did" && e.key == "build") { Sound.Hop(at); Sound.Card(at); } else if (e.kind == "caught") { Sound.Card(at); Sound.Hop(at); } else if (e.kind == "did" && e.key == "feed") Sound.Hop(at);
         }
         private void OnDestroy() { Shader.SetGlobalFloat("_RimGrey", 0f); Shader.SetGlobalFloat("_RimFaces", 0f); Shader.SetGlobalVector("_RimPeek", Vector4.zero); }
     }

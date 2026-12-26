@@ -1,10 +1,21 @@
 # Κομμάτι 0: πού σταμάτησε
 
-2026-12-26. Οι κανόνες είναι γραμμένοι και δοκιμασμένοι. **Το Unity δεν έχει προσαρμοστεί ακόμα σε αυτούς**, γι' αυτό ο κλάδος αυτός δεν έχει μπει στο `main`. Μην ξεκινήσετε κώδικα επιπέδου πάνω του πριν μπει.
+2026-12-26. Οι κανόνες είναι γραμμένοι και δοκιμασμένοι. Ο πελάτης του Unity είναι γραμμένος πάνω τους, μεταγλωττίζεται, και η σκηνή κάθε επιπέδου χτίζεται χωρίς λάθος. **Μέσα στο παιχνίδι δεν έχει τρέξει ακόμα**, γι' αυτό δεν έχει μπει στο `main`. Μην ξεκινήσετε κώδικα επιπέδου πάνω του πριν μπει.
 
 **Κλάδος:** `claude/project-thread-rqnc5y` στο `tianola/Farangi`. Κάθε βήμα που τελειώνει είναι ένα commit εκεί. Στο `main` μπαίνει μόνο όταν χτίζει το Unity και περνούν οι έλεγχοι μέσα στο παιχνίδι: `git push farangi HEAD:main`.
 
-**Έγιναν:** οι κανόνες (`adb2533`), οι δόσεις και το σημείο εκκίνησης `farangi-continuation.md` (το commit μετά). Τελευταίες δοκιμές των κανόνων: 238 πέρασαν, 0 απέτυχαν.
+**Έγιναν:** οι κανόνες (`adb2533`), οι δόσεις και το σημείο εκκίνησης (`9aacb17`), και στο επόμενο commit: η σκηνή ανά επίπεδο, τα χέρια στους μηχανισμούς, το σήμα του επιπέδου, η ουρά για το Unity και ο πίνακας της ενότητας 8. Τελευταίες δοκιμές των κανόνων: 238 πέρασαν, 0 απέτυχαν.
+
+## Τι υπάρχει στον πελάτη
+
+| Τι | Πού |
+| --- | --- |
+| Σκηνή ανά επίπεδο, που βρίσκεται μόνη της | `E/Levels/GorgeLevelBuild.cs`, παράδειγμα `E/Levels/Rave/RaveBuild.cs`. Οδηγός: `09-GORGE-PLAN.md`, ενότητα 8, «Πώς φτιάχνεις ένα επίπεδο» |
+| Φόρτωμα και ξεφόρτωμα όσο πλησιάζεις | `C/GorgeStream.cs`, `C/Levels/GorgeLevelView.cs`, `GorgeLook.Add` και `Remove` |
+| Απλή μορφή για έδαφος, σπηλιές, πατώματα, λαβές | `E/Levels/GorgePlain.cs`, `GorgeHollow.cs` |
+| Λαβές, πύλες και σκοτεινές φιγούρες για εχθρούς ώσπου να έχουν σώμα | `C/GorgeRigs.cs`, `C/GorgeReach.cs` |
+| Χέρια με ποντίκι, δεξί μοχλό, αντίχειρα ή κρατημένο κουμπί | `GorgeClient.Pull`, `Grasp`, `GorgeActor.Pulling` |
+| Τα πάνελ (μαγαζί, μπαούλο, αναβατόριο) ανανεώνονται ξανά μετά από κάθε πράξη | `GorgeClient.cs`. Η κλήση είχε πέσει μέσα σε σχόλιο από το `6aa7dbf` |
 
 ## Τι υπάρχει στους κανόνες
 
@@ -24,12 +35,11 @@
 
 ## Τι λείπει για να μπει στο main
 
-1. Ο πελάτης: `GorgeLook.cs` και `Editor/GorgeBelow.cs` να ρωτάνε `Place.LayerAt(P3)`, χέρια στην είσοδο, όψη για `Land`, λαβές και πύλες, το σήμα του επιπέδου στην οθόνη.
-2. Μία σκηνή ανά επίπεδο, ώστε να μη γράφουν δύο νήματα στο ίδιο αρχείο.
-3. Κλείδωμα για ένα Unity τη φορά, ανάμεσα σε όλα τα worktrees.
-4. Τα skills στο `.claude/skills/` με την άδειά τους.
-5. `Make`, `Windows`, EditMode και οι έλεγχοι μέσα στο παιχνίδι.
-6. Ο πίνακας της ενότητας 8 στο `09-GORGE-PLAN.md`: `GorgeGreen` στα μαγικά, `GorgeCrowd` στους χαρακτήρες, `Levels/Rave` και `GorgeRave` στο freetekno, `GorgeFight` και `GorgeFighter` στις μάχες, `GorgeLook` στη βάση, σκάλες της φάρμας κλειστές ως τη δοκιμασία.
+1. Στο στόμιο της σπηλιάς του freetekno αιωρούνται σπίτια και φυτά που πατούσαν στον βράχο που άνοιξε (`GorgeRock.Free`).
+2. Έλεγχος `-gorgeLevels` στο `C/GorgePlayer`: μπαίνει σε κάθε επίπεδο με δική του σκηνή και δουλεύει μία λαβή από κάθε είδος.
+3. `Windows`, EditMode, και όλοι οι έλεγχοι μέσα στο παιχνίδι. Μετά `git push farangi HEAD:main` και μήνυμα στον συντονιστή.
+
+Δεν κρατάνε το main: τα skills στο `.claude/skills/`, νέα έκδοση στο `Play/Farangi`.
 
 Μένουν στο νήμα του χειρισμού: `rides` και `GorgeRides`, φάση βήματος και πόδι, τα νούμερα του `GorgeSway`, `Crag`, `Skid`, `GorgeHabits`, οι πράξεις `board` και `leave`.
 Στην πρόοδο: `behind`, `late`, `foreign`, η λίστα αποστολών.
@@ -43,6 +53,7 @@
 - Κανόνες: `dotnet build Tests -c Debug` και μετά `dotnet test Tests/StorybookFarm.Tests.csproj --no-build --filter "FullyQualifiedName~Gorge"`. Όλο μαζί παίρνει μερικά λεπτά. Ένα κομμάτι: `~GorgeLand`, `~GorgeMachine`, `~GorgeRave`, `~GorgeMap`, `~GorgeFuzz`.
 - Σκηνή: `Art/Gorge/gorge.ps1 -Method Make -Raw C:/DATA/Games/StorybookFarm/Artifacts/rim-source/Made -Kit C:/DATA/Games/StorybookFarm/Artifacts/gorge-source/Kit`. Πρόγραμμα: το ίδιο με `-Method Windows`. Βγαίνει στο `Artifacts/Farangi`.
 - Μέσα στο παιχνίδι: `Art/Gorge/play.ps1 -Mode -gorgeHands`, `-gorgeThumbs`, `-gorgeDay -Style courier`. Δύο μαζί: `Art/Gorge/friends.ps1`.
+- Ένα επίπεδο μόνο του: `gorge.ps1 -Method MakeLevel -Level rave`. EditMode: `Art/Gorge/tests.ps1`. Όλα περνάνε από την ουρά (`Tools/Unity-Turn.ps1 -Show` λέει ποιος έχει σειρά).
 - Μετά από κάθε Unity: `git checkout -- Client/ProjectSettings Client/Assets/Settings`.
 
 ## Μην αγγίξεις
