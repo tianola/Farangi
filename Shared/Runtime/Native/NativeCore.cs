@@ -10,7 +10,7 @@ namespace StorybookFarm.Native
     public static class NativeCore
     {
         /// <summary>Has to be the ABI of Native/crates/gorge_ffi/src/lib.rs.</summary>
-        public const uint Abi = 1;
+        public const uint Abi = 2;
         public const int Ok = 0;
 #if UNITY_IOS && !UNITY_EDITOR
         internal const string Library = "__Internal";

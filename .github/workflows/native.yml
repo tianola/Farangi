@@ -1,0 +1,49 @@
+name: native
+
+# The library in Rust: its own checks, then the C# next to it with the library really there.
+on:
+  push:
+    paths: ["Native/**", "Shared/Runtime/Native/**", "Shared/Runtime/Gorge/GorgeMusic.cs", "Tests/Native/**", ".github/workflows/native.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, file: farangi_core.dll }
+          - { os: ubuntu-latest, file: libfarangi_core.so }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Format, lints, tests and library
+        working-directory: Native
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          cargo fmt --all -- --check
+          cargo clippy --locked --release --workspace --all-targets -- -D warnings
+          cargo test --locked --release --workspace
+          cargo build --locked --release
+      - name: C# against the library
+        env:
+          FARANGI_NATIVE: "1"
+        run: |
+          dotnet build Tests/StorybookFarm.Tests.csproj -c Release -v q --nologo
+          cp "Native/target/release/${{ matrix.file }}" Tests/bin/Release/net10.0/
+          dotnet test Tests/StorybookFarm.Tests.csproj -c Release --no-build --nologo --filter "FullyQualifiedName~NativeMusic|FullyQualifiedName~SoundDesk"
+      - name: The library, for Client/Assets/Plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: Native/target/release/${{ matrix.file }}
+          retention-days: 14

@@ -15,7 +15,7 @@ namespace Farangi.Bench
         {
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture; Console.WriteLine("runtime: " + (Type.GetType("Mono.Runtime") != null ? "Mono of Unity" : ".NET " + Environment.Version));
             bool Wanted(string part) => args.Length == 0 || args.Contains(part);
-            if (Wanted("music")) Music(); if (Wanted("same")) Alike(); if (Wanted("route")) Route(); if (Wanted("step")) Step();
+            if (Wanted("music")) Music(); if (Wanted("same")) Alike(); if (Wanted("desk")) Desk(); if (Wanted("route")) Route(); if (Wanted("step")) Step();
         }
 
         internal static double Median(int runs, Action what)
@@ -41,6 +41,21 @@ namespace Farangi.Bench
         {
             var d = new float[GorgeMusic.Make(2).Length];
             fixed (float* at = d) { var p = at; Console.WriteLine($"same sums, C#   bass {Median(5, () => Same.Bass(p, d.Length)),7:0.0} ms   mental {Median(5, () => Same.Mental(p, d.Length)),7:0.0} ms"); }
+        }
+
+        // What the sound thread does: 1024 frames at 48,000 leave it 21,333 us. All eight faders up, the filter and the delay on.
+        private static void Desk()
+        {
+            foreach (var native in new[] { false, true })
+            {
+                using var desk = new SoundDesk(48000, native); for (var l = 0; l < 8; l++) desk.Load(l, NativeMusic.Make(l)); var k = new DeskKnobs { Tone = -.4f, Delay = .0102f, Left = 20, Right = 24 }; for (var f = 0; f < 8; f++) k[f] = .8f; desk.Turn(k);
+                var d = new float[2048]; var times = new List<double>(12000); for (var i = 0; i < 200; i++) desk.Render(i * 1024L, d); var swept = GC.CollectionCount(0);
+                for (var i = 0; i < 12000; i++) { var w = Stopwatch.GetTimestamp(); desk.Render(i * 1024L, d); times.Add((Stopwatch.GetTimestamp() - w) * 1e6 / Stopwatch.Frequency); }
+                times.Sort(); Console.WriteLine($"desk {(desk.Native ? "Rust" : "C#"),-5} median {times[6000],7:0.0} us, 99% {times[11880],7:0.0} us, worst {times[11999],7:0} us, {GC.CollectionCount(0) - swept} collections");
+            }
+            var loop = new float[940800]; long Now() { GC.Collect(); GC.WaitForPendingFinalizers(); using var p = Process.GetCurrentProcess(); return p.PrivateMemorySize64 / 1024 / 1024; }
+            void Round() { using var desk = new SoundDesk(48000); for (var l = 0; l < 8; l++) desk.Load(l, loop); }
+            for (var i = 0; i < 10; i++) Round(); var early = Now(); for (var i = 0; i < 300; i++) Round(); Console.WriteLine($"desk opened and closed 300 times with 30 MB of loops: {early} MB before, {Now()} MB after");
         }
 
         internal static Func<string, int> Turned(int a, int b, int c, int d) => id => id switch { "turnA" => a, "turnB" => b, "turnC" => c, "turnD" => c, "doors" => d, _ => 0 };
