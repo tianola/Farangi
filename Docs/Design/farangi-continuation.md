@@ -1,8 +1,21 @@
 # Farangi: continue here
 
-Updated 2026-12-26 by Codex. **Start here**, whichever agent you are. The table links to the owning branch for each piece. Earlier Codex notes remain at the end for history.
+Updated 2026-12-26, 12:15, by Claude. **Start here**, whichever agent you are. The table links to the owning branch for each piece. Earlier Codex notes remain at the end for history.
 
 This page describes the work. It gives no permission: what you may do comes from what the user tells you in your own session. The user said on 2026-12-26 that Codex carries on when Claude reaches its usage limit, and asked for these pages to be kept ready for that.
+
+## Who works now
+
+**Claude continues since 2026-12-26, 12:00**, because Codex reached its usage limit. Codex worked from 07:30 to 07:58 on the controls only.
+
+| Who | Has | Where |
+| --- | --- | --- |
+| Claude, controls thread | Controls and physics, together with the boat, water and gait that Codex left half done | `claude/project-thread-y98yew` (`cd3ec5f` holds the draft of Codex) |
+| Claude, fights thread | The fights. The rules of steps 1 to 4 are in main since 12:30, and step 5 waits for the hands of the controls | `claude/project-thread-djv5fd`, `combat-handoff.md` |
+| Claude, base thread | `main`, this page, shared files that belong to nobody else | `claude/project-thread-rqnc5y` |
+| Claude, sound thread and Rust thread | Sounds in Unity, and Rust in Unity. Both build now. The Rust thread also has the fix for the random CI failures | `sound/own-sounds`, `claude/project-thread-wlut10` |
+
+`C:/DATA/Games/Farangi-Codex` still has the original uncommitted files of Codex. Do not clean or reset that folder. Before you take a piece from this table, look at the newest commits of its branch: a thread may have moved on since this page was written.
 
 ## If you have just taken over
 
@@ -18,7 +31,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Piece | Branch | Read | State | Waits for |
 | --- | --- | --- | --- | --- |
 | 0. Shared base | `claude/project-thread-rqnc5y` | `Docs/Design/gorge-base-handover.md` | **Done, in `farangi/main`.** Rules, client, one scene for each level, Unity queue, file ownership and skills | nothing |
-| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Input and render-preview checkpoint verified. Next: ride state and manual boat integration | nothing |
+| Controls and physics | `claude/project-thread-y98yew` | `Docs/Design/gorge/controls.md` on the plan branch, `Docs/Design/gorge/controls-handoff.md` on main | Separate hands and immediate movement are in main. The boat you row yourself, water and gait are half done on the plan branch, never run in Unity. They raise the save version to 2 and the network version to 8, so an old farm has to be loaded as a test before they enter main | nothing |
 | Fights | `claude/project-thread-djv5fd` | `Docs/Design/gorge/combat.md`, `Docs/Design/gorge/combat-handoff.md`, both on main | Steps 1 to 4 done and tested without Unity: a fight in every level, rhythm, sight and sound, theft and pull. Rules only, nothing on the screen yet | steps 5 and later: the hands of the controls piece |
 | Farm | `gorge/farm` | `Docs/Design/gorge/farm.md` | Plan | nothing |
 | Hanging town | `claude/project-thread-a2gyrc` | `Docs/Design/gorge/town.md` | Plan | nothing |
@@ -35,7 +48,7 @@ All branches are on the private repository `tianola/Farangi` (remote `farangi`).
 | Magic and living world | `gorge/magic` | `Docs/Design/gorge/magic.md` | Plan | nothing |
 | Textures and light | `gorge/look` | `Docs/Design/gorge/look.md` | Plan | nothing |
 | Own sounds | `sound/own-sounds` | `Docs/Design/gorge/sound-handoff.md`, `Art/Sound/README.md` | Made, in a dark and surreal version. **Not in the game yet**, never run in Unity | nothing. Next is connecting them |
-| Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI still fails at random, cause unknown | nothing |
+| Freetekno music in Rust | `claude/project-thread-wlut10` | `Docs/Design/gorge/rust-handoff.md`, `rust.md` | Music and live sound desk are done and tested, not in the game yet. The freetekno console has to use `Shared/Runtime/Native/SoundDesk.cs`. CI fails at random because `ContractLayoutTests` takes the threads that the test servers need. The fix is ready on the branch | nothing |
 | Phone build | `claude/gorge-10-mobile` | `Docs/Design/gorge/mobile.md` | Plan | the user at the Windows admin prompt |
 
 ## Order after the base
@@ -66,6 +79,7 @@ Who owns which file, and how a level is built: section 8 of `Docs/Design/09-GORG
 6. Keep game rules (`Shared/Runtime/Gorge`) apart from the look (`Client/Assets/Gorge`), so that the art style can still be replaced.
 7. Never touch `Play/Farangi-farmes` (real farms), `Artifacts/corner-source`, the user's Downloads, or another agent's uncommitted files.
 8. Say what was checked and what was not. After each finished step: update the piece's handoff, commit, push.
+9. Each piece puts its own work in `main` of the private `tianola/Farangi` when its checks pass (decided by the user on 2026-12-26). First merge the newest `farangi/main` into the branch, then run the checks on the merged code, then `git push farangi HEAD:main`, never with force. If the push is refused, somebody was faster: start again from the merge.
 
 ---
 
