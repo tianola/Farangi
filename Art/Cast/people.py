@@ -158,7 +158,59 @@ def argyro():
     g.skin('glow', .006, [('wristR', egg(wr + V(0, .05, -.17), (.036, .036, .052)))], k=.004, keep=.14)
     return g
 
-PEOPLE = {'lamper': lamper, 'singer': singer, 'cook': cook, 'postman': postman, 'tailor': tailor, 'roper': roper, 'argyro': argyro}
+def keeper():
+    g = body(tall=1.66, wide=1.20, belly=.19, coat=(.62, .56, .46), legs=(.10, .09, .09), hair=(.06, .04, .03), hem=.90)
+    top = g.at('head'); hips = g.at('hips'); sh = g.at('shoulderL'); wl = g.at('wristL')
+    g.skin('cloth', .009, [('spine', capsule((0, .24, hips[2] + .14), (0, .235, hips[2] - .06), .075, .095)), ('hips', capsule((0, .215, hips[2] - .06), (0, .19, hips[2] - .42), .095, .11))], k=.04,
+           rough=.004, tone=paint(.20, .26, .30, .25), keep=.1)
+    towel = [('chest', capsule(sh + V(.02, .11, -.22), sh + V(.02, .02, .07), .045, .05)), ('chest', capsule(sh + V(.02, .02, .07), sh + V(.02, -.13, -.10), .05, .04))]
+    g.skin('cloth', .008, towel, k=.03, tone=paint(.84, .80, .72, .1), keep=.12)
+    g.skin('hair', .006, [('head', capsule(top + V(-.05, .095, -.012), top + V(.05, .095, -.012), .014, .014))], k=.004, tone=paint(.06, .04, .03), keep=.2)
+    for i in range(2):
+        cup = wl + V(.02 - .085 * i, .07, -.02)
+        g.skin('china', .0045, [('wristL', capsule(cup, cup + V(0, 0, .06), .028, .036))], k=.003, cuts=[egg(cup + V(0, 0, .065), (.028, .028, .026))], tone=paint(.90, .88, .82, .05), keep=.2)
+    return g
+
+def lender():
+    g = body(tall=1.92, wide=.78, arm=1.06, leg=1.08, coat=(.10, .10, .11), legs=(.09, .09, .10), hair=(.30, .29, .28), skin=(.62, .50, .42), hem=.34)
+    top = g.at('head'); chest = g.at('chest'); neck = g.at('neck')
+    # the buttons start one hole too high, so the last has none and one side of the collar stands up
+    buttons = [('chest' if i < 3 else 'spine', egg((.012 + .006 * i, .132 - .004 * abs(i - 2), chest[2] + .15 - .11 * i), (.021, .012, .021))) for i in range(5)]
+    g.skin('brass', .004, buttons, k=.002, keep=.2)
+    g.skin('coat', .007, [('chest', capsule(neck + V(.05, .06, -.04), neck + V(.11, .07, .09), .034, .012))], k=.006, tone=paint(.13, .13, .14), keep=.14)
+    wl = g.at('wristL')
+    g.skin('leather', .006, [('wristL', capsule(wl + V(0, .05, -.01), wl + V(0, .05, -.21), .052, .052))], k=.004, tone=paint(.30, .08, .07), keep=.14)
+    g.skin('letter', .005, [('wristL', egg(wl + V(.0, .095, -.11), (.045, .012, .085)))], k=.002, tone=paint(.86, .82, .70), keep=.2)
+    g.skin('dark', .004, [('head', capsule(top + V(s * .055, .093, .05), top + V(s * .012, .093, .05), .004, .004)) for s in (-1, 1)], k=.001, tone=paint(.05, .04, .04, 0.), keep=.2)
+    return g
+
+def chin(g):
+    top = g.at('head')
+    g.skin('skin', .006, [('head', egg(top + V(0, .072, -.040), (.040, .034, .030)))], k=.006, tone=paint(.59, .42, .32, .08), keep=.2)
+
+def carrier():
+    g = body(tall=1.74, wide=1.22, coat=(.16, .22, .20), legs=(.19, .15, .12), hair=(.16, .12, .10), skin=(.58, .41, .31), hem=.86, stoop=.04)
+    top = g.at('head'); el = g.at('elbowL'); hips = g.at('hips')
+    g.skin('cloth', .008, [('head', egg(top + V(0, -.005, .115), (.105, .11, .06)))], k=.01, tone=paint(.12, .13, .15), keep=.12)
+    box = [('chest', capsule((-.31, -.08, el[2] + .02), (-.31, .15, el[2] + .02), .085, .085))]
+    g.skin('wood', .008, box, k=.004, rough=.003, tone=paint(.44, .29, .15, .4), keep=.12)
+    g.skin('iron', .004, [('chest', capsule((-.31, y, el[2] + .11), (-.31, y + .012, el[2] + .11), .014, .014)) for y in (-.05, .11)], k=.002, keep=.2)
+    chin(g)
+    return g
+
+def daughter():
+    g = body(tall=1.64, wide=.96, coat=(.20, .30, .38), legs=(.14, .12, .13), hair=(.16, .12, .10), skin=(.60, .43, .33), hem=.52)
+    top = g.at('head')
+    g.skin('hair', .008, [('head', egg(top + V(0, -.10, .03), (.075, .07, .09)))], k=.02, rough=.004, tone=paint(.16, .12, .10), keep=.12)
+    for s, side in ((-1, 'L'), (1, 'R')):
+        wr = g.at('wrist' + side)
+        g.skin('wicker', .009, [('wrist' + side, egg(wr + V(0, .03, -.30), (.12, .10, .13)))], k=.01, rough=.007, tone=paint(.50, .36, .18, .4), cuts=[egg(wr + V(0, .03, -.17), (.10, .085, .07))], keep=.12)
+        g.skin('rope', .006, [('wrist' + side, capsule(wr + V(0, .03, -.04), wr + V(d, .03, -.22), .009, .009)) for d in (-.08, .08)], k=.003, tone=paint(.52, .42, .25), keep=.2)
+        g.skin('cloth', .007, [('wrist' + side, egg(wr + V(s * .02, .03, -.20), (.055, .05, .045)))], k=.01, tone=paint(.66, .50, .22) if side == 'L' else paint(.34, .44, .20), keep=.14)
+    chin(g)  # her father's
+    return g
+
+PEOPLE = {'keeper': keeper, 'lender': lender, 'carrier': carrier, 'daughter': daughter, 'lamper': lamper, 'singer': singer, 'cook': cook, 'postman': postman, 'tailor': tailor, 'roper': roper, 'argyro': argyro}
 
 if __name__ == '__main__':
     import os, sys

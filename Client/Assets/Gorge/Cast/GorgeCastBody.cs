@@ -142,7 +142,7 @@ namespace StorybookFarm.Gorge
             _close = flat < CastPerson.TouchFrom && Mathf.Abs(from.y) < 1.5f ? _close + step : 0f;
             _grip = Mathf.MoveTowards(_grip, ten ? 1f : 0f, step * 2f);
             if (Mathf.Abs(from.y) >= 2.5f) from = new Vector3(0f, 0f, 100f); // somebody on another floor is nobody
-            CastPerson.Pose(_pose, who, _clock, new N.Vector3(from.x, from.y, from.z), _close, _grip);
+            CastPerson.Pose(_pose, who, _clock, new N.Vector3(from.x, from.y, from.z), _close, _grip, Time.time);
             Apply();
         }
 

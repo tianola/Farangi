@@ -41,7 +41,9 @@ public class CastPersonTests
             }
     }
 
-    [Theory, MemberData(nameof(Everyone))]
+    public static TheoryData<string> Heeding => new(CastPerson.Who.Where(w => w != "daughter"));
+
+    [Theory, MemberData(nameof(Heeding))]
     public void TheyTurnTheirHeadToWhoeverComesClose(string who)
     {
         var fig = Person(who); var head = fig.Rig["head"];
@@ -55,14 +57,14 @@ public class CastPersonTests
     {
         var fig = Person(who); var hand = fig.Rig["wristL"];
         var open = Stand(fig, who, Far).At[hand]; var shut = Stand(fig, who, Far, 0f, 1f).At[hand];
-        if (who == "argyro") Assert.True(Vector3.Distance(open, shut) < .001f);
+        if (!CastPerson.Returns(who)) Assert.True(Vector3.Distance(open, shut) < .001f);
         else Assert.True(shut.Z > .15f && Vector3.Distance(open, shut) > .05f, $"{who} {open} {shut}");
     }
 
     [Theory, MemberData(nameof(Everyone))]
-    public void TheSixReachForYou(string who)
+    public void ThoseWhoLoveYouReachForYou(string who)
     {
-        if (who == "argyro") return;
+        if (!CastPerson.Loves(who)) return;
         var fig = Person(who); var at = Near + new Vector3(0f, 1.05f, 0f);
         float Closest(CastPose p) => MathF.Min(Vector3.Distance(p.At[fig.Rig["wristL"]], at), Vector3.Distance(p.At[fig.Rig["wristR"]], at));
         Assert.True(Closest(Stand(fig, who, Near, 4f)) < Closest(Stand(fig, who, Far)) - .2f);
@@ -74,5 +76,22 @@ public class CastPersonTests
         Assert.True(CastPerson.TenOClock(22 * 60 + 1));
         Assert.False(CastPerson.TenOClock(21 * 60 + 59));
         Assert.False(CastPerson.TenOClock(22 * 60 + 5));
+    }
+
+    [Fact]
+    public void TheTownBreathesTogetherAndTheTroubledManDoesNot()
+    {
+        foreach (var who in CastPerson.Who)
+            if (who != "carrier") Assert.Equal(CastPerson.Breath(1.3f), CastPerson.Breath(5.3f, who), 4);
+        Assert.NotEqual(CastPerson.Breath(1.3f), CastPerson.Breath(1.3f, "carrier"), 2);
+    }
+
+    [Fact]
+    public void TheDaughterStopsOnGoodMorningAndLooksAway()
+    {
+        var fig = Person("daughter"); var head = fig.Rig["head"]; var side = new Vector3(1.0f, 0f, .7f);
+        float Looks(float near) => Vector3.Transform(Vector3.UnitZ, Stand(fig, "daughter", side, near).Turn[head]).X;
+        Assert.True(Looks(.3f) > .5f);
+        Assert.True(Looks(3f) < 0f);
     }
 }

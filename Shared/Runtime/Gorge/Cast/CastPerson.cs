@@ -4,12 +4,17 @@ using System.Numerics;
 namespace StorybookFarm.Gorge
 {
     /// <summary>
-    /// How the six who come back and Argyro stand and move. No meter and no message: the stance is in the shoulders, the hands
-    /// and where they look. The six love the player, Argyro was waiting.
+    /// How the people of the hanging town stand and move. No meter and no message: the stance is in the shoulders, the hands
+    /// and where they look. The six who come back love the player and so does the man of the coffee house, Argyro was waiting,
+    /// the lender keeps count, the man from the landing stage hates them and his daughter does not care.
     /// </summary>
     public static class CastPerson
     {
-        public static readonly string[] Who = { "lamper", "singer", "cook", "postman", "tailor", "roper", "argyro" };
+        public static readonly string[] Who = { "lamper", "singer", "cook", "postman", "tailor", "roper", "argyro", "keeper", "lender", "carrier", "daughter" };
+        public static bool Returns(string who) => Array.IndexOf(Who, who) < 6;
+        public static bool Loves(string who) => Returns(who) || who == "keeper";
+        /// <summary>The town breathes together, in and out every four seconds. -1 to 1. Whoever is troubled has lost the time.</summary>
+        public static float Breath(float seconds, string who = null) => who == "carrier" ? MathF.Sin(seconds * 2.6f) * (.6f + .4f * MathF.Sin(seconds * .9f)) : MathF.Sin(seconds * MathF.PI * .5f);
         public const float NoticeFrom = 7f, TouchFrom = 1.9f, TenFrom = 22f * 60f, TenTo = 22f * 60f + 3f;
 
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
@@ -22,17 +27,18 @@ namespace StorybookFarm.Gorge
         /// <param name="player">Where the player stands, as seen from the figure: x right, y up, z forward.</param>
         /// <param name="near">Seconds the player has been within reach, 0 when they are not.</param>
         /// <param name="grip">0 to 1: how far the ten o'clock hands have closed.</param>
-        public static void Pose(CastPose pose, string who, float time, Vector3 player, float near, float grip)
+        /// <param name="air">Seconds on the town's clock, the same for everybody; the figure's own time when not given.</param>
+        public static void Pose(CastPose pose, string who, float time, Vector3 player, float near, float grip, float air = float.NaN)
         {
             var rig = pose.Rig; int B(string name) => rig[name];
             var flat = MathF.Sqrt(player.X * player.X + player.Z * player.Z);
-            var waited = who == "argyro";
+            var waited = who == "argyro"; var indifferent = who == "daughter";
             var aware = Smooth((NoticeFrom + (waited ? 6f : 0f) - flat) / 2.5f);
             var close = Smooth((TouchFrom - flat) / .5f);
             var angle = flat > .05f ? MathF.Atan2(player.X, player.Z) * 180f / MathF.PI : 0f;
-            var turn = Math.Clamp(angle, -75f, 75f) * aware;
+            var turn = Math.Clamp(angle, -75f, 75f) * (indifferent ? 0f : aware);
 
-            var breath = MathF.Sin(time * 1.6f + who.Length);
+            var breath = Breath(float.IsNaN(air) ? time : air, who);
             var hips = V(0f, .004f * breath, 0f); float lean = 0f, sway = 0f, yaw = turn * .65f, nod = 0f, tilt = 0f, claw = 6f, heel = 0f;
             var arm = Vector3.Distance(rig.Heads[B("shoulderL")], rig.Heads[B("elbowL")]) + Vector3.Distance(rig.Heads[B("elbowL")], rig.Heads[B("wristL")]);
             Vector3 Hang(float side, float outward, float up, float ahead) => rig.Heads[B(side < 0 ? "shoulderL" : "shoulderR")] + V(side * outward, up, ahead) * arm;
@@ -77,6 +83,37 @@ namespace StorybookFarm.Gorge
                     lean = -4f; claw = -8f;
                     var work = MathF.Sin(time * 1.1f);
                     left = Hang(-1f, .02f, -.62f + .05f * work, .52f); right = Hang(1f, .02f, -.62f - .05f * work, .52f); break;
+                case "keeper":
+                {
+                    // two cups in one hand; the other draws a chair out before you get there
+                    left = Hang(-1f, .10f, -.55f, .50f);
+                    var chair = aware * (1f - close);
+                    right = Vector3.Lerp(Hang(1f, .22f, -.95f, .06f), Hang(1f, .55f, -.70f, .55f - .25f * aware), chair);
+                    lean = 5f * chair; claw = 6f + 40f * chair; nod = 6f * aware; break;
+                }
+                case "lender":
+                {
+                    lean = -3f; nod = 8f;
+                    left = Hang(-1f, .06f, -.56f, .34f);
+                    // the thumb goes over the other fingers, one a beat
+                    var count = MathF.Max(0f, MathF.Sin(time * 4.2f));
+                    right = Hang(1f, -.08f, -.55f, .42f) + V(-.02f * count, .012f * count, 0f); claw = 14f + 30f * count; break;
+                }
+                case "carrier":
+                {
+                    // still walks as if she were on his shoulders: the free hand goes up for an ankle that is not there
+                    sway = 3f + 2f * MathF.Sin(time * 1.3f); lean = 5f;
+                    left = Hang(-1f, .08f, -.66f, .16f);
+                    var up = Pulse(time % 6f, 1f, 4.5f, .7f);
+                    right = Vector3.Lerp(right, rig.Heads[B("shoulderR")] + V(.02f, .10f, .16f), up); claw = 6f + 55f * up;
+                    nod = 5f; break;
+                }
+                case "daughter":
+                {
+                    // half a second on "good morning", then the eyes are elsewhere
+                    left = Hang(-1f, .24f, -.94f, .04f); right = Hang(1f, .24f, -.94f, .04f); claw = 62f;
+                    yaw = Math.Clamp(angle, -60f, 60f) * close * (1f - Smooth((near - .5f) / .2f)) - 20f * aware * Smooth((near - .5f) / .2f); break;
+                }
                 default: // argyro: one bad knee, and it is worse when she worries about you
                 {
                     var worry = 1f + 1.3f * close; var shift = Smooth(MathF.Sin(time * .9f) * 1.6f + .5f);
@@ -89,19 +126,19 @@ namespace StorybookFarm.Gorge
             }
 
             // somebody who loves you leans in and takes you by the elbow
-            var reach = waited ? 0f : close * Smooth((near - (who == "cook" ? 1.6f : .6f)) / .5f);
+            var reach = !Loves(who) ? 0f : close * Smooth((near - (who == "cook" ? 1.6f : .6f)) / .5f);
             if (reach > 0f)
             {
                 lean += 9f * reach; tilt += 11f * reach;
                 var height = who == "tailor" ? 1.38f : 1.05f; // the tailor measures the shoulder while talking
                 var away = V(player.X, 0f, player.Z); if (away.LengthSquared() > 1e-4f) away = Vector3.Normalize(away);
                 var at = player + V(0f, height, 0f) - away * .22f;
-                if (at.X < 0f) left = Vector3.Lerp(left, at, reach); else { right = Vector3.Lerp(right, at, reach); holdR = false; }
+                if (at.X < 0f && who != "keeper") left = Vector3.Lerp(left, at, reach); else { right = Vector3.Lerp(right, at, reach); holdR = false; }
             }
             // the roper looks at your hands and never at your face
             if (who == "roper") nod = 22f * aware;
 
-            if (grip > 0f && !waited)
+            if (grip > 0f && Returns(who))
             {
                 left = Vector3.Lerp(left, Hang(-1f, -.14f, -.30f, .55f), grip); right = Vector3.Lerp(right, Hang(1f, -.14f, -.52f, .55f), grip);
                 claw = claw + (80f - claw) * grip; if (grip > .3f) holdR = false;
