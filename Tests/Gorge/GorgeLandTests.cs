@@ -122,6 +122,27 @@ public class GorgeLandTests
     }
 
     [Fact]
+    public void Whoever_stands_on_the_floor_of_a_level_is_deep_inside_it()
+    {
+        var p = GorgeMap.Place;
+        foreach (var r in p.Realms)
+        {
+            var on = new List<float>();
+            foreach (var d in p.Decks) for (var a = .5f - d.HalfX; a < d.HalfX; a++) for (var b = .5f - d.HalfZ; b < d.HalfZ; b++) { var at = d.World(a, b); if (r.Holds(at)) on.Add(r.Weight(at)); }
+            Assert.NotEmpty(on); Assert.True(on.Count(w => w > .8f) > on.Count * .75f, $"{r.Level.Id}: only {on.Count(w => w > .8f)} of {on.Count} floor points are deep inside");
+        }
+        foreach (var at in GorgeMap.Crowd.Append(GorgeMap.Giant)) Assert.True(p.Realms.Max(r => r.Weight(at)) > .95f, at.ToString());
+    }
+
+    [Fact]
+    public void A_border_from_below_fades_only_where_the_level_asks_for_it()
+    {
+        Realm Of(float under) => new Realm { Low = new P3(0f, 0f, 0f), High = new P3(40f, 40f, 40f), Soft = 8f, Under = under }; P3 At(float y) => new P3(20f, y, 20f);
+        Assert.Equal(1f, Of(0f).Weight(At(.1f))); Assert.Equal(0f, Of(0f).Weight(At(-.1f))); Assert.Equal(0f, Of(0f).Weight(At(40f)));
+        Assert.Equal(0f, Of(6f).Weight(At(0f))); Assert.InRange(Of(6f).Weight(At(3f)), .4f, .6f); Assert.Equal(1f, Of(6f).Weight(At(6f)));
+    }
+
+    [Fact]
     public void Every_level_of_the_game_has_a_sign_and_the_festival_is_a_place_of_its_own()
     {
         var p = GorgeMap.Place; Assert.Equal("rave", p.LevelAt(GorgeMap.Giant).Id); Assert.Equal(2, p.LayerAt(GorgeMap.Giant)); Assert.Equal("farm", p.LevelAt(p.Spot("bed").At).Id); Assert.Equal("fronts", p.LevelAt(new P3(0f, -60f, 10f)).Id); foreach (var l in GorgeLevels.All.Where(l => l is not FoesLevel)) { Assert.True(GorgeText.Has("level." + l.Id), l.Id); Assert.Equal(l.Id, p.Decks.First(d => d.Level == l.Id).Level); foreach (var r in l.Realms) { Assert.Equal(0f, r.Away(P3.Between(r.Low, r.High, .5f))); Assert.Equal(1f, r.Weight(P3.Between(r.Low, r.High, .5f))); Assert.Equal(0f, r.Weight(r.Low)); } }
