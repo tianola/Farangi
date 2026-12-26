@@ -37,4 +37,10 @@ public class GorgePulseTests
         }
         Assert.Equal(250, same); Assert.InRange(on, 10, 200);
     }
+
+    [Theory, InlineData(.8f, 0f, 0f), InlineData(1.5f, .2f, .3f), InlineData(4f, 0f, 0f)]
+    public void The_part_of_a_beat_grows_from_one_beat_to_the_next(float every, float late, float stray)
+    {
+        var p = new GorgePulse(every, late, stray); var was = 0f; for (var t = 10.0; t < 40.0; t += .01) { var part = p.Part(t); Assert.InRange(part, 0f, 1f); if (part < was) Assert.True(MathF.Abs(p.Off(t)) < .02f, t.ToString()); was = part; }
+    }
 }

@@ -12,8 +12,8 @@ namespace StorybookFarm.Gorge
     {
         public int id; public string kind, act = "come", of, has, level, part; public float pull, speed; // level: where it lives and stays. part: which colour, sound or letter it has. pull, speed: how far that has come out while somebody pulls, in metres. of: who it is after, or whose face it wears, or who alone can see it. has: the number of the sense it runs with
         public P3 at, to; public float yaw, time, took; public int life, step; public bool ghost, dim; // ghost: only in one head. dim: only somebody with moon in their eyes sees more than a shimmer
-        [NonSerialized] public float alone, aside, sideX, sideZ, wide, free, sure; [NonSerialized] public P3 heard; [NonSerialized] public string eyes, aim; [NonSerialized] public double asked, went; // alone: seconds without anybody in its level. Then: seconds left of walking around something, which way, how long the next time, and how long the way has been clear. sure: how much it has noticed, heard and eyes: where and whom. aim, asked, went: whose turn it wants, when it asked and when it last had one
-        public FoeState Copy() => (FoeState)MemberwiseClone();
+        [NonSerialized] public float alone, sure; [NonSerialized] internal GorgeGame.FoeWay way; [NonSerialized] public P3 heard; [NonSerialized] public string eyes, aim; [NonSerialized] public double asked, went; [NonSerialized] public bool busy; [NonSerialized] public P3 home; // busy, home: it has work of its own, and where. alone: seconds without anybody in its level. way: how it gets around things. sure: how much it has noticed, heard and eyes: where and whom. aim, asked, went: whose turn it wants, when it asked and when it last had one
+        public FoeState Copy() { var f = (FoeState)MemberwiseClone(); f.way = null; return f; }
     }
 
     // Fights. There is no bar of life: what is taken are colours, sounds and names, and a blow brings them back.
@@ -104,13 +104,6 @@ namespace StorybookFarm.Gorge
 
         // Feet that obey the same ground as everybody's.
         private void Stride(FoeState f, float dx, float dz, bool turn = true) { _foot.At = f.at; _foot.yaw = f.yaw; GorgeWalk.Feet(Ground, _foot, dx, dz); f.at = _foot.At; if (turn && (dx != 0f || dz != 0f)) f.yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI; }
-        // Straight at it, and around whatever stands between. Every time it gets stuck again it walks further to the side, so even the wall of boxes has an end.
-        internal void Toward(FoeState f, P3 to, float pace)
-        {
-            var d = to - f.at; var l = MathF.Sqrt(d.x * d.x + d.z * d.z); if (l < .05f) return; var k = MathF.Min(1f, pace * Tick / l); var was = f.at; if (f.aside > 0f) { f.aside -= Tick; Stride(f, f.sideX * pace * Tick, f.sideZ * pace * Tick); if (P3.Flat(f.at, was) < pace * Tick * .3f) { f.sideX = -f.sideX; f.sideZ = -f.sideZ; } return; }
-            Stride(f, d.x * k, d.z * k); if (l - P3.Flat(f.at, to) > k * l * .35f) { f.free += Tick; if (f.free > 1.5f) f.wide = 0f; return; } var side = f.id % 2 == 0 ? 1f : -1f; f.free = 0f; f.sideX = d.z / l * side; f.sideZ = -d.x / l * side; f.wide = f.wide <= 0f ? .7f : MathF.Min(8f, f.wide * 2f); f.aside = f.wide;
-        }
-
         internal PlayerState Prey(FoeState f, float far)
         {
             PlayerState best = null; foreach (var p in State.players) { if (!Fit(p) || Holding(p) || Masked(p) || LevelId(p.body.At) != f.level || f.ghost && p.key != f.of) continue; var d = (p.body.At - f.at).Length; if (d < far) { far = d; best = p; } } return best;
@@ -125,10 +118,11 @@ namespace StorybookFarm.Gorge
         private bool Beats(float every) { var a = Now / every; return Math.Floor(a) != Math.Floor((Now - Tick) / every); }
         internal bool Beats(FoeState f, int many = 1) => Arena(f.level).Pulse(this, f.at).Turned(Now - Tick, Now, many);
 
+        private const float Listens = 5f; // seconds it stands and listens before it goes back to work
         private const float Lonely = 2f; // seconds an empty level keeps its foes, so that a step over the border ends no fight
         private void Fights()
         {
-            foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing(); Covers(); Heal();
+            foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing(); Covers(); Whistles(); Heal(); Think();
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; f.level ??= LevelId(f.at); f.time += Tick; f.alone = Peopled(f.level) ? 0f : f.alone + Tick; var kind = KindOf(f.kind);
@@ -145,9 +139,20 @@ namespace StorybookFarm.Gorge
         private void Steal(FoeState f)
         {
             if (Reels(f)) return; if (f.act == "flee") { Toward(f, f.to, 3.3f); if (f.time > 9f || P3.Flat(f.at, f.to) < 1f && MathF.Abs(f.at.y - f.to.y) < 2f) { Drop(f); f.act = "gone"; } return; }
-            var p = Prey(f, 40f); if (p == null) { if (f.time > 6f || f.ghost) Do_(f, "leave"); return; } if (!f.ghost) f.of = p.key; var far = (p.body.At - f.at).Length;
+            if (Busy(f)) return; var p = Prey(f, 40f); if (p == null) { if (f.busy) Do_(f, "listen"); else if (f.time > 6f || f.ghost) Do_(f, "leave"); return; } if (!f.ghost) f.of = p.key; var far = (p.body.At - f.at).Length;
             if (f.act == "wind") { f.yaw = Way(f.at, p.body.At); if (f.time < Arena(f.level).Warn || !Beats(f)) return; Reach_(f, p, far); return; }
             var turn = far < 3.4f && MayAttack(f, p); if (far < 1.9f && turn) { Do_(f, "wind"); Tell("wind", p, f.at, f.kind); return; } if (far < 3.4f && !turn) { Circle(f, p); return; } var side = far > 5f ? 0f : MathF.Sin((float)(Now % 100.0) * 2.1f + f.id * 2f) * 1.6f; var d = p.body.At - f.at; var to = p.body.At + new P3(d.z / far * side, 0f, -d.x / far * side); Toward(f, to, far > 7f ? 3.2f : 2.4f);
+        }
+
+        // Whoever was sent after nobody has work of its own, and first has to make somebody out. True while it is not after anybody. At the party they come for the dancers.
+        private bool Busy(FoeState f)
+        {
+            if (f.ghost || f.level == Party_ || !f.busy && f.of != null) return false; if (!f.busy) { f.busy = true; f.home = f.at; } var seen = Notice(f); var uneasy = Uneasy(f, out var at);
+            if (f.act != "work" && f.act != "listen") { if (f.of != null && uneasy) return false; f.of = null; Do_(f, uneasy ? "listen" : "work"); }
+            if (seen != null) { f.of = seen.key; Do_(f, "come"); Tell("madeOut", seen, f.at, f.kind); return false; }
+            if (f.act == "work" && uneasy) { Do_(f, "listen"); Tell("listens", null, f.at, f.kind); }
+            if (f.act == "listen") { if (!uneasy && f.time > Listens) { f.of = null; Do_(f, "work"); return true; } if (f.time < 1.2f || P3.Flat(f.at, at) < 1.6f) f.yaw = Way(f.at, at); else Toward(f, at, 1.5f); return true; }
+            var next = f.home + new P3(MathF.Sin(f.step * 2.4f + f.id) * 2.6f, 0f, MathF.Cos(f.step * 2.4f + f.id) * 2.6f); if (f.time > 7.5f) { f.step++; Do_(f, "work"); } else if (f.time > 4.8f && P3.Flat(f.at, next) > .4f) Toward(f, next, 1.1f); return true; // 4.8 s: both hands have held something up to the eyes
         }
 
         // Not its turn: walks around whoever it wants, never closer than an arm can reach, and hesitates now and then.

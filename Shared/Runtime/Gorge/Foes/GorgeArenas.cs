@@ -16,6 +16,12 @@ namespace StorybookFarm.Gorge
         internal GorgeArena Arena(string level) { if (_arenas == null) Learn(); return _arenas.TryGetValue(level ?? "", out var a) ? a : GorgeArena.Usual(level); }
         private GorgeFoe KindOf(string kind) { if (_kinds == null) Learn(); return kind != null && _kinds.TryGetValue(kind, out var k) ? k : null; }
 
+        /// <summary>How far the pulse of the place is where a foe stands, 0 to 1: its body beats when a blow at it counts.</summary>
+        public float BeatOf(FoeState f) => Arena(f.level ?? LevelId(f.at)).Pulse(this, f.at).Part(Now);
+        /// <summary>The level whose foe this is, or null for the five that go everywhere.</summary>
+        public string HomeOf(string kind) { foreach (var level in Place.Levels) if (level is IGorgeFights own) foreach (var k in own.Arena.Foes) if (k.Kind == kind) return level.Id; return null; }
+        public bool Knows(string kind) => KindOf(kind) != null;
+
         private void Learn()
         {
             _arenas = new Dictionary<string, GorgeArena>(); _kinds = new Dictionary<string, GorgeFoe>(); void Know(GorgeFoe k) { if (_kinds.ContainsKey(k.Kind)) throw new InvalidOperationException("two foes are called " + k.Kind); _kinds.Add(k.Kind, k); }

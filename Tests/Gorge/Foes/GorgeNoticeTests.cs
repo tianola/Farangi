@@ -58,6 +58,26 @@ public class GorgeNoticeTests
         g.Sounds(Middle, 1f, Me(g)); Assert.True(far.sure > .3f); g.Join("b", "B"); Me(g, "b").body.At = g.Place.Spot("phone3").At; var other = g.Rouse("watcher", g.Place.Spot("phone3").At); g.Sounds(Middle, 1.5f); Assert.Equal(0f, other.sure);
     }
 
+    [Fact]
+    public void A_gatherer_sent_after_nobody_works_hears_a_whistle_and_forgets_again()
+    {
+        var g = In(Middle); var p = Me(g); p.body.At = new P3(310f, 0f, 36f); var f = g.Rouse(GorgeGame.Thief, new P3(310f, 0f, 24f)); Run(g, 12f); Assert.Equal("work", f.act); Assert.Null(f.of); Assert.True(P3.Flat(f.at, new P3(310f, 0f, 24f)) < 4f); // a wall stands between
+        g.Events.Clear(); Assert.True(Do(g, "whistle").Ok); Run(g, .2f); Assert.Equal("listen", f.act); Assert.True((f.heard - p.body.At).Length < .1f); Assert.Contains(g.Events, e => e.kind == "listens"); p.safe = 60f; Run(g, 8f); Assert.Equal("work", f.act); Assert.Null(f.of);
+    }
+
+    [Fact]
+    public void A_whistle_ends_a_held_breath_and_whoever_breaks_off_is_looked_for_where_they_were()
+    {
+        var g = In(Middle); var p = Me(g); Assert.True(g.HoldBreath(p)); Assert.True(Do(g, "whistle").Ok); Run(g, .1f); Assert.False(g.Holding(p));
+        g = In(Middle); p = Me(g); var f = g.Rouse(GorgeGame.Thief, Middle - new P3(0f, 0f, 9f)); f.yaw = 0f; for (var t = 0; t < 300 && f.of == null; t++) g.Step(); Assert.Equal("a", f.of); Assert.True(g.HoldBreath(p)); Run(g, .2f); Assert.Equal("listen", f.act); var was = p.body.At; Run(g, 4f, new GorgeInput { mx = 1f }); Assert.True(g.Holding(p)); Assert.True(P3.Flat(f.at, was) < 6f); Assert.NotEqual("wind", f.act);
+    }
+
+    [Fact]
+    public void A_foe_finds_its_way_around_a_long_wall()
+    {
+        var g = In(Middle); var p = Me(g); foreach (var x in new[] { 302f, 310f, 317f }) { p.body.At = new P3(x, 0f, 32f); g.State.foes.Clear(); var f = g.Rouse(GorgeGame.Thief, new P3(x, 0f, 28f), "a", 99); var t = 0; for (; t < 30 * 12 && f.act != "wind"; t++) { p.body.breath = 100f; g.Step(); } Assert.Equal("wind", f.act); }
+    }
+
     [Theory, InlineData(1), InlineData(2)]
     public void Foes_take_turns_and_everybody_gets_one(int players)
     {
