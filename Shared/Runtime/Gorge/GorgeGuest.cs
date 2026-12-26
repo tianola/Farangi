@@ -10,7 +10,7 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public sealed class GorgeGuest
     {
-        private const float Behind = 4f; private const int Kept = 24, Unanswered = 90;
+        private const float Behind = 4f, Fade = .88f; private const int Kept = 24, Unanswered = 90;
         private readonly IGorgeJson _json; private readonly Action<string> _send; private readonly List<GorgeInput> _pending = new List<GorgeInput>(); private readonly List<GorgeMoves> _seen = new List<GorgeMoves>(); private readonly Dictionary<int, Action<GorgeReply>> _asked = new Dictionary<int, Action<GorgeReply>>(); private readonly List<GorgeEvent> _news = new List<GorgeEvent>();
         private int _seq, _ask; private bool _down; private float _view;
         public GorgeGame Game { get; private set; } public string Me { get; private set; } public string Farm { get; private set; } public string Gone { get; private set; } public bool Ready => Game != null && Gone == null;
@@ -52,8 +52,9 @@ namespace StorybookFarm.Gorge
             for (var i = 0; i < s.shifts.Count && i < m.shifts.Length; i++) s.shifts[i].now = m.shifts[i]; for (var i = 0; i < s.people.Count && i < m.people.Length; i++) s.people[i].place = m.people[i]; s.other.on = m.other; s.other.of = m.of; s.other.at = m.at; s.other.yaw = m.yaw; s.hunt.on = m.hunt; s.hunt.at = m.hunter; s.hunt.yaw = m.turned; s.rave.hush = m.hush; s.foes = m.foes ?? new List<FoeState>(); s.movers = m.movers ?? new List<MoverState>(); for (var i = 0; i < s.grips.Count && m.grips != null && i < m.grips.Length; i++) { s.grips[i].at = m.grips[i]; if (m.turning != null && i < m.turning.Length) s.grips[i].speed = m.turning[i]; }
             var said = m.players.FirstOrDefault(p => p.key == Me); var me = Game.Find(Me); if (said == null || me == null) return; _pending.RemoveAll(i => i.seq <= said.ack); if (!Own(said.body)) return;
             var was = me.body.At; var known = me.body.mode == said.body.mode; me.body.Set(said.body); me.ack = said.ack;
-            if (me.body.mode == Mode.Grip) foreach (var ride in m.rides) if (Game.Drives(me, ride.id)) ApplyRide(ride);
+            RideState shown = null; if (me.body.mode == Mode.Grip) foreach (var ride in m.rides) if (Game.Drives(me, ride.id)) { shown = Game.RideOf(ride.id); ApplyRide(ride); }
             foreach (var i in _pending) Game.Foresee(me, i);
+            if (shown != null && Game.RideOf(shown.id) is { } put) { var slip = shown.Shown() - put.boat.at; if (slip.Length < 2f) { put.slip = slip; put.swung = GorgeRides.Wrap(shown.Looks() - put.boat.yaw); Game.Gather(put.id); } }
             var off = (me.body.At - was).Length; if (known && off > .02f && off < 4f) { Corrections++; Corrected = MathF.Max(Corrected, off); }
         }
 
@@ -69,6 +70,7 @@ namespace StorybookFarm.Gorge
             var me = Game.Find(Me); var last = _seen.Count > 0 ? _seen[_seen.Count - 1] : null; var said = last?.players.FirstOrDefault(p => p.key == Me); if (me != null && said != null && Own(said.body)) Game.Foresee(me, input);
             Game.State.clock += GorgeGame.Tick; foreach (var h in Game.State.hoists) if (h.left > 0f) h.left = MathF.Max(.01f, h.left - GorgeGame.Tick); foreach (var p in Game.State.parcels) if (p.by != null && p.left > 0f) p.left = MathF.Max(.01f, p.left - GorgeGame.Tick);
             if (last != null) Others(last);
+            foreach (var ride in Game.State.rides) if (Game.Drives(me, ride.id)) { ride.slip = new P3(ride.slip.x * Fade, ride.slip.y * Fade, ride.slip.z * Fade); ride.swung *= Fade; Game.Gather(ride.id); }
         }
 
         private void Others(GorgeMoves last)

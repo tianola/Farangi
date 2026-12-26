@@ -73,7 +73,7 @@ namespace StorybookFarm.Gorge
         /// <summary>0 at the low end, 1 at the high one.</summary>
         public float Turned(string id) { var g = Place.Grip(id); var s = GripOf(id); return g == null || s == null ? 0f : Math.Clamp((s.at - g.Low) / MathF.Max(.01f, g.Tall), 0f, 1f); }
         public P3 GripAt(Grip g) { if (g.On == null) return g.At; foreach (var c in State.cars) if (c.id == g.On) return CarAt(c) + g.At; return g.At; }
-        public float GripYaw(Grip grip) => grip.Kind == Grip.Oar && RideOf(grip.On) is { } ride ? ride.boat.yaw * (180f / MathF.PI) + 180f : grip.Kind == Grip.Line && RideOf(grip.On) is { } boat && InReach(boat) is var stop && stop >= 0 ? GorgeRides.Outward(Place.Car(boat.id), stop) * (180f / MathF.PI) + 180f : grip.Yaw;
+        public float GripYaw(Grip grip) => grip.Kind == Grip.Oar && RideOf(grip.On) is { } ride ? ride.Looks() * (180f / MathF.PI) + 180f : grip.Kind == Grip.Line && RideOf(grip.On) is { } boat && InReach(boat) is var stop && stop >= 0 ? GorgeRides.Outward(Place.Car(boat.id), stop) * (180f / MathF.PI) + 180f : grip.Yaw;
         public int HandsOn(string id) { var n = 0; foreach (var p in State.players) if (p.here && p.body.mode == Mode.Grip && (p.body.on == id || Place.Grip(p.body.on) is { } held && held.Twin == id && held.Kind != Grip.Oar)) n++; return n; } // the other oar is only lent: a friend may take it
 
         private GorgeReply Take(PlayerState p, string target)

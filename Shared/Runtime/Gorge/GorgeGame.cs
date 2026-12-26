@@ -182,7 +182,7 @@ namespace StorybookFarm.Gorge
             if (there && at != was) Tell("carStop", null, here, c.id);
         }
 
-        public P3 CarAt(CarState c) => RideOf(c.id) is { } ride ? ride.boat.at : RouteAt(c);
+        public P3 CarAt(CarState c) => RideOf(c.id) is { } ride ? ride.Shown() : RouteAt(c);
         private P3 RouteAt(CarState c) { var car = Place.Car(c.id); var i = Math.Clamp((int)c.at, 0, car.Stops.Length - 2); return P3.Between(car.Stops[i], car.Stops[i + 1], c.at - i); }
 
         private bool Seen(P3 at) { foreach (var p in State.players) if (p.here && p.body.mode != Mode.Sleep) { var i = _last.TryGetValue(p.key, out var l) ? l : default; if (GorgeSight.Sees(p.body.At + new P3(0f, 1.5f, 0f), i.yaw, i.pitch, at)) return true; } return false; }

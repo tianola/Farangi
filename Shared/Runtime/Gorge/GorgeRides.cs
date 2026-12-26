@@ -10,7 +10,11 @@ namespace StorybookFarm.Gorge
         public bool inL, inR;       // whether each blade is in the water
         public float hardL, hardR;  // the roughest moment of this stroke
         public GorgeBoat boat = new GorgeBoat();
+        internal P3 slip; internal float swung; // on a guest's screen: how far the last correction still has to fade
 
+        /// <summary>Where the hull is drawn, and which way it looks.</summary>
+        public P3 Shown() => boat.at + slip;
+        public float Looks() => boat.yaw + swung;
         public RideState Copy() { var r = (RideState)MemberwiseClone(); r.boat = boat.Copy(); return r; }
     }
 
@@ -239,15 +243,18 @@ namespace StorybookFarm.Gorge
             if (!hit || guess) return; var hard = (hull.velocity - was).Length; if (hard < .35f) return; var loud = Math.Clamp(hard * .45f, 0f, 1f); Tell("hull", null, hull.at, ride.id, loud); Sounds(hull.at, loud);
         }
 
+        /// <summary>For a guest who drives: friends are heard late, but they sit in the hull that is drawn.</summary>
+        internal void Gather(string boat) { if (RideOf(boat) is { } ride) Seat(ride, true); }
+
         // Everybody sits somewhere: whoever rows in the middle, two of them side by side, and the rest behind and before.
         private void Seat(RideState ride, bool guess)
         {
-            var hull = ride.boat; float sin = MathF.Sin(hull.yaw), cos = MathF.Cos(hull.yaw); var free = 0; var pair = HandsOn(ride.id + ".oarL") > 0 && HandsOn(ride.id + ".oarR") > 0;
+            var at = ride.Shown(); float sin = MathF.Sin(ride.Looks()), cos = MathF.Cos(ride.Looks()); var free = 0; var pair = HandsOn(ride.id + ".oarL") > 0 && HandsOn(ride.id + ".oarR") > 0;
             foreach (var p in State.players)
             {
                 var b = p.body; if (!p.here || Aboard(b) != ride) continue; var g = b.mode == Mode.Grip ? Place.Grip(b.on) : null; float x = 0f, z = 0f;
                 if (g != null && g.Kind == Grip.Oar) x = !pair ? 0f : g.Twin == null ? .3f : -.3f; else { z = free switch { 0 => -.95f, 1 => .95f, 2 => -1.45f, _ => 1.45f }; free++; }
-                b.At = new P3(hull.at.x + cos * x + sin * z, hull.at.y, hull.at.z - sin * x + cos * z); if (g != null) { b.yaw = GripYaw(g); continue; } if (guess) continue; GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); if (b.y < p.deepest) p.deepest = b.y;
+                b.At = new P3(at.x + cos * x + sin * z, at.y, at.z - sin * x + cos * z); if (g != null) { b.yaw = GripYaw(g); continue; } if (guess) continue; GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); if (b.y < p.deepest) p.deepest = b.y;
             }
         }
     }
