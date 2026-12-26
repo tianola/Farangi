@@ -31,6 +31,13 @@ Left:
 3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), oars and other hand loops, menu press and tick.
 4. When the Rust desk (`Gorge/Desk/HallDesk.cs`, branch `claude/project-thread-wlut10`) works in Unity, remove `Hall(...)` and `_stems` from `GorgeAudio` (keep the `1f - hall` on the other beds), or the hall plays twice.
 
+## Boat sounds: rendered, not wired (branch `sound/own-sounds` only)
+`Hands/oar_in_*`, `oar_out_*`, `oarlock_*`, `water_hull_loop` existed already; `hull_0..3` are new (no `.meta` yet). Wire them when the boat (`claude/project-thread-y98yew`, events `oarIn`, `oarOut`, `hull` with `e.loud` 0..1) is in `farangi/main`:
+- `GorgeAudio.Name`: `oarIn` -> `Hands/oar_in`, `oarOut` -> `Hands/oar_out`, `hull` -> `Hands/hull`.
+- Volume follows `e.loud`. An `oarIn` under 0.15 (`GorgeRides.Quiet`) is almost silent, because enemies hear a careless oar.
+- The boat branch plays `Sound.Hop` / `Sound.Lever` for these in `GorgeLook` for now; those go, or each plays twice.
+- Then Unity build (makes the `.meta` files), `Tools/Check-Client.ps1`, push to main.
+
 ## How the tool runs
 ```
 py -3.13 -m venv Art/Sound/.venv   (or the uv Python 3.13)

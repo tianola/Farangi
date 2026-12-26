@@ -14205,6 +14205,82 @@
   "sha": "aded96e337e1",
   "tool": "pedalboard"
  },
+ "Hands/hull_0.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.402,
+  "sha": "ebb1608cb105",
+  "tool": "pedalboard",
+  "variant": 0
+ },
+ "Hands/hull_1.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.8,
+  "sha": "868318a1d92e",
+  "tool": "pedalboard",
+  "variant": 1
+ },
+ "Hands/hull_2.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.564,
+  "sha": "0a8ebb6b8904",
+  "tool": "pedalboard",
+  "variant": 2
+ },
+ "Hands/hull_3.wav": {
+  "instrument": "MembraneSynth",
+  "kind": "boat.hull",
+  "mood": {
+   "backwards": 0.0,
+   "drift": 0.006,
+   "lowpass": 5200,
+   "room": 0.75,
+   "semitones": -3,
+   "shadow": 0.25,
+   "shift_hz": 31,
+   "shift_mix": 0.2,
+   "wet": 0.22
+  },
+  "seconds": 1.447,
+  "sha": "725944fbf23f",
+  "tool": "pedalboard",
+  "variant": 3
+ },
  "Hands/oar_in_0.wav": {
   "instrument": "MembraneSynth",
   "kind": "oar.in",
