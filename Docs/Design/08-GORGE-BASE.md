@@ -66,6 +66,26 @@ lives whole days (a diver goes as deep as is open; the wish is what it does with
 
 Heavy tests (`Tests/Gorge`) run in the xunit collection `Gorge heavy`, apart from the rest: beside them the 408 timing test starves.
 
+## Leaping, the cloth, the whistle and the names
+
+Rules in `GorgeAir.cs` and `GorgeNames.cs`, figure in `GorgeActor.cs`, shapes in `Editor/GorgeThings.cs`.
+
+| What | Keyboard | Gamepad | Glass |
+| --- | --- | --- | --- |
+| leap, and the cloth while in the air | Space | left button | «Πήδα» |
+| whistle | Q | right button | «Σφύρα» |
+| own eyes or close behind | V | right stick pressed | in the menu |
+
+- A leap costs 8 breath. A long fall tips the basket. Who falls too far is caught and put back where they leapt from. Nobody dies.
+- Six names hang on nails where no path leads. The tailor's can be reached by leaping, and her cloth carries one to the rest.
+- Whoever takes a name down finds its owner in the town the next morning, with a trade and a gift: tailor, the cloth; roper, cheaper climbing;
+  postman, five parcels and better pay; cook, coffee that warms twice as long; singer, a song from 19:00 that gives back sounds and colours; lamper, slower voices and followers.
+- A whistle is answered by what is hidden nearby. Something else imitates it, a little too low.
+- With all six home, the player's own name hangs at the bottom. Who has it loses no more names.
+- Some days are windy, and the cloth then goes further. The shop asks for one thing a day and pays half more for it.
+
+`GorgeAirTests` proves for the street layouts that every nail can be reached and left again.
+
 ## Money after the debt: the bench and the closed box
 
 `GorgeHome.cs` holds both. The workbench stands at the wall of the house. Six works, each built once for the whole farm and stored as the flag `home.<id>`:
@@ -87,6 +107,7 @@ There is no jump scare: one hears paper. The box ends with the day, when its car
 ## Known gaps, 2026-12-25
 
 - Houses share one plank style. The plants of the deep are the same 46 shapes, hung upside down.
+- The song, the whistle and the cloth are made sounds that no person has heard yet.
 - No phone build yet (the Android module is not installed) and no run on a phone. Touch was checked with simulated fingers on a PC.
 - Two players were checked on one computer. Never over the internet, never with three or four real programs.
 - After the ending the days simply go on.

@@ -121,6 +121,39 @@ namespace StorybookFarm.Gorge
         {
             var p = new Pile(); for (var ring = 0; ring < 3; ring++) for (var k = 0; k < 20; k++) { var a = (k + ring * .5f) * .3142f; var way = V(Mathf.Sin(a), -.75f - ring * .35f, Mathf.Cos(a)); p.Leaf(ring == 1 ? "cloth#a" : "petal#white", V(b.center.x + Mathf.Sin(a) * b.extents.x * .86f, b.min.y + .055f - ring * .03f, b.center.z + Mathf.Cos(a) * b.extents.z * .86f), way, V(Mathf.Sin(a), 1f, Mathf.Cos(a)), .13f + .02f * ring, .034f, .25f, .05f); } return p;
         }
+        // Seven strips from seven different dresses, and four strings down to the hands.
+        public static Pile Cloth()
+        {
+            var p = new Pile(); var from = new[] { "cloth#a", "sack", "cloth#b", "blanket", "cloth#b", "sack", "cloth#a" }; Vector3 On(float x, float z) => V(x * 1.02f, 1.98f - .34f * x * x - .10f * z * z, .06f + z * .62f);
+            for (var i = 0; i < 7; i++) for (var j = 0; j < 4; j++) { float x0 = -1f + i / 3.5f, x1 = x0 + 1f / 3.5f, z0 = -1f + j * .5f, z1 = z0 + .5f; var a = (On(x0, z0) + On(x1, z0) + On(x0, z1) + On(x1, z1)) * .25f; var side = On(x1, (z0 + z1) * .5f) - On(x0, (z0 + z1) * .5f); var long_ = On((x0 + x1) * .5f, z1) - On((x0 + x1) * .5f, z0); p.Box(from[(i + (j == 2 ? 3 : 0)) % 7], a, Quaternion.LookRotation(long_, Vector3.Cross(long_, side)), V(side.magnitude * 1.03f, .012f, long_.magnitude * 1.04f), 0f, 0f); }
+            foreach (var x in new[] { -1f, 1f }) foreach (var z in new[] { -1f, 1f }) p.Rope(On(x, z), V(x * .2f, 1.36f, .12f), .02f, .009f, "rope", 4); return p;
+        }
+
+        // A post with a nail, and what hangs on it.
+        public static Pile Nail(bool own)
+        {
+            var p = new Pile(); p.Beam("wood#trim", V(0f, -.2f, -.12f), V(.02f, 1.5f, -.12f), .11f, .11f, .3f); p.Beam("wood#trim", V(-.24f, 1.36f, -.12f), V(.27f, 1.4f, -.12f), .07f, .06f, .2f); p.Beam("iron", V(0f, 1.24f, -.08f), V(0f, 1.26f, .03f), .018f, .018f, 0f, 1f, 0f); p.Rope(V(0f, 1.25f, .02f), V(-.045f, 1.12f, .02f), 0f, .006f, "rope", 2); p.Rope(V(0f, 1.25f, .02f), V(.045f, 1.12f, .02f), 0f, .006f, "rope", 2);
+            p.Box("letter", V(0f, 1.03f, .02f), Quaternion.Euler(0f, 0f, own ? 0f : -4f), V(.17f, .23f, .006f), 0f, 0f); for (var i = 0; i < 3; i++) p.Box("dark", V(-.008f * i, 1.075f - i * .045f, .025f), Quaternion.Euler(0f, 0f, own ? 0f : -4f), V(.12f - .025f * i, .011f, .002f), 0f, 0f); return p;
+        }
+        public static Pile Glint() { var p = new Pile(); p.Lump("bulb", Vector3.zero, V(.17f, .17f, .17f), 0f, 0f, 12); return p; }
+
+        // What each of the six brought back to work with. The person stands behind it.
+        public static Pile Trade(string who)
+        {
+            var p = new Pile(); void Table(float wide) { p.Box("wood", V(0f, .72f, .62f), No, V(wide, .06f, .5f), 0f); foreach (var x in new[] { -.42f, .42f }) foreach (var z in new[] { .42f, .82f }) p.Beam("wood#trim", V(x * wide, 0f, z), V(x * wide, .7f, z), .06f, .06f, 0f); }
+            switch (who)
+            {
+                case "tailor": Table(1.1f); var n = 0; foreach (var c in new[] { "cloth#a", "velvet", "cloth#b", "sack" }) { p.Tube(c, new[] { V(-.4f, .82f + (n / 3) * .13f, .5f + n % 3 * .14f), V(.0f, .82f + (n / 3) * .13f, .5f + n % 3 * .14f), V(.32f, .82f + (n / 3) * .13f, .5f + n % 3 * .14f) }, _ => .065f, 12, 0f, 0f); n++; } p.Box("iron", V(.42f, .86f, .62f), No, V(.09f, .2f, .22f), 0f, .02f); p.Box("iron", V(.42f, .98f, .55f), No, V(.08f, .06f, .34f), 0f, .02f); p.Lump("brass", V(.48f, .95f, .75f), V(.04f, .16f, .16f), 0f, 0f, 12); break;
+                case "roper": for (var i = 0; i < 5; i++) Coil(p, V(.75f, .05f + i * .075f, .25f), .30f - .012f * i, .038f); for (var i = 0; i < 3; i++) Coil(p, V(.2f, .05f + i * .07f, .8f), .2f, .034f); p.Beam("wood#trim", V(-.7f, 0f, .4f), V(-.7f, 1.5f, .4f), .1f, .1f, .2f); p.Rope(V(-.7f, 1.45f, .4f), V(.7f, .42f, .25f), .12f, .03f, "rope", 12); break;
+                case "postman": Table(.9f); for (var i = 0; i < 9; i++) p.Box("letter", V(-.25f + R(-.06f, .06f), .755f + i * .011f, .6f + R(-.04f, .04f)), Quaternion.Euler(0f, R(-20f, 20f), 0f), V(.24f, .009f, .16f), 0f, 0f); p.Lump("sack", V(.72f, .3f, .3f), V(.5f, .62f, .44f), .14f, 0f, 12); for (var i = 0; i < 4; i++) p.Box("letter", V(.6f + i * .07f, .62f, .28f + R(-.06f, .06f)), Quaternion.Euler(R(-15f, 15f), R(0f, 90f), R(-25f, 25f)), V(.15f, .2f, .006f), 0f, 0f); break;
+                case "cook": p.Box("iron", V(0f, .36f, .72f), No, V(.62f, .66f, .5f), 0f, .04f); p.Pane("warm", V(0f, .34f, .975f), No, .3f, .2f); p.Tube("brass", new[] { V(0f, .7f, .72f), V(0f, .82f, .72f), V(0f, 1f, .72f) }, k => .2f + .03f * k, 16, 0f, 0f); p.Lump("dark", V(0f, .985f, .72f), V(.42f, .03f, .42f), 0f, 0f, 16); p.Beam("wood", V(.05f, .94f, .72f), V(.24f, 1.28f, .66f), .03f, .02f, 0f); for (var i = 0; i < 7; i++) p.Tube("clay", new[] { V(-.75f, .02f + i * .028f, .55f), V(-.75f, .045f + i * .028f, .55f) }, k => .09f + .035f * k, 14, 0f, 0f); break;
+                case "singer": p.Box("wood", V(0f, .02f, 0f), No, V(1.1f, .1f, .9f), .1f); foreach (var x in new[] { -.75f, .75f }) p.Beam("wood#trim", V(x, 0f, -.4f), V(x * 1.05f, 2.35f, -.4f), .07f, .07f, .2f); p.Rope(V(-.79f, 2.3f, -.4f), V(.79f, 2.3f, -.4f), .22f, .012f, "rope", 10); for (var i = 0; i < 7; i++) { var t = i / 6f; p.Lump("bulb", V(-.79f + 1.58f * t, 2.24f - .22f * 4f * t * (1f - t), -.4f), V(.06f, .08f, .06f), 0f, 0f, 8); } break;
+                case "lamper": p.Beam("wood#trim", V(.6f, 0f, .2f), V(.6f, 2.1f, .2f), .07f, .07f, .1f); p.Beam("wood#trim", V(.6f, 2.02f, .2f), V(.15f, 2.08f, .2f), .05f, .05f, .1f); for (var i = 0; i < 3; i++) { var at = V(.2f + i * .16f, 1.72f - i % 2 * .16f, .2f); p.Rope(V(at.x, 2.05f, .2f), at + V(0f, .12f, 0f), 0f, .008f, "rope", 2); p.Box("iron", at + V(0f, .1f, 0f), No, V(.12f, .03f, .12f), 0f, 0f); p.Lump("bulb", at, V(.09f, .15f, .09f), 0f, 0f, 10); p.Box("iron", at - V(0f, .1f, 0f), No, V(.12f, .03f, .12f), 0f, 0f); } p.Tube("brass", new[] { V(-.5f, .02f, .4f), V(-.5f, .2f, .4f), V(-.5f, .3f, .4f) }, k => .12f - .06f * k, 12, 0f, 0f); break;
+            }
+            return p;
+        }
+        private static void Coil(Pile p, Vector3 at, float r, float thick) { var way = new Vector3[17]; for (var i = 0; i < 17; i++) { var a = i * .3927f; way[i] = at + V(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); } p.Tube("rope", way, _ => thick, 7, 0f, 0f); }
+
         public static Pile Closed(Vector3 at, float size) { var p = new Pile(); p.Box("front#dark", at + V(0f, .13f * size, 0f), No, V(.34f, .26f, .26f) * size, 0f, .012f); foreach (var x in new[] { -.1f, .1f }) p.Box("iron", at + V(x * size, .13f * size, 0f), No, V(.03f, .27f, .27f) * size, 0f); p.Box("brass", at + V(0f, .15f * size, -.135f * size), No, V(.06f, .07f, .02f) * size, 0f); p.Rope(at + V(-.17f, .265f, 0f) * size, at + V(.17f, .265f, 0f) * size, 0f, .009f, "rope", 2); return p; }
 
         // Stalls, tables, boxes: what tells one which house is the shop.

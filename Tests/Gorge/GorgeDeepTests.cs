@@ -16,8 +16,11 @@ public class GorgeDeepTests(ITestOutputHelper output)
     public void The_stage_needs_no_lever_the_sea_needs_the_moon_and_the_bottom_needs_the_bell()
     {
         var p = GorgeMap.Place; P3[] All(params string[] open) => [.. new GorgeRoute(p, _ => 0, c => open.Contains(c)).All(p.Spot("bed").At)]; P3[] first = All(), second = All("moon"), third = All("moon", "boat3");
-        foreach (var s in p.Spots) { bool In(P3[] all) => all.Any(q => (q - s.At).Length < 1.2f); Assert.Equal(s.Layer < 5, In(first)); Assert.Equal(s.Layer < 6, In(second)); Assert.True(In(third), s.Id); }
+        foreach (var s in p.Spots.Where(s => !Nailed(s))) { bool In(P3[] all) => all.Any(q => (q - s.At).Length < 1.2f); Assert.Equal(s.Layer < 5, In(first)); Assert.Equal(s.Layer < 6, In(second)); Assert.True(In(third), s.Id); }
     }
+
+    // Six names hang where no path goes. GorgeAirTests shows that each can be reached and left through the air.
+    internal static bool Nailed(Spot s) => s.Kind == "name" && s.Data != GorgeGame.Own;
 
     [Fact]
     public void The_deep_takes_three_days_at_least()
@@ -29,7 +32,7 @@ public class GorgeDeepTests(ITestOutputHelper output)
     [Fact]
     public void Nobody_is_caught_in_the_deep_when_the_boughs_turn()
     {
-        var p = GorgeMap.Place; foreach (var turned in new[] { 0, 1 }) foreach (var from in p.Spots.Where(s => s.Layer >= 3)) Assert.True(new GorgeRoute(p, _ => turned, c => c is "moon" or "boat3").Find(from.At, p.Spot("bed").At) != null, from.Id);
+        var p = GorgeMap.Place; foreach (var turned in new[] { 0, 1 }) foreach (var from in p.Spots.Where(s => s.Layer >= 3 && !Nailed(s))) Assert.True(new GorgeRoute(p, _ => turned, c => c is "moon" or "boat3").Find(from.At, p.Spot("bed").At) != null, from.Id);
     }
 
     [Theory, InlineData("cut"), InlineData("tug"), InlineData(null)]

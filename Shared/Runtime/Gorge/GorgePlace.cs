@@ -50,6 +50,8 @@ namespace StorybookFarm.Gorge
 
         public Spot Spot(string id) => id != null && _spots.TryGetValue(id, out var s) ? s : null;
         public Climb Climb(string id) => id != null && _climbs.TryGetValue(id, out var c) ? c : null;
+        public Shift Shift(string id) { foreach (var s in Shifts) if (s.Id == id) return s; return null; }
+        public Person Person(string id) { foreach (var w in People) if (w.Id == id) return w; return null; }
         public Car Car(string id) => id != null && _cars.TryGetValue(id, out var c) ? c : null;
         public IEnumerable<Spot> Kind(string kind) => Spots.Where(s => s.Kind == kind);
 
@@ -114,17 +116,29 @@ namespace StorybookFarm.Gorge
             return best;
         }
 
-        public bool Blocked(float x, float y, float z)
+        /// <summary>How far down the air lets somebody fall, whether they own a cloth, and whether the wind carries it.</summary>
+        public Func<float> Bottom; public Func<bool> Flying, Blowing; public float Deep => Bottom?.Invoke() ?? float.MinValue; public bool Cloth => Flying?.Invoke() ?? false; public bool Wind => Blowing?.Invoke() ?? false;
+
+        /// <summary>The highest floor that feet pass on the way from one height down to another.</summary>
+        public bool Land(float x, float from, float to, float z, out float height)
+        {
+            var any = false; height = 0f; foreach (var d in Place.Near(x, to, z).decks) { if (!There(d.Shift, d.Variant) || !d.Holds(x, z, out var h) || h < to || h > from + .001f || any && h <= height) continue; any = true; height = h; } return any;
+        }
+
+        public bool Blocked(float x, float y, float z) => Into(x, y, z) != null;
+
+        /// <summary>The solid thing at a point, or null.</summary>
+        public Block Into(float x, float y, float z)
         {
             foreach (var b in Place.Near(x, y, z).blocks)
             {
                 if (y < b.Y - .6f || y > b.Y + b.Tall) continue;
                 float dx = x - b.X, dz = z - b.Z;
-                if (b.HalfZ <= 0f) { var r = b.HalfX + Shoulder; if (dx * dx + dz * dz < r * r) return true; continue; }
+                if (b.HalfZ <= 0f) { var r = b.HalfX + Shoulder; if (dx * dx + dz * dz < r * r) return b; continue; }
                 var a = b.Yaw * MathF.PI / 180f; float s = MathF.Sin(a), c = MathF.Cos(a), lx = dx * c - dz * s, lz = dx * s + dz * c;
-                if (MathF.Abs(lx) < b.HalfX + Shoulder && MathF.Abs(lz) < b.HalfZ + Shoulder) return true;
+                if (MathF.Abs(lx) < b.HalfX + Shoulder && MathF.Abs(lz) < b.HalfZ + Shoulder) return b;
             }
-            return false;
+            return null;
         }
 
         public bool Stand(float x, float y, float z, out float height) => Under(x, y, z, out height) != null && !Blocked(x, height, z);

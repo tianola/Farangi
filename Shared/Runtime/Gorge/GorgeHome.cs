@@ -18,7 +18,7 @@ namespace StorybookFarm.Gorge
         public const int Barrels = 4, Frame = 4, Fine = 40; public const float HuntPace = 2.6f, HuntLead = 14f, HuntLate = 6f, HuntReach = 1.2f, HuntFar = 8f;
         private readonly List<P3> _tracks = new List<P3>();
 
-        public bool Built(string work) => State.Has("home." + work);
+        public bool Built(string work) => State.Has("home.", work);
         public int Room => GorgeItems.Room + (Built("frame") ? Frame : 0);
         public bool Fits(List<Stack> basket, string id, int n = 1) => GorgeItems.Fits(basket, id, n, Room);
 
@@ -29,7 +29,7 @@ namespace StorybookFarm.Gorge
             State.coins -= work.Cost; if (work.Needs != null) Spend(p, work.Needs); State.Flag("home." + work.Id); Wear(); return GorgeReply.Yes("yes.home." + work.Id);
         }
 
-        private void Wear() { foreach (var p in State.players) p.body.coat = Built("coat"); }
+        private void Wear() { foreach (var p in State.players) { p.body.coat = Built("coat"); p.body.knots = Met(Roper); } }
 
         // What the house did during the night.
         private void HomeDawn()
@@ -65,7 +65,7 @@ namespace StorybookFarm.Gorge
             if (h.wait > 0f) { h.wait -= Tick; return; } if (_tracks.Count == 0) return;
             if (!h.on) { if ((_tracks[0] - b.At).Length < HuntFar || Watched(_tracks[0])) return; h.on = true; h.at = _tracks[0]; Face(h, b.At); Tell("hunted", who, h.at); return; }
             if (Watched(h.at)) return; if ((_tracks[0] - h.at).Length > 4f) { h.on = false; h.wait = HuntLate; return; } // a ride or a door: he comes after, never at once
-            Follow(_tracks, ref h.at, ref h.yaw, HuntPace, true); Face(h, b.At); if (b.mode != Mode.Walk || (b.At - h.at).Length > HuntReach) return;
+            Follow(_tracks, ref h.at, ref h.yaw, HuntPace * (Met(Lamper) ? .8f : 1f), true); Face(h, b.At); if (b.mode != Mode.Walk || (b.At - h.at).Length > HuntReach) return;
             State.coins = Math.Max(0, State.coins - Fine); Tell("caught", who, h.at); Drop(who);
         }
 
