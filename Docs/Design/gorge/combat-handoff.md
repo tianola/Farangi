@@ -51,6 +51,10 @@ Nothing is required: every level already has a beat, a number of attackers, a wa
 - "Knocked over an edge, it falls to the next level" waits for weight and balance (step 5).
 - After the heart is unplugged foes should no longer attack first (step 8).
 
+## Bodies for the foes
+
+Told by the coordinator on 2026-12-26, not checked here: the characters piece (`claude/project-thread-hkg2s0`) has a body and movements for the Gatherer, `GorgeCastBody.Make("gatherer", material)` and `Show(f.act, beat 0..1, step)`. It is also changing `GorgeRigs.Foes` so that each kind takes its body from one table. `C/GorgeFoes` must use that table and that body, not make its own.
+
 ## Watch out for
 
 - Blows with weight (`GorgeSwing`) are step 5, not part of this slice. The controls piece is changing hand input in `C:/DATA/Games/Farangi-Codex`, so agree on `hx`, `hy` there before step 5.
