@@ -11,7 +11,7 @@ def slow(r, secs, rate, depth=1.): t = tt(secs); return .5 + .5 * np.sin(2 * np.
 def wind(r, secs, lo, hi, gust=.13): return band(noise(r, secs), lo, hi) * (.25 + .75 * slow(r, secs, gust)) * (.6 + .4 * slow(r, secs, gust * 2.7))
 def pad(inst, notes, secs, fx, vel=70, raw=None): return S.play(inst, [(n, vel, 0, secs - .5) for n in notes], secs, raw, fx=fx, tail=1.5)[:int(secs * R)]
 def at(out, a, t, g=1.):
-    i = int(t * R); n = max(0, min(len(a), len(out) - i)); out[i:i + n] += a[:n] * g
+    i = max(0, int(t * R)); n = max(0, min(len(a), len(out) - i)); out[i:i + n] += a[:n] * g
 def hit(inst, note, vel, raw=None, fx=None, ln=.02, tail=.3): return S.play(inst, [(note, vel, 0, ln)], .3, raw, fx=fx, tail=tail)
 def scatter(out, r, n, make, g=(.3, .9), span=None):
     for _ in range(n): at(out, make(r), r.uniform(0, (span or len(out) / R) - .4), r.uniform(*g))

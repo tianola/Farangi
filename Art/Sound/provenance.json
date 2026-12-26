@@ -9123,5 +9123,59 @@
   "seconds": 23.0,
   "sha": "7f4364a54331",
   "tool": "pedalboard"
+ },
+ "Music/bottom.wav": {
+  "bars": 16,
+  "instrument": "see music.py",
+  "kind": "music.theme",
+  "level": "bottom",
+  "seconds": 80.0,
+  "sha": "87e104bbe765",
+  "tool": "pedalboard"
+ },
+ "Music/farm.wav": {
+  "bars": 16,
+  "instrument": "see music.py",
+  "kind": "music.theme",
+  "level": "farm",
+  "seconds": 53.333,
+  "sha": "1a2e11b8ff7f",
+  "tool": "pedalboard"
+ },
+ "Music/forest.wav": {
+  "bars": 16,
+  "instrument": "see music.py",
+  "kind": "music.theme",
+  "level": "forest",
+  "seconds": 64.0,
+  "sha": "d42d7ae3622e",
+  "tool": "pedalboard"
+ },
+ "Music/fronts.wav": {
+  "bars": 16,
+  "instrument": "see music.py",
+  "kind": "music.theme",
+  "level": "fronts",
+  "seconds": 38.4,
+  "sha": "48969ae793a0",
+  "tool": "pedalboard"
+ },
+ "Music/stage.wav": {
+  "bars": 16,
+  "instrument": "see music.py",
+  "kind": "music.theme",
+  "level": "stage",
+  "seconds": 58.182,
+  "sha": "c1783105ceba",
+  "tool": "pedalboard"
+ },
+ "Music/town.wav": {
+  "bars": 16,
+  "instrument": "see music.py",
+  "kind": "music.theme",
+  "level": "town",
+  "seconds": 45.714,
+  "sha": "84010c619ea0",
+  "tool": "pedalboard"
  }
 }
