@@ -1,0 +1,8 @@
+#pragma kernel Blow
+#include "../../Magic/Shaders/GorgeWind.hlsl"
+
+StructuredBuffer<float4> _Points;
+RWStructuredBuffer<float4> _Winds;
+
+[numthreads(64, 1, 1)]
+void Blow(uint3 id : SV_DispatchThreadID) { _Winds[id.x] = float4(GorgeWindAt(_Points[id.x].xyz), 0.0); }
