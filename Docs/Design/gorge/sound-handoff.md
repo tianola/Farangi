@@ -18,21 +18,18 @@ Branch `sound/own-sounds` of the private `tianola/Farangi`. Update this file wit
 ## Rule for the freetekno music (one version, two sources)
 The Rust/C# `GorgeMusic` makes the same eight layers from nothing. The VST stems are the authored version. The game should load a stem when its file exists and fall back to `GorgeMusic.Make(layer)` when not. Levels (`GorgeMusic.Levels`) stay the one source of truth for loudness. Do not delete either.
 
-## Where it stopped (2026-12-26): wiring not started, Codex takes it over
-`farangi/main` (0245385, piece 0 done) is merged into this branch. No client or shared code was changed for the wiring, Unity was never started and no turn in the Unity queue is held. This branch is not in `farangi/main` yet: merge it there only after the checks below pass.
+## Wiring into the game (2026-12-26, commit d9a48d4): written, Unity check running
+`dotnet` compiles it. Not yet seen in Unity and not yet in `farangi/main`.
 
-The sound piece owns `Art/Sound`, `Client/Assets/Gorge/Sound`, `Rim/RimSound`, `S/GorgeMusic` (09-GORGE-PLAN.md section 8). All wiring can be done in those files:
+- `RimSound.Add` takes `Resources/GorgeSound/Rim/<name>` when it exists. `RimSound.Foot` lets the gorge replace the footstep.
+- `Gorge/Sound/GorgeAudio.cs` joins `GorgeLook` as a `GorgeLevelView` without a scene: air and music per level with cross-fade, the eight freetekno layers on the farm clock (`GorgeGame.Now`, mix from `GorgeMusic.Levels` and `MixNow`), footsteps by level, and sounds for deeds and events.
+- `Gorge/Sound/Editor/GorgeSoundImport.cs` (own editor asmdef): Vorbis, beds streaming, hall layers packed in memory.
 
-1. `Client/Assets/Rim/RimSound.cs`, in `Add(...)`: first `Resources.Load<AudioClip>("GorgeSound/Rim/" + name)`, use it when present, else compute as now. That alone makes leaves, deep, water, moss0-2, plank, bell, hop, card, drop, creak, beast, whistle, echo, cloth, song, breath and voice audible (the Rim assembly cannot see `GorgeSounds`).
-2. New `Client/Assets/Gorge/Sound/GorgeAudio.cs : GorgeLevelView` (see `Gorge/Levels/GorgeLevelView.cs`; leave `Level` null). Register it with `GorgeLook.Add(view)`, for example from a `[RuntimeInitializeOnLoadMethod]` bootstrap that finds `GorgeClient`. It then gets `Begin(look, game)`, `Show(at, step)` every frame and `Happened(e)` for every `GorgeEvent`, with no change to anybody else's file.
-3. Level: `game.Place.LayerAt(p)` gives 0 farm, 1 town, 2 fronts, 3 forest, 4 stage, 5 sea, 6 bottom. The freetekno hall is separate: test `game.Place.Realms` for `Level.Id == "rave"` with `Weight(p)`. Cross-fade `GorgeSounds.Air(name)` and `GorgeSounds.Music(name)`; the sea has no music and its air plays very quietly; the stage theme needs a higher volume.
-4. Freetekno: no code in the client plays `GorgeMusic` today, so the hall is silent. Play the eight `GorgeSounds.Stem(i)` together, started on the same `AudioSettings.dspTime` and aligned to the game clock (`GorgeRave.BarNow` = floor(Now / `GorgeMusic.BarTime`)). Volumes per bar come from `GorgeMusic.Levels(bar, into)`, then `GorgeMusic.Mixed(mixNow, into)`. Fall back to `GorgeMusic.Make(i)` when a stem is missing.
-5. Events: `did` carries the act verb in `e.key` (sow, water, pick, fill, cook, eat, drink, put, take, sleep, buy, sell, pay, grab, ...): map to `Things/`. `GorgeLook.Happened` already calls `RimSound` for paper, turn, land, whistle, echo, lever, voice, build, caught, feed, so do not play those twice.
-6. Footsteps: `GorgeLook` calls `RimSound.Step(wood, speed)` and knows only wood or not. Give `RimSound` a public hook (`Func<bool,float,bool>`) that `GorgeAudio` sets to play `GorgeSounds.Foot(material, "land", running)`. Real materials and the `foot` event of controls.md step 7 do not exist yet: they belong to the handling piece (`GorgeWalk`, `GorgeClient`, `GorgeGait`). Ask there, do not edit those files.
-7. Import: set long loops and music to Vorbis, streaming (about 80 MB as PCM). The `.meta` files appear on the first Unity import: commit them, `Tools/Check-Client.ps1` fails without them.
-8. Checks: compile with `dotnet` first, then `Art/Gorge/gorge.ps1 -Method Make` and `-Method Windows` (they queue for Unity by themselves), `Art/Gorge/play.ps1 -Mode -gorgeLevels`, `Tools/Check-Client.ps1`; then `git checkout -- Client/ProjectSettings Client/Assets/Settings`. Say in CHANGELOG what was checked and what was not.
-
-Also left: listen with the user and fix what sounds wrong (`provenance.json` has the settings); combat and day/night variants of the themes if wanted.
+Left after the check:
+1. Commit the `.meta` files Unity makes under `Client/Assets/Gorge/Sound`, run `Tools/Check-Client.ps1`, merge `farangi/main`, push to it.
+2. Footsteps still follow `RimSound.Step` (render-counted). The controls piece is to call `GorgeSounds.Foot` from its `foot` event and drop that call (`controls-handoff.md`), with real materials.
+3. No sound yet, because no event tells of them: loops (phone ringing, sizzle, well rope, cable run, paper near), oars and other hand loops, menu press and tick.
+4. Volumes are guesses that nobody has heard yet.
 
 ## How the tool runs
 ```
