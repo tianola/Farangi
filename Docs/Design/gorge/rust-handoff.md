@@ -1,5 +1,7 @@
 # Rust: handoff
 
+**Where it stopped (2026-12-26, 05:25 UTC).** All work is committed and pushed. Unity has not been opened for this part, and `base` (piece 0) is using it. No recording has been added to CI yet and none of the three allowed CI runs has been used. A local attempt to make the hang appear was running: four copies of the server tests on the same two cores. Its result is added here when it is known. Start at "CI hang" below, or at "Next" once piece 0 is in `main`.
+
 Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (private). Plan, decisions and measurements: [rust.md](rust.md).
 
 ## State
@@ -9,7 +11,16 @@ Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (
 - CI: `ci.yml` fails at random on most branches: a request or a connection to the test server hangs for 5 to 20 seconds, in another test each time. The cause is **not found yet**.
   - Saving on the runner's fast D: disk (`TEMP` in `ci.yml`, commit 16258ad) made it rarer. Server tests alone: 3 of 3 passed on D:, 0 of 2 on C:. Whole CI on D:: 2 of 3; `StreamTests.An_open_stream...` could not connect within 5 seconds.
   - Ruled out as the only cause: the gorge tests (they already run alone, and failures went on without them), a slow processor (no hang here with one core), too few pool threads (with 32 on C: one of 3 still failed).
-  - Next step: record the test process while it hangs (`dotnet-counters` for the thread pool and `dotnet-stack` for what the threads wait for). Do not raise timeouts.
+
+## CI hang: how to go on
+
+Limit from the coordinator: one addition to CI on this branch, at most three runs. If the cause shows, fix it without loosening a test. If not, write here what the recording showed and stop.
+
+1. Try it on the PC first, it costs nothing. Build the tests (`dotnet build Tests/StorybookFarm.Tests.csproj`), start `dotnet test ... --no-build --filter "FullyQualifiedName!~Gorge&FullyQualifiedName!~Native&FullyQualifiedName!~SoundDesk"` several times at once, and give each `dotnet` process `ProcessorAffinity = [IntPtr]3` in PowerShell. The GitHub machine has two cores.
+2. Tools: `dotnet tool install dotnet-stack --tool-path <folder>` and the same for `dotnet-counters`.
+3. On CI: a step next to the tests that finds the `testhost` process, writes `dotnet-counters collect` for `System.Runtime` (thread pool queue, threads, processor), and calls `dotnet-stack report` every few seconds. Keep the stacks from the 5 to 20 seconds before a failure.
+4. Read what the threads wait for: the `gate` lock in `FarmService`, a flush in `FileFarmStore`, or nothing at all (then the pool gives no thread).
+5. Do not raise timeouts.
 
 ## Next
 
