@@ -4,7 +4,7 @@ using N = System.Numerics;
 namespace StorybookFarm.Gorge
 {
     /// <summary>A figure from Art/Cast on the screen: one skinned mesh, posed every frame from what the rules say it is doing.</summary>
-    public sealed class GorgeCastBody : MonoBehaviour
+    public sealed class GorgeCastBody : MonoBehaviour, IGorgeFoeBody
     {
         private CastRig _rig; private CastPose _pose; private Transform[] _bones; private Vector3 _was; private float _walked, _speed, _clock, _since; private string _act; private GathererStance _from, _now;
 
@@ -50,6 +50,8 @@ namespace StorybookFarm.Gorge
                 triangles[k] = new int[s.Triangles.Length]; for (var i = 0; i < s.Triangles.Length; i++) triangles[k][i] = at + s.Triangles[i];
                 var m = mats[k] = new Material(like) { name = s.Material };
                 m.SetColor("_Light", tone); m.SetColor("_Dark", tone * .35f); m.SetColor("_Edge", tone * 1.25f); m.SetFloat("_MossOn", 0f); m.SetFloat("_Sway", 0f);
+                // no painted texture: it is laid by place in the mesh, and would swim over a body that bends
+                m.DisableKeyword("_UVMAP"); m.SetTexture("_Map", Texture2D.grayTexture); m.SetTexture("_Relief", Texture2D.normalTexture); m.SetColor("_Mean", Color.gray); m.SetFloat("_Paint", 0f); m.SetFloat("_Direct", 0f); m.SetFloat("_Twist", 0f); m.SetFloat("_Depth", 0f);
                 if (s.Material == "heart" || s.Material == "glow") { m.SetColor("_Dark", tone); m.SetFloat("_Line", 0f); }
                 at += count;
             }
@@ -67,9 +69,9 @@ namespace StorybookFarm.Gorge
         };
 
         /// <summary>Call once a frame, after the figure has been moved. beat: 0 to 1 within the pulse of the fight.</summary>
-        public void Show(string act, float beat, float step)
+        public void Show(FoeState f, float beat, float step)
         {
-            if (step <= 0f) return;
+            if (step <= 0f) return; var act = f.act;
             var moved = transform.position - _was; _was = transform.position; moved.y = 0f; var far = moved.magnitude;
             if (far > 3f) far = 0f; // it was put somewhere else, it did not run there
             _speed = Mathf.Lerp(_speed, far / step, 1f - Mathf.Exp(-10f * step)); _walked += far; _clock += step; _since += step;
