@@ -6,6 +6,11 @@ using Xunit;
 
 namespace StorybookFarm.Tests.Sample;
 
+/// <summary>A hundred whole valleys on every core take the threads that the test servers answer with, so this runs when nothing else does.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class WholeValleys { public const string Name = "Whole valleys"; }
+
+[Collection(WholeValleys.Name)]
 public sealed class ContractLayoutTests
 {
     [Fact]
