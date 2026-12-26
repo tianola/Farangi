@@ -7,7 +7,9 @@ Updated 2026-12-26. Branch `claude/project-thread-wlut10` of `tianola/Farangi` (
 ## State
 
 - Done: freetekno music in Rust (`Native/crates/gorge_core/src/music.rs`), live sound desk (`desk.rs`), C# side with a fallback (`Shared/Runtime/Native`), tests (`Tests/Native`), CI on Windows and Linux (`native.yml`, passes).
-- Not wired into the game yet. Piece 0 is in `main`, so nothing blocks it.
+- In the game: `Client/Assets/Gorge/Desk/` (own assembly). `HallDesk` joins `GorgeLook` as a `GorgeLevelView`, makes the eight layers beside the game while the hall loads, and plays them through `SoundDesk` on the clock of the farm. `DeskVoice` is the sound thread and counts late pieces. The library is in `Shared/Runtime/Native/Plugins/x86_64/`. Compiled against Unity's assemblies, **not yet run in Unity**.
+- It reads recorded layers from `Resources/GorgeSound/Levels/rave/` when they are there and `DecompressOnLoad`, else it works them out.
+- Agreed with the sounds piece (`sound/own-sounds`): their `GorgeAudio.Hall(...)` plays the same layers. Whoever reaches `main` second takes `Hall` and `_stems` out and checks that the layers are heard once.
 - CI: the test that made `ci.yml` fail at random runs alone now. Two full CI runs still have to confirm it. See below.
 
 ## CI hang: what the recording showed
@@ -24,9 +26,8 @@ One of the three allowed CI runs was used (workflow `probe`, commit 74e1812; the
 
 ## Next
 
-0. Read for this, nothing written: no client code plays `GorgeMusic` yet, so there is nothing to replace, only to add. `GorgeGame.BarNow` and `MixNow` say what plays, `GorgeMusic.Levels(bar, ...)` how loud each layer is. A level's own movement goes in a `GorgeLevelView` under `Client/Assets/Gorge/Levels/Rave/`, chosen by overriding `View` in `RaveBuild`. Those files belong to the freetekno piece and `Client/Assets/Gorge/Sound` to the sounds (section 8 of `09-GORGE-PLAN.md`): settle who writes them first. `StorybookFarm.Gorge.Client.asmdef` needs a reference to `StorybookFarm.Native`. Take the Unity turn with `Tools/Unity-Turn.ps1`.
-1. Piece 0 is in `main`. Put `farangi_core.dll` with its `.meta` in `Client/Assets/Plugins/x86_64/` (CI leaves the DLL as an artifact of `native`), call `NativeMusic.Make` and `SoundDesk` from the game.
-2. Build the player and check the worst times of the sound thread. Outside Unity both versions had single blocks over 50 ms on a busy machine; a block of 1024 frames has 21 ms.
+1. Take the Unity turn, build with `Art/Gorge/gorge.ps1 -Method Windows` (the scene must exist: `Make`, or copy the ignored folders under `Client/Assets` and `Client/Library` from a worktree that has them).
+2. `Art/Gorge/play.ps1 -Mode '-gorgeDesk 40'` stands in the hall for 40 seconds and turns the desk. It must say 0 late and `Rust: True`. Run it once more with `FARANGI_NATIVE=0` to compare with C#.
 3. Android and iOS libraries. Until then those play the C# version.
 
 ## Check
@@ -38,4 +39,5 @@ One of the three allowed CI runs was used (workflow `probe`, commit 74e1812; the
 ## Rules
 
 - Push only to `tianola/Farangi`, no pull request, stage files by name, one open Unity at a time.
+- After any change in `Native/`, copy the new `Native/target/release/farangi_core.dll` over the one in `Shared/Runtime/Native/Plugins/x86_64/` and commit both.
 - `desk.rs` and `PlainDesk.cs` change together. Any change of a signature or struct raises `ABI` in `gorge_ffi/src/lib.rs` and `NativeCore.cs`.
