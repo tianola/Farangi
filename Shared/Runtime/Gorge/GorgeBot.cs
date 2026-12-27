@@ -152,7 +152,7 @@ namespace StorybookFarm.Gorge
             if (!stay && Me.body.mode == Mode.Grip) { Do("letGo"); yield return Still(); }
         }
         /// <summary>One tick of a quiet hand. Way 0 holds.</summary>
-        public GorgeInput Hand(Grip g, int way) { var (x, y) = GorgeHand.Steady(g, _game.GripOf(g.Id), way, Me.body.hy, GorgeGame.Tick); return new GorgeInput { seq = ++_seq, hx = x, hy = y, yaw = Me.body.yaw }; }
+        public GorgeInput Hand(Grip g, int way) { var (x, y) = GorgeHand.Steady(g, _game.GripOf(g.Id), way, Me.body.hy, GorgeGame.Tick); return new GorgeInput { seq = ++_seq, hx = x, hy = y, loosed = GorgeHand.Opens(g, _game.GripOf(g.Id), way), yaw = Me.body.yaw }; }
 
         /// <summary>Across the fog the way a person does it: haul the boat in if it lies elsewhere, untie it, row, throw the line and pull.</summary>
         public IEnumerable<GorgeInput> Cross(string boat, int to)
@@ -204,6 +204,16 @@ namespace StorybookFarm.Gorge
             if (S.day == day && (Me.body.At - goal).Length >= 1.1f) Trouble.Add("no way to " + spot + " from " + Me.body.At);
         }
 
+        // A lift with a weight stands at the other floor: a bag on the weight brings it up, and without one it comes down.
+        private IEnumerable<GorgeInput> Fetch(Car car)
+        {
+            var from = Me.body.At; bool Here() { foreach (var c in S.cars) if (c.id == car.Id) return c.at == c.to && (car.Stops[c.to] - from).Length < 1.5f; return true; }
+            if (Here()) yield break; foreach (var s in _game.Place.Spots) if (s.Kind == "sandbag" && s.Data == car.Id && MathF.Abs(s.At.y - from.y) < 1f)
+            {
+                foreach (var i in Go(s.At, s.Id)) yield return i; var up = from.y > car.Stops[0].y + 1f; for (var t = 0; t < 1200 && !Here(); t++) { if (t % 90 == 0) Do(up ? "bag" : "unbag", s.Id); yield return Still(); } foreach (var i in Go(from, car.Id)) yield return i; yield break;
+            }
+        }
+
         private IEnumerable<GorgeInput> Take(Leg leg, Action done)
         {
             var b = Me.body; var day = S.day;
@@ -217,7 +227,7 @@ namespace StorybookFarm.Gorge
                 yield break;
             }
             if (leg.Verb == "pass") { if (Do("pass", leg.Target).Ok) done(); yield return Still(); yield break; }
-            if (leg.Verb == "crank") { var car = _game.Place.Car(leg.Target); if (!Do("ride", car.Id).Ok) { yield return Still(); yield break; } if (!Do("grip", car.Grip).Ok) { Do("stepOff"); yield return Still(); yield break; } foreach (var i in Work(car.Grip, leg.Way / (car.Stops.Length - 1f))) yield return i; if (b.mode == Mode.Ride) Do("stepOff"); if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
+            if (leg.Verb == "crank") { var car = _game.Place.Car(leg.Target); foreach (var i in Fetch(car)) yield return i; if (!Do("ride", car.Id).Ok) { yield return Still(); yield break; } if (!Do("grip", car.Grip).Ok) { Do("stepOff"); yield return Still(); yield break; } foreach (var i in Work(car.Grip, leg.Way / (car.Stops.Length - 1f))) yield return i; if (b.mode == Mode.Ride) Do("stepOff"); if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "ride" && _game.RideOf(leg.Target) != null) { foreach (var i in Cross(leg.Target, leg.Way)) yield return i; if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "ride")
             {

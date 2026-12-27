@@ -71,7 +71,7 @@ namespace StorybookFarm.Gorge
         /// <summary>A guest's guess at what the host will make of an input. It moves the body and nothing else.</summary>
         public void Foresee(PlayerState p, GorgeInput input)
         {
-            var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && !Mode.Aloft(b.mode)) return; b.pace = Pace(p); Manners(b, ref input, out _); var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick);
+            var b = p.body; if (b.mode == Mode.Grip) { Guess(p, input); return; } if (b.mode == Mode.Led) { Lead(p, input); return; } if (b.mode != Mode.Walk && b.mode != Mode.Climb && !Mode.Aloft(b.mode)) return; b.pace = Pace(p); Manners(b, ref input, out _); var friend = Holder(p); var breath = b.breath; var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), friend != null, Tick); Eased(b, friend, breath); if (b.mode == Mode.Walk) b.gr = p.holding != null && input.own ? 1 : 0;
             GorgeToll.Step(b, Place.LayerAt(b.At), up, b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f, Tick); if (b.slipping && b.mode == Mode.Walk) { b.slipping = false; b.slid = 0f; }
         }
 
@@ -84,14 +84,14 @@ namespace StorybookFarm.Gorge
 
             projection.Set(body);
             projection.pace = Pace(player);
-            bool held = body.mode == Mode.Climb && Here.Any(other => other != player && other.holding == body.on);
+            bool held = Holder(player) != null;
             Manners(projection, ref input, out _);
             if (seconds > 0f)
                 GorgeWalk.Step(Ground, projection, input, GorgeItems.Weight(player.basket), held, MathF.Min(seconds, Tick));
             return true;
         }
 
-        private int Variant(string shift) { if (shift == GorgeMap.Gate) return Heard ? 1 : 0; if (shift.StartsWith("gate.", StringComparison.Ordinal)) return Unlocked(shift.Substring(5)) ? 1 : 0; foreach (var s in State.shifts) if (s.id == shift) return s.now; return 0; }
+        private int Variant(string shift) { if (shift == GorgeMap.Gate) return Heard ? 1 : 0; if (shift.StartsWith(Crag.Ties, StringComparison.Ordinal)) return State.Has(shift) ? 1 : 0; if (shift.StartsWith("gate.", StringComparison.Ordinal)) return Unlocked(shift.Substring(5)) ? 1 : 0; foreach (var s in State.shifts) if (s.id == shift) return s.now; return 0; }
         private void Tell(string kind, PlayerState who, P3 at, string key = null, float loud = 0f) => Events.Add(new GorgeEvent { kind = kind, who = who?.key, at = at, key = key, loud = loud });
 
         // ---- who is here ----
@@ -128,7 +128,7 @@ namespace StorybookFarm.Gorge
             if (!Here.Any()) return; State.clock += Tick; Machines(false); Cars();
             foreach (var p in State.players)
             {
-                if (!p.here) continue; var q = _inputs[p.key]; var input = _last.TryGetValue(p.key, out var last) ? last : default; input.mx = input.mz = input.up = 0f; input.jump = input.strike = false; var had = 0;
+                if (!p.here) continue; var q = _inputs[p.key]; if (Awaits(p, q.Count)) { Enter(p); continue; } var input = _last.TryGetValue(p.key, out var last) ? last : default; input.mx = input.mz = input.up = 0f; input.jump = input.strike = false; var had = 0;
                 // A late packet is caught up with two steps in one tick, never more.
                 do { if (q.Count > 0) { input = q.Dequeue(); _last[p.key] = input; p.ack = input.seq; } Move(p, input); had++; } while (q.Count > 3 && had < 2); Enter(p);
             }
@@ -136,14 +136,33 @@ namespace StorybookFarm.Gorge
             Watch(); Voices(); Seen(); Other(); Hunt(); Fights(); foreach (var level in Place.Levels) level.Step(this); Tries(); Hoists(); Parcels(); if (State.clock >= Night) Collapse();
         }
 
+        // A step that is late on the line is waited for, up to a fifth of a second. Were the body moved without it, it would go on by its own speed, and its owner,
+        // who has long made that step on their screen, would be pulled back by it every time.
+        private readonly Dictionary<string, int> _missed = new Dictionary<string, int>();
+        private bool Awaits(PlayerState p, int waiting)
+        {
+            if (waiting > 0 || !_last.ContainsKey(p.key) || p.body.mode == Mode.Ride || p.body.mode == Mode.Sleep) { _missed[p.key] = 0; return false; }
+            _missed.TryGetValue(p.key, out var missed); _missed[p.key] = missed + 1; return missed < 6;
+        }
+
+        // Who above holds the rope of this one, first of all whoever pulls it taut. Around a post it holds by itself, but slack.
+        private PlayerState Holder(PlayerState p) { if (p.body.mode != Mode.Climb) return null; PlayerState best = null; foreach (var o in State.players) if (o.here && o != p && o.holding == p.body.on && (best == null || o.body.gr == 1)) best = o; return best; }
+        /// <summary>A taut rope carries more of the climber than a slack one and stops a fall at once. True when it did.</summary>
+        private static bool Eased(Body b, PlayerState friend, float breath)
+        {
+            if (friend == null || friend.body.gr != 1 || b.mode != Mode.Climb) return false; if (b.breath < breath) b.breath += (breath - b.breath) * .4f; if (!b.slipping || b.slid < .3f) return false;
+            b.slipping = false; b.slid = 0f; b.breath = MathF.Max(b.breath, 30f); GorgeHaul.Take(b); return true;
+        }
+
         private void Move(PlayerState p, GorgeInput input)
         {
             var b = p.body; if (b.mode == Mode.Sleep) return; if (b.mode == Mode.Ride) { if (input.jump) StepOff(p); b.hx = 0f; if (b.mode == Mode.Ride && RideOf(b.on) is { } hull) b.hx = Math.Clamp(MathF.Cos(hull.boat.yaw) * input.mx - MathF.Sin(hull.boat.yaw) * input.mz, -1f, 1f); b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 14f * Tick); return; }
             if (b.mode == Mode.Grip) { Handle(p, input); GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick); return; } if (b.mode == Mode.Led) { Lead(p, input); if (b.y < p.deepest) p.deepest = b.y; return; } b.pace = Pace(p); var from = b.At; var walked = b.mode == Mode.Walk;
-            if (Manners(b, ref input, out var blow)) Strike(p, input, blow); var was = b.mode; var held = b.mode == Mode.Climb && Here.Any(o => o != p && o.holding == b.on); var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), held, Tick, out var hit); if (b.mode != was && (b.mode == Mode.Hang || b.mode == Mode.Over)) Tell("ledge", p, b.mode == Mode.Over ? b.At : b.leap); if (p.hush > 0f) p.hush -= Tick;
+            if (Manners(b, ref input, out var blow)) Strike(p, input, blow); var was = b.mode; int gr = b.gr, gl = b.gl; var gone = b.gone; var slips = b.slipping; var friend = Holder(p); var breath = b.breath; var up = GorgeWalk.Step(Ground, b, input, GorgeItems.Weight(p.basket), friend != null, Tick, out var hit); if (Eased(b, friend, breath)) friend.body.breath -= 8f; if (b.mode != was && (b.mode == Mode.Hang || b.mode == Mode.Over)) Tell("ledge", p, b.mode == Mode.Over ? b.At : b.leap); if (b.mode == Mode.Climb && was == Mode.Climb) { if (b.gr > gr || b.gl > gl) Tell("haul", p, b.At + new P3(0f, GorgeCrag.Chest, 0f), Place.Climb(b.on).Kind); if (b.slipping && !slips) Tell("slip", p, b.At + new P3(0f, GorgeCrag.Chest, 0f)); } if (b.mode == Mode.Crag && Place.Crag(b.on) is { } rock) { if (b.gr > 0 && b.gr != gr) Tell("grasp", p, rock.On(rock.Holds[b.gr - 1].X, rock.Holds[b.gr - 1].Y, 0f), GorgeCrag.Kind(b, rock, b.gr - 1)); if (b.gl > 0 && b.gl != gl) Tell("grasp", p, rock.On(rock.Holds[b.gl - 1].X, rock.Holds[b.gl - 1].Y, 0f), GorgeCrag.Kind(b, rock, b.gl - 1)); if (b.gone != gone && gone == (b.gone & gone)) Tell("crumble", p, b.At + new P3(0f, GorgeCrag.Chest, 0f), null, .5f); } if (p.hush > 0f) p.hush -= Tick;
             var still = b.mode == Mode.Walk && MathF.Abs(input.mx) + MathF.Abs(input.mz) < .05f; GorgeToll.Step(b, Place.LayerAt(b.At), up, still, Tick); if (b.y < p.deepest) p.deepest = b.y; if (Named(Own)) b.loss[Sense.Names] = 0f; Song(p, still); Party(p); if (hit < 0f) { Tell("fetched", p, b.At); Tip(p); } else if (hit > 0f) { Tell(hit > GorgeAir.Hard ? "land" : "touch", p, b.At, hit > GorgeAir.Hard ? GorgeAir.Rolled(b, hit) ? "roll" : "hand" : null); if (hit > GorgeAir.Spill) Tip(p); }
             Treads(p, from, walked, MathF.Max(0f, hit));
-            if (p.holding != null && P3.Flat(b.At, Place.Climb(p.holding).Head) > GorgeWalk.Reach) p.holding = null;
+            if (p.holding != null && P3.Flat(b.At, Place.Climb(p.holding).Head) > GorgeWalk.Reach) p.holding = null; if (b.mode == Mode.Walk) b.gr = p.holding != null && input.own ? 1 : 0;
+            if (b.gr == 1 && b.mode == Mode.Walk && Hanging(p, p.holding)) { b.breath -= 2.4f * Tick; if (b.breath <= 1f) { b.breath = 1f; b.gr = 0; p.holding = null; Tell("slip", p, b.At); } } // their weight is in one's own hands
             if (b.slipping && b.mode == Mode.Walk) Landed(p);
         }
 
@@ -178,9 +197,9 @@ namespace StorybookFarm.Gorge
             var at = Turned(car.Grip) * (car.Stops.Length - 1); var was = c.at; c.at = at; var stop = (int)MathF.Round(at); var there = MathF.Abs(at - stop) < .002f; c.to = there ? stop : at > was ? (int)MathF.Ceiling(at) : at < was ? (int)MathF.Floor(at) : c.to; if (there) c.at = stop; var here = CarAt(c);
             foreach (var p in State.players)
             {
-                var b = p.body; if (!p.here || !(b.mode == Mode.Ride && b.on == c.id || b.mode == Mode.Grip && Place.Grip(b.on)?.On == c.id)) continue; var to = b.mode == Mode.Grip ? here + Place.Grip(b.on).At : here; var up = MathF.Max(0f, to.y - b.y); b.At = to; GorgeToll.Step(b, Place.LayerAt(to), up, false, Tick); if (to.y < p.deepest) p.deepest = to.y; if (there && b.mode == Mode.Ride && at != was) Free(b);
+                var b = p.body; if (!p.here || !(b.mode == Mode.Ride && b.on == c.id || b.mode == Mode.Grip && Place.Grip(b.on)?.On == c.id)) continue; var to = b.mode == Mode.Grip ? here + Place.Grip(b.on).At : here; var up = MathF.Max(0f, to.y - b.y); b.At = to; GorgeToll.Step(b, Place.LayerAt(to), up, false, Tick); if (to.y < p.deepest) p.deepest = to.y; if (there && b.mode == Mode.Ride && was != stop) Free(b); // who arrives steps out, who is just leaving stays in
             }
-            if (there && at != was) Tell("carStop", null, here, c.id);
+            if (there && was != stop) Tell("carStop", null, here, c.id);
         }
 
         public P3 CarAt(CarState c) => RideOf(c.id) is { } ride ? ride.Shown() : RouteAt(c);

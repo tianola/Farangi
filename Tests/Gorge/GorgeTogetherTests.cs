@@ -44,6 +44,14 @@ public sealed class GorgeTogetherTests : IDisposable
     }
 
     [Fact]
+    public void A_step_that_comes_late_pulls_nobody_back()
+    {
+        var table = Table(); var now = 0; var dice = new Random(4); var up = new Queue<(int, string)>(); var down = new Queue<(int, string)>(); int upTo = 0, downTo = 0; int Late(ref int end) => end = Math.Max(end, now + 1 + dice.Next(4)); var guest = new GorgeGuest(GorgeJson.One, f => up.Enqueue((Late(ref upTo), f))); Assert.Null(table.Sit("a", "a", f => down.Enqueue((Late(ref downTo), f)), _ => { }));
+        for (; now < 300; now++) { table.Step(); while (down.Count > 0 && down.Peek().Item1 <= now) guest.Heard(down.Dequeue().Item2); guest.Step(now < 20 || now > 260 ? default : new GorgeInput { mx = now % 80 < 40 ? 1f : -1f, run = true }); while (up.Count > 0 && up.Peek().Item1 <= now) { var f = up.Dequeue().Item2; if (f[0] == 'i') table.Input("a", GorgeJson.One.Read<GorgeInput>(f[1..])); } }
+        Assert.Equal(0, guest.Corrections); Same(guest.Game.Find("a")!.body, table.Game.Find("a")!.body, .02f);
+    }
+
+    [Fact]
     public void Others_move_without_jumps()
     {
         var table = Table(); var a = new Line(table, "a", 2); var b = new Line(table, "b", 5); var now = 0; for (; now < 20; now++) { table.Step(); a.Step(now, default); b.Step(now, default); }
