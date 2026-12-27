@@ -30,6 +30,8 @@ Wind, ripples, plants and motes entered `farangi/main` with 6f802d3 (full game b
 
 - The townspeople bend the plants (`GorgeCrowd.Here` joins the touchers). Threads are in `farangi/main` with b234a55.
 
+- Echo on video: run the built game with `-magicFilm <folder>` (`Magic/GorgeMagicFilm`), then ffmpeg concat on its `frames.txt`. Set vsync off, or a dark screen gives 4 fps. Echo thread and motes strengthened; it still reads modest beside the old glint of `GorgeLook`.
+
 ## Next
 1. The user judges the echo on video ("does it breathe"), magic.md step 4: the hand movement that gives the pitch, three kinds of things answering at staggered times, the trace left behind.
 2. Close the threads from the menu (magic.md asks for it; the menu is not this piece's file).
