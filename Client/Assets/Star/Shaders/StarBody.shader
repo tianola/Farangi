@@ -59,7 +59,7 @@ Shader "Star/Body"
             struct B { float4 h : SV_POSITION; float2 uv : TEXCOORD0; };
             B Vert(A i)
             {
-                B o; float3 w = TransformObjectToWorld(i.p.xyz), n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.h = TransformWorldToHClip(w); if (_StarStyle < .5) { o.h = float4(2, 2, 2, 1); return o; }
+                B o; float3 w = TransformObjectToWorld(i.p.xyz), n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.h = TransformWorldToHClip(w); if (_StarStyle < .5 || _Ink <= 0.) { o.h = float4(2, 2, 2, 1); return o; }
                 // the line swells and thins like a pen, and grows finer with distance, but never to nothing
                 float pen = _StarStyle < 1.5 ? 1. : .35 + 1.1 * RimNoise(w * 7.), wide = _Ink * (_StarStyle < 1.5 ? 2.5 : 1.5) * pen * clamp(5.5 / o.h.w, .35, 1.8) * _ScreenParams.y / 1000.; float2 d = mul((float3x3)UNITY_MATRIX_VP, n).xy; d = normalize(d + 1e-5); o.h.xy += d * wide * 2. / _ScreenParams.xy * o.h.w; o.h.z -= .00006 * o.h.w * (UNITY_REVERSED_Z ? 1 : -1); return o;
             }

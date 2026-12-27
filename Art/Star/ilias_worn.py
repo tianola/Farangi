@@ -16,4 +16,39 @@ PARTS = {'NookWood': ['NookWood'], 'NookThings': ['NookThings'], 'NookRock': ['N
 for sheet, obs in PARTS.items():
     m = worn(sheet)
     for n in obs: o = bpy.data.objects[n]; o.data.materials.clear(); o.data.materials.append(m)
+def sleeves_free(o):
+    """In the rest pose the cuffs hang beside the coat's skirt, and each took some weight from the other: a raised hand tore the cuff. A point belongs to the arm or to the skirt, never to both."""
+    g = {x.index: x.name for x in o.vertex_groups}; arm = {i for i, n in g.items() if n.startswith(('LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Pinky'))}; low = {i for i, n in g.items() if n.startswith(('Skirt', 'Thigh', 'Hips'))}; done = 0
+    for v in o.data.vertices:
+        w = {q.group: q.weight for q in v.groups}; a = sum(x for i, x in w.items() if i in arm); b = sum(x for i, x in w.items() if i in low)
+        if a > 0 and b > 0:
+            for i in (low if a >= .25 else arm) & set(w): o.vertex_groups[i].remove([v.index])
+            left = [q for q in v.groups]; t = sum(q.weight for q in left)
+            for q in left: q.weight /= max(t, 1e-6)
+            done += 1
+    # sleeves and cuffs follow the forearm; only what is a glove follows the hand
+    import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); seen = set(); cuffs = 0
+    for side in 'LR':
+        hand = {i for i, n in g.items() if n.endswith(side) and n.startswith(('Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Pinky'))}; fore = o.vertex_groups.get('LowerArm' + side)
+        for v in bm.verts:
+            if v.index in seen: continue
+            part, todo = [], [v]; seen.add(v.index)
+            while todo:
+                q = todo.pop(); part.append(q.index)
+                for e in q.link_edges:
+                    r = e.other_vert(q)
+                    if r.index not in seen: seen.add(r.index); todo.append(r)
+            weight = lambda ids: sum(q.weight for i in part for q in o.data.vertices[i].groups if q.group in ids)
+            h = weight(hand)
+            if not h or h > .62 * len(part): continue
+            if not weight({i for i, n in g.items() if n.startswith('UpperArm')}):   # the turned-up cuff sits outside the sleeve, not in it
+                b = bpy.data.objects['Rig'].data.bones['LowerArm' + side]; A, d = b.head_local, (b.tail_local - b.head_local).normalized()
+                for i in part: r = o.data.vertices[i].co - A; r -= d * r.dot(d); o.data.vertices[i].co += r.normalized() * .011
+            for i in part:
+                vv = o.data.vertices[i]; t = sum(q.weight for q in vv.groups if q.group in hand)
+                if t <= 0: continue
+                own = sum(q.weight for q in vv.groups if q.group == fore.index); [o.vertex_groups[k].remove([i]) for k in hand & {q.group for q in vv.groups}]; fore.add([i], own + t, 'REPLACE'); cuffs += 1
+        seen = set()
+    bm.free(); print('MENDED', o.name, done, cuffs, 'line 0')
+if not NOOK: [sleeves_free(bpy.data.objects[n]) for n in ('Cloth', 'Things')]
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT + ('/nook_3.blend' if NOOK else '/ilias_5_worn.blend')))
