@@ -86,6 +86,15 @@ namespace StorybookFarm.Gorge
             return GathererStance.Mix(flung, empty, Smooth((time - .3f) / .45f));
         }
 
+        /// <summary>Blows have it off its balance. much: 0 to 1, at 1 it goes over. It rears back, catches itself on one heel and throws its arms out.</summary>
+        public static GathererStance Reeling(GathererStance s, float much, float time)
+        {
+            var t = Math.Clamp(much, 0f, 1f); var wobble = MathF.Sin(time * 8.5f) * t;
+            s.Hips += V(.09f * wobble, -.10f * t, -.20f * t); s.Lean -= 30f * t; s.Nod -= 14f * t; s.Tilt += 15f * wobble;
+            s.HandL = Vector3.Lerp(s.HandL, V(-.82f, 1.05f + .20f * wobble, .12f), t); s.HandR = Vector3.Lerp(s.HandR, V(.82f, 1.05f - .20f * wobble, .02f), t);
+            s.FootR += V(.06f * t, 0f, -.26f * t); s.Claw -= 34f * t; return s;
+        }
+
         /// <summary>
         /// Puts the body into a look. walked: metres covered so far; speed: metres a second; beat: 0 to 1 within the pulse of the fight.
         /// Returns which of the four limbs carry weight, one bit each: left foot, left hand, right foot, right hand.
