@@ -56,3 +56,16 @@ A portable Blender 4.5.18 exists at `E:\10-TOOLS-UTILITIES\farangi-tools\` (runs
 - Both fight bodies show foe.lean (CastGatherer.Reeling, CastHands.Reeling).
 - Next: crow, Lahaniastoi, Fysero; then magic.md items 2 to 6; then horn, twin, giant.
 
+## Η πόλη ακούει (2026-12-27)
+
+Ο χρήστης είπε ότι η όψη των χαρακτήρων δεν του αρέσει («δεν είναι ζωντανά και παιχνιδιάρικα»). Νέο thread φτιάχνει δείγμα με νέο στιλ. Ως τότε **δεν φτιάχνονται νέα σώματα με το Art/Cast** (horn, twin, giant περιμένουν). Τα παρακάτω μένουν χρήσιμα με οποιαδήποτε όψη.
+
+Θέσεις: `GorgeCrowd.Stands` (από το thread της κρεμαστής πόλης). Ο καφετζής πάει στο μεγάλο τραπέζι από τις 22:00.
+
+Τι δίνει το `GorgeCrowd` στους άλλους (ισχύει για το τελευταίο frame):
+- `Here` (θέση, ακτίνα, ταχύτητα), `Trod` (θέση, έδαφος, βάρος, ποιος), `Rustled` (θέση, βάρος, ποιος), `Breathed` (στόμα, κατεύθυνση), `Returned` (όνομα, θέση).
+- `GorgeCrowdView` του περνά τα συμβάντα του παιχνιδιού (`Heard`), τον άνεμο της μέρας και το έδαφος.
+- Τα σώματα αντιδρούν ανά ύλη (`CastFelt`), και ό,τι κρέμεται σε κόκαλα `hang*` ακολουθεί το `GorgeWind`.
+
+Νέο σώμα στη θέση των τωρινών, χωρίς να αλλάξουν κανόνες: ο κανόνας της κίνησης (`Shared/Runtime/Gorge/Cast`) γράφει μόνο στροφές σε ονομασμένα κόκαλα. Ένα νέο μοντέλο χρειάζεται τα ίδια ονόματα κοκάλων (hips, spine, chest, neck, head, shoulder/elbow/wrist/fingers L/R, thigh/knee/ankle/toe L/R, προαιρετικά hang0, hang1) με τους γονείς πριν από τα παιδιά. Τα `GorgeCastBody.Make(name, like)` και `ShowPerson` είναι το μόνο σημείο που διαβάζει το αρχείο του σώματος.
+

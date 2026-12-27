@@ -136,16 +136,20 @@ namespace StorybookFarm.Gorge
         private float _close, _grip;
 
         /// <summary>One of the people of CastPerson. player: where the player stands, in the world. ten: whether it is the hour of the rope.</summary>
-        public void ShowPerson(string who, Vector3 player, bool ten, float step)
+        public void ShowPerson(string who, Vector3 player, bool ten, float step, float air, CastFelt felt = default, float arrived = 100f, Vector3 wind = default)
         {
             if (step <= 0f) return; _clock += step;
             var from = transform.InverseTransformPoint(player); var flat = new Vector2(from.x, from.z).magnitude;
             _close = flat < CastPerson.TouchFrom && Mathf.Abs(from.y) < 1.5f ? _close + step : 0f;
             _grip = Mathf.MoveTowards(_grip, ten ? 1f : 0f, step * 2f);
             if (Mathf.Abs(from.y) >= 2.5f) from = new Vector3(0f, 0f, 100f); // somebody on another floor is nobody
-            CastPerson.Pose(_pose, who, _clock, new N.Vector3(from.x, from.y, from.z), _close, _grip, Time.time);
+            CastPerson.Pose(_pose, who, _clock, new N.Vector3(from.x, from.y, from.z), _close, _grip, air, felt, arrived);
+            var blows = transform.InverseTransformDirection(wind); CastPerson.Sway(_pose, new N.Vector3(blows.x, blows.y, blows.z), _clock);
             Apply();
         }
+
+        /// <summary>Where the mouth is now, in the world.</summary>
+        public Vector3 Mouth() => _bones[_rig["head"]].position + transform.forward * .11f;
 
         private void Apply()
         {

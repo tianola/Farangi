@@ -3,6 +3,9 @@ using System.Numerics;
 
 namespace StorybookFarm.Gorge
 {
+    /// <summary>Something that has reached a figure: what fell, how strongly it is felt, and where it came from as the figure sees it.</summary>
+    public struct CastFelt { public GorgeMatter Matter; public float Strength; public Vector3 From; }
+
     /// <summary>
     /// How the people of the hanging town stand and move. No meter and no message: the stance is in the shoulders, the hands
     /// and where they look. The six who come back love the player and so does the man of the coffee house, Argyro was waiting,
@@ -24,11 +27,29 @@ namespace StorybookFarm.Gorge
         /// <summary>Whether the clock, in minutes of the day, is at the hour when the hands close.</summary>
         public static bool TenOClock(float clock) { var m = clock % 1440f; return m >= TenFrom && m < TenTo; }
 
+        /// <summary>Lets what hangs from a figure (scarf, apron, towel, tape) go with the air. wind: as the figure sees it, 1 is a breeze.</summary>
+        public static void Sway(CastPose pose, Vector3 wind, float time)
+        {
+            var rig = pose.Rig; var flat = new Vector3(wind.X, 0f, wind.Z); var much = flat.Length(); var any = false;
+            var axis = much > 1e-4f ? Vector3.Normalize(Vector3.Cross(-Vector3.UnitY, flat)) : Vector3.UnitX;
+            for (var i = 0; i < rig.Count; i++)
+            {
+                if (!rig.Names[i].StartsWith("hang")) continue;
+                var lift = Math.Min(much * 13f, 36f); var flutter = (2f + 3f * much) * MathF.Sin(time * 3.1f + i * 1.7f);
+                pose.Local[i] = CastPose.About(axis, lift + flutter); any = true;
+            }
+            if (any) pose.Solve();
+        }
+
+        /// <summary>Whether this is the frame in which the chest has just been at its fullest, so the breath comes out.</summary>
+        public static bool Exhales(float air, float step, string who = null) =>
+            step > 0f && Breath(air - step, who) >= Breath(air - 2f * step, who) && Breath(air, who) < Breath(air - step, who);
+
         /// <param name="player">Where the player stands, as seen from the figure: x right, y up, z forward.</param>
         /// <param name="near">Seconds the player has been within reach, 0 when they are not.</param>
         /// <param name="grip">0 to 1: how far the ten o'clock hands have closed.</param>
         /// <param name="air">Seconds on the town's clock, the same for everybody; the figure's own time when not given.</param>
-        public static void Pose(CastPose pose, string who, float time, Vector3 player, float near, float grip, float air = float.NaN)
+        public static void Pose(CastPose pose, string who, float time, Vector3 player, float near, float grip, float air = float.NaN, CastFelt felt = default, float arrived = 100f)
         {
             var rig = pose.Rig; int B(string name) => rig[name];
             var flat = MathF.Sqrt(player.X * player.X + player.Z * player.Z);
@@ -143,6 +164,42 @@ namespace StorybookFarm.Gorge
             {
                 left = Vector3.Lerp(left, Hang(-1f, -.14f, -.30f, .55f), grip); right = Vector3.Lerp(right, Hang(1f, -.14f, -.52f, .55f), grip);
                 claw = claw + (80f - claw) * grip; if (grip > .3f) holdR = false;
+            }
+
+            // what reaches them: each kind of matter gets its own answer, and the head goes to where it came from
+            var stir = Math.Clamp(felt.Strength * 1.6f, 0f, 1f);
+            if (indifferent && felt.Matter != GorgeMatter.Rhythm) stir = 0f;
+            if (stir > 0f)
+            {
+                if (felt.From.X * felt.From.X + felt.From.Z * felt.From.Z > .01f)
+                {
+                    var source = Math.Clamp(MathF.Atan2(felt.From.X, felt.From.Z) * 180f / MathF.PI, -75f, 75f);
+                    yaw += (source * .65f - yaw) * stir; turn += (source - turn) * stir;
+                }
+                var face = rig.Heads[B("head")] + V(0f, .02f, .14f);
+                switch (felt.Matter)
+                {
+                    case GorgeMatter.Sound: left = Vector3.Lerp(left, face + V(-.14f, 0f, -.12f), stir); claw -= 20f * stir; tilt += 12f * stir; break;
+                    case GorgeMatter.Rhythm:
+                        hips.Y -= .09f * stir; sway += 5f * stir * MathF.Sin(time * 11f); holdR = false;
+                        left = Vector3.Lerp(left, Hang(-1f, .70f, -.45f, .22f), stir); right = Vector3.Lerp(right, Hang(1f, .70f, -.45f, .22f), stir); break;
+                    case GorgeMatter.Breath: nod -= 16f * stir; lean -= 5f * stir; left.X -= .12f * stir; right.X += .12f * stir; claw -= 14f * stir; break;
+                    case GorgeMatter.Colour:
+                        left = Vector3.Lerp(left, Hang(-1f, -.08f, -.35f, .55f), stir); right = Vector3.Lerp(right, Hang(1f, -.08f, -.35f, .55f), stir); nod += 24f * stir; holdR = false; break;
+                    case GorgeMatter.Name: right = Vector3.Lerp(right, rig.Heads[B("chest")] + V(.03f, .02f, .24f), stir); nod -= 9f * stir; holdR = false; break;
+                    case GorgeMatter.Face: left = Vector3.Lerp(left, face + V(-.07f, -.02f, .02f), stir); right = Vector3.Lerp(right, face + V(.07f, -.02f, .02f), stir); holdR = false; break;
+                    default: right = Vector3.Lerp(right, face + V(.04f, .09f, .03f), stir); holdR = false; break; // Light: a hand over the eyes
+                }
+            }
+
+            // whoever comes back unfolds from a crouch and looks at their own hands before anything else
+            var folded = 1f - Smooth(arrived / 1.8f);
+            if (folded > 0f)
+            {
+                var show = Smooth(arrived / .7f);
+                hips.Y -= .34f * folded; lean += 38f * folded; nod += 34f * folded; holdR = false;
+                left = Vector3.Lerp(left, Vector3.Lerp(Hang(-1f, -.05f, -.95f, .30f), Hang(-1f, -.12f, -.40f, .60f), show), folded);
+                right = Vector3.Lerp(right, Vector3.Lerp(Hang(1f, -.05f, -.95f, .30f), Hang(1f, -.12f, -.40f, .60f), show), folded);
             }
 
             pose.Rest(hips);
