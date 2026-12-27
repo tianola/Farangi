@@ -81,7 +81,8 @@ def singer():
     g = body(tall=1.76, wide=.92, coat=(.36, .10, .14), legs=(.30, .08, .11), hair=(.20, .08, .05), hem=.45, stoop=-.02)
     top = g.at('head')
     scarf = [('head', egg(top + V(0, -.035, .12), (.175, .14, .15))), ('neck', capsule(top + V(.06, -.09, .10), top + V(.24, -.14, -.10), .10, .08)),
-             ('chest', capsule(top + V(.24, -.14, -.10), top + V(.40, -.18, -.50), .08, .045)), ('chest', capsule(top + V(.40, -.18, -.50), top + V(.46, -.20, -.86), .045, .012))]
+             ('hang0', capsule(top + V(.24, -.14, -.10), top + V(.40, -.18, -.50), .08, .045)), ('hang1', capsule(top + V(.40, -.18, -.50), top + V(.46, -.20, -.86), .045, .012))]
+    g.bone('hang0', 'chest', top + V(.24, -.14, -.10)); g.bone('hang1', 'hang0', top + V(.40, -.18, -.50))
     g.skin('cloth', .01, scarf, k=.05, rough=.005, tone=paint(.66, .46, .14), cuts=[egg(top + V(0, .09, .035), (.092, .10, .11))], keep=.12)
     return g
 
@@ -91,7 +92,8 @@ def cook():
         sh, el, wr = g.at('shoulder' + side), g.at('elbow' + side), g.at('wrist' + side)
         g.skin('skin', .009, [('shoulder' + side, capsule(sh + (el - sh) * .55, el, .078, .066)), ('elbow' + side, capsule(el, wr, .066, .040))], k=.02, tone=paint(.68, .46, .36, .08), keep=.12)
     hips = g.at('hips')
-    g.skin('cloth', .009, [('spine', capsule((0, .225, hips[2] + .20), (0, .245, hips[2] - .02), .045, .07)), ('hips', capsule((0, .22, hips[2] - .02), (0, .20, hips[2] - .36), .07, .09))], k=.04,
+    g.bone('hang0', 'hips', (0, .22, hips[2] - .02))
+    g.skin('cloth', .009, [('spine', capsule((0, .225, hips[2] + .20), (0, .245, hips[2] - .02), .045, .07)), ('hang0', capsule((0, .22, hips[2] - .02), (0, .20, hips[2] - .36), .07, .09))], k=.04,
            rough=.004, tone=lambda p, n: V(.80, .76, .68) * np.clip(.9 + .25 * fbm(p * 9, 2), .7, 1.1)[:, None], keep=.1)
     wr = g.at('wristR')
     g.skin('iron', .007, [('wristR', capsule(wr + V(0, .03, -.02), wr + V(0, .07, -.36), .012, .012)), ('wristR', egg(wr + V(0, .08, -.39), (.055, .055, .035)))], k=.01,
@@ -117,7 +119,8 @@ def tailor():
     tape = []
     for s in (-1, 1):
         pts = [neck + V(0, -.07, .03), neck + V(s * .075, 0, .02), neck + V(s * .085, .13, -.14), neck + V(s * .08, .15, -.48)]
-        tape += [('neck' if i == 0 else 'chest', capsule(a, b, .013, .013)) for i, (a, b) in enumerate(zip(pts, pts[1:]))]
+        tail = 'hang0' if s < 0 else 'hang1'; g.bone(tail, 'chest', pts[2])
+        tape += [('neck' if i == 0 else 'chest' if i == 1 else tail, capsule(a, b, .013, .013)) for i, (a, b) in enumerate(zip(pts, pts[1:]))]
     g.skin('tape', .006, tape, k=.004, tone=paint(.90, .74, .22, .05), keep=.14)
     pins = [('head', capsule(top + V(s * .015, .095, -.02), top + V(s * .045, .15, -.035), .004, .004)) for s in (-1, 0, 1)]
     g.skin('iron', .003, pins, k=.001, keep=.2)
@@ -161,9 +164,10 @@ def argyro():
 def keeper():
     g = body(tall=1.66, wide=1.20, belly=.19, coat=(.62, .56, .46), legs=(.10, .09, .09), hair=(.06, .04, .03), hem=.90)
     top = g.at('head'); hips = g.at('hips'); sh = g.at('shoulderL'); wl = g.at('wristL')
-    g.skin('cloth', .007, [('spine', egg((0, .235, hips[2] + .05), (.135, .024, .14))), ('hips', egg((0, .20, hips[2] - .23), (.165, .022, .23)))], k=.05,
+    g.bone('hang0', 'hips', (0, .22, hips[2] - .02)); g.bone('hang1', 'chest', sh + V(.02, .03, .06))
+    g.skin('cloth', .007, [('spine', egg((0, .235, hips[2] + .05), (.135, .024, .14))), ('hang0', egg((0, .20, hips[2] - .23), (.165, .022, .23)))], k=.05,
            rough=.003, tone=paint(.46, .55, .62, .25), keep=.12)
-    towel = [('chest', capsule(sh + V(.02, .11, -.22), sh + V(.02, .02, .07), .045, .05)), ('chest', capsule(sh + V(.02, .02, .07), sh + V(.02, -.13, -.10), .05, .04))]
+    towel = [('hang1', capsule(sh + V(.02, .11, -.22), sh + V(.02, .02, .07), .045, .05)), ('chest', capsule(sh + V(.02, .02, .07), sh + V(.02, -.13, -.10), .05, .04))]
     g.skin('cloth', .008, towel, k=.03, tone=paint(.84, .80, .72, .1), keep=.12)
     g.skin('hair', .006, [('head', capsule(top + V(-.05, .095, -.012), top + V(.05, .095, -.012), .014, .014))], k=.004, tone=paint(.06, .04, .03), keep=.2)
     for i in range(2):
