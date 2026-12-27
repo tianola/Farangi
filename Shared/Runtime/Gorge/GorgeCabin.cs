@@ -8,7 +8,7 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public static class GorgeCabin
     {
-        public const float Person = .55f, Counter = .275f, Calm = 2.1f, Hard = 1f, Bounce = 2.5f, Press = 4f, Free = .85f; // forces in hands, speeds in metres a second. Free: a lever lifted this far presses nothing
+        public const float Person = .55f, Counter = .275f, Calm = 2.1f, Hard = 1f, Bounce = 2.5f, Press = 4f, Free = .85f, Latch = .15f; // forces in hands, speeds in metres a second. Free: a lever lifted this far presses nothing. Latch: how near a stop the cabin clicks into it
         private const float Gentle = .6f;                                                                       // how early a quiet hand begins to brake
         public static string Line(string car) => car + ".line"; public static string Crank(string car) => car + ".crank"; public static string Brake(string car) => car + ".brake"; public static string Winch(string car, int stop) => car + ".winch" + stop; public static string Low(string car) => car + ".low";
         public static string CarOf(Grip g) => g == null ? null : g.Winds ?? (g.On != null && (g.Id == Crank(g.On) || g.Id == Brake(g.On)) ? g.On : null);
@@ -35,7 +35,7 @@ namespace StorybookFarm.Gorge
             var press = falls || v > want ? Math.Clamp(pull + (v - want) * 2f, 0f, line.Press) : 0f; var lift = press <= 0f ? -1f : Math.Clamp(.8f - 1.6f * Free * (1f - press / line.Press) - .25f, -1f, 1f);
             if (alone) { i.loosed = false; i.hx = 0f; i.hy = lift; return; }
             if (held.Winds == null) { i.left = true; i.lx = 0f; i.ly = lift; if (falls) return; }
-            i.loosed = false; (i.hx, i.hy) = GorgeHand.Handle(held, g.GripOf(held.Id).at + way * Math.Clamp((want - v) * .5f, -.32f, .26f));
+            i.loosed = false; (i.hx, i.hy) = GorgeHand.Handle(held, g.GripOf(held.Id).at + way * (v < .1f ? .26f : Math.Clamp((want - v) * .5f, -.32f, .26f)));
         }
     }
 
@@ -52,6 +52,13 @@ namespace StorybookFarm.Gorge
         public bool Heavy(string car) { var line = Place.Grip(GorgeCabin.Line(car)); foreach (var j in Place.Joints) if (j.A == line.Id && j.Unless != null) return MathF.Abs(Hangs(line)) > j.Ratio * .75f; return false; }
         private bool Pulls(string grip) { foreach (var p in State.players) if (p.here && p.body.mode == Mode.Grip && p.body.on == grip && (!p.body.loosed || p.body.left && Place.Grip(grip).Twin == null)) return true; return false; }
         private float Braked(Grip line) { if (line.Brake == null) return 0f; for (var i = 0; i < 2; i++) if (Pulls(GorgeCabin.Winch(line.On, i))) return 0f; return line.Press * MathF.Max(0f, 1f - Turned(line.Brake) / GorgeCabin.Free) + (Place.Grip(GorgeTank.Own(line.On)) == null ? 0f : MathF.Max(0f, MathF.Abs(GripOf(line.Id).speed) - GorgeTank.Fast) * 1.6f); }
+
+        // With the brake shut, a cabin that has all but arrived slides home into its stop, so that nobody stands a hand's breadth below a floor.
+        private float Latched(Grip line, float v)
+        {
+            if (line.Brake == null || Turned(line.Brake) > .1f || MathF.Abs(v) > GorgeCabin.Hard || Pulls(GorgeCabin.Winch(line.On, 0)) || Pulls(GorgeCabin.Winch(line.On, 1))) return v; var at = GripOf(line.Id).at; float low = at - line.Low, high = line.High - at;
+            return low > 0f && low < GorgeCabin.Latch ? -MathF.Min(.25f, low / Tick) : high > 0f && high < GorgeCabin.Latch ? MathF.Min(.25f, high / Tick) : v;
+        }
 
         /// <summary>The other gear of the drum: slow and strong, or fast again.</summary>
         private GorgeReply Gear(PlayerState p)

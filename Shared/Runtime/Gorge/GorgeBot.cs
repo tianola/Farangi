@@ -233,8 +233,8 @@ namespace StorybookFarm.Gorge
         {
             var line = _game.Place.Grip(car.Grip); var way = stop == 0 ? -1 : 1; var rests = false; var day = S.day;
             if (Me.body.on == GorgeCabin.Crank(car.Id) && (_game.Hangs(line) * way < 0f && _game.Heavy(car.Id)) != S.Has(GorgeCabin.Low(car.Id))) Do("gear");
-            for (var t = 0; t < 30 * 240 && Me.body.mode == Mode.Grip && S.day == day && _game.Turned(line.Id) != stop; t++) { rests = Rests(rests); var i = Still(); GorgeCabin.Drive(_game, Me.body, rests ? 0 : way, ref i); yield return i; }
-            if (Me.body.mode == Mode.Grip) { Do("letGo"); yield return Still(); }
+            for (var t = 0; t < 30 * 240 && Me.body.mode == Mode.Grip && S.day == day && MathF.Abs(_game.Turned(line.Id) - stop) * line.Tall > (t > 0 && MathF.Abs(_game.GripOf(line.Id).speed) < .4f ? GorgeCabin.Latch * .6f : 0f); t++) { rests = Rests(rests); var i = Still(); GorgeCabin.Drive(_game, Me.body, rests ? 0 : way, ref i); yield return i; }
+            if (Me.body.mode == Mode.Grip) Do("letGo"); for (var t = 0; t < 45 && S.day == day && _game.Turned(line.Id) != stop; t++) yield return Still();
         }
 
         private IEnumerable<GorgeInput> Take(Leg leg, Action done)

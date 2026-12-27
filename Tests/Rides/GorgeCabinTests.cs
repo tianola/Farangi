@@ -79,4 +79,17 @@ public sealed class GorgeCabinTests
             var g = Farm(); var car = g.Place.Car(id); g.GripOf(car.Grip).at = away ? g.Place.Grip(car.Grip).High : 0f; g.Step(); var b = g.Find("a").body; b.At = car.Stops[0]; b.even = b.y; var bot = new GorgeBot(g, "a"); foreach (var to in new[] { car.Stops[1], car.Stops[0] }) { b.breath = 100f; var n = 0; foreach (var i in bot.Go(to, null)) { g.State.foes.Clear(); g.State.clock = 500f; g.Input("a", i); g.Step(); if (++n > 30 * 400) break; } Assert.True((b.At - to).Length < 1.6f, $"{id} away {away}: wants {to}, stands at {b.At} {b.mode}, after {n / 30} s; {string.Join(", ", bot.Trouble)}"); }
         }
     }
+
+    [Theory]
+    [InlineData("car1")]
+    [InlineData("moon")]
+    [InlineData("car3")]
+    public void Whoever_lets_go_a_hand_short_of_a_stop_can_step_out_there(string id)
+    {
+        foreach (var stop in new[] { 0, 1 })
+        {
+            var g = new GorgeGame(GorgeGame.Fresh(7)); Assert.True(g.Join("a", "a").Ok); g.State.Flag("on." + id); var car = g.Place.Car(id); var line = g.Place.Grip(car.Grip); var s = g.GripOf(line.Id); s.at = stop == 0 ? .1f : line.High - .1f; g.Step(); var p = g.Find("a"); p.body.mode = Mode.Ride; p.body.on = id;
+            for (var n = 0; n < 45 && p.body.mode == Mode.Ride; n++) g.Step(); if (p.body.mode == Mode.Ride) Assert.True(g.Do("a", new GorgeAct { verb = "stepOff" }).Ok); Assert.Equal(car.Stops[stop].y, p.body.y, 2); for (var n = 0; n < 30; n++) g.Step(); Assert.Equal(stop, g.Turned(line.Id));
+        }
+    }
 }

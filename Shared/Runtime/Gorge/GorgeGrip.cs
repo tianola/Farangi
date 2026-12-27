@@ -160,7 +160,7 @@ namespace StorybookFarm.Gorge
                 foreach (var l in _lent) if (l.grip == g.Id) f += GorgeHand.Force(g, s, l.x, l.y, l.reach, Tick);
                 foreach (var level in Place.Levels) f += level.Push(this, g, s); force += f * r;
             }
-            var v = swing / mass; force -= rub * v; var drag = stick * Tick / mass; v += force * Tick / mass; v = MathF.Abs(v) <= drag ? 0f : v - MathF.Sign(v) * drag;
+            var v = swing / mass; force -= rub * v; var drag = stick * Tick / mass; v += force * Tick / mass; v = MathF.Abs(v) <= drag ? 0f : v - MathF.Sign(v) * drag; if (_shaft.Count == 1) v = Latched(root, v);
             foreach (var (g, s, r) in _shaft) { var own = v * r; if (g.Endless) continue; if (g.Catches && own < 0f || s.at >= g.High && own > 0f || s.at <= g.Low && own < 0f) { v = 0f; break; } }
             foreach (var (g, s, r) in _shaft)
             {
