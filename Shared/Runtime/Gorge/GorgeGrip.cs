@@ -31,8 +31,8 @@ namespace StorybookFarm.Gorge
     {
         public const float Both = .75f, Stiff = 2.4f, Strong = 1.35f, Holding = .85f, Work = 5.5f, Bear = 1.1f; // breath for a metre pulled with one hand's force, and for a second of holding
 
-        /// <summary>What a body works with both its hands: a mechanism, or the thread of a foe. Null when they are free.</summary>
-        public static string Held(Body b) => b.mode == Mode.Grip || GorgeGame.HowOf(b) != null ? b.on : null;
+        /// <summary>What a body works with both its hands: a mechanism, the thread of a foe, or a rock. Null when they are free.</summary>
+        public static string Held(Body b) => b.mode == Mode.Grip || b.mode == Mode.Crag || GorgeGame.HowOf(b) != null ? b.on : null;
 
         /// <summary>Where the handle is in front of the body: x to the right, y up, one is an arm's reach.</summary>
         public static (float x, float y) Handle(Grip g, float at)
@@ -53,6 +53,9 @@ namespace StorybookFarm.Gorge
         {
             var right = !b.loosed && held.Id == g.Id; var left = b.left && (held.Twin ?? held.Id) == g.Id; var f = 0f; if (right) f += Force(g, now, b.hx, b.hy, b.reach, seconds); if (left) f += Force(g, now, b.lx, b.ly, b.lreach, seconds); return right && left ? f * Both : f;
         }
+
+        /// <summary>A rope only pulls one way. Whoever wants the other way opens the hand until it runs, and closes it again before it runs too fast.</summary>
+        public static bool Opens(Grip g, GripState now, int way) => g.Kind == Grip.Rope && way < 0 && now.speed > -1.3f;
 
         /// <summary>A quiet, even hand for whoever would rather hold a button than draw circles, and for automatic players. Way is 1 or -1, zero only holds.</summary>
         public static (float x, float y) Steady(Grip g, GripState now, int way, float before, float seconds)
@@ -158,10 +161,13 @@ namespace StorybookFarm.Gorge
             foreach (var (g, s, r) in _shaft) { var own = v * r; if (g.Catches && own < 0f || s.at >= g.High && own > 0f || s.at <= g.Low && own < 0f) { v = 0f; break; } }
             foreach (var (g, s, r) in _shaft)
             {
-                var was = s.at; var fast = MathF.Abs(s.speed); s.speed = v * r; s.at = Math.Clamp(s.at + s.speed * Tick, g.Low, g.High); if (guess) continue; if (s.at != was && (s.at == g.High || s.at == g.Low)) { Tell(s.at == g.High ? "gripHigh" : "gripLow", null, GripAt(g), g.Id); if (fast > g.Loud) Sounds(GripAt(g), MathF.Min(1.5f, fast / 3f)); }
+                var was = s.at; var fast = MathF.Abs(s.speed); s.speed = v * r; s.at = Math.Clamp(s.at + s.speed * Tick, g.Low, g.High); if (guess) continue; if (s.at != was && (s.at == g.High || s.at == g.Low)) { Tell(s.at == g.High ? "gripHigh" : "gripLow", null, GripAt(g), g.Id); if (fast > g.Loud) { Sounds(GripAt(g), MathF.Min(1.5f, fast / 3f)); if (g.On != null) Thrown(g, fast - g.Loud); } }
                 if (MathF.Abs(s.speed) > g.Loud && fast <= g.Loud) { Tell("gripRuns", null, GripAt(g), g.Id); Sounds(GripAt(g), .6f); }
             }
         }
+
+        // A lift that nobody held in time: everybody in it goes to their knees.
+        private void Thrown(Grip g, float hard) { foreach (var p in State.players) if (p.here && (p.body.mode == Mode.Ride && p.body.on == g.On || p.body.mode == Mode.Grip && Place.Grip(p.body.on)?.On == g.On)) { p.body.breath = MathF.Max(1f, p.body.breath - 14f * hard); p.body.dazed = MathF.Max(p.body.dazed, .5f); Tell("thrown", p, p.body.At, g.Id, hard); } }
 
         // A guest's guess at a mechanism they hold: the hands, everything that is coupled to it, and the car it drives. The host puts it right.
         private void Guess(PlayerState p, GorgeInput input)

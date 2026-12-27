@@ -26,7 +26,7 @@ namespace StorybookFarm.Gorge
         public bool Roped(PlayerState p) => MarkOf(TiedAt, p.key) != null;
         /// <summary>She gave somebody her rope. Whoever shows it to the roper learns for whom she waited.</summary>
         public bool HasHerRope => State.Has("tied.rope");
-        private FoeState Holder(PlayerState p) { foreach (var f in State.foes) if (f.kind == Tied && f.of == p.key && f.act != "gone" && f.act != "leave" && f.level == LevelId(p.body.At)) return f; return null; }
+        private FoeState HeldBy(PlayerState p) { foreach (var f in State.foes) if (f.kind == Tied && f.of == p.key && f.act != "gone" && f.act != "leave" && f.level == LevelId(p.body.At)) return f; return null; }
         private bool Danger(P3 at, float far) { foreach (var f in State.foes) if (f.act != "gone" && f.act != "sleep" && f.act != "leave" && !f.ghost && !(KindOf(f.kind)?.Harmless ?? true) && (f.at - at).Length < far) return true; return false; }
 
         internal void Holds(FoeState f)
@@ -53,7 +53,7 @@ namespace StorybookFarm.Gorge
         {
             foreach (var p in State.players)
             {
-                var b = p.body; if (!p.here || b.mode != Mode.Air || b.open || b.rise > 0f || b.leap.y - b.y < RopeHolds || !Roped(p) || Holder(p) is not { } f || !Ground.Stand(b.leap.x, b.leap.y, b.leap.z, out var y)) continue; var up = new P3(b.leap.x, y, b.leap.z); _raised[p.key] = up; Led(p, Level("foes"), "up"); Do_(f, "hauls"); Tell("tiedHeld", p, b.At);
+                var b = p.body; if (!p.here || b.mode != Mode.Air || b.open || b.rise > 0f || b.leap.y - b.y < RopeHolds || !Roped(p) || HeldBy(p) is not { } f || !Ground.Stand(b.leap.x, b.leap.y, b.leap.z, out var y)) continue; var up = new P3(b.leap.x, y, b.leap.z); _raised[p.key] = up; Led(p, Level("foes"), "up"); Do_(f, "hauls"); Tell("tiedHeld", p, b.At);
             }
         }
         // Up again on the rope. A guest does not know where to, and waits for the host.
@@ -62,7 +62,7 @@ namespace StorybookFarm.Gorge
             foreach (var p in State.players) if (p.body == b && _raised.TryGetValue(p.key, out var to)) { var d = to - b.At; var l = d.Length; var step = UpPace * Tick; if (l <= step) { b.At = to; b.even = to.y; _raised.Remove(p.key); return false; } if (b.y < to.y - .05f) b.y = MathF.Min(to.y, b.y + step); else b.At += new P3(d.x / l * step, d.y / l * step, d.z / l * step); return true; } return true;
         }
 
-        private bool Reaches(PlayerState p) => Holder(p) is { } f && Roped(p) && (f.at - p.body.At).Length is > Taut and < RopeLong; // leaning into a taut rope
+        private bool Reaches(PlayerState p) => HeldBy(p) is { } f && Roped(p) && (f.at - p.body.At).Length is > Taut and < RopeLong; // leaning into a taut rope
 
         // ---- the knot ----
 
@@ -76,7 +76,7 @@ namespace StorybookFarm.Gorge
             foreach (var p in State.players)
             {
                 var b = p.body; if (b.mode != Mode.Led || b.on != KnotAt) { _loops.Remove(p.key); continue; } if (!_loops.TryGetValue(p.key, out var k)) _loops[p.key] = k = new Loops(); var was = k.Right < LoopLong; if (!b.loosed) k.Right += MathF.Max(0f, b.reach - b.hy); if (was && k.Right >= LoopLong) Tell("loop", p, b.At); if (b.left && k.Right >= LoopLong) k.Left += MathF.Max(0f, b.lreach - b.ly); if (k.Left < LoopLong) continue;
-                _loops.Remove(p.key); Free(b); State.marks.RemoveAll(m => m.id == TiedAt + p.key); Mark(RoadAt + Tied).n = State.day + 1; Revision++; var f = Holder(p); if (f != null && (f.at - b.At).Length < GivesFar && GorgeSight.Clear(Ground, f.at + new P3(0f, 1.5f, 0f), b.At + new P3(0f, 1.2f, 0f))) { State.Flag("tied.rope"); Tell("tiedGives", p, f.at); } else Tell("untied", p, b.At); if (f != null) Do_(f, "leave");
+                _loops.Remove(p.key); Free(b); State.marks.RemoveAll(m => m.id == TiedAt + p.key); Mark(RoadAt + Tied).n = State.day + 1; Revision++; var f = HeldBy(p); if (f != null && (f.at - b.At).Length < GivesFar && GorgeSight.Clear(Ground, f.at + new P3(0f, 1.5f, 0f), b.At + new P3(0f, 1.2f, 0f))) { State.Flag("tied.rope"); Tell("tiedGives", p, f.at); } else Tell("untied", p, b.At); if (f != null) Do_(f, "leave");
             }
         }
 
@@ -96,9 +96,9 @@ namespace StorybookFarm.Gorge
         {
             _roads -= Tick; if (_roads > 0f) return; _roads = 1f; foreach (var p in State.players)
             {
-                if (!p.here || p.body.mode != Mode.Walk || p.safe > 0f) continue; var level = LevelId(p.body.At); if (Level(level) is not { Apart: false } l || l.Layer < 1) { _quiet.Remove(p.key); continue; } if (Roped(p) && Holder(p) == null) { var back = Rouse(Tied, Bed(level, p.body.At), p.key); back.level = level; continue; }
+                if (!p.here || p.body.mode != Mode.Walk || p.safe > 0f) continue; var level = LevelId(p.body.At); if (Level(level) is not { Apart: false } l || l.Layer < 1) { _quiet.Remove(p.key); continue; } if (Roped(p) && HeldBy(p) == null) { var back = Rouse(Tied, Bed(level, p.body.At), p.key); back.level = level; continue; }
                 _quiet.TryGetValue(p.key, out var q); if (q.level != level || Danger(p.body.At, 60f)) q = (level, 0f); q.since += 1f; _quiet[p.key] = q; if (q.since > QuietLoaded && l.Layer <= 5 && Road(Loaded) <= State.day && !Lives(Loaded, level)) { Mark(RoadAt + Loaded).n = State.day + 1; State.flags.Remove("loaded.down"); State.Flag("loaded.met"); var f = Rouse(Loaded, Shade(level, p.body.At, false)); f.level = level; f.to = f.at; Tell("cageComes", p, f.at); }
-                if (l.Layer < 3) continue; if (q.since > QuietTied && !Roped(p) && !State.Has("tied.never") && !State.Has("tied.rope") && Road(Tied) <= State.day && Holder(p) == null) { Mark(RoadAt + Tied).n = State.day + 1; var f = Rouse(Tied, Shade(level, p.body.At, true), p.key); f.level = level; }
+                if (l.Layer < 3) continue; if (q.since > QuietTied && !Roped(p) && !State.Has("tied.never") && !State.Has("tied.rope") && Road(Tied) <= State.day && HeldBy(p) == null) { Mark(RoadAt + Tied).n = State.day + 1; var f = Rouse(Tied, Shade(level, p.body.At, true), p.key); f.level = level; }
                 if (l.Layer is 4 or 5 && q.since > QuietUnpaid && !State.Has("unpaid.paid") && Road(Unpaid) <= State.day && !Lives(Unpaid, level)) { Mark(RoadAt + Unpaid).n = State.day + 1; var f = Rouse(Unpaid, Shade(level, p.body.At, true), p.key); f.level = level; Tell("unpaidComes", p, f.at); }
             }
         }

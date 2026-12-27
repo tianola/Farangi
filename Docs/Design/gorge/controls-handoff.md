@@ -53,6 +53,22 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
+## Cable cars and water lifts (step 5), written, not seen in the game yet
+
+The files lie in `C:/Users/thana/AppData/Local/Temp/claude/s/888004129358/scratchpad/wip8`, a copy of 43bb36d, and come here once rock and ropes are on main. `carry9.py` beside it brings them over in three ways and prints CONFLICT where it could not.
+
+- **Rules** (`GorgeCabin`): `p.Drum(car, fast, heavy)` gives a cable car a brake, a crank with two gears and a winch at each stop. A spring shuts the brake, a hand lifts it. The counterweight weighs the cabin and half a person. The crank and the winch take hold of the cable only while a hand pulls (`Joint.Pulled`). Arriving faster than 1 m/s throws people, faster than 2,5 m/s also tips the basket.
+- `car1`: 13 s down and 14 s up with a calm hand, 9 s down when nobody brakes. Any company of one to four reaches both stops of `car1` and `car2`.
+- **Keys:** W and S up and down, shift lets it run, F or LB changes the gear. Verb `gear`, flag `<car>.low`. **Network version 12.** `Make` is needed.
+- **Water** (`GorgeTank`, `car3` and `car4`): `p.Water(car, above, yaw, below, yaw)`. One spring at the top fills whichever tank is up there, from a lever at either stop, and the tank below empties itself. The weight of the water does the work and the player holds the brake. One calm person pours for 1,7 s and travels about 40 s. Overfilled it runs at 3,5 m/s and may throw people. Without water it can still be cranked, for minutes.
+- **Different from the plan:** no cock to empty one's own tank on the way. It could only stop the lift, and the crank already covers that.
+- **Screen and sound:** `GorgeTankView` (tubs, level, stream, a float at each lever), `GorgeWeightForms` for the models, `GorgeMachineSound` for cable, crank, brake and water, with pitch and loudness from the real speed.
+- **The moon** has the same crank, heavier (`p.Drum("moon", .55f, 2.9f)`): 12 s down and 23 s up with a calm hand. It stays locked until its lever is pulled.
+- `car5` of the hall and `boat3` still move by themselves.
+- The stage lift went through closed boards at its upper stop. `GorgeWeightView.Gap` leaves a hole in the grating and two flaps open when the lift passes. For the rules the floor stays whole.
+- `GorgeGuest.Farthest` names the largest correction in the log of `friends.ps1`, to find the one of about a metre.
+- In-game check `-gorgeCabin`, not run yet. After it: the hoist of the farm.
+
 ## Rebuild in a fresh worktree
 
 The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Assets/Rim/Textures` from the last working Farangi base worktree or regenerate them with the commands in `Art/Rim/README.md`. The main checkout's `Artifacts/rim-source/Textures` has the surface maps and `means.json`, but lacks the seven generated person textures. Pass the original local Rim `Made` and Gorge `Kit` directories to `gorge.ps1`. Build output stays in the worktree's `Artifacts/Farangi`. Check the Unity turn before each invocation.
@@ -68,6 +84,8 @@ The generated Rim textures are ignored by Git. Before `Make`, copy `Client/Asset
 - 66f2619 merges main 04f9c69, which brought sounds only, no game code. The suite runs once more on it, then it goes to main. The boat's sounds in `Hands/` are the sound thread's to wire, see `sound-handoff.md`.
 - 17:43, code of d6c4a7e: 393 of 393 tests, `Windows` succeeded, `-gorgeLedge` 0 wrong, 22 pictures looked at: three leaps end in both hands and are pulled up in .7 s, the hands move .88 m along the gallery and let go, a run goes over the bench and the barrel. At the bench the camera of the check stood against the house, so its pictures show only the hood. The barrel shows the pose.
 
+- 2026-12-26 evening, code of f36e30d: 991 of 991 tests, `Make` and `Windows` succeeded, `-gorgeCrag` 0 wrong, 21 pictures looked at, 114 fps in the middle. One fault in the pictures: a dark square on the wall beside the lantern. I take it for the near plane of the flame's shadow (`RimLife`, .16 m). `GorgeActor` now sets .075 and hangs the lantern behind a climber. The next pictures have to show whether that was it.
+
 ## Edges and low things (step 8, first half)
 
 On main with d6c4a7e.
@@ -76,6 +94,35 @@ On main with d6c4a7e.
 - `GorgeVault` (`Mode.Over`): a run faster than `Fast` goes over a block up to 1.15 m high with a hand on top and keeps its speed.
 - Ducking under a beam and a narrow crack have nothing in the map to try them on.
 
-## Next: rock (step 8, second half)
+## Rock (step 8, second half)
 
-`GorgeCrag` with its tests, the drawn face and the hands come with the next commit on this branch. In-game check: `-gorgeCrag`. After that the rope, the wall ladder and the rope lift, hand over hand.
+- **A level writes** `p.Rock(id, foot, yaw, wide, tall, seed)` or gives its own `Hold[]`. The edge of the floor above must lie right over the foot. Everything that is seen (`GorgeCragView`) is built out of the rules while playing, with the shapes of `GorgeCragForms`, so only a change to those needs `Make`. No level has a rock yet: the levels decide where they stand.
+- **Holds:** firm, edge (rests both hands), crack, loose (crumbles after 1.5 s of weight), wet (slips after 2.6 s, the free hand rubs it dry). `Body.gr, gl` are the holds of the two hands from 1, 0 is open. Both open for half a second is a fall.
+- **Hands:** a direction is enough and the hands find their way. While a mouse button or a trigger holds one hand, the mouse or the stick leads the other (`GorgeInput.own`). A touched hold goes in `GorgeInput.hold`. Space throws the body to what the arm does not reach.
+- **On top** the verb `tie` leaves a rope for everybody, kept in the save as the flag `gate.tied.<id>`. Beside the rope the bare rock can still be climbed.
+- **Network version 10** (9 is taken by `claude/project-thread-djv5fd`), because `Body` and `GorgeInput` have new fields. The save stays at 2.
+- In-game check: `Make`, `Windows`, then `play.ps1 -Mode -gorgeCrag`, which puts two rocks beside the rope of the nook for itself. Result in the section above.
+
+## The guest was pulled back (57411c7)
+
+The host stepped a body with an empty input whenever the guest's step came late, so the guest was corrected. Now the host waits up to 6 ticks for it (`Awaits`). On an uneven line this went from dozens of corrections to 3 in a day of play, in the tests. In the game (`friends.ps1`, code of f36e30d, 0 wrong on both sides, pictures looked at) the guest went from 24 corrections to 10, and the other side had 6 of at most 0,08 m. One of the 10 was 1,08 m. The log does not say when it happened. The check cuts the line on purpose, which is one suspect, but nobody has shown it.
+
+## Rope, wall ladder and rope lift (step 4)
+
+Written in e4e52c3.
+
+- **Rope and ladder** (`GorgeHaul`): one hand holds, the other reaches. Forward climbs by itself, a held button or trigger lets the mouse or stick lead the hand. Run and down slides, which costs breath on a rope. A rope swings (`Body` carries the swing) and space leaps off it. A ladder is left only away from the wall.
+- **Holding the rope for a friend** (`GorgeGame.Holder`, `Eased`): the verb `holdRope` alone keeps it slack. While a button is held (`GorgeInput.own`, `Body.gr == 1`) it is taut: the climber pays less breath and a fall stops at once, and the friend pays instead.
+- **The stage lift `lift1`** hangs on the rope `lift1.rope` with a sandbag as its weight. Empty, it rests above. S lets the rope run, pulling brings it up. The verbs `unbag` and `bag` take the bag off and put it back (flag `lift1.bare`). Without the bag and without hands it falls and throws whoever stands in it (event `thrown`).
+- **`Cranked`** frees a rider only on arrival. Before, a rider was put out on the first tick of the way.
+- **Screen:** `GorgeRopeView`, `GorgeWeightView`, and `GorgeWeightForms` for the models, which needs `Make`. The map also emits each rope as the part `climb/<id>`.
+- **Network version 11.** The save stays at 2.
+- Tests: `GorgeHaulTests`, `GorgeLiftTests`. In-game check: `play.ps1 -Mode -gorgeHaul`.
+- 1018 of 1018 tests on e76124c, merged with main 6f802d3.
+- **Build of e76124c, 26 December, about 22:25:** `-gorgeCrag` 0 wrong, `friends.ps1` 0 wrong on both sides (3 and 6 corrections, one of 0,94 m, cause unknown), `-gorgeHaul` 2 wrong. Both wrong ones came from the check itself: the figure still hung on the rope when it was sent to the top. All pictures looked at.
+- **After the fights came in** (34f572a, 26 December, about 23:30): 1061 of 1061 tests, `-gorgeHaul` and `-gorgeCrag` 0 wrong, `friends.ps1` 0 wrong on both sides with 2 and 2 corrections, one of 0,99 m while walking, cause unknown. All pictures looked at. The hoe rests while a friend's rope is held.
+- **Lantern on rock:** a larger bias hid the triangles but took the light away, so a climber's lantern now has a weaker shadow (43bb36d). Faint edges are left.
+- **Camera on rock** (ccd52c3, ccb900e): with rock behind the back the camera went into the climber. It now goes round to where there is room (`GorgeClient.Round`). `-gorgeCrag` says WRONG when the eyes stay nearer than 1,2 m for more than a second.
+- **On main since 27 December, about 02:20** (code of cc7c93a): `-gorgeCrag` 0 wrong, 21 pictures looked at, 125 fps in the middle. 1084 of 1085 tests, and the last one (`ContractSampleTests`, a stopwatch) passes when it runs alone. Close below the top edge the camera still comes near for half a second.
+- Letters that go missing from the day and the clock are not a fault: the depth takes names (`GorgeClient.Kept`).
+- **Left of step 8:** ducking and narrow cracks, moving things to climb on, a hand from above.

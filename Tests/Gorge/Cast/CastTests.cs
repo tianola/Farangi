@@ -178,4 +178,12 @@ public class CastTests
         Assert.True(folded.At[fig.Rig["head"]].Y < flung.At[fig.Rig["head"]].Y - .2f);
         var (low, _) = Outline(fig, folded); Assert.True(low.Y > -.08f, $"under the ground at {low.Y}");
     }
+
+    [Fact]
+    public void BlowsRockItBack()
+    {
+        var calm = CastGatherer.Of("come", 2f, false); var rocked = CastGatherer.Reeling(calm, 1f, 0f);
+        Assert.True(rocked.Lean < calm.Lean - 20f && rocked.Hips.Z < calm.Hips.Z - .15f);
+        Assert.Equal(calm.Lean, CastGatherer.Reeling(calm, 0f, 3f).Lean);
+    }
 }

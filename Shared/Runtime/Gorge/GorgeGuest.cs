@@ -15,7 +15,7 @@ namespace StorybookFarm.Gorge
         private int _seq, _ask; private bool _down; private float _view;
         public GorgeGame Game { get; private set; } public string Me { get; private set; } public string Farm { get; private set; } public string Gone { get; private set; } public bool Ready => Game != null && Gone == null;
         /// <summary>The largest correction of the own body so far, in metres. For checks.</summary>
-        public float Corrected { get; private set; } public int Corrections { get; private set; }
+        public float Corrected { get; private set; } public int Corrections { get; private set; } public readonly Dictionary<string, int> Slips = new Dictionary<string, int>(); // corrections by what the body was doing
 
         public GorgeGuest(IGorgeJson json, Action<string> send) { _json = json; _send = send; }
         public void Hello(string farm, string secret, string name) => _send("h" + _json.Write(new GorgeHello { farm = farm, secret = secret, name = name }));
@@ -56,7 +56,7 @@ namespace StorybookFarm.Gorge
             RideState shown = null; if (me.body.mode == Mode.Grip) foreach (var ride in m.rides) if (Game.Drives(me, ride.id)) { shown = Game.RideOf(ride.id); ApplyRide(ride); }
             foreach (var i in _pending) Game.Foresee(me, i);
             if (shown != null && Game.RideOf(shown.id) is { } put) { var slip = shown.Shown() - put.boat.at; if (slip.Length < 2f) { put.slip = slip; put.swung = GorgeRides.Wrap(shown.Looks() - put.boat.yaw); Game.Gather(put.id); } }
-            var off = (me.body.At - was).Length; if (known && off > .02f && off < 4f) { Corrections++; Corrected = MathF.Max(Corrected, off); }
+            var off = (me.body.At - was).Length; if (known && off > .02f && off < 4f) { Corrections++; Corrected = MathF.Max(Corrected, off); Slips.TryGetValue(me.body.mode, out var had); Slips[me.body.mode] = had + 1; }
         }
 
         // On a car or asleep the host moves the body, so it is shown like the car itself.

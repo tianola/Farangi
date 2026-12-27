@@ -24,6 +24,8 @@ namespace StorybookFarm.Gorge
             public int Id;
             public Vector2 Origin, Start, Target;
         }
+        /// <summary>Where a finger touched the view for a moment without turning it.</summary>
+        public Vector2? Tap { get; private set; } private float _since, _went;
         public bool Drawn => On && _all.gameObject.activeInHierarchy && _all.GetComponentInParent<Canvas>() != null;
         public string Leap { set { if (_leap.Words.text != value) _leap.Words.text = value; } }
         /// <summary>Whether somebody is near enough to be struck. Without them the button is not there.</summary>
@@ -62,16 +64,17 @@ namespace StorybookFarm.Gorge
         private void Rest() { _ring.anchoredPosition = new Vector2(230f, 230f); _thumb.anchoredPosition = Vector2.zero; }
 
         /// <summary>Reads the glass and adds to what the keys said.</summary>
+        internal bool Holds;
         public void Read(ref GorgeHands hands, float sensitivity, Body body)
         {
             var glass = Touchscreen.current; var touched = glass != null && glass.primaryTouch.press.isPressed; if (!On && touched) Show(true); else if (On && !touched && !Application.isMobilePlatform && !GorgeClient.Has("-gorgeTouch") && (hands.Move.sqrMagnitude > .1f || hands.Use || hands.Menu)) Show(false); if (!On || glass == null) return;
-            var on = GorgeHand.Held(body);
+            var on = body.mode == Mode.Crag ? null : GorgeHand.Held(body); Tap = null; // on a rock the stick shows the way and a hold is touched
             if (on != _on) { _on = on; Let(); }
             _glance.Group.alpha = on != null ? 1f : 0f;
             var busy = _hud.Open || _hud.Reading; _all.gameObject.SetActive(!busy); foreach (var k in _knobs) k.Pressed = false; _turn = Vector2.zero;
             if (busy) { Let(); if (_hud.Reading && glass.primaryTouch.press.wasPressedThisFrame) hands.Use = true; return; } // a note is folded by touching it anywhere
             _pixel = Mathf.Max(.01f, _all.lossyScale.x); foreach (var t in glass.touches) Finger(t.ReadValue(), body);
-            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed; hands.Whistle |= _call.Pressed; hands.Swings = _hit.Down; hands.SwingTo = _drag; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
+            hands.Move = _stick != 0 ? _move : hands.Move; hands.Run |= _run.On || _stick != 0 && _move.magnitude > RunAt; hands.Raise |= _lamp.On; hands.Use |= _use.Pressed && _use.Group.alpha > .5f; hands.Jump |= _leap.Pressed && !Holds; hands.CloseRight |= Holds && _leap.Down; hands.Whistle |= _call.Pressed; hands.Swings = _hit.Down; hands.SwingTo = _drag; hands.Bag |= _bag.Pressed; hands.Menu |= _menu.Pressed; hands.Look += _turn * (Turn * sensitivity);
             if (on != null && (_leftHand.Id != 0 || _rightHand.Id != 0 || touched || hands.GripDevice == GripDevice.Touch))
             {
                 hands.GripDevice = GripDevice.Touch;
@@ -95,12 +98,12 @@ namespace StorybookFarm.Gorge
             if (phase == UnityEngine.InputSystem.TouchPhase.Began && !_held.ContainsKey(id) && id != _stick && id != _look)
             {
                 foreach (var k in _knobs) if (k.Group.alpha > .5f && RectTransformUtility.RectangleContainsScreenPoint(k.Place, at, null)) { _held[id] = k; k.Down = k.Pressed = true; if (k.Stays) k.On = !k.On; if (k == _hit) { _dragFrom = at; _drag = Vector2.zero; } return; }
-                if (at.x < Screen.width * .45f) { if (_stick != 0) return; _stick = id; _from = at; _move = Vector2.zero; _ring.position = at; _thumb.anchoredPosition = Vector2.zero; } else if (_look == 0) _look = id; return;
+                if (at.x < Screen.width * .45f) { if (_stick != 0) return; _stick = id; _from = at; _move = Vector2.zero; _ring.position = at; _thumb.anchoredPosition = Vector2.zero; } else if (_look == 0) { _look = id; _since = Time.unscaledTime; _went = 0f; } return;
             }
             var over = phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled;
             if (_held.TryGetValue(id, out var held)) { if (over) { held.Down = false; _held.Remove(id); } else if (held == _hit) _drag = Vector2.ClampMagnitude((at - _dragFrom) / (Throw * _pixel), 1f); return; }
             if (id == _stick) { if (over) { _stick = 0; _move = Vector2.zero; Rest(); return; } var d = (at - _from) / _pixel; var far = d.magnitude; if (far > Throw * 1.5f) { _from = at - d.normalized * (Throw * 1.5f * _pixel); _ring.position = _from; d = d.normalized * Throw; } d = Vector2.ClampMagnitude(d, Throw); _thumb.anchoredPosition = d; _move = d.magnitude < 12f ? Vector2.zero : d / Throw; }
-            else if (id == _look) { if (over) { _look = 0; return; } _turn += t.delta / _pixel; }
+            else if (id == _look) { if (over) { _look = 0; if (_went < 14f && Time.unscaledTime - _since < .35f) Tap = at; return; } _went += t.delta.magnitude / _pixel; _turn += t.delta / _pixel; }
         }
 
         private void GripFinger(TouchState touch, Body body)
