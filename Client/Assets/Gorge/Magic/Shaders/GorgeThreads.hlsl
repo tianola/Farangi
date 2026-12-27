@@ -20,8 +20,8 @@ float3 GorgeThreadPoint(int thread, float t)
     p.z += sin(t * 3.14159265) * 0.18 * cos(seed * 40.0);
     p = RimFieldSway(p, t * 0.7, seed);
     float time = _GorgeWind.y;
-    p.x += sin(t * 47.0 - time * 33.0) * 0.018 * echo * sin(t * 3.14159265); // the echo runs along it
-    p.z += sin(t * 39.0 - time * 29.0) * 0.018 * echo * sin(t * 3.14159265);
+    p.x += sin(t * 47.0 - time * 33.0) * 0.06 * echo * sin(t * 3.14159265); // the echo runs along it
+    p.z += sin(t * 39.0 - time * 29.0) * 0.06 * echo * sin(t * 3.14159265);
     return p;
 }
 
@@ -37,7 +37,7 @@ ThreadMid Vert(uint id : SV_VertexID)
     float3 toEye = _WorldSpaceCameraPos - p;
     float3 wide = normalize(cross(along, toEye) + float3(1e-5, 0, 0));
     float echo = _GorgeThreadTo[thread].w;
-    float half_ = max(0.004 + 0.010 * echo, length(toEye) * 0.0008); // never thinner than about a pixel
+    float half_ = max(0.004 + 0.05 * echo, length(toEye) * 0.0008); // never thinner than about a pixel
     o.h = TransformWorldToHClip(p + wide * side * half_);
     o.q = float3(side, t, thread);
     o.lit = float2(_GorgeThreadFrom[thread].w, echo);
@@ -50,7 +50,9 @@ float3 GorgeThreadLight(ThreadMid i, float lamp)
     float across = saturate(1.0 - i.q.x * i.q.x), tip = saturate(1.0 - i.q.y) * 0.8 + 0.2;
     float glint = pow(saturate(sin(i.q.y * 9.0 - _GorgeWind.y * 1.7 + i.q.z * 2.3)), 12.0); // a slow glint climbs it
     float3 faint = float3(0.62, 0.66, 0.72) * (0.10 + 0.55 * glint) * i.lit.x * lamp;
-    float3 echo = float3(0.36, 0.72, 0.68) * i.lit.y * 1.4;
-    return (faint + echo) * across * tip;
+    float x = abs(i.q.x), core = pow(saturate(1.0 - x), 6.0), halo = across * across;
+    float bead = pow(saturate(sin(i.q.y * 16.0 - _GorgeWind.y * 11.0)), 6.0); // the answer climbs it in beads
+    float3 echo = float3(0.36, 0.80, 0.74) * i.lit.y * (core * (1.6 + 3.0 * bead) + halo * (0.12 + 0.5 * bead));
+    return (faint * across + echo) * tip;
 }
 #endif

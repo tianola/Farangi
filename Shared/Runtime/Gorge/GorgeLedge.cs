@@ -37,6 +37,12 @@ namespace StorybookFarm.Gorge
             Take(b, top, from, nx, nz, Math.Clamp(1f - (top.y - b.y) / Long, 0f, .9f)); b.breath = MathF.Max(0f, b.breath - Catching); return true;
         }
 
+        /// <summary>From the topmost holds of a rock to the floor behind them.</summary>
+        internal static bool Top(GorgeGround ground, Body b, P3 at)
+        {
+            var a = b.yaw * MathF.PI / 180f; if (!Edge(ground, at.x, at.y - Long, at.z, MathF.Sin(a), MathF.Cos(a), Long - .3f, Long + .3f, out var top, out var from, out var nx, out var nz)) return false; Take(b, top, from, nx, nz, Math.Clamp(1f - (top.y - b.y) / Long, 0f, .9f)); return true;
+        }
+
         private static void Take(Body b, P3 top, P3 from, float nx, float nz, float along) { GorgeAir.Rest(b); b.mode = Mode.Hang; b.leap = top; b.along = along; b.yaw = MathF.Atan2(-nx, -nz) * 180f / MathF.PI; b.At = new P3(from.x, top.y - Long * (1f - along), from.z); }
 
         /// <summary>The edge that somebody on a floor faces, if there is another floor below that one may drop to from the fingers.</summary>
@@ -45,7 +51,7 @@ namespace StorybookFarm.Gorge
             top = from = default; nx = nz = 0f; if (b.mode != Mode.Walk || !(ground.Under(b.x, b.y, b.z, out _) is { } floor) || floor is Land || MathF.Abs(floor.Slope) > .05f) return false; var a = b.yaw * MathF.PI / 180f; float dx = MathF.Sin(a), dz = MathF.Cos(a);
             for (var far = .1f; far < .75f; far += .1f)
             {
-                float x = b.x + dx * far, z = b.z + dz * far; if (ground.Under(x, b.y, z, out _) != null) continue; if (!Edge(ground, x, b.y - Long, z, -dx, -dz, Long - .1f, Long + .1f, out top, out from, out nx, out nz)) return false;
+                float x = b.x + dx * far, z = b.z + dz * far; if (ground.Under(x, b.y, z, out _) != null) continue; if (!Edge(ground, x, b.y - Long, z, -dx, -dz, Long - .1f, Long + .1f, out top, out from, out nx, out nz)) return false; if (GorgeCrag.Beneath(ground, from, top.y)) return true;
                 for (var deep = Long + .3f; deep < Long + GorgeAir.Hard; deep += .4f) if (ground.Under(from.x, top.y - deep, from.z, out var y) != null) return top.y - y > Long + .1f && !ground.Blocked(from.x, y, from.z); return false;
             }
             return false;
@@ -61,6 +67,7 @@ namespace StorybookFarm.Gorge
             var a = b.yaw * MathF.PI / 180f; float ix = MathF.Sin(a), iz = MathF.Cos(a); if (!ground.Stand(b.leap.x, b.leap.y, b.leap.z, out _)) { Go(b, 0f, 0f, 0f); return 0f; } var toward = input.mx * ix + input.mz * iz; var beside = input.mx * iz - input.mz * ix;
             if (!b.again)
             {
+                var aside = 0f; if (toward < -.5f && !input.jump) { if (GorgeCrag.Under(ground, b, out aside)) return 0f; if (aside != 0f) { beside = aside; toward = 0f; } }
                 if (toward < -.5f) { if (input.jump) Go(b, -ix * GorgeWalk.Pace, -iz * GorgeWalk.Pace, Hop); else Go(b, 0f, 0f, 0f); return 0f; }
                 if (toward > .5f || input.jump) b.again = true;
                 else if (MathF.Abs(beside) > .5f && b.along < .3f)

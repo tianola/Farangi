@@ -46,7 +46,7 @@ namespace StorybookFarm.Gorge
     public sealed class GorgePlace
     {
         public const float LayerTall = 40f;
-        public readonly List<Deck> Decks = new List<Deck>(); public readonly List<Climb> Climbs = new List<Climb>(); public readonly List<Car> Cars = new List<Car>();
+        public readonly List<Deck> Decks = new List<Deck>(); public readonly List<Climb> Climbs = new List<Climb>(); public readonly List<Crag> Crags = new List<Crag>(); public readonly List<Car> Cars = new List<Car>();
         public readonly List<Spot> Spots = new List<Spot>(); public readonly List<Block> Blocks = new List<Block>(); public readonly List<Shift> Shifts = new List<Shift>(); public readonly List<Person> People = new List<Person>(); public readonly List<Hollow> Hollows = new List<Hollow>();
         public readonly List<GorgeLevel> Levels = new List<GorgeLevel>(); public readonly List<Grip> Grips = new List<Grip>(); public readonly List<Joint> Joints = new List<Joint>(); public readonly List<Trial> Trials = new List<Trial>(); private readonly Dictionary<string, Grip> _grips = new Dictionary<string, Grip>();
         private readonly Dictionary<string, Spot> _spots = new Dictionary<string, Spot>(); private readonly Dictionary<string, Climb> _climbs = new Dictionary<string, Climb>(); private readonly Dictionary<string, Car> _cars = new Dictionary<string, Car>();
@@ -69,6 +69,9 @@ namespace StorybookFarm.Gorge
 
         public Grip Grip(string id) => id != null && _grips.TryGetValue(id, out var g) ? g : null;
         public Spot Spot(string id) => id != null && _spots.TryGetValue(id, out var s) ? s : null;
+        public Crag Crag(string id) { foreach (var c in Crags) if (c.Id == id) return c; return null; }
+        /// <summary>Something to climb by the hands. Foot is the middle of its lower edge, yaw is where one looks who hangs on it. The edge of the floor above it lies right over the foot. Without holds of its own it gets them out of the seed.</summary>
+        public Crag Rock(string id, P3 foot, float yaw, float wide, float tall, int seed, Hold[] holds = null, string look = "rock", string shift = null, int variant = 0) { var c = new Crag { Id = id, Level = _level, Foot = foot, Yaw = yaw, Wide = wide, Tall = tall, Holds = holds ?? Gorge.Crag.Seeded(seed, wide, tall), Look = look, Shift = shift, Variant = variant }; Crags.Add(c); if (shift == null) Rope(id + Gorge.Crag.Rope, c.Tied(false), c.Tied(true), "rope", Gorge.Crag.Ties + id, 1); return c; }
         public Climb Climb(string id) => id != null && _climbs.TryGetValue(id, out var c) ? c : null;
         public Shift Shift(string id) { foreach (var s in Shifts) if (s.Id == id) return s; return null; }
         public Person Person(string id) { foreach (var w in People) if (w.Id == id) return w; return null; }
@@ -125,7 +128,7 @@ namespace StorybookFarm.Gorge
         public GorgePlace Only(Func<string, bool> level)
         {
             var p = new GorgePlace(); p.Decks.AddRange(Decks.Where(d => level(d.Level))); p.Blocks.AddRange(Blocks.Where(b => level(b.Level))); p.Shifts.AddRange(Shifts.Where(s => level(s.Level))); p.People.AddRange(People.Where(w => level(w.Level))); p.Hollows.AddRange(Hollows.Where(h => level(h.Level))); p.Levels.AddRange(Levels); p.Realms.AddRange(Realms); p.Joints.AddRange(Joints); p.Trials.AddRange(Trials);
-            foreach (var c in Climbs) if (level(c.Level)) { p.Climbs.Add(c); p._climbs.Add(c.Id, c); } foreach (var c in Cars) if (level(c.Level)) { p.Cars.Add(c); p._cars.Add(c.Id, c); } foreach (var s in Spots) if (level(s.Level)) { p.Spots.Add(s); p._spots.Add(s.Id, s); } foreach (var g in Grips) if (level(g.Level)) p.Work(g); return p;
+            p.Crags.AddRange(Crags.FindAll(c => level(c.Level))); foreach (var c in Climbs) if (level(c.Level)) { p.Climbs.Add(c); p._climbs.Add(c.Id, c); } foreach (var c in Cars) if (level(c.Level)) { p.Cars.Add(c); p._cars.Add(c.Id, c); } foreach (var s in Spots) if (level(s.Level)) { p.Spots.Add(s); p._spots.Add(s.Id, s); } foreach (var g in Grips) if (level(g.Level)) p.Work(g); return p;
         }
         /// <summary>A mechanism for hands. Couple says how far it goes when another one goes a metre.</summary>
         public Grip Work(Grip g) { Grips.Add(g); _grips.Add(g.Id, g); return g; }

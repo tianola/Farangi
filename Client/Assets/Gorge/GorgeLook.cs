@@ -34,10 +34,11 @@ namespace StorybookFarm.Gorge
 
         // ---- what a level's own scene brings ----
 
-        private readonly List<GorgeLevelView> _views = new List<GorgeLevelView>(); private GorgeRigs _rigs; private GorgeHullView _hulls; private GorgeTugView _tugs; private GorgeSwingView _swings; private float _press; public IEnumerable<string> Known => _parts.Keys;
+        private readonly List<GorgeLevelView> _views = new List<GorgeLevelView>(); private GorgeRigs _rigs; private GorgeHullView _hulls; private GorgeTugView _tugs; private GorgeCragView _crags; private GorgeRopeView _ropes; private GorgeWeightView _weights; private GorgeSwingView _swings; private float _press; public IEnumerable<string> Known => _parts.Keys;
         /// <summary>A copy of a shape that is made while playing, or null when nobody has drawn one.</summary>
         public GameObject Copy(string template) { if (!_templates.TryGetValue(template, out var t)) return null; var o = Instantiate(t, transform); o.name = template; return o; }
 
+        public bool HasForm(string template) => _templates.ContainsKey(template);
         public void Add(GorgeLevelView v)
         {
             _views.Add(v); foreach (var p in v.Parts) { _parts[p.Id] = p.What; if (p.Id.StartsWith("phone/")) _rest[p.Id] = p.What.transform.rotation; } foreach (var t in v.Templates) { _templates[t.Id] = t.What; t.What.SetActive(false); } if (Air != null) { var all = new List<Light>(Air.Lamps); all.AddRange(v.Lamps); all.RemoveAll(l => l == null); Air.Lamps = all.ToArray(); } _rigs?.Clear(); Anew(v); v.Begin(this, _game);
@@ -59,7 +60,7 @@ namespace StorybookFarm.Gorge
         /// <summary>Shows another farm from now on: the own one, or a friend's.</summary>
         public void Use(GorgeGame game, string me)
         {
-            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); if (_other != null) { Destroy(_other.gameObject); _other = null; } _game = game; _me = me; (_rigs ??= new GorgeRigs(this)).Clear(); (_hulls ??= new GorgeHullView(this)).Clear(); (_tugs ??= new GorgeTugView(this)).Clear(); (_swings ??= new GorgeSwingView(this)).Clear(); foreach (var v in _views) v.Begin(this, game); Next();
+            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); if (_other != null) { Destroy(_other.gameObject); _other = null; } _game = game; _me = me; (_rigs ??= new GorgeRigs(this)).Clear(); (_hulls ??= new GorgeHullView(this)).Clear(); (_tugs ??= new GorgeTugView(this)).Clear(); (_crags ??= new GorgeCragView(this)).Clear(); (_ropes ??= new GorgeRopeView(this)).Clear(); (_weights ??= new GorgeWeightView(this)).Clear(); (_swings ??= new GorgeSwingView(this)).Clear(); foreach (var v in _views) v.Begin(this, game); Next();
         }
 
         private void Dress(GorgeActor a, int number)
@@ -107,15 +108,16 @@ namespace StorybookFarm.Gorge
                 partObject.transform.position = (at - position).sqrMagnitude > 9f ? at : Vector3.Lerp(position, at, smoothing);
                 partObject.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f);
             }
-            _hulls.Show(_game, View.transform.position, step);
+            _hulls.Show(_game, View.transform.position, step); _crags.Show(_game, View.transform.position, me, preview, step); _ropes.Show(_game, View.transform.position, me, preview, step); _weights.Show(_game, View.transform.position);
             foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a))
             {
                 var mine = p.key == me;
                 var projected = mine && preview != null;
                 var body = projected ? preview : p.body;
                 var pulls = body.mode == Mode.Grip; var tugs = GorgeTugView.Foe(_game, body) != null;
-                a.HandR = pulls ? _hulls.Hand(_game, body, false) ?? GorgeReach.Hand(_game, body, false) : tugs ? GorgeTugView.Hand(body, false) : null;
-                a.HandL = pulls ? _hulls.Hand(_game, body, true) ?? GorgeReach.Hand(_game, body, true) : tugs ? GorgeTugView.Hand(body, true) : null;
+                var rock = body.mode == Mode.Crag ? _game.Place.Crag(body.on) : null; a.Rock = rock; a.FootL = rock != null ? GorgeCragView.Foot(rock, body, true) : null; a.FootR = rock != null ? GorgeCragView.Foot(rock, body, false) : null; var rope = body.mode == Mode.Climb ? _game.Place.Climb(body.on) : null; a.Holds = p.holding != null && body.mode == Mode.Walk && rope == null; if (rope != null) { a.FootL = GorgeRopeView.Foot(rope, body, true); a.FootR = GorgeRopeView.Foot(rope, body, false); }
+                a.HandR = a.Holds ? GorgeRopeView.Holds(body, false) : rope != null ? GorgeRopeView.Hand(rope, body, false) : rock != null ? GorgeCragView.Hand(rock, body, false) : pulls ? _hulls.Hand(_game, body, false) ?? GorgeReach.Hand(_game, body, false) : tugs ? GorgeTugView.Hand(body, false) : null;
+                a.HandL = a.Holds ? GorgeRopeView.Holds(body, true) : rope != null ? GorgeRopeView.Hand(rope, body, true) : rock != null ? GorgeCragView.Hand(rock, body, true) : pulls ? _hulls.Hand(_game, body, true) ?? GorgeReach.Hand(_game, body, true) : tugs ? GorgeTugView.Hand(body, true) : null;
                 a.Tugs(tugs, _tugs.Show(_game, p.key, body, step));
                 var swings = _swings.Pose(_game, p.key, p.body, part, step, out var right, out var left, out var twist) && !pulls && !tugs; a.Swings(swings, right, left, twist);
                 a.Sits(GorgeHullView.Sits(_game, body), _game.Place.Grip(body.on)?.Kind == Grip.Oar ? body.hy : 0f);

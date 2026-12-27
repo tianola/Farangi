@@ -70,14 +70,14 @@ namespace StorybookFarm.Gorge
 
         public void Floors() { var under = Group("Floors"); foreach (var g in Own.Decks.Where(d => d.Shift == null).GroupBy(d => d is Land ? d.Id : "Floors " + Mathf.FloorToInt(d.Y / 12f))) Floor(g, under, g.Key); }
         private void Floor(IEnumerable<Deck> decks, Transform under, string name) { var p = new Pile(); foreach (var d in decks) if (d is Land l) foreach (var (piece, pile) in GorgePlain.Ground(l)) Emit(piece, pile, under).AddComponent<MeshCollider>(); else { GorgePlain.Deck(p, d, Timber); GorgeBuild.Hard(d, under); } if (!p.Empty) Emit(name, p, under); }
-        public void Ways() { var p = new Pile(); foreach (var c in Own.Climbs.Where(c => c.Shift == null)) Timber.Climb(p, c); foreach (var c in Own.Cars) Timber.Cable(p, c); foreach (var h in Own.Kind("hoist")) Timber.Hoist(p, h); if (!p.Empty) Emit("Ropes and cables", p); }
+        public void Ways() { var p = new Pile(); foreach (var c in Own.Climbs.Where(c => c.Shift == null)) Timber.Climb(p, c); foreach (var c in Own.Cars) Timber.Cable(p, c); foreach (var h in Own.Kind("hoist")) Timber.Hoist(p, h); if (!p.Empty) Emit("Ropes and cables", p); GorgeBuild.Ropes(Own.Climbs.Where(c => c.Shift == null), Timber, Root, Part); }
         public void Things()
         {
             var under = Group("Things"); var p = new Pile(); foreach (var b in Own.Blocks) { GorgePlain.Solid(p, b); GorgeBuild.Hard(b, under); } if (!p.Empty) Emit("Things", p, under);
             var k = 0; foreach (var s in Own.Spots) if (s.Kind == "raver" || s.Kind == "canteen" || s.Kind == "milkman") { var o = RimBuild.Put("paper@" + k++ % 7, under, GorgeRock.V(s.At), true, "Paper " + s.Id); o.transform.rotation = Quaternion.Euler(0f, s.Yaw, 0f); }
         }
         /// <summary>Floors and ways that turn, and what a gate opens.</summary>
-        public void Turning() { foreach (var (shift, count) in GorgeBuild.Turns(Own)) for (var v = 0; v < count; v++) { var root = Turn(shift, v); Floor(Own.Decks.Where(d => d.Shift == shift && d.Variant == v), root, "Turning"); var p = new Pile(); foreach (var c in Own.Climbs.Where(c => c.Shift == shift && c.Variant == v)) Timber.Climb(p, c); if (!p.Empty) Emit("Turning ways", p, root); } }
+        public void Turning() { foreach (var (shift, count) in GorgeBuild.Turns(Own)) for (var v = 0; v < count; v++) { var root = Turn(shift, v); Floor(Own.Decks.Where(d => d.Shift == shift && d.Variant == v), root, "Turning"); var p = new Pile(); foreach (var c in Own.Climbs.Where(c => c.Shift == shift && c.Variant == v)) Timber.Climb(p, c); if (!p.Empty) Emit("Turning ways", p, root); GorgeBuild.Ropes(Own.Climbs.Where(c => c.Shift == shift && c.Variant == v), Timber, root, Part); } }
         public void Moving() => GorgeBuild.Moving(Own, Group("Moving"), Part, Info);
         /// <summary>One lamp over everything that can be used and a few over wide floors, so that nobody stands in the dark.</summary>
         public void Lamps(Color? near = null, Color? wide = null)

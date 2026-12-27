@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using StorybookFarm.Rim;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace StorybookFarm.Gorge
 {
     /// <summary>One player's body on the screen. The rules say where it is, this says how it holds itself.</summary>
     public sealed class GorgeActor : MonoBehaviour
     {
-        public RimCourier Courier; public Vector3 Was, Now; private float _face; private Vector3 _shown, _off; private bool _begun; private Renderer[] _skins;
+        public RimCourier Courier; public bool Holds; public Vector3 Was, Now; private float _face; private Vector3 _shown, _off; private bool _begun; private Renderer[] _skins; private UnityEngine.Rendering.ShadowCastingMode[] _casts;
         public GameObject Taller, Box, Feathers, Cloth; private float _spread, _air; private Vector3 _shoulder; private bool _hidden, _held, _pulls; public Vector3? HandL, HandR; /* what they hold on a mechanism, in the world */ private readonly List<Renderer> _own = new List<Renderer>(); // worn because of what was built or taken
         public void Wear(bool taller, bool box, bool feathers) { void On(GameObject o, bool on) { if (o != null && o.activeSelf != on) o.SetActive(on); } On(Taller, taller); On(Box, box); On(Feathers, feathers); }
         public readonly GorgeStride Stride = new GorgeStride(); public GorgeGround Ground; public float Load;
@@ -17,12 +18,12 @@ namespace StorybookFarm.Gorge
 
         public void Show(Body b, Climb climb, float part, float step, float lookYaw, float lookPitch, bool raise, Vector3? carried = null, bool projected = false)
         {
-            var before = _shown; _shown = projected ? new Vector3(b.x, b.y, b.z) : Vector3.Lerp(Was, Now, part); _off = carried is { } seat ? seat - _shown : Vector3.Lerp(_off, Vector3.zero, 1f - Mathf.Exp(-9f * step)); if (_off.sqrMagnitude > 9f) _off = Vector3.zero; _shown += _off; if (b.mode == Mode.Climb && climb != null) { var up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(climb.Tall - .8f, climb.Tall, _shown.y - climb.Foot.y)); _shown.x = Mathf.Lerp(climb.Foot.x, climb.Head.x, up); _shown.z = Mathf.Lerp(climb.Foot.z, climb.Head.z, up); } // outside the edge until the hands reach the top
+            var before = _shown; _shown = projected ? new Vector3(b.x, b.y, b.z) : Vector3.Lerp(Was, Now, part); _off = carried is { } seat ? seat - _shown : Vector3.Lerp(_off, Vector3.zero, 1f - Mathf.Exp(-9f * step)); if (_off.sqrMagnitude > 9f) _off = Vector3.zero; _shown += _off; if (b.mode == Mode.Climb && climb != null) { var up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(climb.Tall - .8f, climb.Tall, _shown.y - climb.Foot.y)); var line = Mathf.InverseLerp(climb.Foot.y, climb.Head.y, _shown.y); float outX = _shown.x - Mathf.Lerp(climb.Foot.x, climb.Head.x, line), outZ = _shown.z - Mathf.Lerp(climb.Foot.z, climb.Head.z, line); _shown.x = Mathf.Lerp(climb.Foot.x, climb.Head.x, up) + outX; _shown.z = Mathf.Lerp(climb.Foot.z, climb.Head.z, up) + outZ; } // outside the edge until the hands reach the top
             if ((before - _shown).sqrMagnitude > 4f) { before = _shown; Stride.Rest(Courier); } var wish = b.yaw; var climbing = b.mode == Mode.Climb && climb != null;
             if (climbing) wish = Mathf.Atan2(climb.Head.x - climb.Foot.x, climb.Head.z - climb.Foot.z) * Mathf.Rad2Deg; var was = _face; _face = Mathf.MoveTowardsAngle(_face, wish, step * 520f); transform.SetPositionAndRotation(_shown, Quaternion.Euler(0f, _face, 0f));
             var gone = _shown - before; gone.y = 0f; var speed = b.mode == Mode.Walk && step > 0f ? gone.magnitude / step : 0f; var look = new Vector2(Mathf.DeltaAngle(_face, lookYaw), lookPitch - 8f); if (Mathf.Abs(look.x) > 110f) look.x = 0f; var walks = b.mode == Mode.Walk && !_sits && _low <= 0f; if (walks) Stride.Walk(Courier, Ground, before, _shown, step, Load, b.skids); else Stride.Rest(Courier); Courier.Tick(step, speed, step > 0f ? Mathf.DeltaAngle(was, _face) / step : 0f, raise && !climbing, look, step > 0f ? Mathf.Clamp((_shown.y - before.y) / step, -1f, 1f) * -.3f : 0f); if (walks) { Stride.Pose(step, Load, Mathf.InverseLerp(25f, 5f, b.breath)); Falling(step); } else _fell = 0f;
             _air = Mathf.MoveTowards(_air, b.mode == Mode.Air ? 1f : 0f, step * 7f); _spread = Mathf.MoveTowards(_spread, b.mode == Mode.Air && b.open ? 1f : 0f, step * 5f); if (Cloth != null) { if (Cloth.activeSelf != _spread > 0f) Cloth.SetActive(_spread > 0f); if (_spread > 0f) { var t = Time.time; Cloth.transform.localScale = new Vector3(.25f + .75f * _spread, .5f + .5f * _spread + .04f * Mathf.Sin(t * 9f), .25f + .75f * _spread); Cloth.transform.localRotation = Quaternion.Euler(4f * Mathf.Sin(t * 2.3f), 0f, 5f * Mathf.Sin(t * 1.7f)); } }
-            Sitting(step); if (b.mode == Mode.Grip) Pulling(); else if (b.mode == Mode.Hang) Hanging(b); else if (b.mode == Mode.Over) Vaulting(b); else if (_tugs) Tugging(step); else if (_swings) Swinging(); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Vector3.one; } if (climbing) Climbing(b.along, b.slipping); else if (_air > 0f && b.mode != Mode.Sleep && b.mode != Mode.Hang && b.mode != Mode.Over) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
+            Close(b.mode == Mode.Crag || b.mode == Mode.Climb); Sitting(step); if (b.mode == Mode.Grip || Holds) Pulling(); else if (b.mode == Mode.Hang) Hanging(b); else if (b.mode == Mode.Over) Vaulting(b); else if (b.mode == Mode.Crag && Rock != null) Clinging(b, step); else if (_tugs) Tugging(step); else if (_swings) Swinging(); else if (_pulls) { _pulls = false; Courier.ArmL.localScale = Courier.ArmR.localScale = Courier.LegL.localScale = Courier.LegR.localScale = Vector3.one; } if (climbing) { if (HandL != null && HandR != null) Clinging(b, step); else Climbing(b.along, b.slipping); } else if (_air > 0f && b.mode != Mode.Sleep && b.mode != Mode.Hang && b.mode != Mode.Over && b.mode != Mode.Crag) Flying(b); else if (b.mode == Mode.Sleep) { transform.rotation = Quaternion.Euler(-88f, 180f, 0f); transform.position = _shown + new Vector3(-1.4f, .62f, .2f); }
         }
 
         // The arm ends where the hand is. What is missing between the shoulder and the hand is made up by the arm, a little.
@@ -78,6 +79,20 @@ namespace StorybookFarm.Gorge
             c.Body.localRotation = Quaternion.Euler(-5f * loose + 14f * up + 34f * over, 0f, 2.5f * loose * Mathf.Sin(t * 1.9f)); c.LegL.localRotation = Quaternion.Euler(loose * (8f + 9f * Mathf.Sin(t * 1.9f)) + 34f * kick + 30f * over, 5f, 0f); c.LegR.localRotation = Quaternion.Euler(loose * (3f + 9f * Mathf.Sin(t * 1.9f + 1.1f)) - 34f * kick - 88f * over, -5f, 0f);
             Reach(c.ArmR, c.ArmR.position, HandR.Value, transform.right); Reach(c.ArmL, c.ArmL.position, HandL.Value, transform.right); c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.22f, .12f, -.12f), transform.rotation);
         }
+
+        /// <summary>The rock this body hangs on, and where its feet stand on it.</summary>
+        public Crag Rock; public Vector3? FootL, FootR; private Vector3 _footL, _footR, _handL, _handR, _lean; private string _clings;
+
+        // Every hand and foot goes to its own place on the rock. The chest leans towards the hand that is on its way, and the hips stay low while the arms are straight.
+        private void Clinging(Body b, float step)
+        {
+            var c = Courier; _pulls = true; if (FootL is not { } fl || FootR is not { } fr || HandL is not { } hl || HandR is not { } hr) return; if (_clings != b.on || (_handL - hl).sqrMagnitude > 4f) { _clings = b.on; _footL = fl; _footR = fr; _handL = hl; _handR = hr; _lean = Vector3.zero; }
+            var k = 1f - Mathf.Exp(-16f * step); _handL = Vector3.Lerp(_handL, hl, k); _handR = Vector3.Lerp(_handR, hr, k); _footL = Vector3.MoveTowards(_footL, fl, step * 2.6f); _footR = Vector3.MoveTowards(_footR, fr, step * 2.6f);
+            Vector3 Short(Vector3 from, Vector3 hand) { var way = hand - from; return way * Mathf.Max(0f, 1f - .66f / Mathf.Max(.01f, way.magnitude)); } var pull = (b.gr > 0 ? Short(c.ArmR.position - _lean, _handR) : Vector3.zero) + (b.gl > 0 ? Short(c.ArmL.position - _lean, _handL) : Vector3.zero); _lean = Vector3.Lerp(_lean, Vector3.ClampMagnitude(pull * (b.gr > 0 && b.gl > 0 ? .5f : 1f), .4f), k); transform.position = _shown + _lean;
+            var across = Vector3.Dot((_handR + _handL) * .5f - transform.position, transform.right); var high = Mathf.Clamp01((Mathf.Max(_handL.y, _handR.y) - _shown.y - 1f) / .8f); var shakes = b.breath < 25f ? Mathf.Sin(Time.time * 31f) * (25f - b.breath) * .05f : 0f; c.Body.localRotation = Quaternion.Euler(-4f - 7f * high + shakes, 10f * Mathf.Clamp(across, -1f, 1f), -22f * Mathf.Clamp(across, -.7f, .7f));
+            Reach(c.ArmR, c.ArmR.position, _handR, transform.right); Reach(c.ArmL, c.ArmL.position, _handL, transform.right); Tread(c.LegL, _footL); Tread(c.LegR, _footR); c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.27f, .12f, -.42f), transform.rotation); // behind, because a flame that touches the rock lights a square of it
+        }
+        private void Tread(Transform leg, Vector3 foot) { var way = foot - leg.position; leg.localScale = new Vector3(1f, Mathf.Clamp(way.magnitude / .42f, .55f, 1.25f), 1f); leg.rotation = Quaternion.LookRotation(Vector3.Cross(way, transform.right), -way); }
 
         // The left hand stays where it came down while the body goes past it, and both legs swing by on the other side.
         private void Vaulting(Body b)
@@ -150,11 +165,17 @@ namespace StorybookFarm.Gorge
             c.Lamp.SetPositionAndRotation(c.Basket.position + transform.rotation * new Vector3(.22f, .12f, -.12f), transform.rotation);
         }
 
+        // Against a wall the lantern is so near that every facet of the rock would shade the next one, in sharp triangles.
+        private bool _close; private void Close(bool on)
+        {
+            if (_close == on) return; _close = on; var more = Courier.Flame.GetUniversalAdditionalLightData(); more.usePipelineSettings = !on; Courier.Flame.shadowBias = on ? .5f : .1f; Courier.Flame.shadowNormalBias = .5f; Courier.Flame.shadowNearPlane = on ? .11f : .075f; Courier.Flame.shadowStrength = on ? .4f : 1f; // more bias than this and the lantern's own frame shades everything
+        }
+
         /// <summary>From inside one sees the own hands, the lamp and the cloth; the rest of the body only throws its shadow.</summary>
         public void Hide(bool on)
         {
-            if (_skins != null && _hidden == on) return; _hidden = on; if (_skins == null) { _skins = GetComponentsInChildren<Renderer>(true); foreach (var r in _skins) if (r.transform.IsChildOf(Courier.ArmL) || r.transform.IsChildOf(Courier.ArmR) || r.transform.IsChildOf(Courier.Lamp) || Cloth != null && r.transform.IsChildOf(Cloth.transform)) _own.Add(r); }
-            foreach (var r in _skins) r.shadowCastingMode = on && !_own.Contains(r) ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On; if (!on) Free();
+            if (_skins != null && _hidden == on) return; _hidden = on; if (_skins == null) { _skins = GetComponentsInChildren<Renderer>(true); _casts = System.Array.ConvertAll(_skins, r => r.shadowCastingMode); Courier.Flame.shadowNearPlane = .075f; /* what is nearer than this gets no shade at all, in a square */ foreach (var r in _skins) if (r.transform.IsChildOf(Courier.ArmL) || r.transform.IsChildOf(Courier.ArmR) || r.transform.IsChildOf(Courier.Lamp) || Cloth != null && r.transform.IsChildOf(Cloth.transform)) _own.Add(r); }
+            for (var i = 0; i < _skins.Length; i++) _skins[i].shadowCastingMode = on && !_own.Contains(_skins[i]) && _casts[i] != UnityEngine.Rendering.ShadowCastingMode.Off ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : _casts[i]; /* the lantern never shades its own flame */ if (!on) Free();
         }
     }
 }

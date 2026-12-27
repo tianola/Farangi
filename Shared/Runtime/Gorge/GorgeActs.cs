@@ -25,8 +25,8 @@ namespace StorybookFarm.Gorge
         {
             var b = p.body;
             if (b.mode == Mode.Sleep) { if (verb != "wake") return GorgeReply.No("no.asleep"); Free(b); return GorgeReply.Yes(); }
-            if (verb == "whistle") return b.mode == Mode.Climb || b.mode == Mode.Hang ? GorgeReply.No("no.hands") : Whistle(p); if (b.mode == Mode.Air && verb != "climb") return GorgeReply.No("no.air");
-            if ((b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Over) && verb != "eat" && verb != "drink") return GorgeReply.No("no.hands");
+            if (verb == "whistle") return b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Crag ? GorgeReply.No("no.hands") : Whistle(p); if (b.mode == Mode.Air && verb != "climb") return GorgeReply.No("no.air");
+            if ((b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Over || b.mode == Mode.Crag) && verb != "eat" && verb != "drink") return GorgeReply.No("no.hands");
             if (b.mode == Mode.Led) { foreach (var level in Place.Levels) if (level.Act(this, p, a) is { } r) return r; return GorgeReply.No("no.hands"); }
             if (b.mode == Mode.Grip) { if (verb == "letGo") { LetGo(p); return GorgeReply.Yes(); } if ((verb == "moor" || verb == "bail") && Place.Grip(b.on)?.Kind == Grip.Oar && Aboard(b) is { } hull) return Boat(p, hull, verb); return GorgeReply.No("no.hands"); }
             if (b.mode == Mode.Ride)
@@ -55,6 +55,8 @@ namespace StorybookFarm.Gorge
                 case "grip": return Take(p, a.target);
                 case "load": case "unload": case "send": return Hoist(p, a, verb);
                 case "climb": return Climb(p, a.target);
+                case "crag": return b.breath < 15f ? GorgeReply.No("no.breath") : GorgeCrag.Before(Ground, b) is not { } rock ? GorgeReply.No("no.far") : !Unlocked(rock.Gate) ? GorgeReply.No(Locked(rock.Gate)) : GorgeCrag.Take(Ground, b) ? GorgeReply.Yes() : GorgeReply.No("no.far");
+                case "tie": if (Untied(b) is not { } bare) return GorgeReply.No("no.far"); State.Flag(Crag.Ties + bare.Id); Tell("tie", p, bare.Tied(true)); return GorgeReply.Yes("yes.tie");
                 case "lower": return b.breath < 15f ? GorgeReply.No("no.breath") : GorgeLedge.Lower(Ground, b) ? GorgeReply.Yes() : GorgeReply.No("no.far");
                 case "holdRope": return HoldRope(p, a.target);
                 case "ride": return Ride(p, a);
@@ -218,14 +220,18 @@ namespace StorybookFarm.Gorge
             // Asked thirty times a second about everything on the map: only what is near may cost memory.
             GorgeOffer best = null; var near = Reach; bool Close(P3 at, float reach) => Near(p, at, MathF.Min(near, reach)); void Take(P3 at, GorgeOffer o) { if (o == null) return; near = P3.Flat(b.At, at); best = o; }
             foreach (var s in Place.Spots) if (Close(s.At, Reach)) Take(s.At, OfferAt(p, s));
-            foreach (var c in Place.Climbs) if (Ground.There(c.Shift, c.Variant)) { if (Close(c.Foot, GorgeWalk.Reach)) Take(c.Foot, new GorgeOffer { Verb = "climb", Target = c.Id, Why = Unlocked(c.Gate) ? null : Locked(c.Gate) }); if (Close(c.Head, GorgeWalk.Reach)) Take(c.Head, new GorgeOffer { Verb = Hanging(p, c.Id) ? "holdRope" : "climb", Target = c.Id, Why = Unlocked(c.Gate) ? null : Locked(c.Gate) }); }
+            foreach (var c in Place.Climbs) if (Ground.There(c.Shift, c.Variant)) { var reach = c.Id.EndsWith(Crag.Rope, System.StringComparison.Ordinal) ? .7f : GorgeWalk.Reach; /* beside a tied rope the bare rock can still be climbed */ if (Close(c.Foot, reach)) Take(c.Foot, new GorgeOffer { Verb = "climb", Target = c.Id, Why = Unlocked(c.Gate) ? null : Locked(c.Gate) }); if (Close(c.Head, reach)) Take(c.Head, new GorgeOffer { Verb = Hanging(p, c.Id) ? "holdRope" : "climb", Target = c.Id, Why = Unlocked(c.Gate) ? null : Locked(c.Gate) }); }
             foreach (var g in Place.Grips) if (g.On == null && g.Kind != Grip.Line && Close(g.At, Reach)) Take(g.At, new GorgeOffer { Verb = "grip", Target = g.Id, Why = !Unlocked(g.Gate) ? Locked(g.Gate) : HandsOn(g.Id) >= g.Hands ? "no.gripFull" : null });
             foreach (var car in Place.Cars)
                 for (int stop = 0; stop < car.Stops.Length; stop++)
                     if (Close(car.Stops[stop], Reach)) Take(car.Stops[stop], DockOffer(car, stop));
+            if (best == null && Untied(b) is { } bare) return new GorgeOffer { Verb = "tie", Target = bare.Id };
+            if (best == null && GorgeCrag.Before(Ground, b) is { } rock) return new GorgeOffer { Verb = "crag", Target = rock.Id, Why = Unlocked(rock.Gate) ? null : Locked(rock.Gate) };
             return best ?? (GorgeLedge.MayLower(Ground, b) ? Lowers : null);
         }
 
+        // Whoever stands above a rock without a rope can leave one there, for themselves and for everybody after them.
+        private Crag Untied(Body b) { if (b.mode == Mode.Walk) foreach (var c in Place.Crags) if (c.Shift == null && P3.Flat(c.Tied(true), b.At) < c.Wide + 1f && MathF.Abs(b.y - c.Foot.y - c.Tall) < .6f && c.Of(b.At) is var (x, _, off) && MathF.Abs(x) < c.Wide * .5f + .6f && off > -1.2f && !State.Has(Crag.Ties, c.Id)) return c; return null; }
         private static readonly GorgeOffer Lowers = new GorgeOffer { Verb = "lower" };
         private GorgeOffer RideOffer(PlayerState p)
         {
