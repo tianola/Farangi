@@ -26,7 +26,7 @@ namespace StorybookFarm.Star
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static Material Make(string name, string shader, Action<Material> set)
+        private static Material Stuff(string name, string shader, Action<Material> set)
         {
             Directory.CreateDirectory(Made + "Materials"); var path = Made + "Materials/" + name + ".mat"; var found = Shader.Find("Star/" + shader); if (found == null) throw new Exception("no shader " + shader);
             var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(found); AssetDatabase.CreateAsset(m, path); } m.shader = found; set(m); EditorUtility.SetDirty(m); return m;
@@ -36,13 +36,13 @@ namespace StorybookFarm.Star
         private static Material Mat(string n)
         {
             if (Mats.TryGetValue(n, out var m) && m != null) return m;
-            if (n.StartsWith("Star")) { var s = n.Substring(4); m = Make(s, "Body", x => { x.SetTexture("_Map", Sheet(s + "_colour", false, true)); x.SetTexture("_Relief", Sheet(s + "_normal", true, false)); x.SetTexture("_Mask", Sheet(s + "_mask", false, false)); x.SetFloat("_Thin", s == "Skin" ? .32f : s == "Hair" ? .35f : s == "Cloth" ? .06f : s == "NookThings" ? .10f : 0f); x.SetFloat("_Ink", s == "Skin" ? .8f : s == "Hair" ? .7f : s == "NookWood" || s == "NookRock" ? .75f : 1f); }); }
-            else if (n == "EyeWhite" || n == "Iris" || n == "Pupil") m = Make("Eye", "Eye", x => { });
-            else if (n == "Glass" || n == "Bulb") m = Make(n, "Glow", x => { });
-            else if (n == "GlassOut") m = Make(n, "Glow", x => x.SetFloat("_Lit", 0f));
-            else if (n == "Pot") m = Make(n, "Glow", x => { x.SetColor("_Hot", new Color(.9f, 2.6f, 1.5f)); x.SetColor("_Warm", new Color(.10f, .55f, .36f)); x.SetFloat("_Core", 3f); });
-            else if (n == "Pane" || n == "FarPane") m = Make(n, "Glow", x => { x.SetColor("_Hot", new Color(1.9f, .92f, .30f)); x.SetColor("_Warm", new Color(1.2f, .46f, .10f)); x.SetFloat("_Core", 2f); });
-            else m = Make(n, "Body", x => { x.SetColor("_Tint", n == "Far" ? new Color(.16f, .18f, .20f) : new Color(.12f, .09f, .08f)); x.SetTexture("_Mask", Texture2D.whiteTexture); x.SetFloat("_Ink", .7f); });
+            if (n.StartsWith("Star")) { var s = n.Substring(4); m = Stuff(s, "Body", x => { x.SetTexture("_Map", Sheet(s + "_colour", false, true)); x.SetTexture("_Relief", Sheet(s + "_normal", true, false)); x.SetTexture("_Mask", Sheet(s + "_mask", false, false)); x.SetFloat("_Thin", s == "Skin" ? .32f : s == "Hair" ? .35f : s == "Cloth" ? .06f : s == "NookThings" ? .10f : 0f); x.SetFloat("_Ink", s == "Skin" ? .8f : s == "Hair" ? .7f : s == "NookWood" || s == "NookRock" ? .75f : 1f); }); }
+            else if (n == "EyeWhite" || n == "Iris" || n == "Pupil") m = Stuff("Eye", "Eye", x => { });
+            else if (n == "Glass" || n == "Bulb") m = Stuff(n, "Glow", x => { });
+            else if (n == "GlassOut") m = Stuff(n, "Glow", x => x.SetFloat("_Lit", 0f));
+            else if (n == "Pot") m = Stuff(n, "Glow", x => { x.SetColor("_Hot", new Color(.9f, 2.6f, 1.5f)); x.SetColor("_Warm", new Color(.10f, .55f, .36f)); x.SetFloat("_Core", 3f); });
+            else if (n == "Pane" || n == "FarPane") m = Stuff(n, "Glow", x => { x.SetColor("_Hot", new Color(1.9f, .92f, .30f)); x.SetColor("_Warm", new Color(1.2f, .46f, .10f)); x.SetFloat("_Core", 2f); });
+            else m = Stuff(n, "Body", x => { x.SetColor("_Tint", n == "Far" ? new Color(.16f, .18f, .20f) : new Color(.12f, .09f, .08f)); x.SetTexture("_Mask", Texture2D.whiteTexture); x.SetFloat("_Ink", .7f); });
             return Mats[n] = m;
         }
 

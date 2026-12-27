@@ -35,7 +35,7 @@ for x in (-2.2, -.75, .8, 2.05): beam((x, -1.75, -.12), (x, 2.6, -.12), .07)
 for yy in (-1.35, .4, 1.9): beam((-2.75, yy, -.25), (2.6, yy, -.27), .075)
 for x in (-2.2, -.75, .8, 2.05): log((x, -1.35, -.3), (x * .9, 2.6, -2.4), .06, .075)
 # ---- posts and rope along the edge
-PO = [(-2.42, -1.40, .98), (-.98, -1.46, 1.02), (2.22, -1.42, 1.06), (2.30, .1, .95), (2.24, 1.7, 1.12)]
+PO = [(-2.42, -1.40, .98), (-1.74, -1.46, 1.02), (2.22, -1.42, 1.06), (2.30, .1, .95), (2.24, 1.7, 1.12)]
 for x, yy, h in PO: log((x, yy, -.28), (x + R(-.07, .07), yy + R(-.05, .05), h), .050, .040, 'PlankPale'); [wind(on('Rope'), (x, yy, z), (R(-.1, .1), R(-.1, .1), 1), .052, 4, .008) for z in (h - .13, h - .52)]
 for (a, b, dr) in ((0, 1, .10), (2, 3, .14), (3, 4, .12)):
     for z in (.13, .52): rope(sag((PO[a][0], PO[a][1], PO[a][2] - z), (PO[b][0], PO[b][1], PO[b][2] - z), dr + R(0, .05)))
@@ -81,7 +81,16 @@ for n, (ex, ez, er) in enumerate(EYES):
 # door: a round arch, open by a hand; light falls out of it
 dx, _, dw, dh = DOOR; arch = [lean(dx + dw * s_, z) for s_, z in [(-1, .02), (-1.04, .5), (-1.02, 1.0)] + [(-math.cos(a), 1.12 + .40 * math.sin(a)) for a in np.linspace(.15, math.pi - .15, 13)] + [(1.02, 1.0), (1.04, .5), (1, .02)]]
 on('PaintRed').tube([p + V((0, -.03, 0)) for p in arch], .042, 8, .8, up=V((0, 1, 0)), v=8)
-g = Shape(); g.grid([[lean(dx - dw, .02) + V((0, .30, 0)), lean(dx + dw, .02) + V((0, .30, 0))], [lean(dx - dw, dh) + V((0, .30, 0)), lean(dx + dw, dh) + V((0, .30, 0))]], False, False); g.make('Inside', bpy.data.materials['Pane'])
+mid = lean(dx, .8); on('PlankDark').grid([[p + V((0, .02, 0)) for p in arch], [p + V((0, .02, 0)) + V((p.x - mid.x, 0, max(0, p.z - 1.0))) * .42 for p in arch], [p + V((0, .06, 0)) + V((p.x - mid.x, 0, max(0, p.z - 1.0))) * .42 for p in arch], [p + V((0, .06, 0)) for p in arch]], False, False)
+# the one room behind it: warm, narrow, and full of what he means to mend
+for i in range(9): board(on('PlankPale' if i % 3 else 'Plank'), lean(dx - .72 + i * .18, .0) + V((0, 1.05, 0)), lean(dx - .72 + i * .18, 2.2) + V((0, 1.05, 0)), .172, .02, (0, -1, 0), .006, .01, 4)
+for sx in (-1, 1): [board(on('Plank'), lean(dx + sx * .74, .0) + V((0, .12 + i * .2, 0)), lean(dx + sx * .74, 2.2) + V((0, .12 + i * .2, 0)), .19, .02, (-sx, 0, 0), .006, .01, 4) for i in range(5)]
+for i in range(6): board(on('Plank'), (dx - .8, HY + .1 + i * .18, .0), (dx + .8, HY + .1 + i * .18, .0), .172, .03, warp=.006, cut=.0, seg=4)
+for z in (.62, 1.02, 1.36):
+    board(on('PlankDark'), lean(dx - .62, z) + V((0, .96, 0)), lean(dx + .62, z) + V((0, .96, .02)), .18, .025, warp=.012); x_ = -.55
+    while x_ < .55:
+        r_, h_ = R(.025, .05), R(.07, .20); on(random.choice(['Tin', 'Brass', 'PaintRed', 'PaintTeal', 'PaintOchre', 'Linen'])).turn(lean(dx + x_, z + .02) + V((0, .94 + R(-.03, .03), 0)), [(0, 0), (r_, 0), (r_, h_ * .8), (r_ * .6, h_ * .9), (r_ * .6, h_), (0, h_)], 10); x_ += r_ * 2 + R(.01, .07)
+g = Shape(); g.turn(lean(dx + .16, 1.22) + V((0, .5, 0)), [(0, 0), (.035, .02), (.045, .06), (.02, .11), (0, .12)], 14); g.make('Bulb 900', mat('Bulb', (1, .7, .35), .3, 0, (1., .55, .2))); rope([lean(dx + .16, 1.33) + V((0, .5, 0)), lean(dx + .14, 2.2) + V((0, .5, 0))], .005, 5)
 hinge = lean(dx - dw + .03, 0) + V((0, -.03, 0)); ang = math.radians(-62); dd = V((math.cos(ang), math.sin(ang), 0)); nn = V((-dd.y, dd.x, 0))
 for i in range(4): u0 = i * .175 + .01; h = 1.44 - .16 * abs((u0 + .08) / .35 - 1) ** 2 * 1.2; board(on('PaintOchre'), hinge + dd * (u0 + .083) + V((0, 0, .04)), hinge + dd * (u0 + .083) + V((.02, 0, h)), .168, .03, nn, .006, .01, 6)
 for z in (.35, 1.05): board(on('PlankDark'), hinge + dd * .03 + nn * .025 + V((0, 0, z)), hinge + dd * .68 + nn * .025 + V((0, 0, z + .03)), .09, .025, nn, .006, .02); board(on('Iron'), hinge + dd * -.01 - nn * .02 + V((0, 0, z + .02)), hinge + dd * .42 - nn * .02 + V((0, 0, z + .02)), .035, .008, nn, .002, .01)

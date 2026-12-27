@@ -16,7 +16,7 @@ def count(F):
     F.turn('Neck', x=-6, y=2, z=-6); F.turn('Head', x=-15, y=-7, z=-8); F.up()
     F.turn('ShoulderL', y=-6); F.turn('ShoulderR', y=8); F.up()
     pole = Vector((.40, -.20, 0)); F.hand('L', pole + Vector((-.012, .072, 1.17)), (.25, -1, .22), (.9, .1, 0), (.7, .5, -.7)); F.fist('L', (62, 78, 50), (0, 30, 30)); p = bpy.data.objects['Pole']; p.location = (.425, -.265, 1.052); p.rotation_euler = (.03, .05, .3); e = bpy.data.objects['Pole end']; e.parent = None; e.location, e.rotation_euler = p.location, p.rotation_euler
-    F.hand('R', (-.33, -.36, 1.40), (.22, -.45, .86), (.45, -.45, -.35), (-.75, .25, -.6)); F.fist('R', (72, 85, 50), (18, 35, 20), but=('Index',)); F.curl('R', 'Index', 4, 8, 6)
+    F.hand('R', (-.42, -.38, 1.50), (-.06, -.12, .98), (.45, -.78, .0), (-.80, .10, -.6)); F.fist('R', (72, 85, 50), (18, 35, 20), but=('Index',)); F.curl('R', 'Index', 4, 8, 6)
     F.turn('Rack1', x=-13, y=2); F.turn('Rack3', x=-5); F.up(); hang(F.r); lamp = bpy.data.objects['Lamp 1'].location; F.eyes(lamp + Vector((0, 0, -.18)))
     F.face(browUpL=.9, browUpR=.35, browSad=.25, squintR=.35, wideL=.35, jawOpen=.28, round=.35, smileL=.25)
 if __name__ == '__main__':
