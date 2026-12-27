@@ -1,6 +1,6 @@
 # Fights handoff
 
-2026-12-26. Steps 1 to 5 of `combat.md` section 12 are written, on `claude/project-thread-djv5fd`. A whole fight with the Gatherer plays itself in the built game. The next slice starts at step 6.
+2026-12-27. Steps 1 to 5 of `combat.md` section 12 are on main and were played in the built game. Steps 6 to 10 are only on `claude/project-thread-djv5fd`: rules, tests and pictures are written, and Unity has not built them yet. They go to main after that build. "Next: the build" below says how.
 
 | Step | State |
 | --- | --- |
@@ -9,6 +9,30 @@
 | 3. Who sees and hears you | done |
 | 4. Theft and the pull | done, with keys and hands |
 | 5. Blows with weight | done |
+| 6. Fighting in the silence | written and tested without Unity |
+| 7. The last forty seconds and the twin | written and tested without Unity |
+| 8. Echo, Mutes, and who walks the roads | written and tested without Unity |
+| 9. The giant and the Choir | written and tested without Unity |
+| 10. Players that play themselves | written and tested without Unity |
+| 11 to 13. Sound clock, screen, mouse, pad and touch | not started |
+
+## Where it stopped (2026-12-27, 07:26, the user asked for a pause)
+
+- Everything is committed on the branch. Main has nothing of steps 6 to 10.
+- The full test run on the newest merge (877cff0) was stopped before it gave a result. Run it first. The run before it, on the earlier merge 8ea5b74, had 605 of 606 passing. The one failure was the town with two Gatherers in `GorgeCurveTests`. It was fixed afterwards and that class passed 8 of 8.
+- No Unity build was queued or running.
+
+## Next: the build
+
+The Unity turn belongs first to the new version of the game and to the sample of the new style (coordinator, 2026-12-27). After them:
+
+1. Merge the newest `farangi/main`. Check that nobody took network number 13 (`GorgeWire.Version`). `claude/project-thread-y98yew` has 12.
+2. `Art/Gorge/gorge.ps1 -Method Make`, then `-Method Windows`, with `-Raw` and `-Kit` pointing at `Artifacts/rim-source/Made` and `Artifacts/gorge-source/Kit` of the main folder. `Make` also needs the git-ignored `Client/Assets/Rim/Textures`.
+3. `Art/Gorge/play.ps1` with `-Mode "-gorgeFight thief -gorgeAt phone1"`, the same at `phone3`, `-gorgeThumbs`, and `-gorgeFoes`, each with `-Pictures`. This also covers the characters' changes in 8b864ac, 074262a and c760fb6.
+4. Look at every picture. Nobody has seen the rope, the noose, the cage, the heaps or the giant. `-gorgeFoes` itself has never run, so a wrong line there may be the check and not the game.
+5. Restore `Client/ProjectSettings` and `Client/Assets/Settings`, run the tests, push the branch and main.
+
+Do not edit C# in the worktree while its build waits or runs.
 
 ## What a level does to have its own fights
 
