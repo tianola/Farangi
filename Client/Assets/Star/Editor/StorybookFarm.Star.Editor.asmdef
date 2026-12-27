@@ -1,0 +1,6 @@
+{
+  "name": "StorybookFarm.Star.Editor",
+  "rootNamespace": "StorybookFarm.Star",
+  "references": ["StorybookFarm.Rim", "StorybookFarm.Rim.Editor", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.Editor", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"]
+}
