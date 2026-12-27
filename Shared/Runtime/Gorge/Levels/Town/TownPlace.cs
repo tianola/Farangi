@@ -10,7 +10,7 @@ namespace StorybookFarm.Gorge
     /// </summary>
     public static class TownPlace
     {
-        public const float TableX = -14f, TableZ = 6.8f, TableY = -16f;
+        public const float TableX = -11f, TableZ = 6.8f, TableY = -16f;
 
         public static void Build(GorgePlace p)
         {
@@ -46,7 +46,7 @@ namespace StorybookFarm.Gorge
             p.Flat("roofcafe", -15f, .2f, -11f, 3.2f, -11.9f, "roof"); p.Flat("plank", -18.3f, 1.4f, -14.7f, 2.4f, -11.9f, "plank", "gate.town.plank", 1);
             p.Run("beam", new P3(-11.2f, -11.9f, 2f), new P3(-7f, -11.9f, 2f), .6f, "beam"); p.Flat("mastdeck", -7.2f, .8f, -5f, 3.2f, -11.9f, "planks");
             p.Rope("mastrope", new P3(-5.4f, -16f, 4.2f), new P3(-5.6f, -11.9f, 2.8f), "ladder"); p.Bar("mastrope", "town.plank");
-            p.Put("town.roof", "roof", -20f, -11.9f, 2.6f); p.Put("town.mast", "mast", -6f, -11.9f, 2f);
+            p.Put("town.roof", "roof", -20f, -11.9f, 2.6f);
         }
 
         private static void Pier(GorgePlace p)

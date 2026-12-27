@@ -66,7 +66,8 @@ public class TownBreathTests
         var bot = new GorgeBot(g, "a");
         foreach (var i in bot.Go("town.window5")) { g.Input("a", i); g.Step(); }
         Assert.Equal(1, TownBreath.Full(g));
-        for (var t = 0; t < 30 * 8 && TownBreath.Full(g) > 0; t++) { g.Input("a", new GorgeInput { seq = 100000 + t, run = true, mx = t / 12 % 2 == 0 ? 1f : -1f }); g.Step(); }
+        Stand(g, "town.window2"); g.Step(); g.Step();
+        for (var t = 0; t < 30 * 8 && TownBreath.Full(g) > 0; t++) { g.Input("a", new GorgeInput { seq = 100000 + t, run = true, mx = t / 22 % 2 == 0 ? 1f : -1f }); g.Step(); }
         Assert.Equal(0, TownBreath.Full(g));
     }
 }

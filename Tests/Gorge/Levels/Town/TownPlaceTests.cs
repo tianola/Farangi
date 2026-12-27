@@ -37,7 +37,7 @@ public class TownPlaceTests
     public void Everything_the_town_asks_for_is_reachable_from_the_square(int planks, int hatch)
     {
         var all = Route(planks, hatch).All(GorgeMap.Place.Spot("basket").At);
-        var wanted = new[] { "town.table", "town.barrel", "town.brake", "town.mast", "town.roof" }
+        var wanted = new[] { "town.table", "town.barrel", "town.brake", "town.roof" }
             .Concat(Enumerable.Range(0, 7).Select(i => "town.chair" + i))
             .Concat(Enumerable.Range(0, 6).Select(i => "town.window" + i));
         foreach (var id in wanted)

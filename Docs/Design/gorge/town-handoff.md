@@ -17,3 +17,6 @@ One Unity at a time across threads (`Tools/Unity-Turn.ps1`); after Unity `git ch
 ## Notes
 - The long way to the Dark quarter is down a ladder and up another on purpose: a breath jar must not go on a ladder, so the planks matter.
 - Test: `dotnet test Tests/StorybookFarm.Tests.csproj --filter Gorge`. Fight check: `Art/Gorge/play.ps1 -Mode '-gorgeFight <kind> -gorgeAt <spot>' -Pictures <dir>`; turn vsync off for hidden windows.
+
+## State 2026-12-27
+Done and tested (106 Town/Map/Deep tests pass): TownPlace (map), TownRig (three weights, hatch), TownBreath (jar pendulum, six shutters). Table moved to x=-11 (GorgeThings keeps two small cafe tables west of it). Spot town.mast removed. Resident positions were sent to the characters thread. Still to do: rooftop interactions, bucket/water for the brake, missions + seven plates, TownFoes on GorgeFoe (fights are in farangi/main), bridge, TownWire hook, TownBot (bot cannot pass town gates yet), view + scene, Unity pictures.

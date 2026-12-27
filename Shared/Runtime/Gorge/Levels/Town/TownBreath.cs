@@ -13,7 +13,7 @@ namespace StorybookFarm.Gorge
         public const string Jar = "town.jar", Post = "town.jarpost";
         public const float Cycle = 4f, OutFrom = 2.2f, OutTo = 3.7f, Ten = 22 * 60f;
         public const int Sixths = 6;
-        private const float Spill = 35f, SpillEvery = .5f, Length = .55f, Damp = 2.2f, Open = .8f;
+        private const float Spill = 28f, SpillEvery = .5f, Length = .55f, Damp = 2.2f, Give = .25f, Open = .8f;
 
         public static string Shutter(int i) => "town.shutter" + i;
         /// <summary>Whether the houses are breathing out at this moment.</summary>
@@ -98,22 +98,22 @@ namespace StorybookFarm.Gorge
             var here = b.At;
             var known = pos.act == "known";
             var v = known ? new P3((here.x - pos.at.x) / T, (here.y - pos.at.y) / T, (here.z - pos.at.z) / T) : default;
-            var push = known ? new P3((v.x - velocity.at.x) / T, 0f, (v.z - velocity.at.z) / T) : default;
+            var push = known ? new P3(v.x - velocity.at.x, 0f, v.z - velocity.at.z) : default;
             pos.act = "known"; pos.at = here; velocity.at = v;
             // somebody who jumps far in one tick was carried there; that is not a swing
             if (v.Length > 12f) { push = default; velocity.at = default; }
-            // the hand moves at an even pace, so only the change of pace is felt, softened by the arm
-            float Lean(float angle, ref float rate, float along) { rate += (-9.81f / Length * MathF.Sin(angle) - along * MathF.Cos(angle) / Length * .35f - Damp * rate) * T; return angle + rate * T; }
+            // only a change of pace is felt: the glass lags behind the hand by part of it, and then swings it out
+            float Lean(float angle, ref float rate, float change) { rate += (-9.81f / Length * MathF.Sin(angle) - Damp * rate) * T - change * MathF.Cos(angle) * Give / Length; return angle + rate * T; }
             float rx = spin.at.x, rz = spin.at.z;
-            var lx = Lean(jar.at.x, ref rx, Math.Clamp(push.x, -30f, 30f));
-            var lz = Lean(jar.at.z, ref rz, Math.Clamp(push.z, -30f, 30f));
+            var lx = Lean(jar.at.x, ref rx, Math.Clamp(push.x, -10f, 10f));
+            var lz = Lean(jar.at.z, ref rz, Math.Clamp(push.z, -10f, 10f));
             jar.at = new P3(lx, 0f, lz); spin.at = new P3(rx, 0f, rz);
             jar.f = MathF.Sqrt(lx * lx + lz * lz) * 180f / MathF.PI;
             var rough = jar.f > Spill || b.mode == Mode.Climb || b.mode == Mode.Air || b.mode == Mode.Hang || b.mode == Mode.Over;
-            if (!rough || mark.n == 0) { mark.f = 0f; return; }
-            mark.f += T;
-            if (mark.f < SpillEvery) return;
-            mark.f = 0f; mark.n--; g.Changed();
+            // it slops over the moment it tips too far, and then needs a while before it can lose more
+            mark.f = MathF.Max(0f, mark.f - T);
+            if (!rough || mark.n == 0 || mark.f > 0f) return;
+            mark.f = SpillEvery; mark.n--; g.Changed();
             for (var i = 0; i < Sixths; i++) if (Gathered(g, i)) { g.Unset(Gave(i)); break; }
         }
     }
