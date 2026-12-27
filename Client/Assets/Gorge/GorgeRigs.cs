@@ -37,6 +37,7 @@ namespace StorybookFarm.Gorge
         {
             foreach (var g in game.Place.Grips)
             {
+                if (g.Hands == 0) continue; // the cable itself
                 var at = GorgeReach.V(game.GripAt(g)); _grips.TryGetValue(g.Id, out var o); if ((at - near).sqrMagnitude > 90f * 90f) { if (o != null && o.gameObject.activeSelf) o.gameObject.SetActive(false); continue; }
                 if (o == null) { var own = _look.Part("grip/" + g.Id); if (own == null) own = _look.Copy("grip/" + g.Kind); if (own == null) continue; _grips[g.Id] = o = own.transform; } if (!o.gameObject.activeSelf) o.gameObject.SetActive(true);
                 o.SetPositionAndRotation(at, GorgeReach.Turn(g)); var s = game.GripOf(g.Id); if (s != null && o.childCount > 0) GorgeReach.Set(o.GetChild(0), g, s.at);

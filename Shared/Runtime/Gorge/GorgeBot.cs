@@ -147,7 +147,7 @@ namespace StorybookFarm.Gorge
             var g = _game.Place.Grip(grip); if (Me.body.mode != Mode.Grip) { if (g.On == null) foreach (var i in Go(g.At, grip)) yield return i; if (!Do("grip", grip).Ok) { Trouble.Add("cannot hold " + grip); yield break; } }
             var rests = false; var day = S.day; for (var t = 0; t < patience && Me.body.mode == Mode.Grip && S.day == day; t++)
             {
-                var off = to - _game.Turned(grip); if (MathF.Abs(off) * g.Tall < .02f) break; if (Me.body.breath < 18f) rests = true; else if (Me.body.breath > 60f) rests = false; yield return Hand(g, rests ? 0 : off > 0f ? 1 : -1);
+                var off = to - _game.Turned(grip); if (MathF.Abs(off) * g.Tall < .02f) break; rests = Rests(rests); yield return Hand(g, rests ? 0 : off > 0f ? 1 : -1);
             }
             if (!stay && Me.body.mode == Mode.Grip) { Do("letGo"); yield return Still(); }
         }
@@ -208,10 +208,33 @@ namespace StorybookFarm.Gorge
         private IEnumerable<GorgeInput> Fetch(Car car)
         {
             var from = Me.body.At; bool Here() { foreach (var c in S.cars) if (c.id == car.Id) return c.at == c.to && (car.Stops[c.to] - from).Length < 1.5f; return true; }
-            if (Here()) yield break; foreach (var s in _game.Place.Spots) if (s.Kind == "sandbag" && s.Data == car.Id && MathF.Abs(s.At.y - from.y) < 1f)
+            if (Here()) yield break; if (_game.Place.Grip(GorgeCabin.Line(car.Id)) != null)
+            {
+                var stop = (car.Stops[0] - from).Length < (car.Stops[1] - from).Length ? 0 : 1; foreach (var i in Pour(car, stop, stop == 0 ? -1 : 1, 0f)) yield return i; if (Do("grip", GorgeCabin.Winch(car.Id, stop)).Ok) foreach (var i in Winds(car, stop)) yield return i; yield break;
+            }
+            foreach (var s in _game.Place.Spots) if (s.Kind == "sandbag" && s.Data == car.Id && MathF.Abs(s.At.y - from.y) < 1f)
             {
                 foreach (var i in Go(s.At, s.Id)) yield return i; var up = from.y > car.Stops[0].y + 1f; for (var t = 0; t < 1200 && !Here(); t++) { if (t % 90 == 0) Do(up ? "bag" : "unbag", s.Id); yield return Still(); } foreach (var i in Go(from, car.Id)) yield return i; yield break;
             }
+        }
+
+        // As much water as this load needs, from the lever of this station, and back to where it stood.
+        private IEnumerable<GorgeInput> Pour(Car car, int stop, int way, float load)
+        {
+            if (_game.Place.Grip(GorgeTank.Own(car.Id)) == null) yield break; var more = GorgeTank.Wants(_game, car.Id, way, load); if (more < .05f) yield break; var tank = _game.GripOf(way > 0 ? GorgeTank.Own(car.Id) : GorgeTank.Far(car.Id)); var want = tank.at + more; var from = Me.body.At; var valve = _game.Place.Grip(GorgeTank.Valve(car.Id, stop)); var day = S.day;
+            foreach (var i in Go(valve.At, valve.Id)) yield return i; if (Do("grip", valve.Id).Ok) { for (var t = 0; t < 30 * 20 && tank.at < want && Me.body.mode == Mode.Grip && S.day == day; t++) yield return Hand(valve, 1); if (Me.body.mode == Mode.Grip) { Do("letGo"); yield return Still(); } } foreach (var i in Go(from, car.Id)) yield return i;
+        }
+
+        // Somebody who came up too fast never gets back to a full breath, so what counts is what there is to get.
+        private bool Rests(bool rests) { var most = GorgeWalk.MostBreath(Me.body); return Me.body.breath < MathF.Min(18f, most * .35f) || rests && Me.body.breath <= MathF.Min(60f, most * .85f); }
+
+        // Brings a cabin to a stop from inside it or with the winch, in the gear that its load asks for, and rests on the brake.
+        private IEnumerable<GorgeInput> Winds(Car car, int stop)
+        {
+            var line = _game.Place.Grip(car.Grip); var way = stop == 0 ? -1 : 1; var rests = false; var day = S.day;
+            if (Me.body.on == GorgeCabin.Crank(car.Id) && (_game.Hangs(line) * way < 0f && _game.Heavy(car.Id)) != S.Has(GorgeCabin.Low(car.Id))) Do("gear");
+            for (var t = 0; t < 30 * 240 && Me.body.mode == Mode.Grip && S.day == day && _game.Turned(line.Id) != stop; t++) { rests = Rests(rests); var i = Still(); GorgeCabin.Drive(_game, Me.body, rests ? 0 : way, ref i); yield return i; }
+            if (Me.body.mode == Mode.Grip) { Do("letGo"); yield return Still(); }
         }
 
         private IEnumerable<GorgeInput> Take(Leg leg, Action done)
@@ -227,6 +250,7 @@ namespace StorybookFarm.Gorge
                 yield break;
             }
             if (leg.Verb == "pass") { if (Do("pass", leg.Target).Ok) done(); yield return Still(); yield break; }
+            if (leg.Verb == "crank" && _game.Place.Grip(GorgeCabin.Line(leg.Target)) != null) { var car = _game.Place.Car(leg.Target); foreach (var i in Fetch(car)) yield return i; foreach (var i in Pour(car, 1 - leg.Way, leg.Way == 0 ? -1 : 1, GorgeCabin.Person + GorgeItems.Weight(Me.basket) / 90f)) yield return i; if (!Do("ride", car.Id).Ok) { yield return Still(); yield break; } if (!Do("grip", GorgeCabin.Crank(car.Id)).Ok) { Do("stepOff"); yield return Still(); yield break; } foreach (var i in Winds(car, leg.Way)) yield return i; if (b.mode == Mode.Ride) Do("stepOff"); if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "crank") { var car = _game.Place.Car(leg.Target); foreach (var i in Fetch(car)) yield return i; if (!Do("ride", car.Id).Ok) { yield return Still(); yield break; } if (!Do("grip", car.Grip).Ok) { Do("stepOff"); yield return Still(); yield break; } foreach (var i in Work(car.Grip, leg.Way / (car.Stops.Length - 1f))) yield return i; if (b.mode == Mode.Ride) Do("stepOff"); if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "ride" && _game.RideOf(leg.Target) != null) { foreach (var i in Cross(leg.Target, leg.Way)) yield return i; if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done(); yield break; }
             if (leg.Verb == "ride")
@@ -240,7 +264,7 @@ namespace StorybookFarm.Gorge
             var ladder = _game.Place.Climb(leg.Target).Kind != "rope"; var resting = false; var slipped = false;
             for (var t = 0; t < 30 * 120 && b.mode == Mode.Climb && S.day == day; t++)
             {
-                if (b.slipping && !slipped) { slipped = true; Slips++; } if (ladder && b.breath < 20f) resting = true; if (b.breath > 60f) resting = false;
+                if (b.slipping && !slipped) { slipped = true; Slips++; } if (ladder && b.breath < 20f) resting = true; if (b.breath > MathF.Min(60f, GorgeWalk.MostBreath(b) * .85f)) resting = false;
                 yield return new GorgeInput { seq = ++_seq, up = resting ? 0f : leg.Way, yaw = b.yaw };
             }
             if (b.mode == Mode.Walk && (b.At - leg.To).Length < .5f) done();

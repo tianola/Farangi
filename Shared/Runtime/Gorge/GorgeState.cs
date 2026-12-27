@@ -86,7 +86,7 @@ namespace StorybookFarm.Gorge
 
     [Serializable] public sealed class BedState { public string id, crop; public int days; public bool wet; }
     [Serializable] public sealed class FindState { public string spot, item; }
-    [Serializable] public sealed class HoistState { public string id; public List<Stack> load = new List<Stack>(); public float left; public bool taken; }
+    [Serializable] public sealed class HoistState { public string id; public List<Stack> load = new List<Stack>(); public float left, whole, pulled; public bool taken; }
     [Serializable] public sealed class CarState { public string id; public float at; public int to; }
     [Serializable] public sealed class ParcelState { public string id, to, by; public float left; public int pay; }
     /// <summary>The closed box of the day, and the one who walks after whoever carries it.</summary>

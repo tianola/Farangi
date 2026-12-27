@@ -72,7 +72,7 @@ namespace StorybookFarm.Gorge
         // What a crew leaves along the edges of its floors, and crosses of tape where somebody is meant to stand.
         private void Props(Pile p, Deck d)
         {
-            var stage = d.Look == "grid"; bool Room(Vector3 at, float reach) { if (!Open(d, at, .9f)) return false; foreach (var s in _place.Spots) if (Mathf.Abs(s.At.y - at.y) < 1f && new Vector2(s.At.x - at.x, s.At.z - at.z).magnitude < reach) return false; foreach (var b in _place.Blocks) if (Mathf.Abs(b.Y - at.y) < 1f && new Vector2(b.X - at.x, b.Z - at.z).magnitude < reach + Mathf.Max(b.HalfX, b.HalfZ)) return false; return true; }
+            var stage = d.Look == "grid"; bool Room(Vector3 at, float reach) { if (!Open(d, at, .9f)) return false; if (GorgeWeightView.Gap(_place, d) is { } gap && new Vector2(gap.x - at.x, gap.z - at.z).magnitude < reach + GorgeWeightView.Half) return false; foreach (var s in _place.Spots) if (Mathf.Abs(s.At.y - at.y) < 1f && new Vector2(s.At.x - at.x, s.At.z - at.z).magnitude < reach) return false; foreach (var b in _place.Blocks) if (Mathf.Abs(b.Y - at.y) < 1f && new Vector2(b.X - at.x, b.Z - at.z).magnitude < reach + Mathf.Max(b.HalfX, b.HalfZ)) return false; return true; }
             void At(float x, float z, float yaw)
             {
                 var q = d.World(x, z); var at = GorgeRock.V(q); if (!Room(at, 1.1f)) return; var turn = Quaternion.Euler(0f, yaw + d.Yaw, 0f); Vector3 L(float a, float b, float c) => at + turn * new Vector3(a, b, c); switch (d.Look == "jetty" ? new[] { 0, 0, 4, 5 }[Pile.Dice.Next(4)] : Pile.Dice.Next(stage ? 9 : 7))
@@ -93,8 +93,16 @@ namespace StorybookFarm.Gorge
         // Narrow boards with light between them, in an iron frame that hangs from above.
         private void Grating(Pile p, Deck d, Quaternion turn, Func<float, float, float, Vector3> w)
         {
-            float hx = d.HalfX, hz = d.HalfZ; var lean = turn * Quaternion.Euler(-Mathf.Atan(d.Slope) * Mathf.Rad2Deg, 0f, 0f); var long_ = hz * 2f * Mathf.Sqrt(1f + d.Slope * d.Slope); var n = Mathf.RoundToInt(long_ / .2f); for (var i = 0; i < n; i++) p.Box("stage", w(0f, -.03f, -hz + hz * 2f * (i + .5f) / n), lean, new Vector3(hx * 2f - .08f, .05f, long_ / n - .035f), 0f, .007f);
-            foreach (var s in new[] { -1f, 1f }) { p.Beam("iron", w(s * hx, -.12f, -hz), w(s * hx, -.12f, hz), .09f, .2f, 0f); if (d.Slope == 0f) p.Beam("iron", w(-hx, -.12f, s * hz), w(hx, -.12f, s * hz), .09f, .2f, 0f); } for (var x = -hx + 1f; x < hx; x += 1.6f) p.Beam("iron", w(x, -.13f, -hz), w(x, -.13f, hz), .07f, .12f, 0f); Fence(p, d, w);
+            float hx = d.HalfX, hz = d.HalfZ; var lean = turn * Quaternion.Euler(-Mathf.Atan(d.Slope) * Mathf.Rad2Deg, 0f, 0f); var long_ = hz * 2f * Mathf.Sqrt(1f + d.Slope * d.Slope); var n = Mathf.RoundToInt(long_ / .2f); var gap = d.Slope == 0f && d.Yaw == 0f ? GorgeWeightView.Gap(_place, d) : null; var half = GorgeWeightView.Half; float gx = gap?.x - d.X ?? 99f, gz = gap?.z - d.Z ?? 99f;
+            void Boards(float x0, float x1, int i) { if (x1 - x0 > .1f) p.Box("stage", w((x0 + x1) * .5f, -.03f, -hz + hz * 2f * (i + .5f) / n), lean, new Vector3(x1 - x0, .05f, long_ / n - .035f), 0f, .007f); }
+            for (var i = 0; i < n; i++) if (Mathf.Abs(-hz + hz * 2f * (i + .5f) / n - gz) < half) { Boards(-hx + .04f, gx - half, i); Boards(gx + half, hx - .04f, i); } else Boards(-hx + .04f, hx - .04f, i);
+            void Under(float x0, float z0, float x1, float z1, float down, float wide, float high)
+            {
+                var a = w(x0, down, z0); var b = w(x1, down, z1); var along = x0 == x1; if (gap == null || Mathf.Abs(along ? x0 - gx : z0 - gz) > half) { p.Beam("iron", a, b, wide, high, 0f); return; }
+                if (along) { if (gz - half > z0 + .05f) p.Beam("iron", a, w(x0, down, gz - half), wide, high, 0f); if (gz + half < z1 - .05f) p.Beam("iron", w(x0, down, gz + half), b, wide, high, 0f); } else { if (gx - half > x0 + .05f) p.Beam("iron", a, w(gx - half, down, z0), wide, high, 0f); if (gx + half < x1 - .05f) p.Beam("iron", w(gx + half, down, z0), b, wide, high, 0f); }
+            }
+            if (gap != null) { float back = Mathf.Max(-hz, gz - half), front = Mathf.Min(hz, gz + half); foreach (var s in new[] { -1f, 1f }) p.Beam("iron", w(gx + s * half, -.12f, back), w(gx + s * half, -.12f, front), .07f, .16f, 0f); foreach (var z in new[] { back, front }) if (Mathf.Abs(z) < hz - .05f) p.Beam("iron", w(gx - half, -.12f, z), w(gx + half, -.12f, z), .07f, .16f, 0f); }
+            foreach (var s in new[] { -1f, 1f }) { Under(s * hx, -hz, s * hx, hz, -.12f, .09f, .2f); if (d.Slope == 0f) Under(-hx, s * hz, hx, s * hz, -.12f, .09f, .2f); } for (var x = -hx + 1f; x < hx; x += 1.6f) Under(x, -hz, x, hz, -.13f, .07f, .12f); Fence(p, d, w);
             foreach (var sx in new[] { -1f, 1f }) for (var z = -hz; z <= hz + .1f; z += Mathf.Max(3f, hz)) { var a = w(sx * hx, 0f, z); var b = a + new Vector3(0f, R(9f, 15f), 0f); if (Clear(a + Vector3.up * 3.4f, b, .15f)) p.Rope(a, b, 0f, .02f, "iron", 2); }
             if (d.Slope == 0f) foreach (var s in new[] { -1f, 1f }) { var a = w(s * (hx - .3f), 0f, -hz + .3f); if (!Open(d, a, 1f)) continue; p.Beam("iron", a, a + Vector3.up * 2.5f, .06f, .06f, 0f); Can(p, a + Vector3.up * 2.5f, (w(0f, .4f, 0f) - a).normalized, true); }
         }

@@ -6,7 +6,7 @@ namespace StorybookFarm.Gorge
         private static GorgePlace _place;
         public static GorgePlace Place => _place ??= Build();
 
-        public static GorgePlace Build() { var p = new GorgePlace(); p.Hole(new P3(-40f, -9999f, .35f), new P3(36f, 9999f, 44.65f)); /* the gorge itself; a level that is wider adds its own hollow */ p.Add(GorgeLevels.All); Nails(p); return p; }
+        public static GorgePlace Build() { var p = new GorgePlace(); p.Hole(new P3(-40f, -9999f, .35f), new P3(36f, 9999f, 44.65f)); /* the gorge itself; a level that is wider adds its own hollow */ p.Add(GorgeLevels.All); Nails(p); p.Weights(); return p; }
 
         // Small floors that no path reaches. One leaps or glides there, and from each one there is a way on.
         private static void Nails(GorgePlace p)

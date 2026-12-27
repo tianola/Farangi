@@ -44,7 +44,8 @@ namespace StorybookFarm.Gorge
             foreach (var v in Place.Kind("mimic")) if (s.voices.All(x => x.id != v.Id)) s.voices.Add(new VoiceState { id = v.Id }); s.voices.RemoveAll(v => Place.Spot(v.id) == null); s.other.on = false; s.other.of = null;
             s.beds.RemoveAll(b => Place.Spot(b.id) == null); s.hoists.RemoveAll(h => Place.Spot(h.id) == null); s.cars.RemoveAll(c => Place.Car(c.id) == null); s.finds.RemoveAll(f => Place.Spot(f.spot) == null); s.parcels.RemoveAll(f => Place.Spot(f.to) == null);
             MendRides();
-            foreach (var x in Place.Grips) if (s.grips.All(o => o.id != x.Id)) s.grips.Add(new GripState { id = x.Id, at = x.Low }); s.grips.RemoveAll(x => Place.Grip(x.id) == null); foreach (var x in s.grips) x.speed = 0f; _grips.Clear(); s.movers.Clear(); Known(); foreach (var level in Place.Levels) level.Mend(this);
+            foreach (var x in Place.Grips) if (s.grips.All(o => o.id != x.Id)) s.grips.Add(new GripState { id = x.Id, at = x.Brake != null && s.cars.Find(c => c.id == x.On) is { } old ? x.Low + x.Tall * Math.Clamp(old.at, 0f, 1f) : x.Low }); // a cabin of an older farm stays where it stood
+            s.grips.RemoveAll(x => Place.Grip(x.id) == null); foreach (var x in s.grips) x.speed = 0f; _grips.Clear(); s.movers.Clear(); Known(); foreach (var level in Place.Levels) level.Mend(this);
             s.people.RemoveAll(x => Place.People.All(p => p.Id != x.id)); s.shifts.RemoveAll(x => Place.Shifts.All(p => p.Id != x.id));
             if (s.hunt.by != null) { s.hunt.on = false; s.hunt.wait = HuntLead; } // the steps are not kept in a save, so he begins again
             s.foes.Clear(); s.rave.hush = 0f; // whoever stood there is gone, and the machine plays again
@@ -252,7 +253,7 @@ namespace StorybookFarm.Gorge
         {
             foreach (var h in State.hoists)
             {
-                if (h.left <= 0f) continue; h.left -= Tick; if (h.left > 0f) continue; h.left = 0f; var top = Place.Spot("hoist0").At;
+                if (h.left <= 0f) continue; h.left = MathF.Max(0f, h.left - Tick); Sink(h); if (h.left > 0f) continue; var top = Place.Spot("hoist0").At;
                 if (h.taken) { var n = h.load.OrderByDescending(s => GorgeItems.Of(s.id)?.Price ?? 0).FirstOrDefault(); if (n != null) { GorgeItems.Add(h.load, n.id, -1); Tell("stolen", null, top, n.id); State.Flag("stolen"); } h.taken = false; }
                 foreach (var s in h.load) GorgeItems.Add(State.chest, s.id, s.n); h.load.Clear(); Revision++; Tell("hoistTop", null, top, h.id);
             }

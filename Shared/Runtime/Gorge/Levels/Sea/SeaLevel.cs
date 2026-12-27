@@ -12,7 +12,7 @@ namespace StorybookFarm.Gorge
         // The moon is brought down in the night after somebody has seen how it hangs. Fog as flat as water at -168. Boats cross it with oars, and only a careless hand makes a sound.
         public override void Map(GorgePlace p)
         {
-            p.Carry("moon", "moon", 2.2f, true, new P3(-21f, -150f, 23.2f), new P3(-21f, -168f, 26.4f)); p.Flat("jetty1", -30f, 25f, -16f, 34f, -168f, "jetty"); p.Carry("boat1", "boat", 1.8f, false, new P3(-16.8f, -168f, 31f), new P3(.8f, -168f, 26f));
+            p.Carry("moon", "moon", 2.2f, true, new P3(-21f, -150f, 23.2f), new P3(-21f, -168f, 26.4f)); p.Drum("moon", .55f, 2.9f); p.Flat("jetty1", -30f, 25f, -16f, 34f, -168f, "jetty"); p.Carry("boat1", "boat", 1.8f, false, new P3(-16.8f, -168f, 31f), new P3(.8f, -168f, 26f));
             p.Flat("jetty2", 0f, 19f, 10f, 30f, -168f, "jetty"); p.Carry("boat2", "boat", 1.8f, false, new P3(9.2f, -168f, 21f), new P3(20.8f, -168f, 13f)); p.Flat("jetty3", 20f, 6f, 32f, 17f, -168f, "jetty"); p.Carry("boat4", "boat", 1.8f, false, new P3(20.8f, -168f, 8f), new P3(-7f, -168f, 7f)); p.Flat("jetty4", -20f, 3f, -6f, 12f, -168f, "jetty");
             foreach (var boat in new[] { "boat1", "boat2", "boat4" }) GorgeRides.Fit(p, boat);
             p.Solid(5f, -168f, 25f, 1.8f, 1.4f, 0f, "roof", 2.4f); p.Solid(28.6f, -168f, 8.6f, 1.4f, 1.4f, 0f, "roof", 2.4f); p.Solid(-13f, -168f, 5f, 2f, 1.2f, 0f, "roof", 2.4f); p.Solid(-28f, -168f, 32.4f, .3f, 0f, 0f, "post", 2f);

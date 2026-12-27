@@ -18,11 +18,14 @@ namespace StorybookFarm.Gorge
         public bool Catches; public float[] Notches = new float[0];           // a pawl lets nothing run back. A notch holds a little
         public string Gate; public int Hands = 2;                             // the gate it waits for, and how many can hold it at once
         public float Loud = 1.6f;                                             // faster than this it can be heard
+        public string Brake; public float Press;                              // the lever whose low end presses this shut, and how hard
+        public string Winds; public bool Endless; public float Knock;         // the car a winch at its stop moves. Endless: goes round without an end. Knock: who arrives faster than this is thrown
+        public float Weight = GorgeCabin.Counter; public string Feeds;       // what hangs on the far end of a cabin's cable, and the lift whose water a lever lets in
         public float Tall => High - Low;
     }
 
-    /// <summary>A shaft between two mechanisms: when A goes one metre, B goes Ratio metres. When names a flag that couples them, Unless one that uncouples them.</summary>
-    public sealed class Joint { public string A, B, When, Unless; public float Ratio = 1f; }
+    /// <summary>A shaft between two mechanisms: when A goes one metre, B goes Ratio metres. When names a flag that couples them, Unless one that uncouples them. Pulled couples only while a hand is closed around B.</summary>
+    public sealed class Joint { public string A, B, When, Unless; public float Ratio = 1f; public bool Pulled; }
 
     [Serializable] public sealed class GripState { public string id; public float at, speed; }
 
@@ -84,7 +87,7 @@ namespace StorybookFarm.Gorge
 
         private GorgeReply Take(PlayerState p, string target)
         {
-            var g = Place.Grip(target); if (g == null || !Near(p, GripAt(g))) return GorgeReply.No("no.far"); if (!Unlocked(g.Gate)) return GorgeReply.No(Locked(g.Gate)); if (HandsOn(g.Id) >= g.Hands) return GorgeReply.No("no.gripFull"); if (p.body.breath < 10f) return GorgeReply.No("no.breath");
+            var g = Place.Grip(target); if (g == null || !Near(p, GripAt(g))) return GorgeReply.No("no.far"); if (!Unlocked(g.Gate)) return GorgeReply.No(Locked(g.Gate)); if (g.Feeds != null && !Open(g.Feeds)) return GorgeReply.No(Shut(g.Feeds)); if (Sinks(g)) return GorgeReply.No("no.hoistAway"); if (HandsOn(g.Id) >= g.Hands) return GorgeReply.No("no.gripFull"); if (p.body.breath < 10f) return GorgeReply.No("no.breath");
             Hands(p, g); return GorgeReply.Yes();
         }
 
@@ -139,7 +142,7 @@ namespace StorybookFarm.Gorge
         // Everything that is coupled moves as one: weights, friction and hands are added up through the ratios, and two shafts that meet share their swing.
         private void Machines(bool guess)
         {
-            if (Place.Grips.Count == 0) return; _turned.Clear(); foreach (var root in Place.Grips) if (root.Kind != Grip.Oar && root.Kind != Grip.Line && !_turned.Contains(root.Id)) Shaft(root, guess); _lent.Clear();
+            if (Place.Grips.Count == 0) return; _turned.Clear(); foreach (var root in Place.Grips) if (root.Kind != Grip.Oar && root.Kind != Grip.Line && !_turned.Contains(root.Id)) Shaft(root, guess); _lent.Clear(); if (!guess) Waters();
             foreach (var p in State.players) if (p.here && p.body.mode == Mode.Grip) { var most = GorgeWalk.MostBreath(p.body); if (p.body.breath <= 0f) { p.body.breath = 0f; LetGo(p, true); } else if (p.body.breath > most) p.body.breath = most; }
         }
 
@@ -148,7 +151,7 @@ namespace StorybookFarm.Gorge
             _shaft.Clear(); Couple(root, 1f); float mass = 0f, swing = 0f, force = 0f, stick = 0f, rub = 0f;
             foreach (var (g, s, r) in _shaft)
             {
-                mass += g.Mass * r * r; swing += g.Mass * r * s.speed; stick += g.Stick * MathF.Abs(r); rub += g.Rub * r * r; var f = -g.Load; foreach (var n in g.Notches) { var off = n - s.at; if (MathF.Abs(off) < .12f) f += off * 5f; }
+                mass += g.Mass * r * r; swing += g.Mass * r * s.speed; stick += (g.Stick + Braked(g)) * MathF.Abs(r); rub += g.Rub * r * r; var f = Hangs(g) - g.Load; foreach (var n in g.Notches) { var off = n - s.at; if (MathF.Abs(off) < .12f) f += off * 5f; }
                 foreach (var p in State.players)
                 {
                     if (!p.here || p.body.mode != Mode.Grip || Place.Grip(p.body.on) is not { } held || held.Id != g.Id && held.Twin != g.Id) continue; var b = p.body; var h = GorgeHand.Hands(held, b, g, s, Tick); f += h;
@@ -158,16 +161,16 @@ namespace StorybookFarm.Gorge
                 foreach (var level in Place.Levels) f += level.Push(this, g, s); force += f * r;
             }
             var v = swing / mass; force -= rub * v; var drag = stick * Tick / mass; v += force * Tick / mass; v = MathF.Abs(v) <= drag ? 0f : v - MathF.Sign(v) * drag;
-            foreach (var (g, s, r) in _shaft) { var own = v * r; if (g.Catches && own < 0f || s.at >= g.High && own > 0f || s.at <= g.Low && own < 0f) { v = 0f; break; } }
+            foreach (var (g, s, r) in _shaft) { var own = v * r; if (g.Endless) continue; if (g.Catches && own < 0f || s.at >= g.High && own > 0f || s.at <= g.Low && own < 0f) { v = 0f; break; } }
             foreach (var (g, s, r) in _shaft)
             {
-                var was = s.at; var fast = MathF.Abs(s.speed); s.speed = v * r; s.at = Math.Clamp(s.at + s.speed * Tick, g.Low, g.High); if (guess) continue; if (s.at != was && (s.at == g.High || s.at == g.Low)) { Tell(s.at == g.High ? "gripHigh" : "gripLow", null, GripAt(g), g.Id); if (fast > g.Loud) { Sounds(GripAt(g), MathF.Min(1.5f, fast / 3f)); if (g.On != null) Thrown(g, fast - g.Loud); } }
+                var was = s.at; var fast = MathF.Abs(s.speed); s.speed = v * r; if (g.Endless) { s.at += s.speed * Tick; if (s.at < 0f) s.at += g.High; else if (s.at >= g.High) s.at -= g.High; continue; } s.at = Math.Clamp(s.at + s.speed * Tick, g.Low, g.High); if (g.Knock > 0f && fast > GorgeCabin.Bounce && (s.at == g.High || s.at == g.Low)) s.speed *= -.3f; if (guess) continue; if (s.at != was && (s.at == g.High || s.at == g.Low)) { Tell(s.at == g.High ? "gripHigh" : "gripLow", null, GripAt(g), g.Id); var hard = g.Knock > 0f ? g.Knock : g.Loud; if (fast > hard) { Sounds(GripAt(g), MathF.Min(1.5f, fast / 3f)); if (g.On != null) Thrown(g, fast - hard); } }
                 if (MathF.Abs(s.speed) > g.Loud && fast <= g.Loud) { Tell("gripRuns", null, GripAt(g), g.Id); Sounds(GripAt(g), .6f); }
             }
         }
 
         // A lift that nobody held in time: everybody in it goes to their knees.
-        private void Thrown(Grip g, float hard) { foreach (var p in State.players) if (p.here && (p.body.mode == Mode.Ride && p.body.on == g.On || p.body.mode == Mode.Grip && Place.Grip(p.body.on)?.On == g.On)) { p.body.breath = MathF.Max(1f, p.body.breath - 14f * hard); p.body.dazed = MathF.Max(p.body.dazed, .5f); Tell("thrown", p, p.body.At, g.Id, hard); } }
+        private void Thrown(Grip g, float hard) { foreach (var p in State.players) if (p.here && (p.body.mode == Mode.Ride && p.body.on == g.On || p.body.mode == Mode.Grip && Place.Grip(p.body.on)?.On == g.On)) { p.body.breath = MathF.Max(1f, p.body.breath - 14f * hard); p.body.dazed = MathF.Max(p.body.dazed, .5f); Tell("thrown", p, p.body.At, g.Id, hard); if (g.Knock > 0f && hard + g.Knock > GorgeCabin.Bounce) Tip(p); } }
 
         // A guest's guess at a mechanism they hold: the hands, everything that is coupled to it, and the car it drives. The host puts it right.
         private void Guess(PlayerState p, GorgeInput input)
@@ -177,16 +180,16 @@ namespace StorybookFarm.Gorge
             {
                 Handle(p, input); DriveBoat(ride, guess: true); p.body.breath = Math.Clamp(p.body.breath, .01f, GorgeWalk.MostBreath(p.body)); return;
             }
-            Handle(p, input); var b = p.body; if (b.mode != Mode.Grip || Place.Grip(b.on) is not { } held) return; _turned.Clear(); Shaft(held, true); if (held.Twin != null && !_turned.Contains(held.Twin)) Shaft(Place.Grip(held.Twin), true);
+            Handle(p, input); var b = p.body; if (b.mode != Mode.Grip || Place.Grip(b.on) is not { } held) return; _turned.Clear(); if (GorgeCabin.CarOf(held) is { } cabin) { Shaft(Place.Grip(GorgeCabin.Brake(cabin)), true); Shaft(Place.Grip(GorgeCabin.Line(cabin)), true); } if (!_turned.Contains(held.Id)) Shaft(held, true); if (held.Twin != null && !_turned.Contains(held.Twin)) Shaft(Place.Grip(held.Twin), true);
             foreach (var c in State.cars) { var car = Place.Car(c.id); if (car.Grip != null && _turned.Contains(car.Grip)) c.at = Turned(car.Grip) * (car.Stops.Length - 1); } b.At = GripAt(held); b.breath = Math.Clamp(b.breath, .01f, GorgeWalk.MostBreath(b)); GorgeToll.Step(b, Place.LayerAt(b.At), 0f, false, Tick);
         }
         /// <summary>Whether this body drives that car with its own hands, so that a guest shows its own guess and not the late answer.</summary>
-        public bool Drives(PlayerState p, string car) { if (p?.body.mode != Mode.Grip || Place.Grip(p.body.on) is not { } held) return false; if (RideOf(car) != null) return (held.On ?? GorgeRides.Hauls(held).boat) == car; var grip = Place.Car(car)?.Grip; if (grip == null) return false; _turned.Clear(); _shaft.Clear(); Couple(held, 1f); return _turned.Contains(grip); }
+        public bool Drives(PlayerState p, string car) { if (p?.body.mode != Mode.Grip || Place.Grip(p.body.on) is not { } held) return false; if (GorgeCabin.CarOf(held) is { } cabin) return cabin == car; if (RideOf(car) != null) return (held.On ?? GorgeRides.Hauls(held).boat) == car; var grip = Place.Car(car)?.Grip; if (grip == null) return false; _turned.Clear(); _shaft.Clear(); Couple(held, 1f); return _turned.Contains(grip); }
 
         private void Couple(Grip g, float ratio)
         {
             if (!_turned.Add(g.Id)) return; _shaft.Add((g, GripOf(g.Id), ratio));
-            foreach (var j in Place.Joints) { if (j.A != g.Id && j.B != g.Id || j.When != null && !State.Has(j.When) || j.Unless != null && State.Has(j.Unless)) continue; if (j.A == g.Id) Couple(Place.Grip(j.B), ratio * j.Ratio); else Couple(Place.Grip(j.A), ratio / j.Ratio); }
+            foreach (var j in Place.Joints) { if (j.A != g.Id && j.B != g.Id || j.When != null && !State.Has(j.When) || j.Unless != null && State.Has(j.Unless) || j.Pulled && !Pulls(j.B)) continue; if (j.A == g.Id) Couple(Place.Grip(j.B), ratio * j.Ratio); else Couple(Place.Grip(j.A), ratio / j.Ratio); }
         }
 
         /// <summary>Something was loud here. Every level hears it and decides what wakes up.</summary>

@@ -34,7 +34,7 @@ namespace StorybookFarm.Gorge
 
         // ---- what a level's own scene brings ----
 
-        private readonly List<GorgeLevelView> _views = new List<GorgeLevelView>(); private GorgeRigs _rigs; private GorgeHullView _hulls; private GorgeTugView _tugs; private GorgeCragView _crags; private GorgeRopeView _ropes; private GorgeWeightView _weights; private GorgeSwingView _swings; private float _press; public IEnumerable<string> Known => _parts.Keys;
+        private readonly List<GorgeLevelView> _views = new List<GorgeLevelView>(); private GorgeRigs _rigs; private GorgeHullView _hulls; private GorgeTugView _tugs; private GorgeCragView _crags; private GorgeRopeView _ropes; private GorgeWeightView _weights; private GorgeTankView _tanks; private GorgeMachineSound _machines; private GorgeSwingView _swings; private float _press; public IEnumerable<string> Known => _parts.Keys;
         /// <summary>A copy of a shape that is made while playing, or null when nobody has drawn one.</summary>
         public GameObject Copy(string template) { if (!_templates.TryGetValue(template, out var t)) return null; var o = Instantiate(t, transform); o.name = template; return o; }
 
@@ -60,7 +60,7 @@ namespace StorybookFarm.Gorge
         /// <summary>Shows another farm from now on: the own one, or a friend's.</summary>
         public void Use(GorgeGame game, string me)
         {
-            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); if (_other != null) { Destroy(_other.gameObject); _other = null; } _game = game; _me = me; (_rigs ??= new GorgeRigs(this)).Clear(); (_hulls ??= new GorgeHullView(this)).Clear(); (_tugs ??= new GorgeTugView(this)).Clear(); (_crags ??= new GorgeCragView(this)).Clear(); (_ropes ??= new GorgeRopeView(this)).Clear(); (_weights ??= new GorgeWeightView(this)).Clear(); (_swings ??= new GorgeSwingView(this)).Clear(); foreach (var v in _views) v.Begin(this, game); Next();
+            foreach (var a in _actors.Values) { a.Courier.Flame.enabled = false; Destroy(a.gameObject); } _actors.Clear(); if (_other != null) { Destroy(_other.gameObject); _other = null; } _game = game; _me = me; (_rigs ??= new GorgeRigs(this)).Clear(); (_hulls ??= new GorgeHullView(this)).Clear(); (_tugs ??= new GorgeTugView(this)).Clear(); (_crags ??= new GorgeCragView(this)).Clear(); (_ropes ??= new GorgeRopeView(this)).Clear(); (_weights ??= new GorgeWeightView(this)).Clear(); (_tanks ??= new GorgeTankView(this)).Clear(); _machines ??= new GorgeMachineSound(transform); (_swings ??= new GorgeSwingView(this)).Clear(); foreach (var v in _views) v.Begin(this, game); Next();
         }
 
         private void Dress(GorgeActor a, int number)
@@ -108,7 +108,7 @@ namespace StorybookFarm.Gorge
                 partObject.transform.position = (at - position).sqrMagnitude > 9f ? at : Vector3.Lerp(position, at, smoothing);
                 partObject.transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.1f) * 1.2f, 0f, Mathf.Sin(Time.time * .8f + 1f) * 1.6f);
             }
-            _hulls.Show(_game, View.transform.position, step); _crags.Show(_game, View.transform.position, me, preview, step); _ropes.Show(_game, View.transform.position, me, preview, step); _weights.Show(_game, View.transform.position);
+            _hulls.Show(_game, View.transform.position, step); _crags.Show(_game, View.transform.position, me, preview, step); _ropes.Show(_game, View.transform.position, me, preview, step); _weights.Show(_game, View.transform.position); _tanks.Show(_game, View.transform.position); _machines.Show(_game, View.transform.position, step);
             foreach (var p in s.players) if (_actors.TryGetValue(p.key, out var a))
             {
                 var mine = p.key == me;
@@ -125,7 +125,7 @@ namespace StorybookFarm.Gorge
                 a.Wear(_game.Built("frame"), s.hunt.by == p.key, _game.Built("coat"));
             }
             foreach (var x in s.shifts) for (var v = 0; Part(Of(Of("shift/", x.id), Digits[v])) is { } o; v++) if (o.activeSelf != (x.now == v)) o.SetActive(x.now == v);
-            foreach (var x in s.hoists) { var o = Part(Of("hoist/", x.id)); if (o == null) continue; if (!_ways.TryGetValue(x.id, out var way)) _ways[x.id] = way = HoistWay(_game.Place, x.id); var whole = 10f + -way[0].y / 1.2f; o.transform.position = Along(way, x.left > 0f ? Mathf.SmoothStep(0f, 1f, 1f - x.left / whole) : 0f); }
+            foreach (var x in s.hoists) { var o = Part(Of("hoist/", x.id)); if (o == null) continue; if (!_ways.TryGetValue(x.id, out var way)) _ways[x.id] = way = HoistWay(_game.Place, x.id); var whole = x.whole > 0f ? x.whole : 10f - way[0].y / 1.2f; o.transform.position = Along(way, x.left > 0f ? Mathf.SmoothStep(0f, 1f, 1f - x.left / whole) : 0f); }
             foreach (var x in s.people) { var o = Part(Of("person/", x.id)); if (o == null) continue; foreach (var d in _game.Place.People) if (d.Id == x.id) { var at = d.Places[Mathf.Min(x.place, d.Places.Length - 1)]; var to = new Vector3(at.x, at.y, at.z); if ((o.transform.position - to).sqrMagnitude > .01f || Time.frameCount < 5) { o.transform.position = to; if (_actors.TryGetValue(me, out var a)) { var f = a.At - to; f.y = 0f; if (f.sqrMagnitude > .1f) o.transform.rotation = Quaternion.LookRotation(f); } } } }
             foreach (var b in s.beds) { var crop = System.Array.Find(GorgeItems.Crops, c => c.Id == b.crop); var stage = crop == null ? null : Of(Of("crop/", b.crop), Digits[b.days >= crop.Days ? 2 : b.days > 0 ? 1 : 0]); Put(Of("bed/", b.id), stage, b.id); var wet = Part(Of("wet/", b.id)); if (wet != null && wet.activeSelf != b.wet) wet.SetActive(b.wet); }
             foreach (var f in _game.Place.Spots) if (f.Kind == "find") { string item = null; foreach (var x in s.finds) if (x.spot == f.Id) item = x.item; Put(f.Id, item == null ? null : Of("find/", item), f.Id); }

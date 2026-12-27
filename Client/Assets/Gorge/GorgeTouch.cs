@@ -29,6 +29,7 @@ namespace StorybookFarm.Gorge
         public bool Drawn => On && _all.gameObject.activeInHierarchy && _all.GetComponentInParent<Canvas>() != null;
         public string Leap { set { if (_leap.Words.text != value) _leap.Words.text = value; } }
         /// <summary>Whether somebody is near enough to be struck. Without them the button is not there.</summary>
+        public string Hit { set { if (_hit.Words.text != value) _hit.Words.text = value; } }
         public bool Fight { set => _hit.Group.alpha = value ? 1f : 0f; }
         public bool On { get; private set; } public string Offer { set { _use.Group.alpha = value == null ? 0f : 1f; if (value != null && _use.Words.text != value) _use.Words.text = value; } }
 

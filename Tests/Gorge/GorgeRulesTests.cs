@@ -101,7 +101,7 @@ public class GorgeRulesTests
     [Fact]
     public void The_hoist_carries_finds_home_without_a_toll()
     {
-        var g = Alone(3); g.Join("b", "Νίκος"); Me(g, "b").body.At = g.Place.Spot("hoist0").At; var p = Me(g); Stand(g, "hoist2"); GorgeItems.Add(p.basket, "paintedWindow"); Assert.True(Do(g, "load", "hoist2", "paintedWindow").Ok); Assert.Equal(0f, g.Risk("hoist2")); Assert.True(Do(g, "send", "hoist2").Ok); Assert.Equal("no.hoistAway", Do(g, "send", "hoist2").Key);
+        var g = Alone(3); g.Join("b", "Νίκος"); Me(g, "b").body.At = g.Place.Spot("hoist0").At; var p = Me(g); Stand(g, "hoist2"); GorgeItems.Add(p.basket, "paintedWindow"); Assert.True(Do(g, "load", "hoist2", "paintedWindow").Ok); Assert.Equal(0f, g.Risk("hoist2")); g.GripOf("hoist2.rope").at = GorgeHoist.Way; Assert.True(Do(g, "send", "hoist2").Ok); Assert.Equal("no.hoistAway", Do(g, "send", "hoist2").Key);
         Run(g, 70f); Assert.Equal(1, GorgeItems.Count(g.State.chest, "paintedWindow")); Assert.Equal(0f, p.body.loss[Sense.Colour]);
     }
 
@@ -120,9 +120,11 @@ public class GorgeRulesTests
     }
 
     [Fact]
-    public void A_car_comes_when_called_and_carries_everybody_at_the_stop()
+    public void A_car_that_is_elsewhere_has_to_be_fetched_and_the_one_at_the_crank_carries_everybody()
     {
-        var g = Alone(); g.Join("b", "Νίκος"); var car = g.Place.Car("car1"); Me(g).body.At = car.Stops[1]; Me(g, "b").body.At = car.Stops[1]; Assert.Equal("yes.carComes", Do(g, "ride", "car1").Key); Run(g, 15f); Assert.True(Do(g, "ride", "car1").Ok); Assert.Equal(Mode.Ride, Me(g, "b").body.mode); Run(g, 15f); Assert.Equal(0f, Me(g).body.y, 2); Assert.Equal(Mode.Walk, Me(g, "b").body.mode); Assert.True(Me(g).body.loss[Sense.Breath] > .1f);
+        var g = Alone(); g.Join("b", "Νίκος"); var car = g.Place.Car("car5"); g.State.Flag("on.car5"); Me(g).body.At = car.Stops[1]; Me(g, "b").body.At = car.Stops[1]; Assert.Equal("no.carAway", Do(g, "ride", "car5").Key); g.GripOf(car.Grip).at = g.Place.Grip(car.Grip).High; g.Step();
+        Assert.True(Do(g, "ride", "car5").Ok); Assert.True(Do(g, "ride", "car5", key: "b").Ok); Assert.True(Do(g, "grip", GorgeCabin.Crank("car5")).Ok); Assert.True(g.Heavy("car5")); Assert.True(Do(g, "gear", null).Ok); for (var n = 1; n < 30 * 300 && g.Turned(car.Grip) > 0f; n++) { g.State.foes.Clear(); g.State.clock = 500f; Me(g).body.breath = 60f; var i = new GorgeInput { seq = n }; GorgeCabin.Drive(g, Me(g).body, -1, ref i); g.Input("a", i); g.Step(); }
+        Assert.Equal(car.Stops[0].y, Me(g).body.y, 2); Assert.Equal(car.Stops[0].y, Me(g, "b").body.y, 2); Assert.True(Me(g, "b").body.loss[Sense.Breath] > .1f);
     }
 
     [Fact]

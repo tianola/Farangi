@@ -125,6 +125,8 @@ namespace StorybookFarm.Gorge
                 case "bail": return "Hands/bucket_splash";
                 case "moor": case "castOff": return "Hands/rope_grab";
                 case "thrown": return "Things/cable_brake";
+                case "gear": return "Hands/ratchet";
+                case "tankFull": return "Hands/bucket_splash";
                 default: return null;
             }
         }

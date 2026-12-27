@@ -159,7 +159,7 @@ namespace StorybookFarm.Gorge
 
         private GorgeOffer DockOffer(Car car, int stop)
         {
-            var locked = Open(car.Id) ? null : Shut(car.Id); var ride = RideOf(car.Id); if (ride == null) return new GorgeOffer { Verb = "ride", Target = car.Id, Why = locked };
+            var locked = Open(car.Id) ? null : Shut(car.Id); var ride = RideOf(car.Id); if (ride == null) { if (locked == null && Place.Grip(GorgeCabin.Winch(car.Id, stop)) is { } winch && State.cars.Find(x => x.id == car.Id).at != stop) return new GorgeOffer { Verb = "grip", Target = winch.Id, Why = HandsOn(winch.Id) >= winch.Hands ? "no.gripFull" : null }; return new GorgeOffer { Verb = "ride", Target = car.Id, Why = locked }; }
             if (locked != null || ride.dock == stop) return new GorgeOffer { Verb = "board", Target = car.Id, Why = locked ?? (Crew(ride) >= Most ? "no.boatFull" : null) };
             var rope = GorgeRides.Rope(car.Id, stop); return new GorgeOffer { Verb = "grip", Target = rope, Why = HandsOn(rope) >= 2 ? "no.gripFull" : ride.dock >= 0 && Crew(ride) > 0 ? "no.boatAway" : null };
         }

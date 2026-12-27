@@ -58,6 +58,30 @@ public sealed class GorgeRideWireTests
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
     }
 
+    [Theory, InlineData(2), InlineData(6)]
+    public void A_cabin_driven_over_a_slow_line_does_not_jump_under_whoever_drives_it(int late)
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "gorge-" + Guid.NewGuid().ToString("N")); var state = GorgeGame.Fresh(5);
+        try
+        {
+            var table = new GorgeTable("ABCDEFGH", state, new GorgeSave(Path.Combine(folder, "ABCDEFGH.json"), s => GorgeJson.One.Write(s), t => GorgeJson.One.Read<GorgeState>(t))); var g = table.Game;
+            var a = new Slow(table, "a", late); var b = new Slow(table, "b", late); var now = 0; var car = g.Place.Car("car1"); foreach (var k in new[] { "a", "b" }) g.Find(k)!.body.At = car.Stops[0];
+            void Run(int ticks, Func<GorgeInput> hand) { for (var i = 0; i < ticks; i++, now++) { g.State.foes.Clear(); g.State.clock = 500f; table.Step(); a.Step(now, hand()); b.Step(now, default); } }
+            void Ask(Slow who, string verb, string target) { GorgeReply? said = null; who.Guest.Do(new GorgeAct { verb = verb, target = target }, r => said = r); Run(2 * late + 6, () => default); Assert.True(said?.Ok, verb + " " + said?.Key); }
+            Run(10, () => default); Ask(a, "ride", "car1"); Ask(b, "ride", "car1"); Ask(a, "grip", GorgeCabin.Crank("car1"));
+            foreach (var stop in new[] { 1, 0 })
+            {
+                GorgeInput Hands() { var i = new GorgeInput(); var me = a.Guest.Game.Find("a")!.body; if (me.mode == Mode.Grip) GorgeCabin.Drive(a.Guest.Game, me, stop == 0 ? -1 : 1, ref i); return i; }
+                P3 Seen(Slow who) => who.Guest.Game.CarAt(who.Guest.Game.State.cars.Find(c => c.id == "car1")!); var last = Seen(a); float jump = 0f, apart = 0f, back = 0f; var began = now;
+                while (now - began < 1200 && g.State.cars.Find(c => c.id == "car1")!.at != stop) { Run(1, Hands); var at = Seen(a); jump = MathF.Max(jump, (at - last).Length); back = MathF.Max(back, stop == 1 ? at.y - last.y : last.y - at.y); last = at; apart = MathF.Max(apart, (Seen(b) - b.Guest.Game.Find("b")!.body.At).Length); }
+                Assert.True(g.State.cars.Find(c => c.id == "car1")!.at == stop, $"at {g.State.cars.Find(c => c.id == "car1")!.at} for {stop}"); Console.WriteLine($"P late {late} to {stop}: {(now - began) * GorgeGame.Tick:0.0} s, longest step {jump:0.000} m, back {back:0.000} m, friend {apart:0.00} m from the cabin, corrected {a.Guest.Corrections} times, at most {a.Guest.Corrected:0.000} m, {a.Guest.Farthest}");
+                Assert.True(jump < .2f, $"the cabin jumped {jump} m"); Assert.True(back < .03f, $"it went back {back} m"); Run(2 * late + 6, () => default); foreach (var who in new[] { a, b }) Assert.True((Seen(who) - car.Stops[stop]).Length < .05f, "the pictures differ"); a.Guest.Game.Find("a")!.body.breath = g.Find("a")!.body.breath = 100f;
+            }
+            Assert.True(a.Guest.Corrected < .15f, $"corrected {a.Guest.Corrected} m");
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
     // A guest whose words and pictures arrive some ticks late.
     private sealed class Slow
     {

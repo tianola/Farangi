@@ -69,7 +69,7 @@ namespace StorybookFarm.Gorge
                 hands.Jump |= pad.buttonWest.wasPressedThisFrame;
                 hands.Back = pad.buttonEast.wasPressedThisFrame;
                 hands.Whistle |= !gripping && hands.Back;
-                hands.Strike |= !gripping && pad.rightShoulder.wasPressedThisFrame;
+                hands.Strike |= gripping ? on != null && (on.EndsWith(".crank") || on.EndsWith(".brake")) && pad.leftShoulder.wasPressedThisFrame : pad.rightShoulder.wasPressedThisFrame; // the gear of a cabin; the right one turns the view there
             }
             if (holds && !panelOpen) { hands.CloseLeft = mouse != null && mouse.leftButton.isPressed || pad != null && pad.leftTrigger.isPressed; hands.CloseRight = mouse != null && mouse.rightButton.isPressed || pad != null && pad.rightTrigger.isPressed; }
             if (on != null && !panelOpen) ReadGrip(ref hands, keys, mouse, pad, sensitivity, body.mode == Mode.Crag || body.mode == Mode.Climb);

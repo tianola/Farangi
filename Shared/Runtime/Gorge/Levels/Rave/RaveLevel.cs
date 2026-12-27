@@ -30,7 +30,7 @@ namespace StorybookFarm.Gorge
             // Down through a crack between two fronts, out on a gallery above everybody's heads.
             p.Run("hole1", new P3(6.5f, -64f, 44.8f), new P3(6.5f, -66f, 50f), 2.2f, "hole"); p.Flat("balcony", 1f, 49.8f, 12f, 56f, -66f, rig); p.Run("stairs9", new P3(1.2f, -66f, 54.4f), new P3(-9f, F, 54.4f), 2f, rig);
             // The mouth is open to the gorge: one glides in, and a lift hangs there for whoever finds its lever from the inside.
-            p.Flat("mouth", -26f, 37f, -12f, 52.2f, F, "rock"); p.Carry("car5", "lift", 4f, true, new P3(-19f, -30f, 40.8f), new P3(-19f, F, 38.4f)); p.Put("lever5", "lever", -24.6f, F, 41f, null, "car5"); p.Put("phone7", "phone", -13.4f, F, 47f);
+            p.Flat("mouth", -26f, 37f, -12f, 52.2f, F, "rock"); p.Carry("car5", "lift", 4f, true, new P3(-19f, -30f, 40.8f), new P3(-19f, F, 38.4f)); p.Drum("car5", .45f, 2.6f); p.Put("lever5", "lever", -24.6f, F, 41f, null, "car5"); p.Put("phone7", "phone", -13.4f, F, 47f);
             p.Flat("hall", -46f, 52f, 18f, 108f, F, "hall"); p.Flat("gallery", -46f, 62f, -40f, 96f, -67f, rig); p.Run("stairs10", new P3(-43f, F, 54f), new P3(-43f, -67f, 62.2f), 2f, rig); p.Flat("riser", -17f, 70f, -11f, 76f, F + .35f, rig);
             p.Put("desk", "desk", -14f, F + .35f, 74.4f); p.Solid(-14f, F + .35f, 75.3f, 1.7f, .35f, 0f, "desk", 1.1f);
             p.Solid(-14f, F, 102f, 13f, 2.4f, 0f, "speakers", 8.9f); p.Flat("crown", -27f, 99.8f, -1f, 104.4f, -63f, rig); p.Rope("ladderS", new P3(-22f, F, 105.6f), new P3(-22f, -63f, 104.1f), "ladder");
