@@ -31,7 +31,7 @@ namespace StorybookFarm.Gorge
 
     public static class GorgeWire
     {
-        public const int Version = 12, LongestAsk = 4096, CodeLength = 8;
+        public const int Version = 13, LongestAsk = 4096, CodeLength = 8;
         private const string Letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // nothing that reads like something else
 
         /// <summary>A farm's code as a person may have typed it, or null when it cannot be one.</summary>

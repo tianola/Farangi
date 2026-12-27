@@ -120,7 +120,13 @@ The run takes two pictures of each moment, what the player sees and both of them
 
 - `Careful`, `Hasty`, `Beginner` and `Blind`. `GorgeCurveTests` prints how often each wins of 20 seeds.
 - They showed that striking blindly beat every Gatherer. Two rules changed: a blow beside the beat neither stops an arm that is coming nor counts twice within 1.6 s, and a blow within 0.7 s after one beside the beat is never a strong one. Blind now wins 0 to 4 of 20, careful 19 or 20.
-- A beginner against two Gatherers wins, of 20: farm 17, town 4, fronts 13, freetekno 10, forest 15, stage 16, sea 7, bottom 3. The town is out of line because its beat is 4 s long: use one Gatherer at a time there. The curve of the real last fights can only be measured when the levels have them.
+- A beginner against two Gatherers wins, of 20: farm 16, town 4, fronts 14, freetekno 10, forest 15, stage 16, sea 7, bottom 3. The town is out of line because its beat is 4 s long and a thief gets away over its ramps: even `Careful` wins only 13 of 20 against two there, and 20 of 20 against one. Use one Gatherer at a time in the town. The curve of the real last fights can only be measured when the levels have them.
+
+## Pictures of what is not a body (`GorgeFoeParts.cs`, `GorgeFightForms.cs`)
+
+- `GorgeFoeParts` draws her rope around the waist, the noose in the air, on a wrist or on a post, the cage with as many things as `game.Cage()` holds, the heaps at `game.RoadEnds` while `game.Cluttered`, and the whole giant. The giant is loudspeakers and scaffolding, with every limb laid between the joints of `game.PoseOf`, and a crank, a lever and a red cone that come out as his screws do.
+- The porter, `tied`, `unpaid`, `echo`, `mute` and `choir` are still the dark figure. Their bodies belong to the characters piece, one entry each in `GorgeRigs.Bodies`. The cage stands at `foe.at` and turns with `foe.yaw`, so any body fits under it.
+- `Farangi.exe -gorgeFoes -gorgePictures folder` plays the knot, the noose, the shift, the cage, the climb on the giant and the two menu choices with a real mouse and keyboard.
 
 ## What a body can show
 
@@ -129,7 +135,7 @@ The run takes two pictures of each moment, what the player sees and both of them
 ## Not there yet
 
 - The two menu choices (one press for a stroke, more time on the beat) are compiled and tested as rules, not yet played in the built game.
-- Steps 6 to 10 are rules with tests. Nothing in them has a picture or a sound of its own yet, and no level rouses an `echo`, a `mute` or a `choir` so far.
+- Steps 6 to 10 are rules with tests. They have no sounds of their own yet, and no level rouses an `echo`, a `mute` or a `choir` so far.
 - The numbers of the pull and of the balance come from automatic hands. They need a person.
 
 ## Watch out for

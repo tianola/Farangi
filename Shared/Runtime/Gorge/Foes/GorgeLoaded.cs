@@ -33,6 +33,8 @@ namespace StorybookFarm.Gorge
         public const float Clutter = .6f; private const float ClutterFar = 3f; private List<P3> _ends;
         // The two ends of every rope and ladder that joins two levels.
         private List<P3> Ends() { if (_ends != null) return _ends; _ends = new List<P3>(); foreach (var c in Place.Climbs) if (LevelId(c.Foot) != LevelId(c.Head)) { _ends.Add(c.Foot); _ends.Add(c.Head); } return _ends; }
+        /// <summary>Where things pile up while nobody clears the roads.</summary>
+        public IReadOnlyList<P3> RoadEnds => Ends();
         private float Wades(PlayerState p) { if (!Cluttered) return 1f; foreach (var e in Ends()) if (MathF.Abs(e.y - p.body.y) < 2f && P3.Flat(e, p.body.At) < ClutterFar) return Clutter; return 1f; }
 
         // What a foe got away with lands in his cage now and then, once somebody has met him.

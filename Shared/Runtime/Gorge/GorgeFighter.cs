@@ -9,7 +9,7 @@ namespace StorybookFarm.Gorge
         public enum Hand { Careful, Hasty, Beginner, Blind }
 
         private readonly GorgeGame _game; private readonly string _key; private readonly Random _dice; private readonly Hand _hand; public float Sloppy; // seconds a blow may fall away from the beat
-        private float _late, _stroke = -1f, _since, _bold; private string _way; private int _wind;
+        private float _late, _stroke = -1f, _since, _bold; private string _way; private int _wind, _chased; private readonly System.Collections.Generic.Queue<P3> _trail = new System.Collections.Generic.Queue<P3>(); private P3 _last;
         public GorgeFighter(GorgeGame game, string key, float sloppy = .05f, int seed = 1) { _game = game; _key = key; Sloppy = sloppy; _dice = new Random(seed); }
         public GorgeFighter(GorgeGame game, string key, Hand hand, int seed) : this(game, key, hand == Hand.Careful ? .05f : hand == Hand.Hasty ? .16f : hand == Hand.Beginner ? .3f : 9f, seed) => _hand = hand;
 
@@ -26,10 +26,16 @@ namespace StorybookFarm.Gorge
                 if (foe.act == "stuck" || foe.act == "dizzy") { at = foe.act == "stuck" ? foe.to : foe.at; arm = 3f; } else { if (P3.Flat(foe.at, b.At) < 5f) { var d = b.At - foe.at; Go(b.At + d, true); } else if (P3.Flat(foe.at, b.At) > 9f) Go(foe.at, true); return i; }
             }
             // Somebody who knows a thief lets it come and answers. The others run at it.
-            var gapTo = P3.Flat(at, b.At); if (gapTo > arm) Go(at, true); i.yaw = MathF.Atan2(at.x - b.x, at.z - b.z) * 180f / MathF.PI; if (_wind != foe.id || foe.act != "wind") { _wind = foe.act == "wind" ? foe.id : 0; _bold = (float)_dice.NextDouble(); }
+            var gapTo = P3.Flat(at, b.At); if (gapTo > arm) Go(_hand == Hand.Blind ? at : Trail(foe, b.At, at, gapTo), true); i.yaw = MathF.Atan2(at.x - b.x, at.z - b.z) * 180f / MathF.PI; if (_wind != foe.id || foe.act != "wind") { _wind = foe.act == "wind" ? foe.id : 0; _bold = (float)_dice.NextDouble(); }
             if (_hand != Hand.Blind && foe.act == "wind" && foe.kind != GorgeGame.Horn && foe.time > (_hand == Hand.Beginner ? .45f : .25f) && _bold > (_hand == Hand.Beginner ? .45f : _hand == Hand.Hasty ? .25f : 0f)) i.raise = true;
             if (_hand == Hand.Blind) { _since += GorgeGame.Tick; if (gapTo < arm + .5f && b.swing <= 0f && _since > .45f) { _since = (float)_dice.NextDouble() * .2f; i.strike = true; } return i; }
             var off = _game.PulseOf(p).Off(_game.Now); if (off < -.2f) _late = (float)(_dice.NextDouble() * 2.0 - 1.0) * Sloppy; if (gapTo < arm + .5f && b.swing <= 0f && MathF.Abs(off - _late) < .02f) i.strike = true; return i;
+        }
+
+        // Whoever runs off with something goes around corners and up ramps, and whoever runs after them goes the same way.
+        private P3 Trail(FoeState foe, P3 me, P3 at, float gap)
+        {
+            if (foe.act != "flee" || _chased != foe.id) { _trail.Clear(); _chased = foe.act == "flee" ? foe.id : 0; _last = foe.at; return at; } if (P3.Flat(_last, foe.at) > .5f) _trail.Enqueue(_last = foe.at); while (_trail.Count > 0 && P3.Flat(_trail.Peek(), me) < .6f) _trail.Dequeue(); return gap > 2f && _trail.Count > 0 ? _trail.Peek() : at;
         }
 
         // The same stroke back, so that it lands on the beat.

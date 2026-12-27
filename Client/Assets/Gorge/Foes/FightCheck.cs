@@ -46,7 +46,7 @@ namespace StorybookFarm.Gorge
                 yield return null;
             }
             Rates("the fight"); _client.Puppet = null; if (over && _drill.Trouble.Count == 0 && kind == GorgeGame.Thief) yield return Strokes(game, me, kind, game.Place.Spot(spot).At); Rates("the strokes"); foreach (var line in GorgeCost.Slowest(6)) Debug.Log("[Gorge] slow " + line); Check(over, "the fight came to an end"); foreach (var t in _drill.Trouble) Check(false, t); foreach (var m in GorgeDrill.Moments) if (!_drill.Seen.Contains(m)) Check(false, "never came to: " + m);
-            if (GorgeRigs.Bodies.ContainsKey(kind)) Check(off < 1.5f, $"its own body stands where the rules say, at most {off:0.00} m off"); else Debug.Log($"[Gorge] {kind} has no body of its own yet and was drawn as the dark figure");
+            if (kind != GorgeGame.Giant && GorgeRigs.Bodies.ContainsKey(kind)) Check(off < 1.5f, $"its own body stands where the rules say, at most {off:0.00} m off"); else Debug.Log($"[Gorge] {kind} has no body of its own yet and was drawn as the dark figure");
             Check(_drill.Trouble.Count == 0 && _drill.Part != null, $"{_drill.Part} was taken, caught after {_drill.Chased:0.0} s and pulled back in {_drill.Pulled:0.0} s"); Debug.Log($"[Gorge] the fight with {kind} at {spot}: {_wrong} wrong, {_shots} pictures"); Application.Quit(_wrong == 0 ? 0 : 1);
         }
 
