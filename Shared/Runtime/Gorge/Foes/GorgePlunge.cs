@@ -23,13 +23,13 @@ namespace StorybookFarm.Gorge
 
         private void Falls(FoeState f, PlayerState by)
         {
-            Drop(f); Tell("foeOver", by, f.at, f.kind); f.act = "gone"; Revision++; var below = Beneath(f.level); if (below == null || !(KindOf(f.kind)?.Wanders ?? false)) return;
+            Drop(f); Warms(f.kind, -.12f); Tell("foeOver", by, f.at, f.kind); f.act = "gone"; Revision++; var below = Beneath(f.level); if (below == null || !(KindOf(f.kind)?.Wanders ?? false)) return;
             var many = 0; var next = 0; MarkState oldest = null; foreach (var m in State.marks) if (m.id.StartsWith(BelowAt, StringComparison.Ordinal)) { many++; next = Math.Max(next, m.n); if (oldest == null || m.n < oldest.n) oldest = m; } if (many >= MostBelow) State.marks.Remove(oldest);
             var made = Mark(BelowAt + ++next); made.n = next; made.f = (float)(Now + FallsFor); made.text = string.Join("|", f.kind, below.Id, by.key);
         }
 
         // Up again after a while, but not before the place has beaten once: there is always one good blow to be had.
-        private void Clings(FoeState f) { if (f.time < MathF.Max(ClingFor, Arena(f.level).Pulse(this, f.at).Every + .5f)) return; f.at = f.to; Do_(f, "come"); Tell("foeBack", Find(f.of), f.at, f.kind); }
+        private void Clings(FoeState f) { if (f.time < MathF.Max(ClingFor, Arena(f.level).Pulse(this, f.at).Every + .5f)) return; f.at = f.to; Do_(f, "come"); Warms(f.kind, .1f); Tell("foeBack", Find(f.of), f.at, f.kind); }
 
         // Whoever fell waits until the others down there are gone. If somebody stands there while it falls, it lands before their eyes.
         private void Below()
@@ -38,7 +38,7 @@ namespace StorybookFarm.Gorge
             foreach (var m in State.marks)
             {
                 if (!m.id.StartsWith(BelowAt, StringComparison.Ordinal)) continue; var s = (m.text ?? "").Split('|'); if (s.Length != 3 || KindOf(s[0]) == null || Level(s[1]) == null) { State.marks.Remove(m); return; }
-                if (!Peopled(s[1])) { _settled[s[1]] = 0f; continue; } var here = _settled.TryGetValue(s[1], out var since) ? since : 0f; if (comes == null) _settled[s[1]] = here + .5f; if (comes != null || Now < m.f || here < Settles && Now - m.f > 1.5 || State.foes.Exists(f => f.level == s[1] && !f.ghost && f.act != "gone" && f.act != "sleep")) continue; comes = m; said = s;
+                if (!Peopled(s[1])) { _settled[s[1]] = 0f; continue; } var here = _settled.TryGetValue(s[1], out var since) ? since : 0f; if (comes == null) _settled[s[1]] = here + .5f; if (comes != null || Now < m.f || here < Settles && Now - m.f > 1.5 || State.foes.Exists(f => f.level == s[1] && !f.ghost && f.act != "gone" && f.act != "sleep" && !(KindOf(f.kind)?.Harmless ?? false))) continue; comes = m; said = s;
             }
             if (comes == null) return; var who = Find(said[2]); if (who != null && (!who.here || LevelId(who.body.At) != said[1])) who = null; P3 from = default; foreach (var p in State.players) if (p.here && LevelId(p.body.At) == said[1]) from = p.body.At;
             State.marks.Remove(comes); _settled.Remove(said[1]); var life = Math.Max(1, KindOf(said[0]).Life - 1); var f = Rouse(said[0], Shade(said[1], from, true), who?.key, life); f.level = said[1]; Do_(f, "hurt"); Tell("foeBelow", who, f.at, f.kind); Sounds(f.at, .8f, null); Revision++;

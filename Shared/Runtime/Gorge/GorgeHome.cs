@@ -29,7 +29,7 @@ namespace StorybookFarm.Gorge
             State.coins -= work.Cost; if (work.Needs != null) Spend(p, work.Needs); State.Flag("home." + work.Id); Wear(); return GorgeReply.Yes("yes.home." + work.Id);
         }
 
-        private void Wear() { foreach (var p in State.players) { p.body.coat = Built("coat"); p.body.knots = Met(Roper); } }
+        private void Wear() { foreach (var p in State.players) { p.body.coat = Built("coat"); p.body.knots = Met(Roper) || State.Has("unpaid.gloves"); } }
 
         // What the house did during the night.
         private void HomeDawn()

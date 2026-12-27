@@ -51,10 +51,10 @@ namespace StorybookFarm.Gorge
 
         private void Strike(PlayerState p, GorgeInput input, GorgeBlow blow)
         {
-            var b = p.body; var pressed = Pressed(input) - blow.Ago; var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p)) tired = true; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
+            var b = p.body; var pressed = Pressed(input) - blow.Ago; var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p) || Nooser(p) != null) tired = true; var leans = Reaches(p) ? .8f : 0f; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
-                var f = State.foes[i]; if (f.ghost && f.of != p.key || f.act == "gone") continue; var reach = StrikeFar + (strong ? .5f : 0f) + (State.Has("giant") ? .4f : 0f) + (f.kind == Giant ? 1.6f : 0f); var at = f.kind == Giant && f.act == "stuck" ? f.to : f.at;
+                var f = State.foes[i]; if (f.ghost && f.of != p.key || f.act == "gone") continue; var reach = StrikeFar + leans + (strong ? .5f : 0f) + (State.Has("giant") ? .4f : 0f) + (f.kind == Giant ? 1.6f : 0f); var at = f.kind == Giant && f.act == "stuck" ? f.to : f.at;
                 if (P3.Flat(at, b.At) > reach || MathF.Abs(at.y - b.y) > 1.8f || P3.Flat(at, b.At) > .7f && Turn(Way(b.At, at), input.yaw) > StrikeWide) continue; hit = true; loud = MathF.Max(loud, (KindOf(f.kind)?.Loud ?? .5f) * (strong ? 1f : .7f)); Harm(f, p, strong ? 2 + Math.Min(8, b.flow) / 4 + (State.Has("giant") ? 1 : 0) : 1, strong, blow, input.yaw);
             }
             Recoils(p, blow, hit);
@@ -73,7 +73,7 @@ namespace StorybookFarm.Gorge
         {
             GiveBack(f); if (f.kind == Twin) { Kneel(f); return; }
             if (f.kind == Giant) { State.Flag("giant"); GorgeItems.Add(Fits(by.basket, "cog") ? by.basket : State.chest, "cog"); Do_(f, "fall"); Revision++; Tell("giantDown", null, f.at); return; }
-            Tell("foeDown", by, f.at, f.kind); f.act = "gone"; Revision++;
+            Warms(f.kind, -.03f); Tell("foeDown", by, f.at, f.kind); f.act = "gone"; Revision++;
         }
 
         // ---- what is done to a player ----
@@ -125,7 +125,7 @@ namespace StorybookFarm.Gorge
         private const float Lonely = 2f; // seconds an empty level keeps its foes, so that a step over the border ends no fight
         private void Fights()
         {
-            foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing(); Covers(); Whistles(); Heal(); Think(); Remembers(); Knees(); Seen_(); Answers();
+            foreach (var p in State.players) if (p.safe > 0f) p.safe -= Tick; Passing(); Covers(); Whistles(); Heal(); Think(); Remembers(); Knees(); Seen_(); Answers(); Catches(); Knots(); Shifts(); Roads(); Scalers();
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; f.level ??= LevelId(f.at); f.time += Tick; f.lean = MathF.Max(0f, f.lean - Steadies * Tick); f.alone = Peopled(f.level) ? 0f : f.alone + Tick; var kind = KindOf(f.kind);
@@ -143,7 +143,7 @@ namespace StorybookFarm.Gorge
         {
             if (Reels(f)) return; if (f.act == "flee") { if (Dances(f)) return; Toward(f, f.to, 3.3f); if (f.time > 9f || P3.Flat(f.at, f.to) < 1f && MathF.Abs(f.at.y - f.to.y) < 2f) { Drop(f); f.act = "gone"; } return; }
             if (Busy(f) || Gathers(f)) return; var p = Prey(f, 40f); if (p == null) { if (f.busy) Do_(f, "listen"); else if (f.time > 6f || f.ghost) Do_(f, "leave"); return; } if (!f.ghost) f.of = p.key; var far = (p.body.At - f.at).Length;
-            if (f.act == "wind") { f.yaw = Way(f.at, p.body.At); if (f.time < Arena(f.level).Warn || !Beats(f)) return; Reach_(f, p, far); return; }
+            if (f.act == "wind") { f.yaw = Way(f.at, p.body.At); if (f.time < Warns(f) || !Beats(f)) return; Reach_(f, p, far); return; }
             var turn = far < 3.4f && MayAttack(f, p); if (far < 1.9f && turn) { Do_(f, "wind"); Tell("wind", p, f.at, f.kind); return; } if (far < 3.4f && !turn) { Circle(f, p); return; } var side = far > 5f ? 0f : MathF.Sin((float)(Now % 100.0) * 2.1f + f.id * 2f) * 1.6f; var d = p.body.At - f.at; var to = p.body.At + new P3(d.z / far * side, 0f, -d.x / far * side); Toward(f, to, far > 7f ? 3.2f : 2.4f);
         }
 
@@ -212,12 +212,12 @@ namespace StorybookFarm.Gorge
             var angry = f.life < GiantLife / 2; var beat = PartyBeat * (State.rave.mix == Drums ? .75f : 1f); switch (f.act)
             {
                 case "rise": if (f.time > 3.2f) Do_(f, "come"); return; case "fall": if (f.time > 9f) f.act = "gone"; return; case "dizzy": if (f.time > PartyBeat * 8f) Do_(f, "come"); return;
-                case "slam": if (f.time < beat * (angry ? 3f : 4f)) return; Tell("slam", null, f.to); foreach (var p in State.players) if (Fair(p) && P3.Flat(p.body.At, f.to) < SlamWide && MathF.Abs(p.body.y - f.to.y) < 3f) { Take(p.body, Sense.Colour, .12f); Shove(p, f.to, 38f); } if (angry) { _rings.Add(new Ring { At = f.to }); Tell("ring", null, f.to); } Do_(f, "stuck"); return;
-                case "stuck": if (f.time > beat * 5f) { f.step++; Do_(f, "come"); } return;
+                case "slam": if (f.time < beat * (angry ? 3f : 4f)) return; Tell("slam", null, f.to); foreach (var p in State.players) if (Fair(p) && P3.Flat(p.body.At, f.to) < SlamWide && MathF.Abs(p.body.y - f.to.y) < 3f) { Take(p.body, Sense.Colour, .12f); Shove(p, f.to, 38f); } if (angry && !Unscrewed(f, 0)) { _rings.Add(new Ring { At = f.to }); Tell("ring", null, f.to); } Do_(f, "stuck"); return;
+                case "stuck": if (f.time > beat * (Unscrewed(f, 0) ? 9f : 5f)) { f.step++; Do_(f, "come"); } return;
                 case "stamp": if (f.time < beat * 3f || !Beats(PartyBeat)) return; _rings.Add(new Ring { At = f.at, From = f.id }); Tell("ring", null, f.at); if (f.time > beat * (angry ? 6.5f : 4.5f)) { f.step++; Do_(f, "come"); } return;
             }
             if (f.act == "sleep") return; var prey = Prey(f, 60f); if (prey == null) { if (f.time > 20f) { f.act = "gone"; Tell("giantSits", null, f.at); } return; } var far = P3.Flat(prey.body.At, f.at); if (far > 6f) { Toward(f, prey.body.At, angry ? 2.3f : 1.7f); if (f.time < 6f) return; } else f.yaw = Way(f.at, prey.body.At);
-            if (f.time < beat * 2f || far > 11f || !Beats(PartyBeat)) return; if (f.step % 3 == 2) { Do_(f, "stamp"); Tell("wind", null, f.at, f.kind); return; } f.to = prey.body.At; f.yaw = Way(f.at, f.to); Do_(f, "slam"); Tell("shadow", null, f.to);
+            if (f.time < beat * 2f || far > 11f || !Beats(PartyBeat)) return; if ((f.step % 3 == 2 || Unscrewed(f, 1)) && !Unscrewed(f, 2)) { Do_(f, "stamp"); Tell("wind", null, f.at, f.kind); return; } if (Unscrewed(f, 1)) return; f.to = prey.body.At; f.yaw = Way(f.at, f.to); Do_(f, "slam"); Tell("shadow", null, f.to);
         }
 
         // ---- who comes, and when ----
@@ -248,7 +248,7 @@ namespace StorybookFarm.Gorge
             }
             if (!AnyAtParty() || Quiet) return;
             if (State.rave.hush > 0f) { Guard(); return; } _stir -= Tick; if (_stir > 0f) return; var late = State.clock > 22 * 60f; _stir = late ? 14f + State.Roll(14) : 26f + State.Roll(26); var most = late ? 1 : 0; var real = 0; PlayerState who = null; foreach (var p in State.players) if (Fair(p)) { most++; if (who == null || State.Roll(2) == 0) who = p; } foreach (var f in State.foes) if (!f.ghost && f.kind != Twin) { real++; if (f.kind == Giant) return; }
-            if (who == null || real >= most) return; if (State.Roll(4) == 0) Rouse(Horn, Shade(who.body.At, false), who.key, 8); else Rouse(Thief, Shade(who.body.At, false), who.key, 4).dim = State.Roll(4) == 0;
+            if (who == null || real >= most + (Temper(Thief) < -.5f ? 1 : 0)) return; if (State.Roll(4) == 0) Rouse(Horn, Shade(who.body.At, false), who.key, 8); else Rouse(Thief, Shade(who.body.At, false), who.key, 4).dim = State.Roll(4) == 0;
         }
     }
 }

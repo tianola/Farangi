@@ -232,7 +232,7 @@ namespace StorybookFarm.Gorge
             return new GorgeInput
             {
                 mx = way.x, mz = way.z, run = _now.Run, jump = leap,
-                up = mode == Mode.Climb && Mathf.Abs(move.y) > .3f ? Mathf.Sign(move.y) : 0f,
+                up = (mode == Mode.Climb || mode == Mode.Led && Me.body.on == GorgeGame.GiantAt) && Mathf.Abs(move.y) > .3f ? Mathf.Sign(move.y) : 0f,
                 yaw = Yaw, pitch = Pitch, raise = Lamp(busy)
             };
         }
@@ -271,14 +271,14 @@ namespace StorybookFarm.Gorge
             _touch.Offer = button ? hint : null;
             _touch.Fight = Foe(b);
             var boat = Game.Aboard(b);
-            _touch.Leap = GorgeGame.TugOf(b) != 0 ? GorgeText.Of("do.letGo") : boat != null ? GorgeText.Of(b.mode == Mode.Ride ? "do.leave" : "do.letGo") : b.mode == Mode.Hang ? "Πάνω" : b.mode == Mode.Air && Game.Ground.Cloth ? b.open ? "Μάζεψέ το" : "Άνοιξέ το" : "Πήδα";
+            _touch.Leap = b.mode == Mode.Led && (GorgeGame.HowOf(b) != null || Offer?.Verb == "rummage" || Offer?.Verb == "stow") ? GorgeText.Of("do.letGo") : boat != null ? GorgeText.Of(b.mode == Mode.Ride ? "do.leave" : "do.letGo") : b.mode == Mode.Hang ? "Πάνω" : b.mode == Mode.Air && Game.Ground.Cloth ? b.open ? "Μάζεψέ το" : "Άνοιξέ το" : "Πήδα";
             if (boat != null && b.mode == Mode.Ride && boat.dock >= 0 && !_touch.On && Offer?.Verb != "leave")
             {
                 var leave = "Space  " + GorgeText.Of("do.leave");
                 hint = hint == null ? leave : hint + "\n" + leave;
             }
             if (b.mode == Mode.Grip && Game.Place.Grip(b.on) is { } g) { var how = How(g); Hud.Hint(_touch.On ? how : how + "\n" + hint); }
-            else if (GorgeGame.TugOf(b) != 0) Hud.Hint(GorgeText.Of("how.tug" + (_touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : "")) + (_touch.On ? "" : "\nSpace  " + GorgeText.Of("do.letGo")));
+            else if (GorgeGame.HowOf(b) is { } hands) Hud.Hint(GorgeText.Of("how." + hands + (hands != "tug" ? "" : _touch.On ? ".thumbs" : _now.GripDevice == GripDevice.Pad ? ".pad" : "")) + (_touch.On ? "" : "\nSpace  " + GorgeText.Of("do.letGo")));
             else if (!_swing.Knows && _fight == null && GorgeSwingHand.Closest(Game, Link.Me, b, 5f) != null) Hud.Hint(GorgeText.Of("how.swing" + (GorgeSwingHand.Press ? ".press" : _touch.On ? ".thumbs" : _swing.Pad ? ".pad" : "")));
             else Hud.Hint(_touch.On && button ? null : hint);
         }
@@ -300,7 +300,7 @@ namespace StorybookFarm.Gorge
         public string Say(GorgeOffer o)
         {
             if (o.Verb == "grip" && Game.Place.Grip(o.Target)is { } made && (made.Kind == Grip.Oar || made.Kind == Grip.Line)) return GorgeText.Of(made.Kind == Grip.Oar ? "do.oars" : "do.haul");
-            if (o.Verb == "snatch" || o.Verb == "pull" || o.Verb == "wrist" || o.Verb == "soothe" || o.Verb == "face" || o.Verb == "lift" || o.Verb == "fader" || o.Verb == "reclaim") return GorgeText.Of("do." + o.Verb) + (o.Item != null ? ": " + GorgeText.Of(GorgeGame.PartName(o.Item)) : "");
+            if (o.Verb == "snatch" || o.Verb == "pull" || o.Verb == "wrist" || o.Verb == "soothe" || o.Verb == "face" || o.Verb == "lift" || o.Verb == "unknot" || o.Verb == "hitch" || o.Verb == "shift" || o.Verb == "mount" || o.Verb == "scale" || o.Verb == "rummage" || o.Verb == "stow" || o.Verb == "fader" || o.Verb == "reclaim") return GorgeText.Of("do." + o.Verb) + (o.Item != null ? ": " + GorgeText.Of(GorgeGame.PartName(o.Item)) : "");
             if (o.Verb == "climb") { var c = Game.Place.Climb(o.Target); return GorgeText.Of(Mathf.Abs(Me.body.y - c.Foot.y) < 1f ? "do.climbUp" : "do.climbDown") + (c.Kind == "rope" ? " από το σκοινί" : " τη σκάλα"); }
             if (o.Verb == "ride" && Game.Place.Car(o.Target) is { } car && GorgeText.Has("do." + car.Look)) return GorgeText.Of("do." + car.Look); if (o.Verb == "lever" && o.Target == "bell") return GorgeText.Of("do.bell"); if (o.Verb == "grab" && o.Item != null) return GorgeText.Of("do.grab") + ": " + Kept(GorgeText.Of(o.Item));
             var words = GorgeText.Of("do." + o.Verb); if (o.Item == GorgeItems.Coffee) return words + " έναν ζεστό καφέ, 9 λεφτά"; return o.Item != null ? words + ": " + GorgeText.Of(o.Item) : words;

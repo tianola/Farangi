@@ -28,6 +28,8 @@ namespace StorybookFarm.Gorge
         public virtual float Mass => 1f;
         /// <summary>Whether it goes on in the level below when it falls over an edge. A kind that only lives by the things of its own level does not.</summary>
         public virtual bool Wanders => true;
+        /// <summary>It wants nothing bad from anybody, so it is no danger and no fight.</summary>
+        public virtual bool Harmless => false;
         /// <summary>The level it belongs to, for a kind that no level brings along itself.</summary>
         public virtual string Home => null;
         /// <summary>Somebody has slowly drawn out all there was. True when the kind has dealt with it, false when it calms down and leaves.</summary>

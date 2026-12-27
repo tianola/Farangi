@@ -33,7 +33,7 @@ namespace StorybookFarm.Gorge
 
         private GorgeReply Talk(PlayerState p, string target)
         {
-            if (At(p, target, "neighbour") is not { } s || !Back(s.Data)) return GorgeReply.No("no.far"); if (!Met(s.Data)) { State.Flag("met." + s.Data); Wear(); return GorgeReply.Yes("say." + s.Data + ".0"); } return GorgeReply.Yes("say." + s.Data + "." + (1 + State.day % (Sayings - 1)));
+            if (At(p, target, "neighbour") is not { } s || !Back(s.Data)) return GorgeReply.No("no.far"); if (!Met(s.Data)) { State.Flag("met." + s.Data); Wear(); return GorgeReply.Yes("say." + s.Data + ".0"); } if (s.Data == Roper && HasHerRope && !State.Has("tied.told")) { var asked = State.Has("tied.shown"); State.Flag(asked ? "tied.told" : "tied.shown"); return GorgeReply.Yes(asked ? "say.roper.still" : "say.roper.rope"); } return GorgeReply.Yes("say." + s.Data + "." + (1 + State.day % (Sayings - 1)));
         }
 
         private void NamesOvernight() { foreach (var who in Forgotten) if (Named(who) && !Back(who)) { State.Flag("back." + who); Tell("back", null, Place.Spot("n." + who).At, who); } }

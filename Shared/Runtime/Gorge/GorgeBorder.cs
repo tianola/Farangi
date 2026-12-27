@@ -31,7 +31,7 @@ namespace StorybookFarm.Gorge
         /// </summary>
         public Spot Refuge(string id) { var s = Place.Spot(id); return s != null && s.Kind == "refuge" && State.Has("refuge.", id) ? s : null; }
 
-        private float Pace(PlayerState p) { var l = Level(p.level); return l == null ? 1f : l.Pace(this, p); }
+        private float Pace(PlayerState p) { var l = Level(p.level); return (l == null ? 1f : l.Pace(this, p)) * Wades(p); }
         private GorgeLevel Level(string id) { foreach (var l in Place.Levels) if (l.Id == id) return l; return null; }
 
         /// <summary>A level takes a body over. What says on what, for the level itself and for the picture. The place where it began is where they are found if they leave.</summary>

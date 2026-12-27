@@ -57,7 +57,7 @@ namespace StorybookFarm.Gorge
             if (((int)(Now * 30.0) + f.id) % Look == 0)
             {
                 PlayerState best = null; var most = 0f; foreach (var p in State.players) { var s = Seen(f, p); if (s > most) { most = s; best = p; } }
-                if (best != null) { f.sure = MathF.Min(Aware * 1.5f, f.sure + most * Look * Tick * 3f * (f.act == "work" ? Bent : 1f)); f.heard = best.body.At; f.eyes = best.key; } else f.sure = MathF.Max(0f, f.sure - Forgets * Look * Tick);
+                if (best != null) { f.sure = MathF.Min(Aware * 1.5f, f.sure + most * Look * Tick * 3f * Mild(f) * (f.act == "work" ? Bent : 1f)); f.heard = best.body.At; f.eyes = best.key; } else f.sure = MathF.Max(0f, f.sure - Forgets * Look * Tick);
             }
             if (f.sure < Aware || f.eyes == null) return null; PlayerState known = null; foreach (var p in State.players) if (p.key == f.eyes) known = p; return known != null && Fit(known) && !Holding(known) && !Masked(known) && LevelId(known.body.At) == f.level ? known : null;
         }

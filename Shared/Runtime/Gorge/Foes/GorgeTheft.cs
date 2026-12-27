@@ -62,8 +62,8 @@ namespace StorybookFarm.Gorge
         // It lies in the level that keeps its kind. Beyond the most that can lie about, the oldest is forgotten and only sleep brings it back.
         private void Drop(FoeState f)
         {
-            if (f.has == null || !int.TryParse(f.has, out var sense) || Find(f.of) is not { } owner) return; Tell("tookAway", owner, f.at, f.part == null ? "sense." + sense : PartName(f.part)); if (f.part == null) return;
-            var level = Keeps[sense]; if (Arena(level).Rest(this, sense) is not { } at && !Lay(level, out at)) return; Leave(f, owner, level, at);
+            if (f.has == null || !int.TryParse(f.has, out var sense) || Find(f.of) is not { } owner) return; if (Temper(f.kind) > .5f && f.level != null && !State.Has("kindly.", f.level)) { State.Flag("kindly." + f.level); GiveBack(f, 0f); Tell("kindly", owner, f.at); return; } Tell("tookAway", owner, f.at, f.part == null ? "sense." + sense : PartName(f.part)); if (f.part == null) return;
+            var level = Keeps[sense]; if (Collects(f, owner, level)) return; if (Arena(level).Rest(this, sense) is not { } at && !Lay(level, out at)) return; Leave(f, owner, level, at);
         }
         // The thing itself, on the floor of a level.
         private void Leave(FoeState f, PlayerState owner, string level, P3 at)
@@ -91,7 +91,7 @@ namespace StorybookFarm.Gorge
         internal GorgeReply Reclaim(PlayerState p)
         {
             if (p.body.mode != Mode.Walk) return GorgeReply.No("no.hands"); GorgeFallen? near = null; var far = Reach + .3f; foreach (var x in Fallen()) if (MathF.Abs(x.At.y - p.body.y) < 1.5f && P3.Flat(x.At, p.body.At) < far) { far = P3.Flat(x.At, p.body.At); near = x; } if (near is not { } it) return GorgeReply.No("no.empty");
-            State.marks.RemoveAll(m => m.id == it.Id); if (Find(it.Who) is { } owner) { var sense = SenseOf(it.Part); owner.body.loss[sense] = MathF.Max(0f, owner.body.loss[sense] - it.Took); Regain(owner, x => x == it.Part); Tell("backAgain", owner, it.At, PartName(it.Part)); } Revision++; return GorgeReply.Yes();
+            State.marks.RemoveAll(m => m.id == it.Id); if (it.Who != p.key && Find(it.Who) == null) Warms(Thief, -.05f); if (Find(it.Who) is { } owner) { var sense = SenseOf(it.Part); owner.body.loss[sense] = MathF.Max(0f, owner.body.loss[sense] - it.Took); Regain(owner, x => x == it.Part); Tell("backAgain", owner, it.At, PartName(it.Part)); } Revision++; return GorgeReply.Yes();
         }
 
         // What sleep and food have healed is not missing any more, and nothing of it lies about.

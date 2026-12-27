@@ -11,7 +11,7 @@ namespace StorybookFarm.Gorge
 
         public GorgeInput Next(P3? stay = null)
         {
-            var p = _game.Find(_key); var b = p.body; var s = _game.State; var i = new GorgeInput { yaw = b.yaw }; FoeState foe = null; var near = 60f; foreach (var f in s.foes) { if (f.ghost && f.of != _key || f.act == "gone" || f.act == "leave" || f.kind == GorgeGame.Twin && f.act == "dance" && near < 50f) continue; var far = P3.Flat(f.at, b.At) - (f.has != null && f.of == _key ? 8f : 0f); if (far < near) { near = far; foe = f; } }
+            var p = _game.Find(_key); var b = p.body; var s = _game.State; var i = new GorgeInput { yaw = b.yaw }; FoeState foe = null; var near = 60f; foreach (var f in s.foes) { if (f.kind == GorgeGame.Tied || f.kind == GorgeGame.Loaded || f.ghost && f.of != _key || f.act == "gone" || f.act == "leave" || f.kind == GorgeGame.Twin && f.act == "dance" && near < 50f) continue; var far = P3.Flat(f.at, b.At) - (f.has != null && f.of == _key ? 8f : 0f); if (far < near) { near = far; foe = f; } }
             void Go(P3 to, bool run, float close = .3f) { var d = to - b.At; var l = MathF.Sqrt(d.x * d.x + d.z * d.z); if (l < close) return; i.mx = d.x / l; i.mz = d.z / l; i.run = run; i.yaw = MathF.Atan2(d.x, d.z) * 180f / MathF.PI; }
             foreach (var r in _game.Waves) { var gap = P3.Flat(r.At, b.At) - r.Wide; if (gap > 0f && gap < 1.1f && b.mode == Mode.Walk) i.jump = true; }
             if (foe == null) { if (stay is { } home) Go(home, false, 1f); return i; } var at = foe.at; var arm = 1.5f;

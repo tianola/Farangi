@@ -259,7 +259,7 @@ namespace StorybookFarm.Gorge
         {
             foreach (var level in Place.Levels) level.Dusk(this); Overnight(); if (State.hunt.by != null) { Tell("boxGone", null, default); Drop(Find(State.hunt.by)); }
             foreach (var p in State.players) { if (!p.here) continue; GorgeToll.Sleep(p.body, p.fed || State.Has("lamp"), Built("quilt")); p.fed = false; Camp(p); }
-            RaveNight(); Evening(); State.before = State.deeds; State.deeds = new List<DeedState>(); State.day++; State.clock = Morning; Dawn(); Tell("morning", null, Place.Spot("bed").At);
+            RaveNight(); Cools(); Evening(); State.before = State.deeds; State.deeds = new List<DeedState>(); State.day++; State.clock = Morning; Dawn(); Tell("morning", null, Place.Spot("bed").At);
         }
 
         // The climb takes less when nothing down there is fed by it.
