@@ -23,3 +23,6 @@ Done and tested (106 Town/Map/Deep tests pass): TownPlace (map), TownRig (three 
 
 ## State 2026-12-27, later
 Also done and tested: TownFoes (wheezers), TownTable (seventh plate), TownWorks (rooftop plank slide, three planks + knot, leaking bucket on the brake). Pushed to farangi/main up to the table. Left: hook + Fysero boss, shortcut and secrets, TownBot/Solve, client view and editor scene, Unity pictures. Final models, textures and light wait for the new art style (another thread).
+
+## Paused 2026-12-27 (user asked to pause everything)
+Where it stopped: branch claude/project-thread-a2gyrc is pushed; farangi/main does NOT yet have TownWorks or the missing .meta files of the Town level (commit da8f587, the coordinator asked for those first). Town, Cast, Deep and Map tests passed (221) after merging main at 1780fae; a full gorge run after that merge was cut off by a timeout (271 passed, none failed). On resume: fetch and merge farangi/main, run all gorge tests (run in background, it takes about 10 minutes), push HEAD:main, then tell the coordinator. After that: hook and Fysero boss, TownBot/Solve, view and scene, Unity pictures. Resident positions are now in GorgeCrowd (Here, Trod, Rustled, Breathed, Returned).
