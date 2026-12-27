@@ -66,7 +66,7 @@ namespace StorybookFarm.Gorge
                         var body = GorgeCastBody.Make(four[i], like); body.GetComponent<SkinnedMeshRenderer>().forceMatrixRecalculationPerRender = true;
                         body.transform.SetPositionAndRotation(at + across * (i - 1.5f) * 1.15f, Quaternion.LookRotation(new Vector3(eye.x - at.x, 0f, eye.z - at.z).normalized)); row.Add(body);
                     }
-                    for (var k = 0; k < 40; k++) for (var i = 0; i < four.Length; i++) row[i].ShowPerson(four[i], row[i].transform.position + row[i].transform.forward * 2.4f, false, .1f);
+                    for (var k = 0; k < 40; k++) for (var i = 0; i < four.Length; i++) row[i].ShowPerson(four[i], row[i].transform.position + row[i].transform.forward * 2.4f, false, .1f, 0f);
                     Photo(look, cam, eye, at + Vector3.up * .9f, hour * 60f, Path.Combine(folder, $"four-{hour:00}.png"));
                     foreach (var body in row) Object.DestroyImmediate(body.gameObject);
                 }
