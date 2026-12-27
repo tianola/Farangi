@@ -20,11 +20,11 @@ namespace StorybookFarm.Gorge
                 var like = GorgeCastBody.Cloth(foe);
                 var at = new Vector3(7f, 0f, -7f); var eye = new Vector3(10.6f, 1.7f, -10.8f);
                 foreach (var hour in new[] { 12f, 20f })
-                    foreach (var act in new[] { "idle", "walk", "wind", "tug", "hauled", "lost", "open" })
+                    foreach (var act in new[] { "idle", "walk", "wind", "tug", "hauled", "lost", "open", "reeling" })
                     {
                         var body = GorgeCastBody.Make("gatherer", like); body.GetComponent<SkinnedMeshRenderer>().forceMatrixRecalculationPerRender = true;
                         var walking = act == "walk"; var turn = Quaternion.LookRotation(walking ? Vector3.Cross(Vector3.up, eye - at).normalized : new Vector3(eye.x - at.x, 0f, eye.z - at.z).normalized);
-                        body.transform.SetPositionAndRotation(at, turn); var state = new FoeState { kind = GorgeGame.Thief, act = walking ? "come" : act };
+                        body.transform.SetPositionAndRotation(at, turn); var state = new FoeState { kind = GorgeGame.Thief, act = walking ? "come" : act == "reeling" ? "come" : act, lean = act == "reeling" ? .85f : 0f };
                         if (act == "tug") state.pull = .4f; else if (act == "hauled") { state.act = "tug"; state.pull = 1.6f; }
                         else if (act == "lost") { state.act = "tug"; state.pull = 1.7f; body.Show(state, .1f, .05f); state.act = "miss"; }
                         for (var i = 0; i < (act == "lost" ? 6 : 40); i++) { if (walking) body.transform.position += turn * Vector3.forward * .05f; body.Show(state, .1f, .05f); }
@@ -33,11 +33,11 @@ namespace StorybookFarm.Gorge
                         Object.DestroyImmediate(body.gameObject);
                     }
                 foreach (var hour in new[] { 12f, 20f })
-                    foreach (var act in new[] { "idle", "walk", "wind", "press", "tug", "open", "hurt" })
+                    foreach (var act in new[] { "idle", "walk", "wind", "press", "tug", "open", "hurt", "reeling" })
                     {
                         var body = GorgeCastBody.Make("hands", like); body.GetComponent<SkinnedMeshRenderer>().forceMatrixRecalculationPerRender = true;
                         var walking = act == "walk"; var turn = Quaternion.LookRotation(walking ? Vector3.Cross(Vector3.up, eye - at).normalized : new Vector3(eye.x - at.x, 0f, eye.z - at.z).normalized);
-                        body.transform.SetPositionAndRotation(at, turn); var state = new FoeState { kind = GorgeGame.Hand, act = walking ? "come" : act == "idle" ? "come" : act, pull = act == "tug" ? 1.1f : 0f };
+                        body.transform.SetPositionAndRotation(at, turn); var state = new FoeState { kind = GorgeGame.Hand, act = walking || act == "idle" || act == "reeling" ? "come" : act, lean = act == "reeling" ? .85f : 0f, pull = act == "tug" ? 1.1f : 0f };
                         for (var i = 0; i < 40; i++) { if (walking) body.transform.position += turn * Vector3.forward * .05f; body.Show(state, .1f, .05f); }
                         body.transform.position = at;
                         Photo(look, cam, eye, at + Vector3.up * .7f, hour * 60f, Path.Combine(folder, $"hands-{hour:00}-{act}.png"));
@@ -56,6 +56,19 @@ namespace StorybookFarm.Gorge
                         Photo(look, cam, t.position + front * 3.4f - side * 1.1f + Vector3.up * 1.6f, t.position + Vector3.up * 1f, clock, Path.Combine(folder, $"cast-{t.name.Substring(5)}-{name}.png"));
                     }
                     t.gameObject.SetActive(false);
+                }
+                var four = new[] { "keeper", "lender", "carrier", "daughter" };
+                foreach (var hour in new[] { 12f, 20f })
+                {
+                    var row = new System.Collections.Generic.List<GorgeCastBody>(); var across = Vector3.Cross(Vector3.up, at - eye).normalized;
+                    for (var i = 0; i < four.Length; i++)
+                    {
+                        var body = GorgeCastBody.Make(four[i], like); body.GetComponent<SkinnedMeshRenderer>().forceMatrixRecalculationPerRender = true;
+                        body.transform.SetPositionAndRotation(at + across * (i - 1.5f) * 1.15f, Quaternion.LookRotation(new Vector3(eye.x - at.x, 0f, eye.z - at.z).normalized)); row.Add(body);
+                    }
+                    for (var k = 0; k < 40; k++) for (var i = 0; i < four.Length; i++) row[i].ShowPerson(four[i], row[i].transform.position + row[i].transform.forward * 2.4f, false, .1f);
+                    Photo(look, cam, eye, at + Vector3.up * .9f, hour * 60f, Path.Combine(folder, $"four-{hour:00}.png"));
+                    foreach (var body in row) Object.DestroyImmediate(body.gameObject);
                 }
                 var argyro = look.Crowd.transform.Find("argyro");
                 if (argyro == null) Debug.LogError("[Cast] Argyro has no body");
