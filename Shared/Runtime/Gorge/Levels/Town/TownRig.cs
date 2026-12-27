@@ -25,7 +25,7 @@ namespace StorybookFarm.Gorge
         public static float Push(GorgeGame g, Grip grip, GripState now)
         {
             if (grip.Id == Pin && !g.State.Has(Roof) && g.Mark(Pin).n < Looser && now.at > .3f) return -Wedge;
-            if (grip.Id == BrakePin && !g.State.Has(Water) && g.Turned(Brake) < Held && now.at > .08f) return -Wedge;
+            if (grip.Id == BrakePin && !g.State.Has(Water) && g.Turned(Brake) < Held && !TownWorks.Holds(g) && now.at > .08f) return -Wedge;
             return 0f;
         }
 

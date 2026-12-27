@@ -20,3 +20,6 @@ One Unity at a time across threads (`Tools/Unity-Turn.ps1`); after Unity `git ch
 
 ## State 2026-12-27
 Done and tested (106 Town/Map/Deep tests pass): TownPlace (map), TownRig (three weights, hatch), TownBreath (jar pendulum, six shutters). Table moved to x=-11 (GorgeThings keeps two small cafe tables west of it). Spot town.mast removed. Resident positions were sent to the characters thread. Still to do: rooftop interactions, bucket/water for the brake, missions + seven plates, TownFoes on GorgeFoe (fights are in farangi/main), bridge, TownWire hook, TownBot (bot cannot pass town gates yet), view + scene, Unity pictures.
+
+## State 2026-12-27, later
+Also done and tested: TownFoes (wheezers), TownTable (seventh plate), TownWorks (rooftop plank slide, three planks + knot, leaking bucket on the brake). Pushed to farangi/main up to the table. Left: hook + Fysero boss, shortcut and secrets, TownBot/Solve, client view and editor scene, Unity pictures. Final models, textures and light wait for the new art style (another thread).
