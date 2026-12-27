@@ -53,9 +53,9 @@ Their rules are on `farangi/main` (e6db6e0), see `combat-handoff.md`. Written in
 
 Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
-## Cable cars and water lifts (step 5), written, not seen in the game yet
+## Cable cars, water lifts, moon and hoist (step 5): on this branch, one check short of main
 
-On this branch since 1eb895a, merged with the hanging town in 071b58e. Not on main before `-gorgeCabin` has run and its pictures were looked at.
+On this branch since 1eb895a, merged with the hanging town in 071b58e. **Paused 27 December, about 07:30**, on the word of the coordinator: Unity and the usage limit go first to the new build and the sample of the new style. When Unity is free again: `Windows`, `-gorgeCabin`, `-gorgeHaul` (flaps of the stage lift), `friends.ps1` (the line `Farthest`), look at the pictures, then main. No new `Make` is needed unless main brings a change of the map.
 
 - **Rules** (`GorgeCabin`): `p.Drum(car, fast, heavy)` gives a cable car a brake, a crank with two gears and a winch at each stop. A spring shuts the brake, a hand lifts it. The counterweight weighs the cabin and half a person. The crank and the winch take hold of the cable only while a hand pulls (`Joint.Pulled`). Arriving faster than 1 m/s throws people, faster than 2,5 m/s also tips the basket.
 - `car1`: 13 s down and 14 s up with a calm hand, 9 s down when nobody brakes. Any company of one to four reaches both stops of `car1` and `car2`.
@@ -71,6 +71,9 @@ On this branch since 1eb895a, merged with the hanging town in 071b58e. Not on ma
 - The stage lift went through closed boards at its upper stop. `GorgeWeightView.Gap` leaves a hole in the grating and two flaps open when the lift passes. For the rules the floor stays whole.
 - `GorgeGuest.Farthest` names the largest correction in the log of `friends.ps1`, to find the one of about a metre.
 - In-game check `-gorgeCabin`: `Make`, `Windows`, then `play.ps1 -Mode -gorgeCabin -Limit 900`.
+- **Build of 5c289a1, 27 December, 03:00:** 1139 of 1139 tests. `-gorgeCabin` 2 wrong, 59 pictures looked at, 102 fps in the middle. Cable cars, water lifts, moon and hall lift have no fault. Both wrong ones are the hoist: W held the hand still on a rope, only Shift pulled. Fixed after it in `GorgeClient` (W pulls every rope that is a mechanism), **not seen in the game yet**.
+- The hint about the strong gear came up on the water lifts although the water did the work. Fixed at the same time (`GorgeClient.Uphill`), not seen either.
+- **Still to look at:** no picture of the check shows the stream of water from near. At the upper stops of `car1` and `car3` a post of the station goes through the roof of the cabin.
 
 ## Rebuild in a fresh worktree
 
