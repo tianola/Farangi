@@ -3,9 +3,11 @@ using System.Collections.Generic;
 namespace StorybookFarm.Gorge
 {
     /// <summary>The hanging town. It keeps the breath of everybody who no longer dares to climb.</summary>
-    public sealed class TownLevel : GorgeLevel
+    public sealed class TownLevel : GorgeLevel, IGorgeFights
     {
         public override string Id => "town";
+        public GorgeArena Arena { get; } = new TownArena();
+        public override void Noise(GorgeGame g, P3 at, float loud, PlayerState who) => TownWheezer.Hear(g, at, loud);
         public override int Layer => 1;
 
         public override void Map(GorgePlace p) { TownPlace.Build(p); TownRig.Build(p); TownBreath.Build(p); }
