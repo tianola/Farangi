@@ -55,7 +55,7 @@ Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
 ## Cable cars, water lifts, moon and hoist (step 5): on this branch, one check short of main
 
-On this branch since 1eb895a, merged with the hanging town in 071b58e. **Paused 27 December, about 07:30**, on the word of the coordinator: Unity and the usage limit go first to the new build and the sample of the new style. When Unity is free again: `Windows`, `-gorgeCabin`, `-gorgeHaul` (flaps of the stage lift), `friends.ps1` (the line `Farthest`), look at the pictures, then main. No new `Make` is needed unless main brings a change of the map.
+On this branch since 1eb895a, merged with the hanging town in 071b58e. **Paused 27 December, about 07:30. The user paused everything: go on only when the user says so.** The tests on the merged code (de447eb) were stopped half way, so run them all first. Then: Unity and the usage limit go first to the new build and the sample of the new style. When Unity is free again: `Windows`, `-gorgeCabin`, `-gorgeHaul` (flaps of the stage lift), `friends.ps1` (the line `Farthest`), look at the pictures, then main. No new `Make` is needed unless main brings a change of the map.
 
 - **Rules** (`GorgeCabin`): `p.Drum(car, fast, heavy)` gives a cable car a brake, a crank with two gears and a winch at each stop. A spring shuts the brake, a hand lifts it. The counterweight weighs the cabin and half a person. The crank and the winch take hold of the cable only while a hand pulls (`Joint.Pulled`). Arriving faster than 1 m/s throws people, faster than 2,5 m/s also tips the basket.
 - `car1`: 13 s down and 14 s up with a calm hand, 9 s down when nobody brakes. Any company of one to four reaches both stops of `car1` and `car2`.
