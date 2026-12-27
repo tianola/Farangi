@@ -69,3 +69,7 @@ A portable Blender 4.5.18 exists at `E:\10-TOOLS-UTILITIES\farangi-tools\` (runs
 
 Νέο σώμα στη θέση των τωρινών, χωρίς να αλλάξουν κανόνες: ο κανόνας της κίνησης (`Shared/Runtime/Gorge/Cast`) γράφει μόνο στροφές σε ονομασμένα κόκαλα. Ένα νέο μοντέλο χρειάζεται τα ίδια ονόματα κοκάλων (hips, spine, chest, neck, head, shoulder/elbow/wrist/fingers L/R, thigh/knee/ankle/toe L/R, προαιρετικά hang0, hang1) με τους γονείς πριν από τα παιδιά. Τα `GorgeCastBody.Make(name, like)` και `ShowPerson` είναι το μόνο σημείο που διαβάζει το αρχείο του σώματος.
 
+
+## Παύση (2026-12-27 05:25Z)
+
+Ο χρήστης είπε «ola pause». Σταματήσαμε εδώ: όλη η δουλειά χαρακτήρων είναι στο main (1780fae). Τίποτα δεν τρέχει. Συνέχεια μόνο όταν το πει: νέο στιλ από το άλλο thread, μετά σώματα.
