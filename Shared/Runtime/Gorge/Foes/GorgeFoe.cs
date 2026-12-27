@@ -20,6 +20,8 @@ namespace StorybookFarm.Gorge
         /// <summary>Whether hands can pull something out of it when it is off its balance, and how hard it pulls back; one good arm has 1.35. Do(g, f, "open") puts it off its balance for two beats.</summary>
         public virtual bool Pulls => true;
         public virtual float Strength => .35f;
+        /// <summary>How hard it is to throw off its balance. A Gatherer is 1.</summary>
+        public virtual float Mass => 1f;
         /// <summary>Something was loud near it. It already knows where and who.</summary>
         public virtual void Heard(GorgeGame g, FoeState f, P3 at, float loud, PlayerState who) { }
 

@@ -53,6 +53,13 @@ namespace StorybookFarm.Gorge
             }
         }
 
+        /// <summary>Blows have it off its balance. much: 0 to 1, at 1 it goes over. The knot swings back, the leading hands leave the floor and the raised one flails.</summary>
+        public static HandsStance Reeling(HandsStance s, float much, float time)
+        {
+            var t = Math.Clamp(much, 0f, 1f); var wobble = MathF.Sin(time * 9f) * t;
+            s.Core += V(.12f * wobble, -.09f * t, -.17f * t); s.Front += V(0f, .30f * t, -.05f * t); s.Up += V(.34f * wobble, -.14f * t, -.30f * t); s.Curl -= 24f * t; s.Drum *= 1f - t; return s;
+        }
+
         /// <summary>
         /// Puts the body into a look. walked: metres covered so far; speed: metres a second; beat: 0 to 1 within the pulse of the fight.
         /// Returns which of the five walking hands carry weight, one bit each.

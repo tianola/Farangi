@@ -7,6 +7,8 @@ namespace StorybookFarm.Gorge
     {
         public Vector2 Move, Look, Right;
         public bool Run, Use, Raise, Menu, Bag, Eye, Jump, Whistle, Back, Strike, Stick;
+        /// <summary>The left button and the right trigger before it is known whether they use, run or strike, and a thumb on the button that strikes. See GorgeSwingHand.</summary>
+        internal bool Click, Grasp, Trigger, Swings; internal Vector2 SwingTo;
         internal GripDevice GripDevice;
         internal Vector2 LeftTarget, RightTarget, HandDelta, Glance;
         internal bool CloseLeft, CloseRight, FreeLook;
@@ -49,7 +51,7 @@ namespace StorybookFarm.Gorge
             {
                 hands.Look = mouse.delta.ReadValue() * (.075f * sensitivity);
                 hands.Raise = !gripping && mouse.rightButton.isPressed;
-                hands.Use |= !gripping && !panelOpen && mouse.leftButton.wasPressedThisFrame;
+                hands.Click = !gripping && !panelOpen && mouse.leftButton.wasPressedThisFrame; hands.Grasp = !gripping && mouse.leftButton.isPressed;
             }
             if (pad != null)
             {
@@ -58,7 +60,7 @@ namespace StorybookFarm.Gorge
                 hands.Right = pad.rightStick.ReadValue();
                 hands.Stick = hands.Right.sqrMagnitude > .06f;
                 hands.Look += hands.Right * (140f * sensitivity * Time.unscaledDeltaTime);
-                hands.Run |= pad.leftStickButton.isPressed || !gripping && pad.rightTrigger.isPressed;
+                hands.Run |= pad.leftStickButton.isPressed; hands.Trigger = !gripping && pad.rightTrigger.isPressed;
                 hands.Use |= pad.buttonSouth.wasPressedThisFrame;
                 hands.Raise |= !gripping && pad.leftTrigger.isPressed;
                 hands.Menu |= pad.startButton.wasPressedThisFrame;

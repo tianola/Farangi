@@ -19,7 +19,18 @@ Plan: `magic.md` in this folder. Ownership and version table: `../09-GORGE-PLAN.
 ## Joined to the shared shader (2026-12-26, asked by the coordinator)
 `Rim.hlsl` includes `RimField.hlsl`; with the field closed the leaves render pixel for pixel as before (`Editor/Magic/GorgeMagicCheck`, method `Run`, argument `-magicShots <folder>`). Shader and rules wind differ by at most 0.00023 on the GPU. The check uses the project's own render settings, not the game's pipeline.
 
+## In main (2026-12-26)
+Wind, ripples, plants and motes entered `farangi/main` with 6f802d3 (full game build and `-gorgeLevels`, 0 wrong).
+
+## Threads and the echo, first part (2026-12-26)
+- `Shared/Runtime/Gorge/Magic/GorgeThreads.cs`: a thread for each find, hidden thing and name still on its nail; five beats of an echo's answer. Read from the state, nothing saved or sent.
+- `Magic/Resources/GorgeThreads.shader` + `Shaders/GorgeThreads.hlsl`: drawn by `GorgeMagicView`; a second pass shows the answering one through walls.
+- Seen in the game (`-gorgeHands`, 0 wrong): the thread above the tailor's nail.
+- Not seen yet: the through-wall glow, the motion (needs video), a phone.
+
+- The townspeople bend the plants (`GorgeCrowd.Here` joins the touchers). Threads are in `farangi/main` with b234a55.
+
 ## Next
-1. Before main (plan section 8 rule 9): merge `farangi/main`, all gorge tests, `gorge.ps1 -Method Make`, `-Method Windows`, `play.ps1 -Mode -gorgeLevels`, then `git push farangi HEAD:main`.
-2. Threads (hanging things), then the first whole magic with five beats: echo.
+1. The user judges the echo on video ("does it breathe"), magic.md step 4: the hand movement that gives the pitch, three kinds of things answering at staggered times, the trace left behind.
+2. Close the threads from the menu (magic.md asks for it; the menu is not this piece's file).
 3. Every new file and folder under `Shared/` or `Client/Assets/` needs its `.meta`.
