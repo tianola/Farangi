@@ -55,7 +55,7 @@ Then the plan's order: 8, 4, 5, 9, 6, 10, 11.
 
 ## Cable cars and water lifts (step 5), written, not seen in the game yet
 
-The files lie in `C:/Users/thana/AppData/Local/Temp/claude/s/888004129358/scratchpad/wip8`, a copy of 43bb36d, and come here once rock and ropes are on main. `carry9.py` beside it brings them over in three ways and prints CONFLICT where it could not.
+On this branch since 1eb895a, merged with the hanging town in 071b58e. Not on main before `-gorgeCabin` has run and its pictures were looked at.
 
 - **Rules** (`GorgeCabin`): `p.Drum(car, fast, heavy)` gives a cable car a brake, a crank with two gears and a winch at each stop. A spring shuts the brake, a hand lifts it. The counterweight weighs the cabin and half a person. The crank and the winch take hold of the cable only while a hand pulls (`Joint.Pulled`). Arriving faster than 1 m/s throws people, faster than 2,5 m/s also tips the basket.
 - `car1`: 13 s down and 14 s up with a calm hand, 9 s down when nobody brakes. Any company of one to four reaches both stops of `car1` and `car2`.
@@ -64,10 +64,13 @@ The files lie in `C:/Users/thana/AppData/Local/Temp/claude/s/888004129358/scratc
 - **Different from the plan:** no cock to empty one's own tank on the way. It could only stop the lift, and the crank already covers that.
 - **Screen and sound:** `GorgeTankView` (tubs, level, stream, a float at each lever), `GorgeWeightForms` for the models, `GorgeMachineSound` for cable, crank, brake and water, with pitch and loudness from the real speed.
 - **The moon** has the same crank, heavier (`p.Drum("moon", .55f, 2.9f)`): 12 s down and 23 s up with a calm hand. It stays locked until its lever is pulled.
-- `car5` of the hall and `boat3` still move by themselves.
+- **The lift of the hall `car5`** has the crank too (`p.Drum("car5", .45f, 2.6f)`): 24 s down, 59 s up alone. Four people with full baskets need nine minutes up. `boat3` alone still moves by itself, until the dive.
+- **The hoist of the farm** (`GorgeHoist`): the rope beside it (`<hoist>.rope`) lifts the weight, then `send` lets the basket go. The higher the weight, the faster it travels: 3 s of pulling give 68 s, 8 s give 32 s. Below .3 it refuses (`no.hoistWeight`).
+- **Models stay plain** (coordinator, 27 December): a new style is coming. All of them are in `GorgeWeightForms` and `GorgePlain.Handle`.
+- **The automatic player** rests by what breath it can still get (`GorgeBot.Rests`). Before, it waited for 60 after a deep day, never got it, and stayed on the moon ten centimetres under the top. That is my reading of it: `A_diver_reaches_the_bottom_and_wakes_at_home` failed before the change and has not finished after it.
 - The stage lift went through closed boards at its upper stop. `GorgeWeightView.Gap` leaves a hole in the grating and two flaps open when the lift passes. For the rules the floor stays whole.
 - `GorgeGuest.Farthest` names the largest correction in the log of `friends.ps1`, to find the one of about a metre.
-- In-game check `-gorgeCabin`, not run yet. After it: the hoist of the farm.
+- In-game check `-gorgeCabin`: `Make`, `Windows`, then `play.ps1 -Mode -gorgeCabin -Limit 900`.
 
 ## Rebuild in a fresh worktree
 
