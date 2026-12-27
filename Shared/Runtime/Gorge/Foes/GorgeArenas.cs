@@ -26,7 +26,7 @@ namespace StorybookFarm.Gorge
         {
             _arenas = new Dictionary<string, GorgeArena>(); _kinds = new Dictionary<string, GorgeFoe>(); void Know(GorgeFoe k) { if (_kinds.ContainsKey(k.Kind)) throw new InvalidOperationException("two foes are called " + k.Kind); _kinds.Add(k.Kind, k); }
             Know(new Old(Thief, 4, (g, f) => g.Steal(f))); Know(new Old(Horn, 8, (g, f) => g.Hoot(f), .8f)); Know(new Old(Hand, 3, (g, f) => g.Work(f))); Know(new Old(Twin, 7, (g, f) => g.Mirror(f))); Know(new Old(Giant, GiantLife, (g, f) => g.Lumber(f), 1f));
-            Know(new EchoFoe()); Know(new MuteFoe()); Know(new TiedFoe()); Know(new UnpaidFoe()); Know(new LoadedFoe());
+            Know(new EchoFoe()); Know(new MuteFoe()); Know(new TiedFoe()); Know(new UnpaidFoe()); Know(new LoadedFoe()); Know(new ChoirFoe());
             foreach (var level in Place.Levels) { var arena = level is IGorgeFights own ? own.Arena : GorgeArena.Usual(level.Id); _arenas[level.Id] = arena; foreach (var k in arena.Foes) Know(k); }
         }
 

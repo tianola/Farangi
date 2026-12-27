@@ -40,7 +40,7 @@ namespace StorybookFarm.Gorge
         // True when it got something. It hangs between the two like a thread at first, see Snatch.
         private bool Rob(FoeState f, PlayerState p, int sense)
         {
-            var took = Take(p.body, sense, TookOnce); if (took <= 0f) return false; f.took = took; f.has = sense.ToString(CultureInfo.InvariantCulture); f.of = p.key; f.part = f.level == Party_ && sense == Sense.Sound && !Lacks(p, Rhythm) ? Rhythm : f.kind == Echo ? Wants(p) : Part(p, sense); if (f.part == Rhythm) f.step = 0; Lack(p, f.part); Tell("robbed", p, f.at, f.part == null ? "sense." + sense : PartName(f.part)); return true;
+            if (sense == Sense.Sound && Choired) return false; var took = Take(p.body, sense, TookOnce); if (took <= 0f) return false; f.took = took; f.has = sense.ToString(CultureInfo.InvariantCulture); f.of = p.key; f.part = f.level == Party_ && sense == Sense.Sound && !Lacks(p, Rhythm) ? Rhythm : f.kind == Echo ? Wants(p) : Part(p, sense); if (f.part == Rhythm) f.step = 0; Lack(p, f.part); Tell("robbed", p, f.at, f.part == null ? "sense." + sense : PartName(f.part)); return true;
         }
 
         // From a foe back to whoever it belongs to, and a little more for the trouble.

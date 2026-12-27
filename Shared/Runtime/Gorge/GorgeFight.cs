@@ -12,7 +12,7 @@ namespace StorybookFarm.Gorge
     {
         public int id; public string kind, act = "come", of, has, level, part; public float pull, speed, lean; // lean: how far off its balance blows have brought it, at 1 it opens. level: where it lives and stays. part: which colour, sound or letter it has. pull, speed: how far that has come out while somebody pulls, in metres. of: who it is after, or whose face it wears, or who alone can see it. has: the number of the sense it runs with
         public P3 at, to; public float yaw, time, took; public int life, step; public bool ghost, dim; // ghost: only in one head. dim: only somebody with moon in their eyes sees more than a shimmer
-        [NonSerialized] public float alone, sure; [NonSerialized] internal GorgeGame.FoeWay way; [NonSerialized] public P3 heard; [NonSerialized] public string eyes, aim; [NonSerialized] public double asked, went; [NonSerialized] public bool busy; [NonSerialized] public P3 home; // busy, home: it has work of its own, and where. alone: seconds without anybody in its level. way: how it gets around things. sure: how much it has noticed, heard and eyes: where and whom. aim, asked, went: whose turn it wants, when it asked and when it last had one
+        [NonSerialized] public float alone, sure; [NonSerialized] internal GorgeGame.FoeWay way; [NonSerialized] public P3 heard; [NonSerialized] public string eyes, aim; [NonSerialized] public double asked, went, glanced; [NonSerialized] public bool busy, riled; [NonSerialized] public P3 home; // busy, home: it has work of its own, and where. alone: seconds without anybody in its level. way: how it gets around things. sure: how much it has noticed, heard and eyes: where and whom. aim, asked, went: whose turn it wants, when it asked and when it last had one
         public FoeState Copy() { var f = (FoeState)MemberwiseClone(); f.way = null; return f; }
     }
 
@@ -51,22 +51,30 @@ namespace StorybookFarm.Gorge
 
         private void Strike(PlayerState p, GorgeInput input, GorgeBlow blow)
         {
-            var b = p.body; var pressed = Pressed(input) - blow.Ago; var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p) || Nooser(p) != null) tired = true; var leans = Reaches(p) ? .8f : 0f; var strong = on && !tired; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
+            var b = p.body; var pressed = Pressed(input) - blow.Ago; var on = OnBeat(p, pressed); var tired = b.breath < 4f; if (Uncover(p) || Nooser(p) != null) tired = true; var leans = Reaches(p) ? .8f : 0f; var hasty = _hasty.TryGetValue(p.key, out var off) && pressed - off < HastyFor; if (!on) _hasty[p.key] = pressed; var strong = on && !tired && !hasty; b.breath = MathF.Max(0f, b.breath - (on ? 1f : 7f)); var hit = false; var loud = .2f;
             for (var i = State.foes.Count - 1; i >= 0; i--)
             {
                 var f = State.foes[i]; if (f.ghost && f.of != p.key || f.act == "gone") continue; var reach = StrikeFar + leans + (strong ? .5f : 0f) + (State.Has("giant") ? .4f : 0f) + (f.kind == Giant ? 1.6f : 0f); var at = f.kind == Giant && f.act == "stuck" ? f.to : f.at;
                 if (P3.Flat(at, b.At) > reach || MathF.Abs(at.y - b.y) > 1.8f || P3.Flat(at, b.At) > .7f && Turn(Way(b.At, at), input.yaw) > StrikeWide) continue; hit = true; loud = MathF.Max(loud, (KindOf(f.kind)?.Loud ?? .5f) * (strong ? 1f : .7f)); Harm(f, p, strong ? 2 + Math.Min(8, b.flow) / 4 + (State.Has("giant") ? 1 : 0) : 1, strong, blow, input.yaw);
             }
             Recoils(p, blow, hit);
-            if (strong && hit) { b.flow++; b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 7f); } else if (!on) b.flow = 0; _blows[p.key] = (blow.Way, blow.Push, on); Tell(hit ? strong ? "strong" : "weak" : strong ? "beat" : "swing", p, b.At); Sounds(b.At, Muffled(b.At, loud, on), p); Knocks(p); Ripples(p, strong && hit);
+            if (strong && hit) { b.flow++; b.breath = MathF.Min(GorgeWalk.MostBreath(b), b.breath + 7f); } else if (!on) b.flow = 0; _blows[p.key] = (blow.Way, blow.Push, on); if (hit && Lives(Choir, LevelId(b.At)) == false) Recall(p, blow.Way); Tell(hit ? strong ? "strong" : "weak" : strong ? "beat" : "swing", p, b.At); Sounds(b.At, Muffled(b.At, loud, on), p); Knocks(p); Ripples(p, strong && hit);
         }
 
         private void Harm(FoeState f, PlayerState by, int much, bool strong, GorgeBlow blow, float yaw)
         {
-            if (f.ghost) { f.act = "gone"; Tell("ghost", by, f.at); return; } if (f.act == "clings") { if (strong) Falls(f, by); else Tell("knuckles", by, f.at, f.kind); return; } if (KindOf(f.kind) is { } kind && kind.Struck(this, f, by, much, strong)) return;
+            f.riled = true; if (f.ghost) { f.act = "gone"; Tell("ghost", by, f.at); return; } if (f.kind == Choir) { Answered(f, by, strong, blow); return; } if (f.act == "clings") { if (strong) Falls(f, by); else Tell("knuckles", by, f.at, f.kind); return; } if (KindOf(f.kind) is { } kind && kind.Struck(this, f, by, much, strong)) return;
             if (f.kind == Giant) { if (f.act == "sleep") return; if (f.act != "stuck" && f.act != "dizzy") { Tell("clank", by, f.at); return; } f.life -= much; Tell("bent", by, f.to, f.act); if (f.life <= 0) Beaten(f, by); return; }
             if (f.kind == Twin && Expects(f, by, strong, blow)) return;
+            if (Glances(f, by, strong)) return;
             f.life -= f.act == "miss" ? much * 2 : much; var opens = Tips(f, blow, strong); if (Pushed(f, by, blow, yaw, strong && blow.Way != null && (opens || blow.Way == Swung.Thrust))) return; if (f.life <= 0) { Beaten(f, by); return; } if (strong && blow.Way == Swung.Under) Spills(f); if (f.act == "tug") { if (strong) f.pull += .15f; } else if (f.act != "press" || strong) { if (opens) f.lean = 0f; Do_(f, opens ? "open" : "hurt"); } Tell("hurt", by, f.at, f.kind);
+        }
+
+        // Beside the beat a blow does not stop an arm that is already coming, and one after another only the first is felt.
+        private const float GlanceFor = 1.6f, HastyFor = .7f; private readonly Dictionary<string, double> _hasty = new Dictionary<string, double>(); // whoever strikes again right after a blow beside the beat has not got the tool back yet
+        private bool Glances(FoeState f, PlayerState by, bool strong)
+        {
+            if (strong || f.act == "open" || f.act == "miss" || f.act == "tug") { f.glanced = 0; return false; } var again = Now - f.glanced < GlanceFor; f.glanced = Now; if (!again && f.act != "wind") return false; if (!again && --f.life <= 0) { Beaten(f, by); return true; } Tell("glances", by, f.at, f.kind); return true;
         }
 
         private void Beaten(FoeState f, PlayerState by)
@@ -109,8 +117,9 @@ namespace StorybookFarm.Gorge
         private void Stride(FoeState f, float dx, float dz, bool turn = true) { _foot.At = f.at; _foot.yaw = f.yaw; GorgeWalk.Feet(Ground, _foot, dx, dz); f.at = _foot.At; if (turn && (dx != 0f || dz != 0f)) f.yaw = MathF.Atan2(dx, dz) * 180f / MathF.PI; }
         internal PlayerState Prey(FoeState f, float far)
         {
-            PlayerState best = null; foreach (var p in State.players) { if (!Fit(p) || Holding(p) || Masked(p) || LevelId(p.body.At) != f.level || f.ghost && p.key != f.of) continue; var d = (p.body.At - f.at).Length; if (d < far) { far = d; best = p; } } return best;
+            if (Calm(f)) return null; PlayerState best = null; foreach (var p in State.players) { if (!Fit(p) || Holding(p) || Masked(p) || LevelId(p.body.At) != f.level || f.ghost && p.key != f.of) continue; var d = (p.body.At - f.at).Length; if (d < far) { far = d; best = p; } } return best;
         }
+        private bool Calm(FoeState f) => Quiet && !f.riled && f.kind != Twin; // with the heart unplugged nobody tells them what to bring, so none of them begins
         // Whoever sits by a fire is left alone, and so is somebody who has just woken up on the floor.
         private bool Fit(PlayerState p) => p.here && p.safe <= 0f && p.high != Backwards && (p.body.mode == Mode.Walk || p.body.mode == Mode.Air || TugOf(p.body) != 0) && p.body.pose != 2 && !ArenaAt(p.body.At).Safe(this, p.body.At);
         private bool Fair(PlayerState p) => Fit(p) && GorgeMap.Party(p.body.At);

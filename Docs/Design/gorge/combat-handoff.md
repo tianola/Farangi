@@ -99,6 +99,29 @@ The run takes two pictures of each moment, what the player sees and both of them
 - `mute` lies asleep with `game.Lay(at, awake)`. `foe.step` is what its face shows: 0 shut, 1 lids tremble, 2 mouth opens, 3 up. Noise wakes it, and a lamp wakes one that is at 1 or more. A good blow fells it, any other blow wakes one more, six at most. With a held breath its face can be drawn off slowly; whoever does it wears it.
 - `GorgeGame.Faceless(player)` is true when friends should look like Mutes on that player's screen. Nothing draws it yet.
 
+## Who walks the roads between the levels (`GorgeLoaded.cs`, `GorgeTied.cs`, `GorgeUnpaid.cs`, step 8)
+
+- They come by themselves after a quiet while in a level: the porter from the town down after 70 s, `tied` from the forest down after 45 s, `unpaid` on the stage and in the sea after 100 s. `Roads` decides, once a day at most for each. The marks `road.<kind>` hold the first day they may come again.
+- `tied` puts a rope around a waist (`game.Roped(player)`, kept through the night). While it holds, a fall of more than 2.6 m ends back at the edge. She pulls people out of fights at the worst time, and leaning into the taut rope gives 0.8 m more reach. Verb `unknot`: right loop, then left loop. In front of her she leaves the rope (`tied.rope`), and the roper says whose it is. A blow cuts it and she never comes again (`tied.never`).
+- `unpaid` only throws a noose. Blows do nothing. Verb `hitch` ties his end to any block and he brings it down in three pulls. Verb `shift` is ten pulls beside him on `ShiftBeat` (1.6 s): he sits down and leaves his gloves (`unpaid.paid`, ropes cost less breath).
+- `loaded` takes about half of what foes get away with (`game.Cage()`) and lays each thing down in its level. Verbs `mount`, `rummage`, `stow`. An unfilled gap tilts the cage and after 3 s he throws the rider off. Felled, everything drops to its level and for two days the ends of ropes and ladders between levels are walked at 0.6 of the pace (`game.Cluttered`). They never close.
+- `game.Temper(kind)` is what a kind remembers, from -1 to 1, saved as `temper.<kind>`, fading by 8% a night. Liked: noticed later, warned longer, and once in every level a stolen thing is brought back (`kindly`). Disliked: noticed sooner, and one more comes at the party.
+- With the heart unplugged no foe begins a fight. One that is struck answers.
+
+## The giant and the Choir (`GorgeGiant.cs`, `GorgeChoir.cs`, step 9)
+
+- `GorgeGiant.Pose` is a pure function and gives fist, elbow, shoulder, chest and knees. `game.PoseOf(foe)` is what the picture should put bones at. Verb `scale` at the stuck fist, then `up` climbs (`body.along`: 0 fist, 1 elbow, 2 shoulder, 3 chest).
+- He jerks every four beats of the party. `twitch` comes one beat before. Whoever climbs or moves a hand at that moment is thrown off. Nobody is thrown off without a sign first.
+- Screws: turn the hand at the elbow, pull at the shoulder, pull with both at the chest. `foe.part` holds the digits of those that are out, `foe.pull` how far the present one is (0 to 1). Elbow: no more ring from the fist. Shoulder: no more fist. Chest: no more stamping. Hitting the stuck fist until he falls still works.
+- `game.GiantFell` says which screw was last. **The three hidden places and the body as a bridge are not in the map.** That is for the freetekno piece.
+- `game.WakeChoir(at, player)` is what the forest calls when four lobes are shaken together. It throws the last eight blows of that player back; the same stroke on the beat before it lands shuts one of four mouths. Afterwards no foe takes sounds (`game.Choired`).
+
+## Players that play themselves (`GorgeFighter.Hand`, step 10)
+
+- `Careful`, `Hasty`, `Beginner` and `Blind`. `GorgeCurveTests` prints how often each wins of 20 seeds.
+- They showed that striking blindly beat every Gatherer. Two rules changed: a blow beside the beat neither stops an arm that is coming nor counts twice within 1.6 s, and a blow within 0.7 s after one beside the beat is never a strong one. Blind now wins 0 to 4 of 20, careful 19 or 20.
+- A beginner against two Gatherers wins, of 20: farm 17, town 4, fronts 13, freetekno 10, forest 15, stage 16, sea 7, bottom 3. The town is out of line because its beat is 4 s long: use one Gatherer at a time there. The curve of the real last fights can only be measured when the levels have them.
+
 ## What a body can show
 
 `IGorgeFoeBody.Show(FoeState f, float beat, float step)` gets the whole state. `f.act == "tug"` with `f.pull` and `f.speed` is the pull, `f.part` is what it wears, `f.lean` is how far off its balance it is. The movements belong to the characters piece.
@@ -106,9 +129,8 @@ The run takes two pictures of each moment, what the player sees and both of them
 ## Not there yet
 
 - The two menu choices (one press for a stroke, more time on the beat) are compiled and tested as rules, not yet played in the built game.
-- Steps 6 to 8 are rules with tests. Nothing in them has a picture or a sound of its own yet, and no level rouses an `echo` or a `mute` so far.
+- Steps 6 to 10 are rules with tests. Nothing in them has a picture or a sound of its own yet, and no level rouses an `echo`, a `mute` or a `choir` so far.
 - The numbers of the pull and of the balance come from automatic hands. They need a person.
-- After the heart is unplugged foes should no longer attack first (step 8).
 
 ## Watch out for
 

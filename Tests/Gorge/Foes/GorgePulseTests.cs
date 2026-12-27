@@ -30,9 +30,9 @@ public class GorgePulseTests
     [Theory, InlineData("phone1"), InlineData("phone2"), InlineData("phone3"), InlineData("phone5")]
     public void Host_and_guest_say_the_same_about_every_blow_up_to_a_fifth_of_a_second_late(string spot)
     {
-        var host = Alone(); Stand(host, spot); host.Step(); var guest = new GorgeGame(GorgeGame.Fresh(99)); guest.Join("a", "Άννα"); Stand(guest, spot); var dice = new Random(5); var same = 0; var on = 0; for (var n = 0; n < 250; n++)
+        var host = Alone(); Stand(host, spot); host.Step(); var guest = new GorgeGame(GorgeGame.Fresh(99)); guest.Join("a", "Άννα"); Stand(guest, spot); var dice = new Random(5); var same = 0; var on = 0; var beside = -9.0; for (var n = 0; n < 250; n++)
         {
-            for (var i = dice.Next(3, 20); i > 0; i--) host.Step(); guest.State.day = host.State.day; guest.State.clock = host.State.clock; var pressed = host.State.clock; var seen = guest.OnBeat(Me(guest), guest.Now); for (var i = dice.Next(0, 7); i > 0; i--) host.Step();
+            for (var i = dice.Next(3, 45); i > 0; i--) host.Step(); guest.State.day = host.State.day; guest.State.clock = host.State.clock; var pressed = host.State.clock; var seen = guest.OnBeat(Me(guest), guest.Now); if (!seen) beside = guest.Now; else if (guest.Now - beside < .7) seen = false; /* a blow right after one beside the beat is never strong */ for (var i = dice.Next(0, 7); i > 0; i--) host.Step();
             var b = Me(host).body; b.swing = 0f; b.dazed = 0f; b.breath = 80f; host.Events.Clear(); host.Input("a", new GorgeInput { strike = true, at = pressed }); host.Step(); if (host.Events.Any(e => e.kind == "beat") == seen) same++; if (seen) on++;
         }
         Assert.Equal(250, same); Assert.InRange(on, 10, 200);

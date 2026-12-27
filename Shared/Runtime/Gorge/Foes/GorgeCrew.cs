@@ -32,7 +32,7 @@ namespace StorybookFarm.Gorge
         // A ring knows no friends. Only the one it came from stands in the middle of it.
         private void Topple(in Ring r, float was)
         {
-            foreach (var f in State.foes) { if (f.id == r.From || f.ghost || f.kind == Giant || f.act is "open" or "gone" or "leave" or "clings" or "tug" or Kneels or HeldAct or "noose" or "beam" or "sits" || MathF.Abs(f.at.y - r.At.y) > .6f) continue; var far = P3.Flat(f.at, r.At); if (far < was || far > r.Wide) continue; f.lean = 0f; Do_(f, "open"); Tell("rungFoe", null, f.at, f.kind); }
+            foreach (var f in State.foes) { if (f.id == r.From || f.ghost || f.kind == Giant || f.kind == Choir || f.act is "open" or "gone" or "leave" or "clings" or "tug" or Kneels or HeldAct or "noose" or "beam" or "sits" || MathF.Abs(f.at.y - r.At.y) > .6f) continue; var far = P3.Flat(f.at, r.At); if (far < was || far > r.Wide) continue; f.lean = 0f; Do_(f, "open"); Tell("rungFoe", null, f.at, f.kind); }
         }
 
         // Whoever speaks drowns a horn that has just drawn its breath. It does not forgive that.

@@ -83,7 +83,7 @@ namespace StorybookFarm.Gorge
         /// <summary>Asks for a turn against somebody. Whoever has waited longest goes first; the others keep moving.</summary>
         internal bool MayAttack(FoeState f, PlayerState p)
         {
-            f.aim = p.key; f.asked = Now; var busy = 0; var most = AtOnce(f.level); foreach (var o in State.foes)
+            if (Calm(f)) return false; f.aim = p.key; f.asked = Now; var busy = 0; var most = AtOnce(f.level); foreach (var o in State.foes)
             {
                 if (o == f || o.aim != p.key || o.level != f.level || o.act == "gone") continue; if (o.act == "wind") { busy++; continue; }
                 if (o.asked > Now - Tick * 2.5 && (o.went < f.went || o.went == f.went && o.id < f.id)) busy++; // still waiting, and longer
