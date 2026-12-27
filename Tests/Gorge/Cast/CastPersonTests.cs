@@ -94,4 +94,48 @@ public class CastPersonTests
         Assert.True(Looks(.3f) > .5f);
         Assert.True(Looks(3f) < 0f);
     }
+
+    private static CastPose Felt(CastFig fig, string who, GorgeMatter matter, Vector3 from, float arrived = 100f)
+    {
+        var pose = new CastPose(fig.Rig);
+        CastPerson.Pose(pose, who, 2f, Far, 0f, 0f, 2f, new CastFelt { Matter = matter, Strength = 1f, From = from }, arrived);
+        return pose;
+    }
+
+    [Theory, MemberData(nameof(Heeding))]
+    public void WhatReachesThemTurnsTheirHead(string who)
+    {
+        var fig = Person(who); var head = fig.Rig["head"];
+        var looks = Vector3.Transform(Vector3.UnitZ, Felt(fig, who, GorgeMatter.Light, new Vector3(5f, 1f, 1f)).Turn[head]);
+        Assert.True(looks.X > .5f, $"{who} looks {looks}");
+    }
+
+    [Theory, MemberData(nameof(Everyone))]
+    public void ABlowToTheGroundBendsTheirKneesAndThoseBackUnfold(string who)
+    {
+        var fig = Person(who); var hips = fig.Rig["hips"]; var still = Stand(fig, who, Far);
+        Assert.True(Felt(fig, who, GorgeMatter.Rhythm, new Vector3(0f, 0f, 3f)).At[hips].Y < still.At[hips].Y - .05f);
+        Assert.True(Felt(fig, who, GorgeMatter.Light, default, 0f).At[hips].Y < still.At[hips].Y - .2f);
+    }
+
+    [Theory]
+    [InlineData("singer"), InlineData("cook"), InlineData("keeper"), InlineData("tailor")]
+    public void WhatHangsFromThemGoesWithTheWind(string who)
+    {
+        var fig = Person(who); var pose = Stand(fig, who, Far);
+        var hang = System.Array.FindIndex(fig.Rig.Names, n => n == "hang0"); Assert.True(hang > 0);
+        var still = Vector3.Transform(-Vector3.UnitY, pose.Turn[hang]).X;
+        CastPerson.Sway(pose, new Vector3(1.5f, 0f, 0f), 0f);
+        Assert.True(Vector3.Transform(-Vector3.UnitY, pose.Turn[hang]).X > still + .2f);
+    }
+
+    [Fact]
+    public void TheTownBreathesOutOnceEveryFourSeconds()
+    {
+        int out_ = 0, troubled = 0;
+        for (var i = 1; i <= 1200; i++) { var t = i / 30f; if (CastPerson.Exhales(t, 1f / 30f)) out_++; if (CastPerson.Exhales(t, 1f / 30f, "carrier")) troubled++; }
+        Assert.Equal(10, out_);
+        Assert.True(troubled > 12, $"{troubled}");
+    }
 }
+
