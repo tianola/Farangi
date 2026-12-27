@@ -26,8 +26,8 @@ public class GorgeArenaTests
     {
         var g = In(spot); var p = Me(g); g.Rouse(GorgeGame.Thief, p.body.At + new P3(.4f, 0f, 0f)); Lose(g); Assert.True(p.twin); Run(g, 1f); var twin = Assert.Single(g.State.foes, f => f.kind == GorgeGame.Twin); Assert.Equal(level, twin.level); Assert.True((twin.at - g.Place.Spot(spot).At).Length < 6f);
         var again = new GorgeGame(System.Text.Json.JsonSerializer.Deserialize<GorgeState>(Text(g.State), new System.Text.Json.JsonSerializerOptions { IncludeFields = true })!); again.Join("a", "Άννα"); Assert.Empty(again.State.foes); Stand(again, spot); Run(again, 1f); twin = Assert.Single(again.State.foes, f => f.kind == GorgeGame.Twin); Assert.Equal(level, twin.level);
-        var me = Me(again); for (var t = 0; t < 30 * 90 && me.twin; t++) { me.body.breath = 100f; me.safe = 0f; twin = again.State.foes.FirstOrDefault(f => f.kind == GorgeGame.Twin); if (twin != null) { again.State.foes.RemoveAll(f => f != twin); me.body.mode = Mode.Walk; me.body.dazed = 0f; me.body.At = twin.at; } var pulse = again.PulseOf(me); again.Input("a", new GorgeInput { strike = MathF.Abs(pulse.Off(again.Now + GorgeGame.Tick)) < .05f }); again.Step(); }
-        Assert.False(me.twin); Assert.DoesNotContain(again.State.marks, m => m.id.StartsWith("foes.twin."));
+        var me = Me(again); for (var t = 0; t < 30 * 90 && me.twin && twin?.act != GorgeGame.Kneels; t++) { me.body.breath = 100f; me.safe = 0f; twin = again.State.foes.FirstOrDefault(f => f.kind == GorgeGame.Twin); if (twin != null) { again.State.foes.RemoveAll(f => f != twin); me.body.mode = Mode.Walk; me.body.dazed = 0f; me.body.At = twin.at; } var pulse = again.PulseOf(me); again.Input("a", new GorgeInput { strike = MathF.Abs(pulse.Off(again.Now + GorgeGame.Tick)) < .05f }); again.Step(); }
+        Assert.Equal(GorgeGame.Kneels, twin!.act); again.TakeFace(); Assert.False(me.twin); Assert.DoesNotContain(again.State.marks, m => m.id.StartsWith("foes.twin."));
     }
 
     [Fact]

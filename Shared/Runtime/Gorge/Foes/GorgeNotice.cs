@@ -73,7 +73,7 @@ namespace StorybookFarm.Gorge
 
         // A whistle is made for finding things, and whoever lives here hears it as well. It takes breath, so it ends a held one.
         private const float WhistleLoud = .8f; private readonly Dictionary<string, float> _hushed = new Dictionary<string, float>();
-        private void Whistles() { foreach (var p in State.players) { if (_hushed.TryGetValue(p.key, out var was) && p.hush > was) { Breathe(p); Sounds(p.body.At, WhistleLoud, p); } _hushed[p.key] = p.hush; } }
+        private void Whistles() { foreach (var p in State.players) { if (_hushed.TryGetValue(p.key, out var was) && p.hush > was) { Breathe(p); Sounds(p.body.At, WhistleLoud, p); Drowns(p); Repeats(p); } _hushed[p.key] = p.hush; } }
 
         // ---- whose turn it is ----
 

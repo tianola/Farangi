@@ -20,10 +20,18 @@ namespace StorybookFarm.Gorge
         /// <summary>Whether hands can pull something out of it when it is off its balance, and how hard it pulls back; one good arm has 1.35. Do(g, f, "open") puts it off its balance for two beats.</summary>
         public virtual bool Pulls => true;
         public virtual float Strength => .35f;
+        /// <summary>Whether hands can get hold of it right now. As a rule it has to be off its balance.</summary>
+        public virtual bool Yields(GorgeGame g, FoeState f) => f.act == "open" || f.act == "miss" || f.act == "hurt" || f.act == "tug";
+        /// <summary>Metres a second up to which it lets itself be drawn. Whoever is quicker startles it; whoever is not calms it, and it goes. 0 for the usual tug of war.</summary>
+        public virtual float Gentle => 0f;
         /// <summary>How hard it is to throw off its balance. A Gatherer is 1.</summary>
         public virtual float Mass => 1f;
         /// <summary>Whether it goes on in the level below when it falls over an edge. A kind that only lives by the things of its own level does not.</summary>
         public virtual bool Wanders => true;
+        /// <summary>The level it belongs to, for a kind that no level brings along itself.</summary>
+        public virtual string Home => null;
+        /// <summary>Somebody has slowly drawn out all there was. True when the kind has dealt with it, false when it calms down and leaves.</summary>
+        public virtual bool Drawn(GorgeGame g, FoeState f, PlayerState by) => false;
         /// <summary>Something was loud near it. It already knows where and who.</summary>
         public virtual void Heard(GorgeGame g, FoeState f, P3 at, float loud, PlayerState who) { }
 

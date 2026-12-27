@@ -38,7 +38,7 @@ namespace StorybookFarm.Gorge
             foreach (var m in State.marks)
             {
                 if (!m.id.StartsWith(BelowAt, StringComparison.Ordinal)) continue; var s = (m.text ?? "").Split('|'); if (s.Length != 3 || KindOf(s[0]) == null || Level(s[1]) == null) { State.marks.Remove(m); return; }
-                if (!Peopled(s[1])) { _settled[s[1]] = 0f; continue; } var here = _settled.TryGetValue(s[1], out var since) ? since : 0f; if (comes == null) _settled[s[1]] = here + .5f; if (comes != null || Now < m.f || here < Settles && Now - m.f > 1.5 || State.foes.Exists(f => f.level == s[1] && !f.ghost && f.act != "gone")) continue; comes = m; said = s;
+                if (!Peopled(s[1])) { _settled[s[1]] = 0f; continue; } var here = _settled.TryGetValue(s[1], out var since) ? since : 0f; if (comes == null) _settled[s[1]] = here + .5f; if (comes != null || Now < m.f || here < Settles && Now - m.f > 1.5 || State.foes.Exists(f => f.level == s[1] && !f.ghost && f.act != "gone" && f.act != "sleep")) continue; comes = m; said = s;
             }
             if (comes == null) return; var who = Find(said[2]); if (who != null && (!who.here || LevelId(who.body.At) != said[1])) who = null; P3 from = default; foreach (var p in State.players) if (p.here && LevelId(p.body.At) == said[1]) from = p.body.At;
             State.marks.Remove(comes); _settled.Remove(said[1]); var life = Math.Max(1, KindOf(said[0]).Life - 1); var f = Rouse(said[0], Shade(said[1], from, true), who?.key, life); f.level = said[1]; Do_(f, "hurt"); Tell("foeBelow", who, f.at, f.kind); Sounds(f.at, .8f, null); Revision++;

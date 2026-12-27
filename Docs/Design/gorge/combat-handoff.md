@@ -62,7 +62,7 @@ The run takes two pictures of each moment, what the player sees and both of them
 - Verbs, all without a target: `snatch` (the thread, about a second), `pull` (a foe with act `open`, `miss` or `hurt`), `reclaim` (what lies about). `game.FightOffer(key)` says which one fits now; the shared `Offer` does not know them.
 - What got away lies in the level of its kind (`game.Fallen()`), six at most for each player. `GorgeArena.Rest` lets a level choose the place, such as paint on a front.
 - While somebody pulls, the body is in `Mode.Led` with `on = "foes/<id>"`. The client sends `hx, hy, lx, ly, loosed, left` exactly as for a rope, and `at` when a stroke begins. `foe.pull` goes from 0 to `TugLong`.
-- A kind says `Pulls` and `Strength`, and opens itself with `Do(g, f, "open")`. The giant and the twin cannot be pulled yet; they get their own steps.
+- A kind says `Pulls` and `Strength`, and opens itself with `Do(g, f, "open")`. The giant cannot be pulled yet; it gets its own step.
 
 ## Blows with weight (step 5)
 
@@ -74,7 +74,30 @@ The run takes two pictures of each moment, what the player sees and both of them
 - Hands on the screen: `GorgeSwingHand` reads the left button and the mouse, the right trigger and its stick when a foe is within 3.6 m, or a thumb dragged from the button. `GorgeSwingView` draws the hoe (`tool/hoe`, made by `GorgeFightForms`), so a scene made before this needs a new `Make`.
 - Two choices in the menu, `GorgeSwingHand.Press` and `.Wide`. A press runs `GorgeStroke` through the same spring. `input.wide` travels with every input and only counts for that player (`GorgePulse.Eased`).
 - Over an edge (`GorgePlunge.cs`): in a level whose next one is open it falls, waits there as the mark `below.<n>` and shows itself after 25 s without other foes. Where the next one is closed it hangs on (`clings`) for at least one beat; a good blow sends it down, else it climbs back. What it carried goes where that kind is kept, so knock it out from under first. A kind says `Wanders => false` when it cannot live elsewhere.
-- Network version 12 (11 is taken by rock climbing): `GorgeInput.wide`. Version 9 brought `GorgeMover.arm` is a short text, sent only while something is held.
+- Network version 12 (11 is taken by rock climbing): `GorgeInput.wide`. Version 9 brought `GorgeMover.arm`, a short text, sent only while something is held.
+
+## Fighting in the silence (`GorgeSilence.cs`, `GorgeCrew.cs`, step 6)
+
+- While `rave.hush` runs, Hands push the eight sliders up one by one (`rave.up`). Five up loses it. A blow is loud there and wakes groups of dancers (`rave.taps`, bits); four groups tapping also loses it. A blow on the heart under the floor makes a fifth of the noise.
+- A Hand is taken by the wrist (`wrist`) and drawn slowly: quicker than `Gentle` metres a second and it raps on the floor. `soothe` calms a group, `fader` lowers a slider at the desk.
+- At the party a stolen sound is first the rhythm (`sound.rhythm`). Without it the window of a beat is 0.6 as wide, near its carrier 1.4. The others gather around the carrier.
+- The rings of a Horn open its own people too (`rungFoe`). A whistle while it winds up drowns the ring, and the next one comes on the next beats.
+
+## The last forty seconds, and the twin (`GorgePast.cs`, `GorgeTwin.cs`, step 7)
+
+- `game.PastOf(key)` is the recorder that `combat.md` calls `GorgeTrace`; that name was already taken by the footsteps in `GorgeTreads.cs`. `Ago(20f, out var m)` gives where somebody was, what the hands held and where they went, and the blow. `Fill(tape)` makes a `GorgeTape` of it. It is for the sea's follower and the rival at the bottom as well. Nothing of it is saved.
+- `Habits()` says which stroke somebody trusts, to which side they dodge and whether they feint. It is taken when they fall and kept as the mark `twin.habit.<player>`; the tape is `twin.<player>`.
+- The twin walks the last steps up and down, is half a beat late, and knows every blow off the beat and the trusted stroke (`mirrorHabit`).
+- Beaten, it kneels for 20 s (`kneels`). The verb `face` puts both hands on it (`foes/face`): pull and everything comes back, or hold it and open the hand and it goes free (`twin.free`, `twin.free.<player>`, `game.Freed`). What it carried is then in the chest.
+- Every night it comes one level higher (`game.TwinLevel(player)`), at last to the stove in the house.
+- With a friend within 6 m nobody falls at once: they kneel for 3 s (`GorgeGame.OnKnee(body)`) and the friend can `lift` them.
+
+## The Echo and the Mutes (`GorgeEcho.cs`, `GorgeMute.cs`, step 8)
+
+- These kinds are always known, so a level only calls `Rouse`. `Home` says where they belong.
+- `echo` finds whoever keeps the same step (`game.Steady(player)`, from the last six footsteps) and loses whoever breaks it. A blow slips past it unless it listens elsewhere. That happens after any `game.Sounds(at, loud)` without a player, so a lobe with somebody's own steps needs no more than that call. A blow beside a block that looks like `trunk` is heard again after four beats.
+- `mute` lies asleep with `game.Lay(at, awake)`. `foe.step` is what its face shows: 0 shut, 1 lids tremble, 2 mouth opens, 3 up. Noise wakes it, and a lamp wakes one that is at 1 or more. A good blow fells it, any other blow wakes one more, six at most. With a held breath its face can be drawn off slowly; whoever does it wears it.
+- `GorgeGame.Faceless(player)` is true when friends should look like Mutes on that player's screen. Nothing draws it yet.
 
 ## What a body can show
 
@@ -83,6 +106,7 @@ The run takes two pictures of each moment, what the player sees and both of them
 ## Not there yet
 
 - The two menu choices (one press for a stroke, more time on the beat) are compiled and tested as rules, not yet played in the built game.
+- Steps 6 to 8 are rules with tests. Nothing in them has a picture or a sound of its own yet, and no level rouses an `echo` or a `mute` so far.
 - The numbers of the pull and of the balance come from automatic hands. They need a person.
 - After the heart is unplugged foes should no longer attack first (step 8).
 

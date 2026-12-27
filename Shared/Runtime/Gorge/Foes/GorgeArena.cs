@@ -51,6 +51,8 @@ namespace StorybookFarm.Gorge
         private sealed class AtParty : GorgeArena
         {
             public AtParty() { Beat = new GorgePulse(GorgeGame.PartyBeat); Together = 3; Warn = .5f; Takes = Sense.Sound; }
+            private static readonly GorgePulse Heart = new GorgePulse(GorgeGame.PartyBeat * 2f); // what goes on under the floor when nobody plays
+            public override GorgePulse Pulse(GorgeGame g, P3 at) => g.State.rave.hush > 0f ? Heart : Beat;
             public override bool Safe(GorgeGame g, P3 at) => GorgeMap.Camp(at);
             public override P3? Wake(GorgeGame g, PlayerState p) { var spots = GorgeMap.Crowd; return spots[g.State.Roll(spots.Length)]; }
         }

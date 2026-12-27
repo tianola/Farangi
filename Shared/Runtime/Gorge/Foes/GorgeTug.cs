@@ -16,7 +16,7 @@ namespace StorybookFarm.Gorge
         private bool Pulls(PlayerState p, FoeState f) => p.here && TugOf(p.body) == f.id;
 
         // Off its balance, so that hands can get at what sticks out of it.
-        private bool Open_(FoeState f) => !f.ghost && f.act != "gone" && (KindOf(f.kind)?.Pulls ?? false) && (f.act == "open" || f.act == "miss" || f.act == "hurt" || f.act == "tug");
+        private bool Open_(FoeState f) => !f.ghost && f.act != "gone" && KindOf(f.kind) is { } kind && kind.Pulls && kind.Yields(this, f);
 
         private FoeState Pullable(PlayerState p)
         {
@@ -32,7 +32,7 @@ namespace StorybookFarm.Gorge
         /// <summary>Moves the hands of a puller, on the host and as a guess at a guest. False when there is nothing left to pull at.</summary>
         internal bool Tugs(Body b, GorgeInput input)
         {
-            var f = FoeOf(TugOf(b)); if (f == null || f.act != "tug" || input.jump) return false; b.reach = b.hy; b.lreach = b.ly; b.loosed = input.loosed; b.left = input.left; (b.hx, b.hy) = Arm(input.hx, input.hy); if (b.left) (b.lx, b.ly) = Arm(input.lx, input.ly); b.yaw = Way(b.At, f.at); return true;
+            if (OnKnee(b)) return true; if (b.on == FaceAt) return Faces(b, input); var f = FoeOf(TugOf(b)); if (f == null || f.act != "tug" || input.jump) return false; b.reach = b.hy; b.lreach = b.ly; b.loosed = input.loosed; b.left = input.left; (b.hx, b.hy) = Arm(input.hx, input.hy); if (b.left) (b.lx, b.ly) = Arm(input.lx, input.ly); b.yaw = Way(b.At, f.at); return true;
         }
 
         private void Unhand(PlayerState p) { if (TugOf(p.body) == 0) return; Free(p.body); Revision++; }
@@ -45,13 +45,13 @@ namespace StorybookFarm.Gorge
                 var pulls = !b.loosed && b.reach - b.hy > .005f || b.left && b.lreach - b.ly > .005f; if (pulls && !s.Pulls) { var i = _last.TryGetValue(p.key, out var l) ? l : default; s.On = OnBeat(p, Pressed(i)); if (s.On) Tell("tugBeat", p, f.at); } s.Pulls = pulls; if (pulls) f.time = 0f;
                 b.breath -= (MathF.Abs(h) * (GorgeHand.Bear + GorgeHand.Work * MathF.Abs(f.speed))) * Tick; force += h > 0f && s.On ? h * TugOn : h; if (b.breath <= 0f) { b.breath = 0f; Unhand(p); hands--; Tell("slip", p, b.At); }
             }
-            if (hands > 0) { force -= KindOf(f.kind).Strength * (1f + Heave * f.time); /* time: since the last pull. Whoever only holds on is dragged along */ f.speed += (force - TugRub * f.speed) * Tick / TugMass; } else f.pull = 0f; f.speed = Math.Clamp(f.speed, -.5f, 1.4f); f.pull += f.speed * Tick; if (f.pull >= TugLong) Won(f); else if (f.pull <= 0f) Torn(f);
+            if (hands > 0) { force -= KindOf(f.kind).Strength * (1f + Heave * f.time); /* time: since the last pull. Whoever only holds on is dragged along */ f.speed += (force - TugRub * f.speed) * Tick / TugMass; } else f.pull = 0f; f.speed = Math.Clamp(f.speed, -.5f, 1.4f); f.pull += f.speed * Tick; var gentle = KindOf(f.kind).Gentle; if (f.pull >= TugLong) Won(f); else if (f.pull <= 0f || gentle > 0f && Startles(f, gentle)) Torn(f);
         }
 
         // Out it comes. Whoever had taken something stands there empty; one that had nothing falls apart without a sound.
         private void Won(FoeState f)
         {
-            PlayerState by = null; foreach (var p in State.players) if (Pulls(p, f)) { by ??= p; Unhand(p); } if (by == null) return; Tell("pulled", by, f.at, f.part == null ? null : PartName(f.part)); f.speed = f.pull = 0f; if (f.has == null) { Beaten(f, by); return; } GiveBack(f); Do_(f, "miss");
+            PlayerState by = null; foreach (var p in State.players) if (Pulls(p, f)) { by ??= p; Unhand(p); } if (by == null) return; Tell("pulled", by, f.at, f.part == null ? null : PartName(f.part)); f.speed = f.pull = 0f; if (KindOf(f.kind).Gentle > 0f) { GiveBack(f); if (!KindOf(f.kind).Drawn(this, f, by)) Calms(f, by); return; } if (f.has == null) { Beaten(f, by); return; } GiveBack(f); Do_(f, "miss");
         }
 
         // It tears itself loose and takes a little more along.
@@ -65,7 +65,8 @@ namespace StorybookFarm.Gorge
         /// <summary>What a player can do to the foes or the lost things around them, for the screen. The same verbs decide again when they are chosen.</summary>
         public GorgeOffer FightOffer(string key)
         {
-            var p = Find(key); if (p == null || p.body.mode != Mode.Walk) return null; if (Snatchable(p) is { } thread) return new GorgeOffer { Verb = "snatch", Item = thread.part }; if (Pullable(p) is { } open) return new GorgeOffer { Verb = "pull", Item = open.part, Why = p.body.breath < 10f ? "no.breath" : null };
+            var p = Find(key); if (p == null || p.body.mode != Mode.Walk) return null; if (Sunk(p) != null) return new GorgeOffer { Verb = "lift", Why = p.body.breath < 10f ? "no.breath" : null }; if (Kneeler(p) != null) return new GorgeOffer { Verb = "face" }; if (Snatchable(p) is { } thread) return new GorgeOffer { Verb = "snatch", Item = thread.part }; if (Pullable(p) is { } open) return new GorgeOffer { Verb = open.kind == Mute ? "face" : KindOf(open.kind).Gentle > 0f ? "wrist" : "pull", Item = open.part, Why = p.body.breath < 10f ? "no.breath" : null };
+            if (Tapping(p) >= 0) return new GorgeOffer { Verb = "soothe" }; if (State.rave.hush > 0f && State.rave.up != 0 && At(p, "desk", "desk") != null) return new GorgeOffer { Verb = "fader" };
             foreach (var x in Fallen()) if (MathF.Abs(x.At.y - p.body.y) < 1.5f && P3.Flat(x.At, p.body.At) < Reach + .3f) return new GorgeOffer { Verb = "reclaim", Item = x.Part }; return null;
         }
     }

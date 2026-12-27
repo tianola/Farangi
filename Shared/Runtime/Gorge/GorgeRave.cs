@@ -5,7 +5,7 @@ using System.Linq;
 namespace StorybookFarm.Gorge
 {
     /// <summary>What the machine in the rock is doing. Mix: what somebody at the desk asked for, from this bar on. Hush: how long it has been kept silent, in seconds.</summary>
-    [Serializable] public sealed class RaveState { public string mix; public int from; public float hush; public int waves; }
+    [Serializable] public sealed class RaveState { public string mix; public int from; public float hush; public int waves, up, taps; } // up: the sliders that hands have pushed up again, taps: the groups of dancers whose feet have begun, one bit each
 
     // The level without a night. Everybody dances and nobody knows since when. People may do as they like in here; everything has its price.
     public sealed partial class GorgeGame
@@ -13,7 +13,6 @@ namespace StorybookFarm.Gorge
         public const string Moon = "moonDust", Stone = "stoneMilk", Backwards = "backwards", Wax = "wax", Drums = "drums", Acid = "acid", More = "bass", Reversed = "back", Hush = "hush", Pull = "pull", Tune = "tune";
         public static readonly string[] Mixes = { More, Drums, Acid, Reversed, Hush }, Doses = { Moon, Stone, Backwards }; public static readonly string[] Episodes = { "stare", "prompt", "self", "clock", "whisper", "rewind", "move" };
         public const int MixBars = 16, Chats = 3, Raver = 7; public const float High = 150f, HushHolds = 64f, LoudFrom = 86f, Loud = .006f;
-        private static readonly float[] WavesAt = { 4f, 18f, 33f, 47f };
 
         /// <summary>The plug has been pulled. It never starts again.</summary>
         public bool Quiet => State.Has("heart.pull");
@@ -42,20 +41,11 @@ namespace StorybookFarm.Gorge
 
         private GorgeReply Mix(PlayerState p, GorgeAct a)
         {
-            if (At(p, a.target, "desk") == null) return GorgeReply.No("no.far"); if (Quiet) return GorgeReply.No("no.quietNow"); if (!Mixes.Contains(a.item)) return GorgeReply.No("no.what"); var r = State.rave; if (r.hush > 0f) { r.hush = 0f; r.mix = null; Tell("music", p, p.body.At); return GorgeReply.Yes("yes.mix.on"); }
+            if (At(p, a.target, "desk") == null) return GorgeReply.No("no.far"); if (Quiet) return GorgeReply.No("no.quietNow"); if (!Mixes.Contains(a.item)) return GorgeReply.No("no.what"); var r = State.rave; if (r.hush > 0f) { if (a.item == Hush && r.up != 0) return Lower(p); Plays(); Tell("music", p, p.body.At); return GorgeReply.Yes("yes.mix.on"); }
             if (a.item == Hush && State.foes.Any(f => f.kind == Giant)) { foreach (var f in State.foes) if (f.kind == Giant && f.step >= 0) { f.step = -9999; Do_(f, "dizzy"); Tell("dizzy", p, f.at); return GorgeReply.Yes("yes.mix.giant"); } return GorgeReply.No("no.giantHush"); }
-            if (a.item == Hush) { r.mix = null; r.hush = Tick; r.waves = 0; foreach (var f in State.foes) if (f.kind == Thief || f.kind == Horn) f.act = "gone"; Tell("hush", p, p.body.At); return GorgeReply.Yes(Heard ? "yes.mix.hushAgain" : "yes.mix.hush"); }
+            if (a.item == Hush) { Hushes(); Tell("hush", p, p.body.At); return GorgeReply.Yes(Heard ? "yes.mix.hushAgain" : "yes.mix.hush"); }
             r.mix = a.item; r.from = BarNow + 1; Tell("mix", p, p.body.At, a.item); return GorgeReply.Yes("yes.mix." + a.item);
         }
-
-        // Keep it silent long enough and one hears what drives it. The crew does not want that.
-        private void Guard()
-        {
-            var r = State.rave; r.hush += Tick; if (Heard) { if (r.hush > 30f) Pressed(null); return; } var many = 0; foreach (var p in State.players) if (Fair(p)) many++;
-            if (r.waves < WavesAt.Length && r.hush > WavesAt[r.waves]) { r.waves++; for (var n = 0; n < 1 + many + r.waves / 2; n++) { var f = Rouse(Hand, Shade(Place.Spot("desk").At, false), null, 3); f.at += new P3(n * .3f, 0f, 0f); if (!Ground.Stand(f.at.x, f.at.y, f.at.z, out _)) f.at = f.to; } Tell("wave", null, Place.Spot("desk").At); }
-            if (r.hush < HushHolds) return; State.Flag("heart.heard"); r.hush = 0f; r.mix = null; foreach (var f in State.foes) if (f.kind == Hand && f.act != "flee") Do_(f, "leave"); Revision++; Tell("heard", null, Place.Spot("heart").At);
-        }
-        private void Pressed(FoeState by) { State.rave.hush = 0f; State.rave.mix = null; if (by != null) Do_(by, "leave"); Revision++; Tell("pressed", null, Place.Spot("desk").At); }
 
         // ---- the heart ----
 
@@ -112,11 +102,11 @@ namespace StorybookFarm.Gorge
 
         private void RaveNight()
         {
-            State.foes.Clear(); _rings.Clear(); State.rave.hush = 0f; State.rave.mix = null; foreach (var p in State.players)
+            State.foes.Clear(); _rings.Clear(); Plays(); foreach (var p in State.players)
             {
                 p.high = null; p.left = 0f; if (p.after) { p.after = false; foreach (var sense in new[] { Sense.Colour, Sense.Names }) p.body.loss[sense] = MathF.Max(p.body.loss[sense], .25f); State.Flag("after"); if (p.here) Tell("after", p, p.body.At); } if (Tuned && !Named(Own)) p.body.loss[Sense.Names] = MathF.Max(p.body.loss[Sense.Names], .2f);
                 // Whoever wears the face goes up at night. It waters the beds better than they do, and it takes its wages.
-                if (p.twin) { foreach (var b in State.beds) if (b.crop != null) b.wet = true; State.coins -= Math.Min(State.coins, 20); State.Flag("twin.farm"); if (p.here) Tell("twinFarm", p, p.body.At); }
+                if (p.twin) { foreach (var b in State.beds) if (b.crop != null) b.wet = true; State.coins -= Math.Min(State.coins, 20); State.Flag("twin.farm"); if (p.here) Tell("twinFarm", p, p.body.At); Rises(p); }
             }
         }
         private void Camp(PlayerState p) { if (p.camp != null && Place.Spot(p.camp) is { } tent) { Free(p.body); p.body.At = tent.At; p.body.yaw = tent.Yaw; p.holding = null; } else if (Refuge(p.rest) is { } own) { Free(p.body); p.body.At = own.At; p.body.even = own.At.y; p.body.yaw = own.Yaw; p.holding = null; } else Home(p); p.camp = null; }

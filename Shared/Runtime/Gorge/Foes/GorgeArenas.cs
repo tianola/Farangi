@@ -19,13 +19,14 @@ namespace StorybookFarm.Gorge
         /// <summary>How far the pulse of the place is where a foe stands, 0 to 1: its body beats when a blow at it counts.</summary>
         public float BeatOf(FoeState f) => Arena(f.level ?? LevelId(f.at)).Pulse(this, f.at).Part(Now);
         /// <summary>The level whose foe this is, or null for the five that go everywhere.</summary>
-        public string HomeOf(string kind) { foreach (var level in Place.Levels) if (level is IGorgeFights own) foreach (var k in own.Arena.Foes) if (k.Kind == kind) return level.Id; return null; }
+        public string HomeOf(string kind) { foreach (var level in Place.Levels) if (level is IGorgeFights own) foreach (var k in own.Arena.Foes) if (k.Kind == kind) return level.Id; return KindOf(kind)?.Home; }
         public bool Knows(string kind) => KindOf(kind) != null;
 
         private void Learn()
         {
             _arenas = new Dictionary<string, GorgeArena>(); _kinds = new Dictionary<string, GorgeFoe>(); void Know(GorgeFoe k) { if (_kinds.ContainsKey(k.Kind)) throw new InvalidOperationException("two foes are called " + k.Kind); _kinds.Add(k.Kind, k); }
             Know(new Old(Thief, 4, (g, f) => g.Steal(f))); Know(new Old(Horn, 8, (g, f) => g.Hoot(f), .8f)); Know(new Old(Hand, 3, (g, f) => g.Work(f))); Know(new Old(Twin, 7, (g, f) => g.Mirror(f))); Know(new Old(Giant, GiantLife, (g, f) => g.Lumber(f), 1f));
+            Know(new EchoFoe()); Know(new MuteFoe());
             foreach (var level in Place.Levels) { var arena = level is IGorgeFights own ? own.Arena : GorgeArena.Usual(level.Id); _arenas[level.Id] = arena; foreach (var k in arena.Foes) Know(k); }
         }
 
@@ -33,7 +34,8 @@ namespace StorybookFarm.Gorge
         private sealed class Old : GorgeFoe
         {
             private readonly string _kind; private readonly int _life; private readonly float _loud; private readonly Action<GorgeGame, FoeState> _step; public Old(string kind, int life, Action<GorgeGame, FoeState> step, float loud = .5f) { _loud = loud; _kind = kind; _life = life; _step = step; }
-            public override string Kind => _kind; public override int Life => _life; public override float Loud => _loud; public override bool Pulls => _kind != Giant && _kind != Twin; public override bool Wanders => _kind == Thief || _kind == Horn; public override void Step(GorgeGame g, FoeState f) => _step(g, f);
+            public override string Kind => _kind; public override int Life => _life; public override float Loud => _loud; public override bool Pulls => _kind != Giant && _kind != Twin; public override bool Wanders => _kind == Thief || _kind == Horn; public override float Gentle => _kind == Hand ? .75f : 0f; public override float Strength => _kind == Hand ? .22f : base.Strength;
+            public override bool Yields(GorgeGame g, FoeState f) => base.Yields(g, f) || _kind == Hand && f.has == null && (f.act == "come" || f.act == "press"); public override void Step(GorgeGame g, FoeState f) => _step(g, f);
         }
 
         // ---- where one wakes up ----

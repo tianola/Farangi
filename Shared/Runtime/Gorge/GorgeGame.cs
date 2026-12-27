@@ -47,7 +47,7 @@ namespace StorybookFarm.Gorge
             foreach (var x in Place.Grips) if (s.grips.All(o => o.id != x.Id)) s.grips.Add(new GripState { id = x.Id, at = x.Low }); s.grips.RemoveAll(x => Place.Grip(x.id) == null); foreach (var x in s.grips) x.speed = 0f; _grips.Clear(); s.movers.Clear(); Known(); foreach (var level in Place.Levels) level.Mend(this);
             s.people.RemoveAll(x => Place.People.All(p => p.Id != x.id)); s.shifts.RemoveAll(x => Place.Shifts.All(p => p.Id != x.id));
             if (s.hunt.by != null) { s.hunt.on = false; s.hunt.wait = HuntLead; } // the steps are not kept in a save, so he begins again
-            s.foes.Clear(); s.rave.hush = 0f; // whoever stood there is gone, and the machine plays again
+            s.foes.Clear(); s.rave.hush = 0f; s.rave.up = s.rave.taps = 0; // whoever stood there is gone, and the machine plays again
             foreach (var p in s.players)
             {
                 if (p.body.loss == null || p.body.loss.Length != Sense.Count) { var old = p.body.loss ?? new float[0]; p.body.loss = new float[Sense.Count]; Array.Copy(old, p.body.loss, Math.Min(old.Length, Sense.Count)); }
