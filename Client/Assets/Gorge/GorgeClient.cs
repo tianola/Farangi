@@ -288,24 +288,24 @@ namespace StorybookFarm.Gorge
         {
             var self = Look.Actor(Link.Me); if (self == null) return; var b = Me.body; var view = Look.View.transform; var turn = Quaternion.Euler(Pitch, Yaw, 0f); var inside = Close_ && b.mode != Mode.Sleep; self.Hide(inside); Look.View.fieldOfView = Mathf.Lerp(Look.View.fieldOfView, (inside ? 70f : 58f) + (b.mode == Mode.Walk ? 4f * Mathf.InverseLerp(GorgeWalk.Pace, GorgeWalk.Run, new Vector2(b.vx, b.vz).magnitude) : 0f), 1f - Mathf.Exp(-5f * step));
             var head = self.At + Vector3.up * (b.mode == Mode.Sleep ? .8f : 1.25f - self.Sunk); if (b.mode == Mode.Walk && Sways) head.y += self.Stride.Bob * .5f; if ((head - _eye).sqrMagnitude > 9f) { _eye = head; _lift = 0f; } var tall = step > 0f ? Mathf.SmoothDamp(_eye.y, head.y, ref _lift, b.mode == Mode.Walk ? .07f : .04f, 1000f, step) : _eye.y; _eye = Vector3.Lerp(_eye, head, 1f - Mathf.Exp(-16f * step)); _eye.y = tall; /* a stair lifts the eyes smoothly */ if (inside) { view.SetPositionAndRotation(_eye + Vector3.up * .08f, turn); self.Hold(view, b.mode == Mode.Walk || b.mode == Mode.Ride, step); Shader.SetGlobalVector("_RimPeek", Vector4.zero); return; }
-            var side = turn * Vector3.right; var room = Free(_eye, side, .5f); _aside = Mathf.Lerp(_aside, Mathf.Min(.42f, room), 1f - Mathf.Exp(-8f * step)); var centre = _eye + side * _aside; var wish = Mathf.Lerp(Game.Aboard(b) != null ? 4.6f : b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Crag ? 3.9f : 3.2f, 2.2f, self.Courier.Raise) * (Pitch < 0f ? 1f + Pitch / 90f : 1f); turn = Round(centre, turn, wish, b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Crag, step); var free = Free(centre, turn * Vector3.back, wish); _distance = free < _distance ? free : Mathf.Lerp(_distance, free, 1f - Mathf.Exp(-3.5f * step)); view.SetPositionAndRotation(centre + turn * Vector3.back * _distance, turn); var chest = _eye + Vector3.down * .4f; Shader.SetGlobalVector("_RimPeek", new Vector4(chest.x, chest.y, chest.z, .62f));
+            var hangs = b.mode == Mode.Climb || b.mode == Mode.Hang || b.mode == Mode.Crag; var side = turn * Vector3.right; var room = hangs && _rounds != Vector2.zero ? 0f : Free(_eye, side, .5f); _aside = Mathf.Lerp(_aside, Mathf.Min(.42f, room), 1f - Mathf.Exp(-8f * step)); var centre = _eye + side * _aside; var wish = Mathf.Lerp(Game.Aboard(b) != null ? 4.6f : hangs ? 3.9f : 3.2f, 2.2f, self.Courier.Raise) * (Pitch < 0f ? 1f + Pitch / 90f : 1f); turn = Round(_eye, centre, turn, wish, hangs, step); var free = Free(centre, turn * Vector3.back, wish); _distance = free < _distance ? free : Mathf.Lerp(_distance, free, 1f - Mathf.Exp((hangs ? -8f : -3.5f) * step)); view.SetPositionAndRotation(centre + turn * Vector3.back * _distance, turn); var chest = _eye + Vector3.down * .4f; Shader.SetGlobalVector("_RimPeek", new Vector4(chest.x, chest.y, chest.z, .62f));
         }
         // Whoever hangs may have rock right behind the back. Then the eyes go round to the nearest side with room, and the hands keep their own direction.
         private Vector2 _round, _rounds; private float _looked; public float Behind => _distance;
-        private Quaternion Round(Vector3 centre, Quaternion turn, float wish, bool hangs, float step)
+        private Quaternion Round(Vector3 head, Vector3 centre, Quaternion turn, float wish, bool hangs, float step)
         {
             if (!hangs) _rounds = Vector2.zero;
             else if (Time.unscaledTime - _looked > .12f)
             {
-                _looked = Time.unscaledTime; var best = -1f; var to = Vector2.zero;
-                for (var tilt = -1; tilt <= 1; tilt++) for (var way = -4; way <= 4; way++)
+                _looked = Time.unscaledTime; var best = -1f; var to = Vector2.zero; const float enough = 2.6f;
+                if (Free(centre, turn * Vector3.back, wish) < enough) for (var tilt = -2; tilt <= 2; tilt++) for (var way = -5; way <= 5; way++)
                 {
-                    var by = new Vector2(tilt * 24f, way * 22f); var room = Free(centre, Turned(by) * Vector3.back, wish); var worth = Mathf.Min(room, 2.6f) - by.magnitude * .011f + (by == _rounds ? .15f : 0f);
+                    var by = new Vector2(tilt * 24f, way * 22f); var room = Free(head, Turned(by) * Vector3.back, wish); var worth = Mathf.Min(room, enough) - by.magnitude * .011f + (by == _rounds ? .15f : 0f);
                     if (worth > best) { best = worth; to = by; }
                 }
                 _rounds = to;
             }
-            _round = Vector2.Lerp(_round, _rounds, 1f - Mathf.Exp(-6f * step)); return _round.sqrMagnitude < .01f ? turn : Turned(_round);
+            _round = Vector2.Lerp(_round, _rounds, 1f - Mathf.Exp(-9f * step)); return _round.sqrMagnitude < .01f ? turn : Turned(_round);
         }
         private Quaternion Turned(Vector2 by) => Quaternion.Euler(Mathf.Clamp(Pitch + by.x, -70f, 75f), Yaw + by.y, 0f);
         private static float Free(Vector3 from, Vector3 way, float wish) => Physics.SphereCast(from, .17f, way, out var hit, wish) ? Mathf.Max(.05f, hit.distance - .03f) : wish;
