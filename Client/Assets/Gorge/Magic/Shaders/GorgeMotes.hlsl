@@ -23,7 +23,7 @@ float3 GorgeMote(int ripple, int mote, out float size, out float3 light)
     float speed = _GorgeRippleShape[ripple].x, reach = _GorgeRippleShape[ripple].z, matter = _GorgeRippleKind[ripple].x;
     float up = GorgeHash(seed) * 2.0 - 1.0, turn = GorgeHash(seed + 1.7) * 6.28318531;
     float3 dir = float3(cos(turn) * sqrt(1.0 - up * up), up * 0.55, sin(turn) * sqrt(1.0 - up * up));
-    float3 at = _GorgeRippleAt[ripple].xyz + dir * reach * pow(GorgeHash(seed + 3.1), 0.6);
+    float3 at = _GorgeRippleAt[ripple].xyz + dir * reach * pow(GorgeHash(seed + 3.1), 1.5);
     float far = length(at - _GorgeRippleAt[ripple].xyz), since = _GorgeWind.y - _GorgeRippleAt[ripple].w - far / max(speed, 0.001);
     size = 0.0; light = float3(0, 0, 0);
     if (since <= 0.0) return at;
@@ -36,7 +36,7 @@ float3 GorgeMote(int ripple, int mote, out float size, out float3 light)
     if (matter > 3.5 && matter < 4.5) at.y += abs(sin(since * 9.0)) * 0.3 * fade;                                  // rhythm hops
     if (matter > 2.5 && matter < 3.5) at += float3(sin(since * 31.0 + seed), sin(since * 27.0 + seed * 2.0), 0) * 0.025; // sound trembles
     if (matter > 0.5 && matter < 1.5) at.y -= since * 0.08;                                                        // breath settles
-    size = (0.012 + 0.028 * GorgeHash(seed + 7.9)) * (0.4 + felt);
+    size = (0.018 + 0.04 * GorgeHash(seed + 7.9)) * (0.4 + felt);
     light = GorgeMoteColour(matter) * felt * (0.55 + 0.45 * sin(since * 6.0 + seed));
     return at;
 }
