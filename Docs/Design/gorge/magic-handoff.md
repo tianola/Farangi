@@ -32,6 +32,12 @@ Wind, ripples, plants and motes entered `farangi/main` with 6f802d3 (full game b
 
 - Echo on video: run the built game with `-magicFilm <folder>` (`Magic/GorgeMagicFilm`), then ffmpeg concat on its `frames.txt`. Set vsync off, or a dark screen gives 4 fps. Echo thread and motes strengthened; it still reads modest beside the old glint of `GorgeLook`.
 
+## Paused 2026-12-27 (coordinator)
+
+The user does not like how the game looks now. The thread that rebuilds characters and graphics is making a sample of a new style. Do not continue until the coordinator says the style is ready; the glow and the thread must match it.
+
+Next step when resumed: at least three different kinds of things answer the whistle at staggered times, each with its material's response, and a trace stays behind.
+
 ## Next
 1. The user judges the echo on video ("does it breathe"), magic.md step 4: the hand movement that gives the pitch, three kinds of things answering at staggered times, the trace left behind.
 2. Close the threads from the menu (magic.md asks for it; the menu is not this piece's file).
